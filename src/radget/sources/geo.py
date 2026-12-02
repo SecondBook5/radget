@@ -38,18 +38,26 @@ def current_release() -> str:
     return provenance.utc_date()
 
 
+def series(accession: str) -> str:
+    """The accession, when it names a GEO series: the only kind of GEO record radget reads."""
+    if not GSE.match(accession):
+        raise ConfigError(
+            f"not a GEO series accession: {accession!r} (a series is GSE followed by digits, such as GSE103584; "
+            "samples (GSM), datasets (GDS) and platforms (GPL) are not fetched: name the series they belong to)"
+        )
+    return accession
+
+
 def series_url(accession: str) -> str:
     """https://ftp.ncbi.nlm.nih.gov/geo/series/<range>/<GSE>, range = accession with its last 3 digits as nnn."""
-    if not GSE.match(accession):
-        raise ConfigError(f"not a GEO series accession: {accession!r}")
-    digits = accession[3:]
+    digits = series(accession)[3:]
     prefix = f"GSE{digits[:-3]}nnn" if len(digits) > 3 else "GSEnnn"
     return f"{DOWNLOAD}/series/{prefix}/{accession}"
 
 
 def soft(accession: str, target: str = "self") -> list[tuple[str, str]]:
     """(key, value) lines of a GEO record in SOFT text (target self, or gsm for its samples)."""
-    text = http.get_text(f"{ACC}?acc={accession}&targ={target}&form=text&view=brief")
+    text = http.get_text(f"{ACC}?acc={series(accession)}&targ={target}&form=text&view=brief")
     out = []
     for line in text.splitlines():
         if line.startswith(("!", "^")) and " = " in line:

@@ -7,7 +7,7 @@ Return format: JSON (command line) or data frame/CSV (Python).
 
 **Positional argument**\
 `accession`\
-A GEO series accession, e.g. `GSE103584`.
+A GEO series accession, e.g. `GSE103584`: `GSE` followed by digits. Any series works, registered in radget or not. A sample (`GSM`), dataset (`GDS`) or platform (`GPL`) accession is refused: name the series it belongs to.
 
 **Optional arguments**\
 `--link-field`\

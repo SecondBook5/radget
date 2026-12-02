@@ -68,6 +68,16 @@ def test_geo_series_folders():
         geo.series_url("GSM1")
 
 
+@pytest.mark.parametrize("accession", ["GSM254625", "GDS1234", "GPL96", "gse103584", ""])
+def test_geo_refuses_anything_but_a_series_before_asking_geo(monkeypatch, accession):
+    fake = FakeHTTP().install(monkeypatch)  # holds no answers: any request would fail the test another way
+    with pytest.raises(ConfigError, match="not a GEO series accession"):
+        source_api.geo(accession, json=True, verbose=False)
+    with pytest.raises(ConfigError, match="GSE followed by digits"):
+        geo.listing(accession)
+    assert not fake.text and not fake.files
+
+
 @pytest.fixture
 def geo_http(monkeypatch):
     fake = FakeHTTP().install(monkeypatch)
