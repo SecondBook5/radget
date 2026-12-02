@@ -194,6 +194,15 @@ def test_cite_shows_zenodo_datasets_and_the_manual_companion():
     assert "@misc{totalsegmentator_mri," in bib and "doi = {10.5281/zenodo.22688334}" in bib
 
 
+def test_chaos_cites_its_record_and_the_challenge_paper():
+    ds = DATASETS["chaos"]
+    assert ds.papers == (33421920,) and "10.1016/j.media.2020.101950" in ds.dois
+    text = cite([ds])
+    assert "Kavur AE, et al." in text and "Med Image Anal. 2021;69:101950" in text
+    assert "PMID: 33421920" in text and "https://doi.org/10.5281/zenodo.3431873" in text
+    assert "@article{kavur2021chaos," in cite([ds], "bibtex")
+
+
 def test_waw_tace_cites_its_record_and_its_paper():
     ds = DATASETS["waw_tace"]
     assert ds.papers == (39441110,) and "10.1148/ryai.240296" in ds.dois

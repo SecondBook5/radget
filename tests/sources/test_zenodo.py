@@ -22,9 +22,13 @@ from tests.http_fakes import FakeHTTP
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "zenodo"
 RECORDS = {p.stem: json.loads(p.read_text()) for p in FIXTURES.glob("*.json")}
-# Verified against the record pages and the API on 2026-11-17, WAW-TACE on 2026-12-01 (sizes in bytes,
-# Zenodo's MD5s).
+# Verified against the record pages and the API on 2026-11-17, WAW-TACE and CHAOS on 2026-12-01 (sizes in
+# bytes, Zenodo's MD5s).
 VERIFIED = {
+    "chaos": {
+        "CHAOS_Train_Sets.zip": ("train", 890771694, "df21053002a1cc86df918a87da3b2c19"),
+        "CHAOS_Test_Sets.zip": ("test", 1091803676, "da6efc17118d7375654ab268473a5555"),
+    },
     "waw_tace": {
         "ct_scans_1_4_wawtace_09_05_24.zip": ("ct", 10358496494, "f099086c3b2f8f3c4c1397a9487da91f"),
         "ct_scans_2_4_wawtace_09_05_24.zip": ("ct", 10504420816, "011421e5ab94c40a86930fddfe869187"),
@@ -134,8 +138,10 @@ def test_registered_zenodo_datasets_and_their_terms():
         "rad_chestct": "6406114",
         "totalsegmentator_mri": "22688334",
         "waw_tace": "12741586",
+        "chaos": "3431873",
     }
-    assert {d for d, ds in datasets.items() if ds.confirm} == {"synthrad2025_train", "rad_chestct"}
+    assert {d for d, ds in datasets.items() if ds.confirm} == {"synthrad2025_train", "rad_chestct", "chaos"}
+    assert "cc-by-nc-sa-4.0" in datasets["chaos"].licence and "share alike" in datasets["chaos"].confirm
     assert "cc-by-nc-4.0" in datasets["synthrad2025_train"].licence
     assert "cc-by-4.0" in datasets["recist_ct"].licence and "cc-by-4.0" in datasets["totalsegmentator_mri"].licence
     assert "cc-by-4.0" in datasets["waw_tace"].licence
@@ -173,6 +179,21 @@ def test_synthrad_fetches_only_the_mr_task_by_default_and_is_found_by_region(zen
     found = api.search(modality="MR", region="chest", json=True, verbose=False)
     assert "synthrad2025_train" in {r["radget_dataset"] for r in found if r["origin"] == "registry"}
     assert "recist_ct" in {r["radget_dataset"] for r in api.search(region="abdomen", json=True, verbose=False)}
+
+
+def test_chaos_fetches_both_zips_one_per_task_and_asks_for_its_terms(zen, tmp_path):
+    ds = registry.get("chaos")
+    assert set(ds.download) == set(ds.group_names) == {"train", "test"}
+    assert (ds.modalities, ds.body_regions, ds.shards) == (("CT", "MR"), ("abdomen",), 2)
+    with fake_index.fixed_provenance():
+        s = zenodo.build_manifest(ds, tmp_path, groups=list(ds.download), shards=ds.shards, release=ds.accession)
+    got = {r["file_name"]: (r["group"], int(r["bytes"]), r["md5"]) for r in manifests.rows(tmp_path, s)}
+    assert got == VERIFIED["chaos"] and s["record_licence"] == "cc-by-nc-sa-4.0"
+    assert [len(manifests.read_csv(tmp_path / manifests.shard_name(k))) for k in range(2)] == [1, 1]
+    with pytest.raises(LicenceNotAccepted, match="non-commercial use only, share alike"):
+        api.download("chaos", root=tmp_path / "cohorts", verbose=False)
+    found = api.search(["chaos"], modality="MR", region="abdomen", json=True, verbose=False)
+    assert "chaos" in {r["radget_dataset"] for r in found if r["origin"] == "registry"}
 
 
 def test_waw_tace_fetches_every_file_by_default_one_ct_zip_per_task(zen, tmp_path):

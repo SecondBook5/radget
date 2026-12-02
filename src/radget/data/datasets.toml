@@ -2216,6 +2216,28 @@ organ_masks = { files = ["organ_masks_wawtace_09_05_2024.zip"] }  # 1,040,633,16
 # clinical data, per-scan CT metadata, radiomics features, and the definitions of the clinical variables
 tables = { files = ["clinical_data_wawtace_v2_15_07_2024.xlsx", "ct_hcc_metadata_v2.csv", "radiomics_data_wawtace_09_05_2024.xlsx", "supplementary_table_s1_definitions_v2.xlsx"] }
 
+# CHAOS (Combined CT-MR Healthy Abdominal Organ Segmentation, ISBI 2019): the challenge's data as its
+# organisers publish it on Zenodo. Record 3431873 is v1.03, the latest of three versions. The testing
+# cases come without masks: the record says their ground truth is never shared.
+[datasets.chaos]
+title = "CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data"
+summary = "Data of the CHAOS challenge: abdominal CT (20 training and 20 testing cases) and MRI with T1-DUAL and T2-SPIR sequences (20 training and 20 testing cases) of different patients, as DICOM. Training cases have ground-truth masks (liver in CT; liver, both kidneys and spleen in MRI); testing cases are images only."
+source = "zenodo"
+accession = "3431873"
+modalities = ["CT", "MR"]
+body_regions = ["abdomen"]
+licence = "CC BY-NC-SA 4.0 (Zenodo licence cc-by-nc-sa-4.0): non-commercial use only, share alike"
+confirm = "CC BY-NC-SA 4.0: non-commercial use only, share alike"
+citation = "Kavur AE, Selver MA, Dicle O, Barış M, Gezer NS. CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data (v1.03) [Data set]. Zenodo. 2019."
+dois = ["10.5281/zenodo.3431873", "10.1016/j.media.2020.101950"]
+pubmed = [33421920]  # Kavur et al., Med Image Anal 2021 (the challenge paper)
+shards = 2  # one zip per Slurm task
+download = ["train", "test"]  # 2 files, 1,982,575,370 bytes (2.0 GB)
+
+[datasets.chaos.groups]
+train = { files = ["CHAOS_Train_Sets.zip"] }  # 890,771,694 bytes: images and ground-truth masks
+test = { files = ["CHAOS_Test_Sets.zip"] }  # 1,091,803,676 bytes: images only
+
 # ---------------------------------------------------------------------------------------------------
 # Coltea-Lung-CT-100W: 100 triphasic chest CTs (native, early portal-venous, late arterial) of female
 # patients, published by the authors on Google Drive (file id from https://github.com/ristea/cycle-transformer).

@@ -1,0 +1,64 @@
+{
+  "id": 3431873,
+  "conceptrecid": "3362844",
+  "doi": "10.5281/zenodo.3431873",
+  "conceptdoi": "10.5281/zenodo.3362844",
+  "metadata": {
+    "title": "CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data",
+    "doi": "10.5281/zenodo.3431873",
+    "publication_date": "2019-04-11",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Ali Emre Kavur"
+      },
+      {
+        "name": "M. Alper Selver"
+      },
+      {
+        "name": "Oğuz Dicle"
+      },
+      {
+        "name": "Mustafa Barış"
+      },
+      {
+        "name": "N. Sinem Gezer"
+      }
+    ],
+    "license": {
+      "id": "cc-by-nc-sa-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 2,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "3362844"
+          }
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "id": "bc05d382-46cb-4bf2-b721-f25500da5ba5",
+      "key": "CHAOS_Test_Sets.zip",
+      "size": 1091803676,
+      "checksum": "md5:da6efc17118d7375654ab268473a5555",
+      "links": {
+        "self": "https://zenodo.org/api/records/3431873/files/CHAOS_Test_Sets.zip/content"
+      }
+    },
+    {
+      "id": "6a0da3cd-9208-406f-b2a3-797d1e264d21",
+      "key": "CHAOS_Train_Sets.zip",
+      "size": 890771694,
+      "checksum": "md5:df21053002a1cc86df918a87da3b2c19",
+      "links": {
+        "self": "https://zenodo.org/api/records/3431873/files/CHAOS_Train_Sets.zip/content"
+      }
+    }
+  ]
+}

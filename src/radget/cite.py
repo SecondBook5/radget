@@ -385,6 +385,17 @@ REFERENCES: dict[str, Reference] = {
         pubmed=39441110,
         issue="6",
     ),
+    "pubmed:33421920": Reference(  # checked in PubMed on 2026-12-01
+        "kavur2021chaos",
+        "Kavur AE, et al.",
+        "CHAOS Challenge - combined (CT-MR) healthy abdominal organ segmentation.",
+        "Med Image Anal",
+        2021,
+        "69",
+        "101950",
+        "10.1016/j.media.2020.101950",
+        pubmed=33421920,
+    ),
     "10.1080/21681163.2022.2043778": Reference(
         "bouget2023mediastinal",
         "Bouget D, Pedersen A, Vanel J, Leira HO, Langø T.",

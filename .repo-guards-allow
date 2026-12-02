@@ -24,6 +24,7 @@ no-identifiers 12741586  # Zenodo record id: WAW-TACE (public), registered as wa
 no-identifiers 11063784  # Zenodo concept record id: WAW-TACE (public)
 no-identifiers 39441110  # PubMed id: Bartnik et al., Radiol Artif Intell 2024 (the WAW-TACE dataset paper)
 no-identifiers 22442351  # byte size of radiomics_data_wawtace_09_05_2024.xlsx in Zenodo record 12741586
+no-identifiers 33421920  # PubMed id: Kavur et al., Med Image Anal 2021 (the CHAOS challenge paper)
 no-identifiers 04142025  # a date (14 April 2025) in the name of a public TCIA file (CPTAC-AML additional data elements); tests/fixtures/tcia
 no-identifiers 42286338  # PubMed id: Chu SA et al., Nat Cancer 2026 (the CPTAC-AML proteogenomic paper)
 no-identifiers 33212010  # PubMed id: Krug K et al., Cell 2020 (the CPTAC-BRCA proteogenomic paper)
