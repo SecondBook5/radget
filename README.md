@@ -16,7 +16,7 @@ If you use `radget` in a publication, please cite it, and the datasets you downl
 Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. https://github.com/SecondBook5/radget
 ```
 
-Public imaging collections change: series are revised, annotation sets are added, and counts drift between archives. For an analysis to be reproducible, its input has to be named exactly. Every `radget` download is pinned to one data release, lands in the same folder layout whatever the source, is checked file by file (exact bytes, or the provider's checksum), and leaves a manifest, a ledger and a dataset card that say what was fetched, from where, under which licence and when. Molecular data that belongs to the same patients (GEO, the NCI Genomic Data Commons, the Proteomic Data Commons) comes along on request, with a table that links each imaging patient to their molecular case. It is fast where it matters: NLST (209,147 series, 12.0 TB) downloaded on IRIS in about 50 minutes ([design](docs/design.md)).
+Public imaging collections change: series are revised, annotation sets are added, and counts drift between archives. For an analysis to be reproducible, its input has to be named exactly. Every `radget` download is pinned to one data release, lands in the same folder layout whatever the source, is checked file by file (exact bytes, or the provider's checksum), and leaves a manifest, a ledger and a dataset card that say what was fetched, from where, under which licence and when. Molecular data that belongs to the same patients (GEO, the NCI Genomic Data Commons, the Proteomic Data Commons) comes along on request, with a table that links each imaging patient to their molecular case. It is fast where it matters: NLST (209,147 series, 12.0 TB) downloaded on a Slurm cluster (MSK's IRIS) in about 50 minutes ([design](docs/design.md)).
 
 ## Modules
 
@@ -78,8 +78,8 @@ flowchart LR
 ## Installation
 
 ```bash
-# The release, from GitHub
-python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
+# From GitHub (version 0.1.0 is not tagged yet, so this installs the current code)
+python -m pip install "git+https://github.com/SecondBook5/radget"
 
 # Or a clone, with the exact tested versions (Python 3.13)
 git clone https://github.com/SecondBook5/radget.git
@@ -89,7 +89,7 @@ python -m pip install --require-hashes -r requirements.lock && python -m pip ins
 radget setup direct    # optional: gdown, for Google Drive archives such as Coltea
 ```
 
-On IRIS, `slurm/setup_env.sh` builds a dedicated, pinned conda environment instead (below).
+On a Slurm cluster, `slurm/setup_env.sh` builds a dedicated, pinned conda environment instead (below).
 
 ## Quick start
 
@@ -125,9 +125,9 @@ radget.cite(["tcga_luad", "nsclc_radiogenomics"], format="bibtex")
 
 Whole datasets are large (TCGA-LUAD with slides 666 GB, NLST 12 TB): run them as Slurm jobs, as below. `python examples/synthetic_dataset.py` runs search, info, a pinned download, deep verification and a citation offline, on synthetic data.
 
-## Running on IRIS
+## Running on a Slurm cluster
 
-Run these on the login node; every heavy step is a Slurm job. `<checkout>` is where you clone radget on the cluster's data storage. Datasets land under the cluster's cohort root, which its site file names (`local/site.toml`, see [the cluster guide](docs/iris.md); set `RADGET_ROOT` for another), and logs in `<root>/<dataset>/logs/`.
+Run these on the login node; every heavy step is a Slurm job. The partitions named here (`cpushort`, `cpu`) are those of the IRIS cluster the wrappers were written on; use your cluster's. `<checkout>` is where you clone radget on the cluster's data storage. Datasets land under the cluster's cohort root, which its site file names (`local/site.toml`, see [the cluster guide](docs/slurm.md); set `RADGET_ROOT` for another), and logs in `<root>/<dataset>/logs/`.
 
 ```bash
 # 0. The code
@@ -137,7 +137,7 @@ cd <checkout>
 # 1. Can compute nodes reach PyPI, conda-forge, GitHub and IDC's buckets? (rerun after step 2 for free space)
 srun -p cpushort --time=00:10:00 --mem=4G bash slurm/check_env.sh
 
-# 2. The pinned env shared by every dataset (IDC_ENV in config.sh); safe to rerun
+# 2. The pinned env shared by every dataset (IDC_ENV, which a cluster sets in local/site.sh); safe to rerun
 srun -p cpushort --time=01:00:00 --cpus-per-task=4 --mem=16G bash slurm/setup_env.sh
 
 # 3. Manifests: one dataset, or every IDC dataset that has none yet
@@ -156,7 +156,7 @@ IDC_DEEP=1 bash slurm/submit.sh tcga_luad verify
 sacct -j <jobid> --format=JobID,State,Elapsed,MaxRSS
 ```
 
-`submit.sh` sets the job name, the log folder and the array size from the built manifest; further arguments go to `sbatch`. NLST's original commands (`sbatch slurm/download.sbatch`, `NLST_DEEP=1 sbatch slurm/verify.sbatch`) still work unchanged; a plain `sbatch` of any other dataset stops before doing anything. Settings for one run (`IDC_LIMIT`, `IDC_FORCE`, `IDC_DEEP`, `IDC_WORKERS`, `IDC_DATA`, ...) are in [docs/iris.md](docs/iris.md).
+`submit.sh` sets the job name, the log folder and the array size from the built manifest; further arguments go to `sbatch`. NLST's original commands (`sbatch slurm/download.sbatch`, `NLST_DEEP=1 sbatch slurm/verify.sbatch`) still work unchanged; a plain `sbatch` of any other dataset stops before doing anything. Settings for one run (`IDC_LIMIT`, `IDC_FORCE`, `IDC_DEEP`, `IDC_WORKERS`, `IDC_DATA`, ...) are in [docs/slurm.md](docs/slurm.md).
 
 ## Outputs and layout on disk
 
@@ -179,7 +179,7 @@ Every dataset, from every source, lands in the same structure under one root (`-
 
 - **No identifiers in paths.** Folders are named by IDC series UUIDs, Synapse ids, GDC/PDC file ids, or a uuid5 of the TCIA SeriesInstanceUID. The private mapping lives only in the manifests and link tables (mode 600), which never leave the cluster and are never committed.
 - **One layout, written once.** [docs/layout.md](docs/layout.md) and the machine-readable [layout.toml](src/radget/data/layout.toml); a test builds every registered dataset's folders from the registry and checks them against it.
-- **NLST is the one exception.** It keeps the folders it was downloaded and verified in, through an explicit legacy layout named in the registry; `radget migrate nlst` can move it later, with verification, never automatically ([docs/nlst.md](docs/nlst.md)).
+- **One exception, at one site.** A cluster that downloaded NLST before radget had this layout keeps those folders through an explicit legacy layout, which its site file declares; `radget migrate nlst` can move them later, with verification, never automatically ([docs/nlst.md](docs/nlst.md)). Everywhere else NLST lands in the standard layout.
 
 ## Verification and provenance
 
@@ -235,7 +235,7 @@ Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover t
 - **Failed objects** are listed in `ledger/shard_NNN.failed.tsv`; rerunning retries them, and finished objects are never fetched again. An access refusal (HTTP 401 or 403) stops the shard at once.
 - **"needs your explicit confirmation":** the dataset's licence is non-commercial or not stated; read it (`radget info <dataset>`), then rerun with `--accept-licence` (Slurm: `IDC_ACCEPT_LICENCE=1`) if your use complies.
 
-More, for Slurm and IRIS: [docs/iris.md](docs/iris.md).
+More on running under Slurm: [docs/slurm.md](docs/slurm.md).
 
 ## Citation
 
@@ -249,7 +249,7 @@ radget is released under the [BSD 2-Clause License](LICENSE). It bundles and ada
 
 ## Documentation
 
-One page per module, with every option and an example in the shell and in Python, in [docs/](docs/index.md) (MkDocs Material: `pip install -e ".[docs]" && mkdocs serve`). Also: [common options](docs/options.md), [layout](docs/layout.md), [IRIS operations and troubleshooting](docs/iris.md), [NLST](docs/nlst.md), [design and validation](docs/design.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md).
+One page per module, with every option and an example in the shell and in Python, in [docs/](docs/index.md) (MkDocs Material: `pip install -e ".[docs]" && mkdocs serve`). Also: [common options](docs/options.md), [layout](docs/layout.md), [running on a Slurm cluster](docs/slurm.md), [NLST](docs/nlst.md), [design and validation](docs/design.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md).
 
 ## Acknowledgments
 

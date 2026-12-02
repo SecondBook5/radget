@@ -1,4 +1,4 @@
-"""A made-up site file for tests: what a cluster keeps outside the repository (docs/iris.md).
+"""A made-up site file for tests: what a cluster keeps outside the repository (docs/slurm.md).
 
 It stands for a site that downloaded NLST before radget had one layout, and so keeps NLST's folders where they
 are; every path is invented.

@@ -19,7 +19,7 @@ Optional. A TCIA collection name, e.g. `"RIDER Lung CT"`. With `--files`, a coll
 With `--download` (series): comma-separated modality groups in lower case.
 
 `--files`\
-List the page's other downloads instead of the collection's series; with `--download`, fetch the files among them. An optional value narrows the files by name: comma-separated names or glob patterns (`--files "*.csv,*.xlsx"`); with none, every file.\
+List the page's other downloads instead of the collection's series; with `--download`, fetch the files among them. An optional value narrows the files by name: comma-separated names or glob patterns (`--files "*.csv,*.xlsx"`), matched with upper and lower case as TCIA writes them; with none, every file. Put the name before `--files`, since a word right after it is read as a pattern.\
 Python: `files="*"`, or names and patterns as a string or a list.
 
 `--limit`\

@@ -1,6 +1,11 @@
-# Running on IRIS
+# Running on a Slurm cluster
 
-radget runs on the MSK IRIS cluster through the Slurm wrappers in `slurm/`. Run them on the login node; every heavy step is a Slurm job. The quick walkthrough is in the [README](https://github.com/SecondBook5/radget/blob/main/README.md#running-on-iris); this page lists the settings and what to do when something goes wrong.
+Whole datasets are too large for a login node, so radget comes with Slurm wrappers in `slurm/`: run them on the login node, and every heavy step becomes a job. The quick walkthrough is in the [README](https://github.com/SecondBook5/radget/blob/main/README.md#running-on-a-slurm-cluster); this page lists the settings and what to do when something goes wrong.
+
+The wrappers were written for, and timed on, the IRIS cluster at Memorial Sloan Kettering. Two things in them are that cluster's and need your own values elsewhere:
+
+- **Partitions and limits.** The job scripts' `#SBATCH` lines and the `srun` examples name IRIS's partitions (`cpu`, `cpushort`). Give yours on the command line: everything after the step goes to `sbatch` (`bash slurm/submit.sh <dataset> download --partition=<yours> --time=<limit>`).
+- **Folders and the conda env.** None is written into radget; a cluster names its own, as below.
 
 ## A cluster's own settings
 
@@ -79,7 +84,7 @@ scontrol update JobId=<jobid> ArrayTaskThrottle=40
 
 ## Before a full run
 
-- **Space:** each manifest's `summary.json` gives the size. Check free space with `df -h "$RADGET_ROOT"` (or the registry's root). NLST's default groups need about 12 TB; the ten lung collections with slides about 2.8 TB.
+- **Space:** each manifest's `summary.json` gives the size. Check free space with `df -h` on the cohort root (`RADGET_ROOT`, or the one your site file names). NLST's default groups need about 12 TB; the ten lung collections with slides about 2.8 TB; all 46 TCGA and CPTAC cohorts with slides about 21 TB ([the cohorts](tcga_cptac.md)).
 - **File count:** NLST alone is about 21M files; the lung collections about 1.25M. `check_env.sh` prints `df -i`, though WEKA may not report it.
 
 ## Zenodo datasets and manual imports

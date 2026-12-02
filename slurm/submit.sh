@@ -6,7 +6,7 @@
 #   bash slurm/submit.sh <dataset> manifest     build its manifest (IDC_FORCE=1 to rebuild)
 #   bash slurm/submit.sh <dataset> download     one array task per shard of the built manifest
 #   bash slurm/submit.sh <dataset> verify       every object exists (IDC_DEEP=1: counts + bytes, or checksums)
-#   bash slurm/submit.sh <dataset> companions   its molecular companions (GEO, GDC, PDC) and link tables
+#   bash slurm/submit.sh <dataset> companions   its companions (GEO, GDC, PDC, TCIA files) and link tables
 #   bash slurm/submit.sh all manifest           a manifest job for every IDC dataset that has none yet
 #   bash slurm/submit.sh list                   the registered datasets
 set -euo pipefail

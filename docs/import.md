@@ -39,7 +39,7 @@ The images manifest to match the file against. Default: the registry's (a Zenodo
 Cohort root. Default: `RADGET_ROOT`, else `[defaults] root` in the registry.
 
 `--data-root`\
-Images folder for this run instead of the layout's (the folder the download uses, such as `IDC_DATA` on IRIS).
+Images folder for this run instead of the layout's (the folder the download uses, such as `IDC_DATA` of the Slurm wrappers).
 
 `--manifest-root`\
 Manifests folder for this run instead of the layout's.

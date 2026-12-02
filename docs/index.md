@@ -28,8 +28,9 @@ Every module is also a Python function with the same name and arguments (`radget
 ## Guides
 
 - [On-disk layout](layout.md): one structure for every dataset and source.
-- [Running on a Slurm cluster (IRIS)](iris.md): the Slurm wrappers, settings for one run, troubleshooting.
-- [NLST](nlst.md): the legacy layout, the annotation sets, and the files TCIA has and IDC lacks.
+- [Running on a Slurm cluster](slurm.md): the Slurm wrappers, a cluster's own settings, settings for one run, troubleshooting.
+- [TCGA and CPTAC cohorts](tcga_cptac.md): all 46 cohorts, where each part comes from, and what is not fetched.
+- [NLST](nlst.md): the annotation sets, the files TCIA has and IDC lacks, and the legacy layout of a site that downloaded it early.
 - [Design and validation](design.md): what radget does, why its downloads can be trusted, how it was tested, how fast it is.
 
 ## Quick start

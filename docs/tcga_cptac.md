@@ -26,7 +26,7 @@ radget download tcga_acc                                  # a cohort with slides
 radget cite cptac_ccrcc                                   # the collection, its GDC and PDC companions, the archives
 ```
 
-Whole cohorts are large: `tcga_brca` with its slides is 1.81 TB. Run them as Slurm jobs ([IRIS](iris.md)); the registry sets a number of shards per cohort so that one array task carries a few hundred GB.
+Whole cohorts are large: `tcga_brca` with its slides is 1.81 TB. Run them as Slurm jobs ([guide](slurm.md)); the registry sets a number of shards per cohort so that one array task carries a few hundred GB.
 
 ## The cohorts
 

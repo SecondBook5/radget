@@ -27,10 +27,10 @@ The images manifest that lists the archive. Default: the registry's (a Zenodo re
 Cohort root. Default: `RADGET_ROOT`, else `[defaults] root` in the registry.
 
 `--data-root`\
-Images folder instead of the layout's: the folder the archive was downloaded into, when the download used one (on IRIS, `IDC_DATA`).
+Images folder instead of the layout's: the folder the archive was downloaded into, when the download used one (`IDC_DATA` of the Slurm wrappers).
 
 `--manifest-root`\
-Manifests folder instead of the layout's (on IRIS, `IDC_MANIFEST_ROOT`).
+Manifests folder instead of the layout's (`IDC_MANIFEST_ROOT` of the Slurm wrappers).
 
 `--config`\
 Another registry file.
@@ -52,7 +52,7 @@ radget unpack synthrad2025_train ~/work/synthrad_task1 --file-name synthRAD2025_
 radget unpack synthrad2025_train ~/work/synthrad_task1 --release 15373853 --data-root /staging/synthrad/images --manifest-root /staging/synthrad/manifests
 ```
 
-On IRIS, run it as a short job with the folders the download used (`IDC_DATA`, `IDC_MANIFEST_ROOT` if you set them), from the checkout:
+On a cluster, run it as a short job with the folders the download used (`IDC_DATA`, `IDC_MANIFEST_ROOT` if you set them), from the checkout:
 
 ```bash
 REPO="$PWD"; source config.sh      # RADGET runs this checkout's radget with the env's Python

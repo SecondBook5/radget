@@ -39,7 +39,7 @@ Every dataset, from every source, lands in the same structure under one root. Co
 
 ## The legacy NLST layout
 
-NLST was downloaded and verified on IRIS on 2026-11-16, before this layout existed. It keeps its folders through an explicit legacy layout (`layout = "legacy_nlst"` in the registry, whose `[datasets.nlst.legacy]` table names the three folders), so `radget download nlst` and `radget verify nlst` work on it unchanged:
+NLST was first downloaded and verified on 2026-11-16, on the IRIS cluster at Memorial Sloan Kettering, before this layout existed. That site keeps those folders through an explicit legacy layout, which its site file declares (`layout = "legacy_nlst"` and a `[datasets.nlst.legacy]` table naming the three folders, see the [Slurm guide](slurm.md)), so `radget download nlst` and `radget verify nlst` work on them unchanged. Everywhere else NLST lands in the standard layout. The older folders look like this:
 
 ```
 <data_root>/{ct,pathology,expert}/...     images (same relpaths as the standard layout's images/)

@@ -75,14 +75,14 @@ Python: use `verbose=False`.
 ### Examples
 
 ```bash
-IDC_LIMIT=20 bash slurm/submit.sh tcga_luad download --array=0   # on IRIS: a pilot
+IDC_LIMIT=20 bash slurm/submit.sh tcga_luad download --array=0   # with the Slurm wrappers: a pilot
 radget download tcga_luad --shard 0 --workers 32
 radget download tcga_luad --companions --no-images
 radget download tcga_luad --limit 5                      # a pilot: the first 5 series of each shard
 radget download tcga_luad --retries 5 --timeout 1200 --s5-workers 16
 radget download nlst --extras --no-images                 # NLST: the files TCIA has and IDC lacks
 radget download synthrad2025_train --accept-licence       # CC BY-NC 4.0: non-commercial use only
-IDC_ACCEPT_LICENCE=1 bash slurm/submit.sh synthrad2025_train download   # on IRIS
+IDC_ACCEPT_LICENCE=1 bash slurm/submit.sh synthrad2025_train download   # with the Slurm wrappers
 radget verify tcga_luad --deep && radget download tcga_luad --refetch-mismatched   # replace damaged objects
 ```
 ```python

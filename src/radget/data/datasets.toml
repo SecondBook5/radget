@@ -41,7 +41,7 @@
 # Nothing here belongs to one site. Data lands under [defaults] root (~ is the home folder) unless RADGET_ROOT
 # or --root names another folder. A cluster keeps its own root, and the folders of a dataset it downloaded
 # before radget had one layout, in a site file (local/site.toml in its checkout, or the file RADGET_SITE names;
-# docs/iris.md, examples/site.example.toml).
+# docs/slurm.md, examples/site.example.toml).
 
 schema_version = 1
 

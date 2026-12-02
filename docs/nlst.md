@@ -1,6 +1,6 @@
 # NLST: the legacy layout
 
-The National Lung Screening Trial (NLST) collection was downloaded with radget's predecessor and verified on 2026-11-16: 209,147 of 209,147 IDC v25 series. It keeps the folders it had before the standard layout existed, through the legacy layout ([layout](layout.md)): the site file of the cluster that holds them names them (`layout = "legacy_nlst"` and a `[datasets.nlst.legacy]` table in `local/site.toml`, see [the cluster guide](iris.md)); anywhere else NLST is a dataset in the standard layout like any other. With that site file, `radget download nlst` and `radget verify nlst` work on them unchanged, and `radget migrate nlst` can move them into the standard layout on request ([migrate](migrate.md)):
+The National Lung Screening Trial (NLST) collection was downloaded with radget's predecessor and verified on 2026-11-16: 209,147 of 209,147 IDC v25 series. It keeps the folders it had before the standard layout existed, through the legacy layout ([layout](layout.md)): the site file of the cluster that holds them names them (`layout = "legacy_nlst"` and a `[datasets.nlst.legacy]` table in `local/site.toml`, see [the cluster guide](slurm.md)); anywhere else NLST is a dataset in the standard layout like any other. With that site file, `radget download nlst` and `radget verify nlst` work on them unchanged, and `radget migrate nlst` can move them into the standard layout on request ([migrate](migrate.md)):
 
 ```
 <data_root>/{ct,pathology,expert}/...      data

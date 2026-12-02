@@ -2,7 +2,7 @@
 
 # radget verify
 
-Check a download against its manifests (images and companions). Always: the shard files match `summary.json`, and every object folder exists (single files: present with the exact size). With `--deep`: series folders hold exactly the expected files and bytes (IDC, TCIA), and single files match their checksum (MD5 from the GDC, the PDC, Synapse or Zenodo; the pinned sha256 for archives; the sha256 recorded at download for GEO, or at import for manual files). Writes `incomplete.csv` (ids and statuses only) and `verification_<UTC>.json` in each manifest folder, and the link counts of every companion. The report schema is the same for every source (below).\
+Check a download against its manifests (images and companions). Always: the shard files match `summary.json`, and every object folder exists (single files: present with the exact size). With `--deep`: series folders hold exactly the expected files and bytes (IDC, TCIA), and single files match their checksum (MD5 from the GDC, the PDC, Synapse or Zenodo; the pinned sha256 for archives; the sha256 recorded at download for GEO and for unpinned TCIA files, the pinned sha256 for a registered TCIA page's files, or the one recorded at import for manual files). Writes `incomplete.csv` (ids and statuses only) and `verification_<UTC>.json` in each manifest folder, and the link counts of every companion. The report schema is the same for every source (below).\
 Return format: JSON. Exit status 1 if verification did not pass.
 
 **Positional argument**\
@@ -52,7 +52,7 @@ Python: use `verbose=False`.
 ### Examples
 
 ```bash
-IDC_DEEP=1 bash slurm/submit.sh nlst verify     # on IRIS: ~21M files, as a Slurm job
+IDC_DEEP=1 bash slurm/submit.sh nlst verify     # NLST's ~21M files, as a Slurm job
 radget verify nsclc_radiogenomics --deep
 radget verify tcga_luad --no-companions --workers 32   # only the images, 32 folders at a time
 radget verify tcga_luad --no-images                    # only the companions
@@ -85,7 +85,7 @@ Records written before radget (NLST, 2026-11-16) used other names for the same f
 
 ### A damaged object
 
-A plain `radget verify` checks presence and sizes; only `--deep` compares checksums, so run it (on IRIS, `IDC_DEEP=1 bash slurm/submit.sh <dataset> verify`) before relying on a download, and before `radget unpack` if in doubt. An object that does not match is listed in its manifest's `incomplete.csv` as `mismatch`, and the report's `mismatch` counts it. A finished object folder is read-only and a plain `radget download` skips any folder that exists, so a rerun does not replace it. To replace damaged objects, run `radget download <dataset> --refetch-mismatched` (on IRIS, `IDC_REFETCH_MISMATCHED=1 bash slurm/submit.sh <dataset> download`): each object listed as `mismatch` is checked deep again, removed if it still does not match (recorded in `ledger/removed.tsv`), and fetched again. For a file you imported, run `radget import` with your copy again: it replaces a copy that no longer matches. Then verify deep again.
+A plain `radget verify` checks presence and sizes; only `--deep` compares checksums, so run it (with the Slurm wrappers, `IDC_DEEP=1 bash slurm/submit.sh <dataset> verify`) before relying on a download, and before `radget unpack` if in doubt. An object that does not match is listed in its manifest's `incomplete.csv` as `mismatch`, and the report's `mismatch` counts it. A finished object folder is read-only and a plain `radget download` skips any folder that exists, so a rerun does not replace it. To replace damaged objects, run `radget download <dataset> --refetch-mismatched` (on IRIS, `IDC_REFETCH_MISMATCHED=1 bash slurm/submit.sh <dataset> download`): each object listed as `mismatch` is checked deep again, removed if it still does not match (recorded in `ledger/removed.tsv`), and fetched again. For a file you imported, run `radget import` with your copy again: it replaces a copy that no longer matches. Then verify deep again.
 
 # References
 

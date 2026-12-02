@@ -58,7 +58,7 @@ radget.manifest("tcga_luad", config="my_datasets.toml", release="v25")
 | Variable | Meaning |
 |---|---|
 | `RADGET_ROOT` | Cohort root (the same as `--root`, which wins). |
-| `RADGET_SITE` | A site file: one cluster's own settings, kept outside the registry. It may set the cohort root (`[defaults] root`) and, for a dataset the site downloaded before radget had one layout, the folders it lies in (`[datasets.<id>] layout` and `legacy`). It cannot change what a dataset is. The Slurm wrappers set it to `local/site.toml` of the checkout when that file exists ([cluster guide](iris.md)). |
+| `RADGET_SITE` | A site file: one cluster's own settings, kept outside the registry. It may set the cohort root (`[defaults] root`) and, for a dataset the site downloaded before radget had one layout, the folders it lies in (`[datasets.<id>] layout` and `legacy`). It cannot change what a dataset is. The Slurm wrappers set it to `local/site.toml` of the checkout when that file exists ([cluster guide](slurm.md)). |
 | `RADGET_CONFIG` | Registry file (the same as `--config`, which wins). |
 | `SYNAPSE_AUTH_TOKEN` | Synapse personal access token; read from the environment only, never written or logged. |
 
