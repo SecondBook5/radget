@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.13"
+            install: locked     # the exact, hashed versions IRIS runs
+          - python-version: "3.12"
+            install: ranges     # the ranges in pyproject.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ matrix.install }}" = locked ]; then
+            python -m pip install --require-hashes -r requirements.lock
+            python -m pip install --no-deps -e .
+          else
+            python -m pip install -e ".[dev,drive]"
+          fi
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Type check
+        run: mypy
+      - name: Test
+        run: pytest
+      - name: Synthetic example
+        run: python examples/synthetic_dataset.py
+
+  hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "pre-commit==4.7.0"
+      # The five privacy guards run the repo-guards command, which is not published yet; they run on
+      # every local commit and push. Drop SKIP once .pre-commit-config.yaml uses the published hook URL.
+      - run: pre-commit run --all-files --show-diff-on-failure
+        env:
+          SKIP: no-ai-attribution,no-assistant-files,no-identifiers,no-secrets,no-medical-data
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "mkdocs-material==9.6.0"
+      - run: mkdocs build --strict

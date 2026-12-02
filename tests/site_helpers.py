@@ -1,0 +1,28 @@
+"""A made-up site file for tests: what a cluster keeps outside the repository (docs/iris.md).
+
+It stands for a site that downloaded NLST before radget had one layout, and so keeps NLST's folders where they
+are; every path is invented.
+"""
+
+from pathlib import Path
+
+ROOT = "/cluster/lab/cohorts"
+NLST = "/cluster/lab/nlst"
+SITE = f"""
+[defaults]
+root = "{ROOT}"
+
+[datasets.nlst]
+layout = "legacy_nlst"
+
+[datasets.nlst.legacy]
+data_root = "{NLST}/inputs/dicom"
+manifest_root = "{NLST}/manifest"
+logs = "{NLST}/logs"
+"""
+
+
+def write(path: Path, text: str = SITE) -> Path:
+    """Write the site file; returns its path."""
+    path.write_text(text)
+    return path

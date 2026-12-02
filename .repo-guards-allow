@@ -1,0 +1,37 @@
+# Exact values the repo guards may allow, one per line: <rule> <value>  # reason
+no-identifiers 12661685  # byte size of manifest-NLST_allCT.tcia, pinned in src/radget/data/nlst_tcia_files.tsv
+no-identifiers 15373853  # Zenodo record id: SynthRAD2025 training data, v2 (public), registered as synthrad2025_train
+no-identifiers 14918214  # Zenodo record id: SynthRAD2025 training data, v1 (public)
+no-identifiers 14918213  # Zenodo concept record id: SynthRAD2025 training data (public)
+no-identifiers 14918089  # Zenodo record id: SynthRAD2025 main dataset description (public)
+no-identifiers 17788162  # Zenodo record id: RECIST CT dataset, v1.1.0 (public), registered as recist_ct
+no-identifiers 16250465  # Zenodo record id: RECIST CT dataset, v1.0.0 (public)
+no-identifiers 16250464  # Zenodo concept record id: RECIST CT dataset (public)
+no-identifiers 22688334  # Zenodo record id: TotalSegmentator MRI dataset, v3.0.0 (public), registered as totalsegmentator_mri
+no-identifiers 14710732  # Zenodo record id: TotalSegmentator MRI dataset, v2.0.0 (public)
+no-identifiers 11367005  # Zenodo record id: TotalSegmentator MRI dataset, v1.0.0 (public)
+no-identifiers 11367004  # Zenodo concept record id: TotalSegmentator MRI dataset (public)
+no-identifiers 40665582  # PubMed id: Thummerer et al., Med Phys 2025 (the SynthRAD2025 dataset paper)
+no-identifiers 41559108  # PubMed id: Rojas-Pizarro et al., Sci Data 2026 (the RECIST CT dataset paper)
+no-identifiers 31831740  # PubMed id: Johnson et al., Sci Data 2019 (MIMIC-CXR); recorded in tests/fixtures/pubmed
+no-identifiers 33863917  # PubMed id: Leuschner et al., Sci Data 2021 (LoDoPaB-CT); recorded in tests/fixtures/pubmed
+no-identifiers 28291265  # PubMed id: Lüsebrink et al., Sci Data 2017 (250 µm T1-weighted brain MRI); tests/fixtures/pubmed
+no-identifiers 34836950  # PubMed id: Puzniak et al., Sci Data 2021 (CHIASM MRI dataset); recorded in tests/fixtures/pubmed
+no-identifiers 34285240  # PubMed id: Lim et al., Sci Data 2021 (speech production real-time MRI); tests/fixtures/pubmed
+no-identifiers 43015310  # PubMed id: a 2026 Sci Data in vivo dynamic volumetric MRI dataset; tests/fixtures/pubmed
+no-identifiers 42978367  # PubMed id: a 2026 Med Phys field-free line MPI dataset; recorded in tests/fixtures/pubmed
+no-identifiers 12741586  # Zenodo record id: WAW-TACE (public), registered as waw_tace
+no-identifiers 11063784  # Zenodo concept record id: WAW-TACE (public)
+no-identifiers 39441110  # PubMed id: Bartnik et al., Radiol Artif Intell 2024 (the WAW-TACE dataset paper)
+no-identifiers 22442351  # byte size of radiomics_data_wawtace_09_05_2024.xlsx in Zenodo record 12741586
+no-identifiers 04142025  # a date (14 April 2025) in the name of a public TCIA file (CPTAC-AML additional data elements); tests/fixtures/tcia
+no-identifiers 42286338  # PubMed id: Chu SA et al., Nat Cancer 2026 (the CPTAC-AML proteogenomic paper)
+no-identifiers 33212010  # PubMed id: Krug K et al., Cell 2020 (the CPTAC-BRCA proteogenomic paper)
+no-identifiers 31675502  # PubMed id: Clark DJ et al., Cell 2019 (the CPTAC-CCRCC proteogenomic paper)
+no-identifiers 31031003  # PubMed id: Vasaikar S et al., Cell 2019 (the CPTAC-COAD proteogenomic paper)
+no-identifiers 33577785  # PubMed id: Wang LB et al., Cancer Cell 2021 (the CPTAC-GBM proteogenomic paper)
+no-identifiers 33417831  # PubMed id: Huang C et al., Cancer Cell 2021 (the CPTAC-HNSCC proteogenomic paper)
+no-identifiers 32529193  # PubMed id: McDermott JE et al., Cell Rep Med 2020 (the CPTAC-OV proteogenomic paper)
+no-identifiers 34534465  # PubMed id: Cao L et al., Cell 2021 (the CPTAC-PDA proteogenomic paper)
+no-identifiers 42013851  # PubMed id: Wang Y et al., Cell Rep Med 2026 (the CPTAC-STAD proteogenomic paper)
+no-identifiers 32059776  # PubMed id: Dou Y et al., Cell 2020 (the CPTAC-UCEC proteogenomic paper)

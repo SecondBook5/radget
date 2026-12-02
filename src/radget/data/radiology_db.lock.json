@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/pachterlab/radiology_dataset_db",
+  "path": "data/radiology_db.csv",
+  "commit": "865cb16d2afbddfc6218937a072cf99177078b2f",
+  "committed": "2026-03-29T18:23:09Z",
+  "licence": "BSD-2-Clause",
+  "sha256": "2f358af25b5147e526e0d425a0b5d5488cbeb3c10c32653a823dcd92d62bdd35",
+  "bytes": 266414,
+  "rows": 468,
+  "recorded_utc": "2026-11-17T19:55:57Z"
+}

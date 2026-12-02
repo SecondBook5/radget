@@ -1,0 +1,68 @@
+{
+  "id": 17788162,
+  "conceptrecid": "16250464",
+  "doi": "10.5281/zenodo.17788162",
+  "conceptdoi": "10.5281/zenodo.16250464",
+  "metadata": {
+    "title": "A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes",
+    "doi": "10.5281/zenodo.17788162",
+    "publication_date": "2025-12-02",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Rojas-Pizarro, Roberto"
+      },
+      {
+        "name": "Vásquez-Venegas, Constanza"
+      },
+      {
+        "name": "Eyssautier Susarte, María Fernanda"
+      },
+      {
+        "name": "Pereira Retamales, Gonzalo"
+      },
+      {
+        "name": "Härtel, Steffen"
+      },
+      {
+        "name": "Cabrera-Vives, Guillermo"
+      }
+    ],
+    "version": "1.1.0",
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 1,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "16250464"
+          }
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "id": "e525e5eb-cea6-465e-994e-ffacfdfc0bfd",
+      "key": "README.md",
+      "size": 8148,
+      "checksum": "md5:075dcf7f1a8eb7f4cf43770c8a1cb716",
+      "links": {
+        "self": "https://zenodo.org/api/records/17788162/files/README.md/content"
+      }
+    },
+    {
+      "id": "8fe50b6a-d736-4cd6-a8e0-be3890ca7ca4",
+      "key": "final-formatted.zip",
+      "size": 4661273139,
+      "checksum": "md5:627c8bfe6ee55fe21b10c64864ad3b36",
+      "links": {
+        "self": "https://zenodo.org/api/records/17788162/files/final-formatted.zip/content"
+      }
+    }
+  ]
+}

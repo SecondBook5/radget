@@ -1,0 +1,17 @@
+# A site file: what one cluster keeps for itself, outside radget's registry.
+# Copy it to local/site.toml in the cluster's checkout (config.sh finds it there), or anywhere else and name
+# it: export RADGET_SITE=/path/to/site.toml
+
+# Where datasets land at this site: <root>/<dataset id>/. RADGET_ROOT or --root still wins for one run.
+[defaults]
+root = "/path/to/cohorts"
+
+# Only for a site that downloaded NLST with radget's predecessor and keeps those folders: NLST then stays
+# where it is, in the older layout, until `radget migrate nlst --execute` moves it.
+# [datasets.nlst]
+# layout = "legacy_nlst"
+#
+# [datasets.nlst.legacy]
+# data_root = "/path/to/nlst/inputs/dicom"
+# manifest_root = "/path/to/nlst/manifest"
+# logs = "/path/to/nlst/logs"

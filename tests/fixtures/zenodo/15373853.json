@@ -1,0 +1,64 @@
+{
+  "id": 15373853,
+  "conceptrecid": "14918213",
+  "doi": "10.5281/zenodo.15373853",
+  "conceptdoi": "10.5281/zenodo.14918213",
+  "metadata": {
+    "title": "SynthRAD2025 Grand Challenge dataset: Training",
+    "doi": "10.5281/zenodo.15373853",
+    "publication_date": "2025-05-11",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Thummerer, Adrian"
+      },
+      {
+        "name": "van der Bijl, Erik"
+      },
+      {
+        "name": "Galapon, Arthur Jr."
+      },
+      {
+        "name": "Kamp, Florian"
+      },
+      {
+        "name": "Maspero, Matteo"
+      }
+    ],
+    "license": {
+      "id": "cc-by-nc-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 1,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "14918213"
+          }
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "id": "90679118-7769-4218-ac5a-f435e6167e0c",
+      "key": "synthRAD2025_Task1_Train.zip",
+      "size": 14846718591,
+      "checksum": "md5:241d98a784fda1a94d376b9e9b49162d",
+      "links": {
+        "self": "https://zenodo.org/api/records/15373853/files/synthRAD2025_Task1_Train.zip/content"
+      }
+    },
+    {
+      "id": "405aa717-c3a9-407a-bc4f-471d1cb1d47a",
+      "key": "synthRAD2025_Task2_Train.zip",
+      "size": 11978062547,
+      "checksum": "md5:1a39969f6d6c95113189ab284c3e57e7",
+      "links": {
+        "self": "https://zenodo.org/api/records/15373853/files/synthRAD2025_Task2_Train.zip/content"
+      }
+    }
+  ]
+}

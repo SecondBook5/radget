@@ -1,0 +1,49 @@
+{
+  "id": 6406114,
+  "conceptrecid": "6406113",
+  "doi": "10.5281/zenodo.6406114",
+  "conceptdoi": "10.5281/zenodo.6406113",
+  "metadata": {
+    "title": "RAD-ChestCT Dataset",
+    "doi": "10.5281/zenodo.6406114",
+    "publication_date": "2020-10-09",
+    "access_right": "restricted",
+    "creators": [
+      {
+        "name": "Draelos, Rachel Lea"
+      },
+      {
+        "name": "Dov, David"
+      },
+      {
+        "name": "Mazurowski, Maciej A"
+      },
+      {
+        "name": "Lo, Joseph Y."
+      },
+      {
+        "name": "Henao, Ricardo"
+      },
+      {
+        "name": "Rubin, Geoffrey D."
+      },
+      {
+        "name": "Carin, Lawrence"
+      }
+    ],
+    "version": "1.0",
+    "relations": {
+      "version": [
+        {
+          "index": 0,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "6406113"
+          }
+        }
+      ]
+    }
+  },
+  "files": []
+}

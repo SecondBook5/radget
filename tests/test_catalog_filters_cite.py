@@ -1,0 +1,220 @@
+"""The bundled catalog and search, the series filters, and citations."""
+
+import re
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from radget import catalog, curate, filters, hashing, registry
+from radget.cite import REFERENCES, cite
+from radget.errors import ConfigError
+
+DATASETS = registry.load()
+REPO = Path(__file__).resolve().parent.parent
+
+
+def test_catalog_is_the_upstream_file_its_lock_names():
+    lock = catalog.lock()
+    assert lock["sha256"] == hashing.sha256(catalog.CATALOG) and lock["bytes"] == catalog.CATALOG.stat().st_size
+    df = catalog.load()
+    assert len(df[df["catalog"] == "radiology_dataset_db"]) == lock["rows"]
+    assert set(df["verified"].dropna().unique()) == {0.0, 1.0}
+    assert tuple(pd.read_csv(catalog.CATALOG).columns) == catalog.COLUMNS
+    assert tuple(pd.read_csv(catalog.ADDITIONS).columns) == catalog.COLUMNS
+    assert tuple(pd.read_csv(catalog.REJECTED).columns) == catalog.REJECTED_COLUMNS
+    assert curate.check(df) == []  # the upstream rows and the promoted ones, together, meet update's rules
+
+
+def test_the_files_that_name_the_bundled_commit_and_row_count_agree_with_the_lock():
+    lock = catalog.lock()
+    commit, date, rows = lock["commit"][:7], lock["committed"][:10], str(lock["rows"])
+    notice = (REPO / "NOTICE").read_text()
+    csv_paragraph = r"radiology_db\.csv is data/radiology_db\.csv of\s+\S+ \(commit (\w+), ([\d-]+)\)"
+    assert re.search(csv_paragraph, notice).groups() == (commit, date)
+    data_readme = (catalog.DATA / "README.md").read_text()
+    row = r"\| `radiology_db\.csv` \| Catalog of (\d+) public radiology datasets, unchanged .*?, commit (\w+)\)"
+    assert re.search(row, data_readme).groups() == (rows, commit)
+    assert set(curate.NAMES_COMMIT) == {"NOTICE", "src/radget/data/README.md"}
+    for path in curate.NAMES_ROWS:
+        assert set(re.findall(r"(\d+) public radiology datasets", (REPO / path).read_text())) == {rows}, path
+
+
+def test_notice_and_pubmed_reproduce_upstreams_licence_alike():
+    notice = curate.licence_texts((REPO / "NOTICE").read_text())
+    ported = curate.licence_texts((REPO / "src" / "radget" / "pubmed.py").read_text())
+    assert len(notice) == len(ported) == 1 and notice == ported
+    assert "Copyright (c) 2026, Pachter Lab" in next(iter(notice))
+
+
+def test_registry_rows_come_first_and_catalog_rows_are_mapped():
+    rows = catalog.search(DATASETS, ["lidc"])
+    assert rows[0]["origin"] == "registry" and rows[0]["radget_dataset"] == "lidc_idri"
+    mapped = [r for r in rows if r["origin"] == "catalog" and r["radget_dataset"] == "lidc_idri"]
+    assert mapped and mapped[0]["verified"] is True and mapped[0]["radget_source"] == "idc"
+
+
+def test_filters_combine():
+    chest_ct = catalog.search(DATASETS, modality="CT", region="chest")
+    assert chest_ct and all("CT" in r["modalities"] for r in chest_ct)
+    mri = catalog.search(DATASETS, modality="MR", region="brain", verified=True)
+    assert mri and all(r["verified"] is True and "MRI" in r["modalities"] for r in mri if r["origin"] == "catalog")
+    assert len(catalog.search(DATASETS, ["lung"], limit=3)) == 3
+    both = catalog.search(DATASETS, ["lung", "nodule"], andor="and")
+    either = catalog.search(DATASETS, ["lung", "nodule"])
+    assert 0 < len(both) < len(either)
+    gdc = catalog.search(DATASETS, source="gdc")
+    assert {r["radget_dataset"] for r in gdc} >= {"tcga_luad", "cptac_luad"}
+
+
+def test_source_rules():
+    assert catalog.source_of("https://doi.org/10.7937/9npb-2637") == "tcia"
+    assert catalog.source_of("https://www.synapse.org/#!Synapse:syn1") == "synapse"
+    assert catalog.source_of("https://doi.org/10.5281/zenodo.7153326") == "zenodo"
+    assert catalog.source_of("http://example.com/dataset-link") is None
+    assert catalog.source_of(None) is None
+
+
+@pytest.mark.parametrize(
+    ("description", "body", "region"),
+    [
+        ("CHEST W/O CONTRAST", None, "chest"),
+        ("CT C/A/P", None, "chest_abdomen_pelvis"),
+        ("ABD PELVIS 5mm", None, "abdomen_pelvis"),
+        ("PET CT whole body", None, "whole_body"),
+        ("axial 5mm", "CHEST", "chest"),
+        ("axial 5mm", None, "other"),
+        (None, None, "unknown"),
+    ],
+)
+def test_region(description, body, region):
+    assert filters.region(description, body) == region
+
+
+@pytest.mark.parametrize(
+    ("description", "project", "want"),
+    [
+        ("MAMMO BILATERAL", "BRCA", "chest_breast"),
+        ("MAMMO BILATERAL", None, "chest"),
+        ("CT STONE PROTOCOL", "KIRC", "renal"),
+        ("CT STONE PROTOCOL", None, "other"),
+        ("TRIPHASIC", "BLCA", "renal"),
+        ("TRIPHASIC", None, "other"),
+        ("ABD TRIPHASIC", "BLCA", "abdomen_pelvis_renal"),
+        ("CARDIAC", "OV", "other"),
+        ("CHEST", "LUAD", "chest"),
+    ],
+)
+def test_region_applies_a_tcga_projects_rules(description, project, want):
+    assert filters.region(description, None, project) == want
+
+
+def test_project_of_names_only_the_tcga_cohorts_that_have_rules():
+    assert [filters.project_of(c) for c in ("tcga_brca", "tcga_kirc", "tcga_ov", "tcga_blca")] == [
+        "BRCA",
+        "KIRC",
+        "OV",
+        "BLCA",
+    ]
+    assert filters.project_of("tcga_luad") is None and filters.project_of("cptac_brca") is None
+
+
+@pytest.mark.parametrize(
+    ("description", "phase"),
+    [
+        ("Topogram 0.6", "scout"),
+        ("non-contrast chest", "non_contrast"),
+        ("ARTERIAL 1.0", "arterial"),
+        ("3 min delayed", "delayed"),
+        ("CHEST WITH CONTRAST", "post_contrast"),
+        ("lung 1.25", "other"),
+        ("", "unknown"),
+    ],
+)
+def test_phase(description, phase):
+    assert filters.phase(description) == phase
+
+
+def test_viable():
+    assert filters.viable("CHEST 1.25", 120) == (True, "series appears viable")
+    assert filters.viable("LOCALIZER", 120)[0] is False
+    assert filters.viable("CHEST", 3)[0] is False
+    assert filters.viable("CHEST", 120, slice_thickness_mm=12.0)[0] is False
+
+
+def test_cite_text_has_licence_dois_papers_and_archives():
+    text = cite([DATASETS["nsclc_radiogenomics"]])
+    assert "Licence: CC BY 3.0" in text
+    assert "https://doi.org/10.7937/k9/tcia.2017.7hs46erv" in text
+    assert "Sci Data. 2018;5:180202" in text and "PMID: 30325352" in text
+    assert "Radiographics" in text and "J Digit Imaging" in text  # IDC and TCIA
+    assert "Companion geo:GSE103584" in text and "Nucleic Acids Res" in text  # GEO
+
+
+def test_cite_bibtex():
+    bib = cite([DATASETS["tcga_luad"], DATASETS["coltea"]], "bibtex")
+    assert "@misc{tcga_luad," in bib and "@article{fedorov2023idc," in bib and "@article{grossman2016gdc," in bib
+    assert "@article{ristea2023cytran," in bib and "doi = {10.1016/j.neucom.2023.03.072}" in bib
+    with pytest.raises(ConfigError):
+        cite([DATASETS["tcga_luad"]], "ris")
+
+
+def test_a_tcia_files_companion_cites_tcia():
+    page = registry.Companion("tcia_files", "x-page", "t", "CC BY 3.0", "c")
+    ds = registry.Dataset(**{**DATASETS["coltea"].__dict__, "companions": (page,)})
+    lines = cite([ds]).splitlines()
+    block = lines[lines.index("  Companion tcia_files:x-page (t)") :]
+    assert any(line.startswith("    Archive:") and "The Cancer Imaging Archive (TCIA)" in line for line in block)
+    assert "The Cancer Imaging Archive (TCIA)" not in cite([DATASETS["coltea"]])
+    assert "@article{clark2013tcia," in cite([ds], "bibtex")
+
+
+def test_references_are_complete():
+    for key, ref in REFERENCES.items():
+        assert ref.doi.startswith("10.") and ref.year >= 2008 and ref.title.endswith((".", "?"))
+        if key.startswith("pubmed:"):
+            assert ref.pubmed == int(key.split(":")[1])
+    gget = REFERENCES["pubmed:36610989"]
+    assert (gget.authors, gget.journal, gget.year, gget.volume, gget.doi) == (
+        "Luebbert L, Pachter L.",
+        "Bioinformatics",
+        2023,
+        "39",
+        "10.1093/bioinformatics/btac836",
+    )
+
+
+def test_cite_shows_zenodo_datasets_and_the_manual_companion():
+    text = cite([DATASETS["synthrad2025_train"], DATASETS["ct_lymph_nodes"]])
+    assert "Licence: CC BY-NC 4.0" in text and "https://doi.org/10.5281/zenodo.15373853" in text
+    assert "Companion manual:CT_NIH_Annotations" in text and "Origin: Google Drive file" in text
+    assert "https://doi.org/10.1080/21681163.2022.2043778" in text and "unverified - see notes" in text
+    bib = cite([DATASETS["ct_lymph_nodes"], DATASETS["totalsegmentator_mri"]], "bibtex")
+    assert "@article{bouget2023mediastinal," in bib and "@article{akinci2025totalsegmentatormri," in bib
+    assert "@misc{totalsegmentator_mri," in bib and "doi = {10.5281/zenodo.22688334}" in bib
+
+
+def test_waw_tace_cites_its_record_and_its_paper():
+    ds = DATASETS["waw_tace"]
+    assert ds.papers == (39441110,) and "10.1148/ryai.240296" in ds.dois
+    text = cite([ds])
+    assert "Bartnik K, et al." in text and "Radiol Artif Intell. 2024;6(6):e240296" in text
+    assert "PMID: 39441110" in text and "https://doi.org/10.5281/zenodo.12741586" in text
+    assert "@article{bartnik2024wawtace," in cite([ds], "bibtex")
+
+
+@pytest.mark.parametrize(
+    ("did", "pmid", "journal"),
+    [
+        ("synthrad2025_train", 40665582, "Med Phys. 2025;52(7):e17981"),
+        ("recist_ct", 41559108, "Sci Data. 2026;13(1):270"),
+    ],
+)
+def test_zenodo_datasets_cite_their_papers_and_link_their_catalog_rows(did, pmid, journal):
+    ds = DATASETS[did]
+    assert pmid in ds.papers and any(p == pmid for _, p in ds.catalog)
+    text = cite([ds])
+    assert "Paper: " in text and journal in text and f"PMID: {pmid}" in text
+    rows = catalog.search(DATASETS, [ds.title.split(":")[0]])
+    linked = [r for r in rows if r["origin"] == "catalog" and r["pubmed"] == [pmid]]
+    assert linked and all(r["radget_dataset"] == did for r in linked)

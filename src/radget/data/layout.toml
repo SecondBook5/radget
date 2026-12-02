@@ -1,0 +1,54 @@
+# The on-disk layout of every dataset, read by radget.layout (docs/layout.md explains it in prose).
+# Templates are filled in order, so a template may use any key defined above it, plus:
+#   {root} cohort root   {dataset_id}   {source}   {release}   {accession}
+#   legacy layouts also {data_root} {manifest_root} {logs_root} from the dataset's [legacy] table.
+
+schema_version = 1
+
+[rules]
+dataset_id = '^[a-z0-9][a-z0-9_]*$'
+group = '^[a-z0-9][a-z0-9_]*$'
+accession = '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+release = '^[A-Za-z0-9][A-Za-z0-9._-]*$'
+uuid = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+synapse = '^syn[0-9]+$'
+# Object ids by source: IDC crdc_series_uuid; TCIA uuid5(NAMESPACE_OID, SeriesInstanceUID); Synapse
+# entity id; GDC and PDC file_id; GEO, direct, Zenodo and TCIA files uuid5(NAMESPACE_URL, source URL or
+# Drive id);
+# manual imports uuid5(NAMESPACE_URL, "sha256:<the file's sha256>").
+object_id = { idc = "uuid", tcia = "uuid", synapse = "synapse", direct = "uuid", zenodo = "uuid", geo = "uuid", gdc = "uuid", pdc = "uuid", manual = "uuid", tcia_files = "uuid" }
+# uu: the first two hex characters of the object id when it is a UUID, else of sha256(object id).
+uu = '^[0-9a-f]{2}$'
+# Files every dataset folder may hold, and nothing else at its top level.
+dataset_entries = ["DATASET.json", "images", "companions", "manifests", "links", "logs"]
+# Files a manifest folder may hold.
+manifest_entries = ['^shard_[0-9]{3}\.csv$', '^summary\.json$', '^cases\.csv$', '^incomplete\.csv$', '^ledger$', '^verification_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z\.json$', '^migration_[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z\.json$']
+
+[layouts.standard]
+dataset_dir = "{root}/{dataset_id}"
+card = "{dataset_dir}/DATASET.json"
+images = "{dataset_dir}/images"
+companions = "{dataset_dir}/companions"
+manifests = "{dataset_dir}/manifests"
+manifest_dir = "{manifests}/{source}/{release}"
+links = "{dataset_dir}/links"
+link_table = "{links}/{source}_{accession}.csv"
+logs = "{dataset_dir}/logs"
+
+# NLST as downloaded and verified on IRIS on 2026-11-16. Its folders stay where they are; only the
+# dataset card is added, next to the manifests. `radget migrate nlst --execute` moves it into the
+# standard layout, on request.
+[layouts.legacy_nlst]
+dataset_dir = ""
+images = "{data_root}"
+manifests = "{manifest_root}"
+manifest_dir = "{manifests}/{source}_{release}"
+card = "{manifests}/DATASET.json"
+logs = "{logs_root}"
+
+# Where nlst_download, the code radget grew from, put IDC collections other than NLST. radget never
+# writes here; `radget migrate <id> --execute` moves such a download into the standard layout.
+[previous.nlst_download]
+images = "{root}/source_dicom/{dataset_id}"
+manifest_dir = "{root}/manifests/idc/{dataset_id}/idc_{release}"
+logs = "{root}/logs/idc/{dataset_id}"

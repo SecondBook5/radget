@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Manual">
+      <PMID Version="1">31831740</PMID>
+      <Article PubModel="Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <PubDate>
+              <Year>2019</Year>
+              <Month>Dec</Month>
+              <Day>12</Day>
+            </PubDate>
+          </JournalIssue>
+          <Title>Scientific data</Title>
+        </Journal>
+        <ArticleTitle>MIMIC-CXR, a de-identified publicly available database of chest radiographs with free-text reports.</ArticleTitle>
+        <Abstract>
+          <AbstractText>Chest radiography is an extremely powerful imaging modality, allowing for a detailed inspection of a patient's chest, but requires specialized training for proper interpretation. With the advent of high performance general purpose computer vision algorithms, the accurate automated analysis of chest radiographs is becoming increasingly of interest to researchers. Here we describe MIMIC-CXR, a large dataset of 227,835 imaging studies for 65,379 patients presenting to the Beth Israel Deaconess Medical Center Emergency Department between 2011-2016. Each imaging study can contain one or more images, usually a frontal view and a lateral view. A total of 377,110 images are available in the dataset. Studies are made available with a semi-structured free-text radiology report that describes the radiological findings of the images, written by a practicing radiologist contemporaneously during routine clinical care. All images and reports have been de-identified to protect patient privacy. The dataset is made freely available to facilitate and encourage a wide range of research in computer vision, natural language processing, and clinical data mining.</AbstractText>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y">
+            <LastName>Johnson</LastName>
+            <ForeName>Alistair E W</ForeName>
+            <Initials>AEW</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Pollard</LastName>
+            <ForeName>Tom J</ForeName>
+            <Initials>TJ</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Berkowitz</LastName>
+            <ForeName>Seth J</ForeName>
+            <Initials>SJ</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Greenbaum</LastName>
+            <ForeName>Nathaniel R</ForeName>
+            <Initials>NR</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Lungren</LastName>
+            <ForeName>Matthew P</ForeName>
+            <Initials>MP</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Deng</LastName>
+            <ForeName>Chih-Ying</ForeName>
+            <Initials>CY</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Mark</LastName>
+            <ForeName>Roger G</ForeName>
+            <Initials>RG</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Horng</LastName>
+            <ForeName>Steven</ForeName>
+            <Initials>S</Initials>
+          </Author>
+        </AuthorList>
+        <ArticleDate DateType="Electronic">
+          <Year>2019</Year>
+          <Month>12</Month>
+          <Day>12</Day>
+        </ArticleDate>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D000465" MajorTopicYN="N">Algorithms</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D057225" MajorTopicYN="N">Data Mining</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D016208" MajorTopicYN="Y">Databases, Factual</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D006801" MajorTopicYN="N">Humans</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D007090" MajorTopicYN="N">Image Interpretation, Computer-Assisted</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D009323" MajorTopicYN="N">Natural Language Processing</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D013902" MajorTopicYN="Y">Radiography, Thoracic</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">31831740</ArticleId>
+        <ArticleId IdType="doi">10.1038/s41597-019-0322-0</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Manual">
+      <PMID Version="1">33863917</PMID>
+      <Article PubModel="Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <PubDate>
+              <Year>2021</Year>
+              <Month>Apr</Month>
+              <Day>16</Day>
+            </PubDate>
+          </JournalIssue>
+          <Title>Scientific data</Title>
+        </Journal>
+        <ArticleTitle>LoDoPaB-CT, a benchmark dataset for low-dose computed tomography reconstruction.</ArticleTitle>
+        <Abstract>
+          <AbstractText>Deep learning approaches for tomographic image reconstruction have become very effective and have been demonstrated to be competitive in the field. Comparing these approaches is a challenging task as they rely to a great extent on the data and setup used for training. With the Low-Dose Parallel Beam (LoDoPaB)-CT dataset, we provide a comprehensive, open-access database of computed tomography images and simulated low photon count measurements. It is suitable for training and comparing deep learning methods as well as classical reconstruction approaches. The dataset contains over 40000 scan slices from around 800 patients selected from the LIDC/IDRI database. The data selection and simulation setup are described in detail, and the generating script is publicly accessible. In addition, we provide a Python library for simplified access to the dataset and an online reconstruction challenge. Furthermore, the dataset can also be used for transfer learning as well as sparse and limited-angle reconstruction scenarios.</AbstractText>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Leuschner</LastName>
+            <ForeName>Johannes</ForeName>
+            <Initials>J</Initials>
+          </Author>
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Schmidt</LastName>
+            <ForeName>Maximilian</ForeName>
+            <Initials>M</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Baguer</LastName>
+            <ForeName>Daniel Otero</ForeName>
+            <Initials>DO</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Maass</LastName>
+            <ForeName>Peter</ForeName>
+            <Initials>P</Initials>
+          </Author>
+        </AuthorList>
+        <ArticleDate DateType="Electronic">
+          <Year>2021</Year>
+          <Month>04</Month>
+          <Day>16</Day>
+        </ArticleDate>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D000077321" MajorTopicYN="N">Deep Learning</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D006801" MajorTopicYN="N">Humans</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D007091" MajorTopicYN="N">Image Processing, Computer-Assisted</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D011829" MajorTopicYN="N">Radiation Dosage</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D014057" MajorTopicYN="Y">Tomography, X-Ray Computed</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">33863917</ArticleId>
+        <ArticleId IdType="doi">10.1038/s41597-021-00893-z</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Manual">
+      <PMID Version="1">28291265</PMID>
+      <Article PubModel="Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <PubDate>
+              <Year>2017</Year>
+              <Month>Mar</Month>
+              <Day>14</Day>
+            </PubDate>
+          </JournalIssue>
+          <Title>Scientific data</Title>
+        </Journal>
+        <ArticleTitle>T<sub>1</sub>-weighted in vivo human whole brain MRI dataset with an ultrahigh isotropic resolution of 250 μm.</ArticleTitle>
+        <Abstract>
+          <AbstractText>We present an ultrahigh resolution in vivo human brain magnetic resonance imaging (MRI) dataset. It consists of T<sub>1</sub>-weighted whole brain anatomical data acquired at 7 Tesla with a nominal isotropic resolution of 250 μm of a single young healthy Caucasian subject and was recorded using prospective motion correction. The raw data amounts to approximately 1.2 TB and was acquired in eight hours total scan time. The resolution of this dataset is far beyond any previously published in vivo structural whole brain dataset. Its potential use is to build an in vivo MR brain atlas. Methods for image reconstruction and image restoration can be improved as the raw data is made available. Pre-processing and segmentation procedures can possibly be enhanced for high magnetic field strength and ultrahigh resolution data. Furthermore, potential resolution induced changes in quantitative data analysis can be assessed, e.g., cortical thickness or volumetric measures, as high quality images with an isotropic resolution of 1 and 0.5 mm of the same subject are included in the repository as well.</AbstractText>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y">
+            <LastName>Lüsebrink</LastName>
+            <ForeName>Falk</ForeName>
+            <Initials>F</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Sciarra</LastName>
+            <ForeName>Alessandro</ForeName>
+            <Initials>A</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Mattern</LastName>
+            <ForeName>Hendrik</ForeName>
+            <Initials>H</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Yakupov</LastName>
+            <ForeName>Renat</ForeName>
+            <Initials>R</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Speck</LastName>
+            <ForeName>Oliver</ForeName>
+            <Initials>O</Initials>
+          </Author>
+        </AuthorList>
+        <ArticleDate DateType="Electronic">
+          <Year>2017</Year>
+          <Month>03</Month>
+          <Day>14</Day>
+        </ArticleDate>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D001921" MajorTopicYN="N">Brain</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D006801" MajorTopicYN="N">Humans</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D008279" MajorTopicYN="N">Magnetic Resonance Imaging</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D059906" MajorTopicYN="N">Neuroimaging</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">28291265</ArticleId>
+        <ArticleId IdType="doi">10.1038/sdata.2017.32</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>

@@ -1,0 +1,66 @@
+# Contributing to radget
+
+Thank you for helping. This page holds the repository's conventions; it applies to every change, whoever or whatever writes it.
+
+## Layout
+
+```
+src/radget/          the package: one module per concern (about 500 lines at most)
+  cli.py             the command line
+  api.py, source_api.py   the Python API: generic modules, and source modules (same names, same arguments)
+  pipeline.py        manifest, download and verify for any dataset and its companions
+  imports.py, archives.py   radget import (files the owner downloaded) and radget unpack (on pipeline)
+  registry.py        datasets.toml          layout.py   layout.toml (where everything lands)
+  manifests.py, transfer.py, verify.py, card.py, links.py, provenance.py, hashing.py, http.py, output.py
+  catalog.py, filters.py, cite.py, deps.py, migrate.py, extract.py (safe ZIP extraction)
+  curate.py, mine.py, pubmed.py   radget catalog: update and promote; mine, on PubMed (adapted, BSD 2-Clause)
+  sources/           one module per source: idc, tcia, synapse, direct, zenodo, geo, gdc, pdc, tcia_files, and manual
+                     (files the owner downloads himself and copies in with radget import)
+  data/              datasets.toml, layout.toml, the catalog (its lock, its additions), NLST's TCIA pins
+tests/               pytest, mirroring the package; synthetic fixtures only
+docs/                one page per module and the common options, plus layout, IRIS, NLST, design
+.github/             CI
+local/               one site's own settings (its folders, its env); a site adds it to its own copy, radget has none
+slurm/, config.sh    the IRIS wrappers
+examples/            a runnable synthetic example
+```
+
+Dependencies flow one way: `cli` → `api` / `source_api` → `imports` / `archives` → `pipeline` → library modules and `sources/`. Sources never import `pipeline` or the API; what differs between sources is declared in each source module (`pinned_release`, `FETCHED`, `LINKS`; see `sources/__init__.py`), never tested by name in the pipeline.
+
+## Development
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install --require-hashes -r requirements.lock && pip install --no-deps -e .
+pip install pre-commit==4.7.0 && pre-commit install      # pre-commit, commit-msg and pre-push hooks
+ruff check . && ruff format --check . && mypy && pytest
+python examples/synthetic_dataset.py
+```
+
+The privacy guards in `.pre-commit-config.yaml` run the `repo-guards` command. Until repo-guards is published, install it once into an environment of its own that is on your `PATH` (for example `pipx install <path to a repo_guards clone>`); without it, commits stop with "Executable `repo-guards` not found". CI runs every other hook.
+
+- **Tests first.** New behaviour comes with tests; a refactor starts with a golden test of current behaviour. One commit either moves code or changes behaviour, never both.
+- **Golden files** (`tests/golden/`) pin the IDC and NLST formats that downloaded NLST on IRIS. Rewrite them (`WRITE_GOLDEN=1 pytest ...`) only for a deliberate format change, and say so in the commit and the CHANGELOG.
+- **No network in tests.** Sources are tested against `tests/http_fakes.py` (and `tests/test_http.py` against a server on localhost), the made-up IDC index in `tests/fake_index.py`, and recorded API answers in `tests/fixtures/` (Zenodo records; PubMed and iCite answers, see `tests/fixtures/pubmed/README.md`; answers of TCIA's site API, see `tests/fixtures/tcia/README.md`; all trimmed to the fields radget reads). Checks against the real IDC index run only with `IDC_REAL_INDEX=1`, against the live Zenodo API (the registered records, unchanged) only with `RADGET_LIVE_ZENODO=1`, and against TCIA's live site API (every registered page still holds exactly its pinned files) only with `RADGET_LIVE_TCIA=1`.
+- **Docs follow the parser.** `tests/test_docs.py` fails when an option is undocumented or has no worked example (shared options: `docs/options.md`), when a page is missing from the navigation, or when a public page names a site path.
+- **New sources and endpoints** are checked against the provider's current documentation before any code is written; never guess an endpoint. What cannot be verified is written down for the maintainers' release checklist, never assumed.
+- **Citations** are added to `src/radget/cite.py` only after checking them in PubMed (or Crossref when PubMed does not index the paper).
+- **Registry entries are read, not remembered.** A licence, citation, DOI, GDC project or filter, PDC study or pinned file enters `datasets.toml` from the source's own record on the day it is written (the IDC index, TCIA's citation record, a Zenodo record, the GDC, the PDC), and the commit says how each kind of value was read. A script that drafts entries from those records is a throwaway and is not committed; every draft is read before it is.
+- **The catalog** changes only through `radget catalog update --execute` (then name the new commit and row count where its `next` says; the tests check them against the lock) and `radget catalog promote --execute`, never by editing `radiology_db.csv`, `radiology_db_additions.csv` or `radiology_db_rejected.csv`. Like the upstream file, the two files promote writes hold only PubMed fields and a reviewer's cells, and are excluded from the identifier and attribution guards (their PubMed ids look MRN-shaped, and some paper titles look like attribution labels).
+
+## Privacy and safety rules
+
+- No patient identifiers in git, logs or stdout. Reports carry counts only. Tests use made-up identifiers (`FAKE-...`, UIDs under `1.2.3.4`).
+- Identifier-bearing names never become paths: folders are named by object ids (IDC UUIDs, Synapse ids, GDC/PDC file ids, uuid5 of TCIA SeriesInstanceUIDs). The private mapping lives only in manifests and link tables (mode 600), which are git-ignored and stay on the cluster.
+- Tokens come only from environment variables (`SYNAPSE_AUTH_TOKEN`, `GITHUB_TOKEN` or `GH_TOKEN`, `NCBI_API_KEY`); never write, log or echo them.
+- Controlled-access data is out of scope and refused, as are restricted Zenodo records. Data under a non-commercial or unstated licence is fetched only after an explicit confirmation (`confirm` in the registry), which the dataset card records.
+- Files from unvetted shares (a personal Google Drive link) are never fetched by radget: the owner downloads them and runs `radget import`. Archives are never unpacked automatically; `radget unpack` refuses unsafe member paths.
+- Tools never delete source data or overwrite finished downloads; destructive or moving actions (`radget migrate --execute`) need an explicit request and leave a record.
+- No medical images or arrays in git; the pre-commit guards block them, along with identifiers, private paths and secrets. Never bypass the guards with `--no-verify`.
+- On IRIS nothing heavy runs on the login node; use the Slurm wrappers with generous `--mem` and `--time`, pilot first, and check jobs with `sacct`.
+
+## Commits and pull requests
+
+- Small, logical commits with imperative subjects ("Add the PDC source", "Fix ..."), and a body that says why.
+- Credit only human authors: no assistant attribution, tool banners or co-author trailers naming a tool. Assistant instruction files are not committed.
+- Pull requests describe what changed, how it was tested (paste the test, lint and type-check output), and any change to formats or folders.

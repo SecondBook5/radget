@@ -1,0 +1,23 @@
+{
+  "schema": "radget.verification/1",
+  "dataset": "tinyfake",
+  "source": "idc",
+  "release": "v25",
+  "checked_utc": "2026-01-02T03:04:05Z",
+  "check": "deep (files + bytes)",
+  "deep": true,
+  "manifest_dir": "<manifest_dir>",
+  "data_root": "<data_root>",
+  "manifest_created_utc": "2026-01-02T03:04:05Z",
+  "manifest_repo_commit": "0000000000000000000000000000000000000000",
+  "summary_sha256": "826800eab6689237f4b6be0197c716ed3963216503df6ae24e0f620153eb011c",
+  "objects_in_manifest": 5,
+  "objects_expected": 5,
+  "complete": 5,
+  "missing": 0,
+  "mismatch": 0,
+  "links": {},
+  "radget_version": "0.0.0+test",
+  "radget_commit": "0000000000000000000000000000000000000000",
+  "passed": true
+}

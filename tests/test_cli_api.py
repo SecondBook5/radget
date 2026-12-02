@@ -1,0 +1,407 @@
+"""The command line and the Python API mirror each other; setup and migrate."""
+
+import importlib
+import inspect
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import radget
+from radget import api, cli, deps
+from radget.errors import RadgetError
+from tests import fake_index, registry_helpers, site_helpers
+
+MODULES = [
+    "search",
+    "info",
+    "list",
+    "manifest",
+    "download",
+    "verify",
+    "cite",
+    "setup",
+    "migrate",
+    "idc",
+    "tcia",
+    "synapse",
+    "geo",
+    "gdc",
+    "pdc",
+    "direct",
+    "zenodo",
+    "import",
+    "unpack",
+    "catalog",
+]
+CATALOG_ACTIONS = ["update", "mine", "promote"]  # radget catalog <action> is radget.catalog_<action>
+CLI_ONLY = {"out", "csv", "quiet", "shell", "help", "module", "action", "no_images", "no_companions", "download"}
+RENAMED = {"no_images": "images", "no_companions": "companions", "no_check_links": "check_links"}
+REPO = Path(__file__).resolve().parent.parent
+
+
+def subparsers():
+    parser = cli.build_parser()
+    action = next(a for a in parser._actions if a.dest == "module")
+    return action.choices
+
+
+def commands():
+    """Every command as (its name, its parser, its Python function): a module, or catalog <action>."""
+    for name, parser in subparsers().items():
+        nested = next((a.choices for a in parser._actions if a.dest == "action"), None)
+        if nested is None:
+            yield name, parser, getattr(radget, name)
+        else:
+            for action, sub in nested.items():
+                yield f"{name} {action}", sub, getattr(radget, f"{name}_{action}")
+
+
+def test_every_module_is_a_function_with_the_same_name():
+    assert sorted(subparsers()) == sorted(MODULES)
+    names = [name for name, _, _ in commands()]
+    assert sorted(names) == sorted([m for m in MODULES if m != "catalog"] + [f"catalog {a}" for a in CATALOG_ACTIONS])
+    for name, _, fn in commands():
+        assert callable(fn), name
+
+
+@pytest.mark.parametrize("command", [name for name, _, _ in commands()])
+def test_options_are_function_arguments(command):
+    _, parser, fn = next(c for c in commands() if c[0] == command)
+    params = set(inspect.signature(fn).parameters)
+    for action in parser._actions:
+        dest = action.dest
+        if dest in ("help",):
+            continue
+        name = RENAMED.get(dest, dest)
+        if dest in CLI_ONLY and name not in params:
+            continue
+        assert name in params, f"radget {command} --{dest} has no argument {name!r} in {fn.__name__}()"
+
+
+def test_tcia_takes_no_name_and_an_optional_value_for_files():
+    parse = cli.build_parser().parse_args
+    assert (parse(["tcia"]).collection, parse(["tcia"]).files) == (None, None)
+    assert parse(["tcia", "x", "--files"]).files == "*"
+    narrowed = parse(["tcia", "x", "--files", "*.csv", "--accept-licence", "-d"])
+    assert (narrowed.files, narrowed.accept_licence, narrowed.download) == ("*.csv", True, True)
+
+
+def run(*args):
+    return subprocess.run([sys.executable, "-m", "radget", *args], capture_output=True, text=True)
+
+
+def test_list_info_shell_and_cite_from_the_command_line(
+    site,
+):  # the site file reaches the command through the environment
+    r = run("list", "--csv", "-q")
+    assert r.returncode == 0 and r.stdout.splitlines()[1].startswith("nlst,")
+    r = run("info", "tcga_luad", "-q")
+    info = json.loads(r.stdout)[0]
+    assert info["companions"][0]["accession"] == "TCGA-LUAD" and info["paths"]["images"].endswith("tcga_luad/images")
+    r = run("info", "nlst", "--shell")
+    assert f"COLL_DATA={site_helpers.NLST}/inputs/dicom" in r.stdout and "COLL_LAYOUT=legacy_nlst" in r.stdout
+    r = run("cite", "coltea", "--format", "bibtex")
+    assert "@article{ristea2023cytran" in r.stdout
+
+
+def test_errors_exit_2_with_a_message():
+    r = run("info", "no_such_dataset")
+    assert r.returncode == 2 and "'no_such_dataset' is not in" in r.stderr and r.stdout == ""
+
+
+def test_version_gives_radgets_citation_and_names_the_inspiration():
+    r = run("--version")
+    assert r.stdout.startswith(f"radget {radget.__version__}") and "gget" in r.stdout
+    assert "Book AJ. radget: efficient retrieval of public medical imaging datasets" in r.stdout
+
+
+def test_cite_without_datasets_cites_radget_and_gget():
+    for args in ((), ("radget",)):
+        r = run("cite", *args)
+        assert r.returncode == 0
+        assert f"(version {radget.__version__})" in r.stdout and "PMID: 36610989" in r.stdout
+    bib = run("cite", "--format", "bibtex").stdout
+    assert "@software{radget," in bib and "@article{luebbert2023gget" in bib
+    with_data = run("cite", "coltea").stdout
+    assert with_data.index("Coltea") < with_data.index("radget (the software)") and "luebbert" not in with_data.lower()
+
+
+def test_radgets_citation_matches_citation_cff():
+    cite = importlib.import_module("radget.cite")  # radget.cite is also the API function
+
+    cff = (REPO / "CITATION.cff").read_text()
+
+    def field(name):
+        line = next(line for line in cff.splitlines() if line.strip().startswith(name))
+        return line.split(":", 1)[1].strip().strip('"')
+
+    assert field("title:") == cite.TITLE
+    assert field("version:") == radget.__version__
+    assert (field("- family-names:"), field("given-names:")) == cite.AUTHOR[:2]
+    assert field("affiliation:") == cite.AFFILIATION
+    assert field("repository-code:") == cite.URL
+
+
+def test_a_folder_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
+    locked = tmp_path / "locked"
+    locked.mkdir(mode=0o500)
+    try:
+        r = subprocess.run(
+            [sys.executable, "-m", "radget", "manifest", "coltea", "--root", str(locked / "cohorts")],
+            capture_output=True,
+            text=True,
+        )
+    finally:
+        locked.chmod(0o700)
+    if os.geteuid() == 0:
+        pytest.skip("root can write anywhere")
+    assert r.returncode == 2 and r.stdout == ""
+    assert len(r.stderr.strip().splitlines()) == 1, r.stderr
+    assert "Permission denied" in r.stderr and "RADGET_ROOT" in r.stderr and "Traceback" not in r.stderr
+
+
+def test_run_modules_also_write_their_result_with_out(tmp_path, site):
+    out = tmp_path / "plan.json"
+    result = api.migrate("nlst", root=tmp_path / "cohorts", out=out, verbose=False)
+    assert json.loads(out.read_text()) == json.loads(json.dumps(result))
+
+
+def test_search_writes_csv_to_a_file(tmp_path):
+    out = tmp_path / "hits.csv"
+    r = run("search", "lung", "-m", "CT", "-l", "5", "--csv", "-o", str(out), "-q")
+    assert r.returncode == 0 and r.stdout == ""
+    assert out.read_text().splitlines()[0].startswith("name,radget_dataset,radget_source")
+
+
+def test_python_api_returns_dataframes_or_records():
+    df = radget.list()
+    assert "dataset_id" in df.columns and len(df) == len(radget.list(json=True))
+    assert radget.search("lidc", limit=1, json=True, verbose=False)[0]["radget_dataset"] == "lidc_idri"
+
+
+def test_status_codes():
+    assert cli._status({"passed": False}) == 1
+    assert cli._status({"images": {"shards": [{"failed": 1, "stopped": 0}]}}) == 1
+    assert cli._status({"images": {"shards": [{"failed": 0, "stopped": 0}]}}) == 0
+    assert cli._status("text") == 0
+
+
+def test_setup_check_reports_without_installing(monkeypatch):
+    called = []
+    monkeypatch.setattr(deps.subprocess, "run", lambda *a, **k: called.append(a))
+    monkeypatch.setattr(deps.importlib.util, "find_spec", lambda name: None if name == "gdown" else object())
+    out = deps.setup("direct", check=True)
+    assert out["missing_modules"] == ["gdown"] and out["ready"] is False and not called
+    monkeypatch.setattr(
+        deps.subprocess, "run", lambda cmd, check: called.append(cmd) or type("R", (), {"returncode": 0})
+    )
+    deps.setup("direct")
+    assert called[0][-1] == "gdown==6.5.1"
+    monkeypatch.setenv("SYNAPSE_AUTH_TOKEN", "secret-value")
+    syn = deps.setup("synapse", check=True)
+    assert syn["token_set"] is True and "secret-value" not in json.dumps(syn)
+    with pytest.raises(RadgetError):
+        deps.setup("ftp")
+
+
+def test_setup_pins_match_requirements():
+    req = {}
+    for line in (REPO / "requirements.txt").read_text().splitlines():
+        if "==" in line and not line.startswith("#"):
+            name, version = line.split("==")
+            req[name.strip()] = version.strip()
+    for pins in deps.PACKAGES.values():
+        for pin in pins:
+            name, version = pin.split("==")
+            assert req.get(name) == version, pin
+
+
+LEGACY = """
+[datasets.oldtoy]
+title = "Old toy"
+summary = "A legacy-layout dataset."
+source = "idc"
+accession = "tinyfake"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY 4.0"
+citation = "Made up."
+layout = "legacy_nlst"
+download = ["ct", "seg"]
+[datasets.oldtoy.legacy]
+data_root = "{base}/inputs/dicom"
+manifest_root = "{base}/manifest"
+logs = "{base}/logs"
+[datasets.oldtoy.groups]
+ct = {{ modalities = ["CT"] }}
+seg = {{ modalities = ["SEG"] }}
+expert = {{ analysis_results = ["tiny_expert_masks"] }}
+"""
+
+
+@pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+def test_migrate_plans_then_moves_with_verification(tmp_path, monkeypatch):
+    from tests.test_idc_golden import tiny_index
+
+    base = tmp_path / "old"
+    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base))
+    monkeypatch.setenv("RADGET_CONFIG", str(config))
+    client = fake_index.FakeClient(tiny_index())
+    fake_index.build("oldtoy", client)
+    mdir = base / "manifest" / "idc_v25"
+    for shard in sorted(mdir.glob("shard_*.csv")):  # put every series in place, as a finished download would
+        for row in __import__("csv").DictReader(shard.open()):
+            folder = base / "inputs" / "dicom" / row["relpath"]
+            folder.mkdir(parents=True)
+            (folder / "1.dcm").write_bytes(b"x" * round(float(row["series_size_MB"]) * 1e6))
+    plan = api.migrate("oldtoy", verbose=False)
+    assert plan["execute"] is False and not (tmp_path / "cohorts").exists()
+    assert plan["moves"][0]["to"] == str(tmp_path / "cohorts" / "oldtoy" / "images")
+    with fake_index.fixed_provenance():
+        done = api.migrate("oldtoy", execute=True, verbose=False)
+    assert done["verified_before"] and done["verified_after"]
+    new = tmp_path / "cohorts" / "oldtoy"
+    assert (new / "manifests" / "idc" / "v25" / "summary.json").exists() and not mdir.exists()
+    assert list((new / "manifests" / "idc" / "v25").glob("migration_*.json"))
+    assert "layout = 'standard'" in done["next_step"]
+    with pytest.raises(RadgetError, match="exists already"):
+        api.migrate("oldtoy", execute=True, verbose=False)
+
+
+def test_migrate_refuses_a_standard_dataset(tmp_path):
+    with pytest.raises(RadgetError, match="already uses the standard layout"):
+        api.migrate("tcga_luad", root=tmp_path, verbose=False)
+
+
+STANDARD = LEGACY.replace('layout = "legacy_nlst"\n', "").replace(
+    '[datasets.oldtoy.legacy]\ndata_root = "{base}/inputs/dicom"\nmanifest_root = "{base}/manifest"\n'
+    'logs = "{base}/logs"\n',
+    "",
+)
+
+
+@pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+def test_migrate_moves_a_collection_from_the_previous_layout(tmp_path, monkeypatch):
+    # nlst_download put IDC collections in <root>/source_dicom/<id>, <root>/manifests/idc/<id>/idc_<release>
+    # and <root>/logs/idc/<id>; the manifests are byte-identical, so a rename is all a move needs.
+    from tests.test_idc_golden import tiny_index
+
+    root = tmp_path / "cohorts"
+    config = registry_helpers.write(tmp_path / "d.toml", root, STANDARD.format(base=""))
+    monkeypatch.setenv("RADGET_CONFIG", str(config))
+    fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()))
+    new_mdir = root / "oldtoy" / "manifests" / "idc" / "v25"
+    old_mdir = root / "manifests" / "idc" / "oldtoy" / "idc_v25"
+    old_mdir.parent.mkdir(parents=True)
+    new_mdir.rename(old_mdir)
+    for shard in sorted(old_mdir.glob("shard_*.csv")):
+        for row in __import__("csv").DictReader(shard.open()):
+            folder = root / "source_dicom" / "oldtoy" / row["relpath"]
+            folder.mkdir(parents=True)
+            (folder / "1.dcm").write_bytes(b"x" * round(float(row["series_size_MB"]) * 1e6))
+    (root / "logs" / "idc" / "oldtoy").mkdir(parents=True)
+    plan = api.migrate("oldtoy", verbose=False)
+    assert plan["from_layout"] == "previous.nlst_download"
+    assert [m["to"] for m in plan["moves"]] == [
+        str(root / "oldtoy" / "images"),
+        str(new_mdir),
+        str(root / "oldtoy" / "logs"),
+    ]
+    with fake_index.fixed_provenance():
+        done = api.migrate("oldtoy", execute=True, verbose=False)
+    assert done["verified_before"] and done["verified_after"] and "--force" in done["next_step"]
+    assert not (root / "source_dicom" / "oldtoy").exists() and (new_mdir / "summary.json").exists()
+    assert api.verify("oldtoy", verbose=False)["passed"]
+    with pytest.raises(RadgetError, match="nothing to move"):
+        api.migrate("oldtoy", verbose=False)
+
+
+def test_migrate_checks_every_pair_first_and_undoes_a_failed_move(tmp_path, monkeypatch):
+    migrate = importlib.import_module("radget.migrate")  # radget.migrate is also the API function
+
+    a1, a2, a3 = (tmp_path / "old" / n for n in ("one", "two", "three"))
+    for a in (a1, a2, a3):
+        a.mkdir(parents=True)
+    pairs = [(a1, tmp_path / "new" / "x" / "one"), (a2, tmp_path / "new" / "two"), (a3, tmp_path / "new" / "three")]
+    migrate.check(pairs)  # targets whose parents do not exist yet are checked against their nearest parent
+    devices = {a3: -1}
+    monkeypatch.setattr(migrate, "_device", lambda p: devices.get(p, 0))
+    with pytest.raises(RadgetError, match="different file systems"):
+        migrate.check(pairs)
+    monkeypatch.undo()
+    real = os.rename
+
+    def rename(a, b):
+        if Path(a) == a3:
+            raise OSError("simulated")
+        real(a, b)
+
+    monkeypatch.setattr(os, "rename", rename)
+    with pytest.raises(RadgetError, match="undone"):
+        migrate.move(pairs)
+    assert a1.is_dir() and a2.is_dir() and a3.is_dir()
+    assert not (tmp_path / "new" / "x" / "one").exists() and not (tmp_path / "new" / "two").exists()
+
+
+@pytest.mark.skipif(not shutil.which("bash"), reason="bash not found")
+def test_python_m_radget_help_lists_every_module():
+    r = run("--help")
+    for m in MODULES:
+        assert m in r.stdout
+
+
+def test_status_of_a_manifest_result_whose_shards_is_a_count():
+    """A manifest result reports how many shards it wrote (an int), not shard runs (IRIS, 2026-11-16)."""
+    from radget.cli import _status
+
+    assert _status({"dataset": "x", "images": {"manifest_dir": "m", "shards": 2}}) == 0
+    assert _status({"dataset": "x", "images": {"shards": [{"failed": 1}]}}) == 1
+    assert _status({"dataset": "x", "download": {"images": {"shards": [{"stopped": 0, "failed": 0}]}}}) == 0
+
+
+def test_import_is_reachable_by_its_command_name():
+    assert getattr(radget, "import") is radget.import_ is api.import_
+
+
+def test_terms_are_asked_for_on_a_terminal_only(monkeypatch, tmp_path):
+    from radget.errors import LicenceNotAccepted
+
+    seen = []
+
+    def download(dataset, *args, accept_licence=False, **kw):
+        seen.append(accept_licence)
+        if not accept_licence:
+            raise LicenceNotAccepted(dataset, "non-commercial use only")
+        return {"dataset": dataset}
+
+    monkeypatch.setattr(api, "download", download)
+
+    class Terminal:
+        def __init__(self, answer, tty=True):
+            self.answer, self.tty = answer, tty
+
+        def isatty(self):
+            return self.tty
+
+        def readline(self):
+            return self.answer
+
+    monkeypatch.setattr(sys, "stdin", Terminal("yes\n"))
+    assert cli.main(["download", "x", "-q", "-o", str(tmp_path / "r.json")]) == 0 and seen == [False, True]
+    seen.clear()
+    monkeypatch.setattr(sys, "stdin", Terminal("no\n"))
+    assert cli.main(["download", "x", "-q"]) == 2 and seen == [False]
+    seen.clear()
+    monkeypatch.setattr(sys, "stdin", Terminal("yes\n", tty=False))  # a Slurm job: no question, the error stands
+    assert cli.main(["download", "x", "-q"]) == 2 and seen == [False]
+    assert cli.main(["download", "x", "-q", "--accept-licence", "-o", str(tmp_path / "r.json")]) == 0
+
+
+def test_status_of_an_import():
+    assert cli._status({"import": {"ok": 1, "failed": 0, "stopped": 0}, "verify": {"passed": True}}) == 0
+    assert cli._status({"import": {"ok": 0, "failed": 1, "stopped": 0}, "verify": {"passed": False}}) == 1

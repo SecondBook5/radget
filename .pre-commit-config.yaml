@@ -1,0 +1,91 @@
+# Install once per clone:  pre-commit install        (pre-commit, commit-msg and pre-push hooks)
+# Run across everything:   pre-commit run --all-files
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit, pre-merge-commit, manual]
+
+repos:
+  # Privacy and attribution guards: no AI attribution, no identifiers or private paths, no secrets, no
+  # medical images or arrays. repo-guards is not published yet, so these hooks run the installed
+  # `repo-guards` command (install it once into an environment of its own that is on PATH, for example
+  # `pipx install <path to a repo_guards clone>`). Once it is published, replace this block with
+  #   - repo: https://github.com/<org>/repo_guards
+  #     rev: v0.1.0
+  # and the same hook ids and excludes (docs: CONTRIBUTING.md).
+  #
+  # src/radget/data/radiology_db.csv is third-party catalog data shipped unchanged (see NOTICE): its paper
+  # titles and PubMed ids look like attribution labels and MRN-shaped numbers to the guards. The promoted and
+  # rejected rows (radiology_db_additions.csv, radiology_db_rejected.csv) hold the same PubMed fields, written
+  # only by `radget catalog promote`, and are excluded for the same reason.
+  - repo: local
+    hooks:
+      - id: no-ai-attribution
+        name: no AI attribution
+        entry: repo-guards hook no-ai-attribution
+        language: system
+        types: []
+        types_or: [file, symlink]
+        stages: [pre-commit, pre-merge-commit, commit-msg, pre-push, manual]
+        require_serial: true
+        exclude: ^src/radget/data/radiology_db(_additions|_rejected)?\.csv$
+      - id: no-assistant-files
+        name: no assistant files
+        entry: repo-guards hook no-assistant-files
+        language: system
+        types: []
+        types_or: [file, symlink]
+        stages: [pre-commit, pre-merge-commit, pre-push, manual]
+        require_serial: true
+      - id: no-identifiers
+        name: no patient identifiers or private paths
+        entry: repo-guards hook no-identifiers
+        language: system
+        types: []
+        types_or: [file, symlink]
+        stages: [pre-commit, pre-merge-commit, commit-msg, pre-push, manual]
+        require_serial: true
+        exclude: ^src/radget/data/radiology_db(_additions|_rejected)?\.csv$
+      - id: no-secrets
+        name: no secrets
+        entry: repo-guards hook no-secrets
+        language: system
+        types: []
+        types_or: [file, symlink]
+        stages: [pre-commit, pre-merge-commit, commit-msg, pre-push, manual]
+        require_serial: true
+      - id: no-medical-data
+        name: no medical images, data tables or large files
+        entry: repo-guards hook no-medical-data
+        language: system
+        types: []
+        types_or: [file, symlink]
+        stages: [pre-commit, pre-merge-commit, pre-push, manual]
+        require_serial: true
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=5120"]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^(tests/golden/|src/radget/data/radiology_db\.csv$)
+      - id: trailing-whitespace
+        exclude: ^tests/golden/
+      - id: check-yaml
+        args: ["--unsafe"]  # mkdocs.yml uses Python tags (!!python/name); --unsafe checks syntax only
+      - id: check-toml
+
+  # Lint and format (settings in pyproject.toml).
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.4.1
+    hooks:
+      - id: mypy
+        files: ^src/
+        args: ["--config-file=pyproject.toml"]
+        additional_dependencies: []

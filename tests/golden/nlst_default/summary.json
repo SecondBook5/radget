@@ -1,0 +1,79 @@
+{
+  "collection": "nlst",
+  "idc_data_version": "v25",
+  "packages": {
+    "idc-index": "0.0.0+test",
+    "idc-index-data": "0.0.0+test",
+    "s5cmd": "0.0.0+test"
+  },
+  "repo_commit": "0000000000000000000000000000000000000000",
+  "created_utc": "2026-01-02T03:04:05Z",
+  "groups": [
+    "ct",
+    "pathology",
+    "expert"
+  ],
+  "shards": 3,
+  "series": 24,
+  "files": 2022,
+  "size_TB": 0.002,
+  "max_series_per_folder": 2,
+  "by_group": {
+    "ct": {
+      "series": 12,
+      "files": 1912,
+      "size_TB": 0.001
+    },
+    "expert": {
+      "series": 10,
+      "files": 98,
+      "size_TB": 0.0
+    },
+    "pathology": {
+      "series": 2,
+      "files": 12,
+      "size_TB": 0.001
+    }
+  },
+  "analysis_results": {
+    "lidc_annot_nlst501": {
+      "series": 4,
+      "source_DOI": "10.0000/fake.lidc-annot"
+    },
+    "nlst_sybil": {
+      "series": 2,
+      "source_DOI": "10.0000/fake.sybil"
+    },
+    "nlstseg": {
+      "series": 4,
+      "source_DOI": "10.0000/fake.nlstseg"
+    }
+  },
+  "seg_masks": {
+    "series": 5,
+    "with_known_source_series": 4,
+    "source_series_in_this_download": 4,
+    "seg_index_url": "https://example.invalid/idc-index-data/seg_index.parquet"
+  },
+  "source_DOIs": [
+    "10.0000/fake.lidc-annot",
+    "10.0000/fake.nlst",
+    "10.0000/fake.nlst-pathology",
+    "10.0000/fake.nlstseg",
+    "10.0000/fake.sybil"
+  ],
+  "licenses": [
+    "CC BY 3.0",
+    "CC BY 4.0"
+  ],
+  "series_revised_idc_version_range": [
+    4,
+    23
+  ],
+  "query": "SELECT crdc_series_uuid, series_aws_url, instanceCount, series_size_MB, Modality, analysis_result_id, series_init_idc_version, series_revised_idc_version, source_DOI, license_short_name, PatientID, StudyInstanceUID, SeriesInstanceUID, CASE WHEN Modality = 'CT' AND analysis_result_id IS NULL THEN 'ct' WHEN Modality = 'SM' AND analysis_result_id IS NULL THEN 'pathology' WHEN analysis_result_id IN ('lidc_annot_nlst501', 'nlstseg', 'nlst_sybil') THEN 'expert' WHEN analysis_result_id IN ('totalsegmentator_ct_segmentations', 'nnu_net_bpr_annotations', 'bamf_aimi_annotations') THEN 'ai' END AS \"group\" FROM index WHERE collection_id = 'nlst'",
+  "shard_sha256": {
+    "shard_000.csv": "0425d430a2ed9a948ec5f7c4c484a4941436e3f44f4d03bfb60e703193b18117",
+    "shard_001.csv": "8df58a1039803def9a22607b829870214d6dfc6515dc6f0838d49eebfb22fb9e",
+    "shard_002.csv": "f8b341aedca4126bb8780b0f80b937ccbb1b647961ee62491679ccf542c6101a"
+  }
+}

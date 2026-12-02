@@ -1,0 +1,99 @@
+{
+  "collection": "nlst",
+  "idc_data_version": "v25",
+  "packages": {
+    "idc-index": "0.0.0+test",
+    "idc-index-data": "0.0.0+test",
+    "s5cmd": "0.0.0+test"
+  },
+  "repo_commit": "0000000000000000000000000000000000000000",
+  "created_utc": "2026-01-02T03:04:05Z",
+  "groups": [
+    "ct",
+    "pathology",
+    "expert",
+    "ai"
+  ],
+  "shards": 2,
+  "series": 30,
+  "files": 2028,
+  "size_TB": 0.002,
+  "max_series_per_folder": 2,
+  "by_group": {
+    "ai": {
+      "series": 6,
+      "files": 6,
+      "size_TB": 0.0
+    },
+    "ct": {
+      "series": 12,
+      "files": 1912,
+      "size_TB": 0.001
+    },
+    "expert": {
+      "series": 10,
+      "files": 98,
+      "size_TB": 0.0
+    },
+    "pathology": {
+      "series": 2,
+      "files": 12,
+      "size_TB": 0.001
+    }
+  },
+  "analysis_results": {
+    "bamf_aimi_annotations": {
+      "series": 1,
+      "source_DOI": "10.0000/fake.bamf"
+    },
+    "lidc_annot_nlst501": {
+      "series": 4,
+      "source_DOI": "10.0000/fake.lidc-annot"
+    },
+    "nlst_sybil": {
+      "series": 2,
+      "source_DOI": "10.0000/fake.sybil"
+    },
+    "nlstseg": {
+      "series": 4,
+      "source_DOI": "10.0000/fake.nlstseg"
+    },
+    "nnu_net_bpr_annotations": {
+      "series": 2,
+      "source_DOI": "10.0000/fake.bpr"
+    },
+    "totalsegmentator_ct_segmentations": {
+      "series": 3,
+      "source_DOI": "10.0000/fake.totalseg"
+    }
+  },
+  "seg_masks": {
+    "series": 9,
+    "with_known_source_series": 8,
+    "source_series_in_this_download": 7,
+    "seg_index_url": "https://example.invalid/idc-index-data/seg_index.parquet"
+  },
+  "source_DOIs": [
+    "10.0000/fake.bamf",
+    "10.0000/fake.bpr",
+    "10.0000/fake.lidc-annot",
+    "10.0000/fake.nlst",
+    "10.0000/fake.nlst-pathology",
+    "10.0000/fake.nlstseg",
+    "10.0000/fake.sybil",
+    "10.0000/fake.totalseg"
+  ],
+  "licenses": [
+    "CC BY 3.0",
+    "CC BY 4.0"
+  ],
+  "series_revised_idc_version_range": [
+    4,
+    23
+  ],
+  "query": "SELECT crdc_series_uuid, series_aws_url, instanceCount, series_size_MB, Modality, analysis_result_id, series_init_idc_version, series_revised_idc_version, source_DOI, license_short_name, PatientID, StudyInstanceUID, SeriesInstanceUID, CASE WHEN Modality = 'CT' AND analysis_result_id IS NULL THEN 'ct' WHEN Modality = 'SM' AND analysis_result_id IS NULL THEN 'pathology' WHEN analysis_result_id IN ('lidc_annot_nlst501', 'nlstseg', 'nlst_sybil') THEN 'expert' WHEN analysis_result_id IN ('totalsegmentator_ct_segmentations', 'nnu_net_bpr_annotations', 'bamf_aimi_annotations') THEN 'ai' END AS \"group\" FROM index WHERE collection_id = 'nlst'",
+  "shard_sha256": {
+    "shard_000.csv": "13400f5aba73a655f1ed13ed3f2f57934cd4a14a5db76dfd97c0188922f370af",
+    "shard_001.csv": "2ea245557db7de4a28e99000deb260dcb469d17a21ec5ecb0f6270efadcc87ee"
+  }
+}

@@ -1,0 +1,155 @@
+[
+  {
+    "id": 51690,
+    "slug": "cptac-aml-da-rad",
+    "download_file": {
+      "ID": "51692",
+      "guid": "https://www.cancerimagingarchive.net/cptac-aml_v5_20250415-2/"
+    },
+    "download_requirements": "Requires TCIA Data Retriever",
+    "download_size": "2.51",
+    "download_title": "Images",
+    "data_license": "CC BY 4.0",
+    "download_size_unit": "gb",
+    "download_type": "Radiology Images",
+    "download_url": "",
+    "download_access": "Public",
+    "date_updated": "2025-04-15"
+  },
+  {
+    "id": 44605,
+    "slug": "cptac-gbm-da-rad",
+    "download_file": {
+      "ID": "54482",
+      "guid": "https://www.cancerimagingarchive.net/wp-content/uploads/GC_manifest_CPTAC-GBM_20260326.csv"
+    },
+    "download_requirements": "Requires TCIA Data Retriever",
+    "download_size": "41.1",
+    "download_title": "Images",
+    "data_license": "TCIA Restricted",
+    "download_size_unit": "gb",
+    "download_type": "Radiology Images",
+    "download_url": "",
+    "download_access": "Limited",
+    "date_updated": "2024-07-08"
+  },
+  {
+    "id": 46307,
+    "slug": "cptac-ccrcc-tumor-annotations-da-other",
+    "download_file": {
+      "ID": "52974",
+      "guid": "https://www.cancerimagingarchive.net/wp-content/uploads/Metadata_Report_CPTAC_CCRCC_2025_10_20-1.csv"
+    },
+    "download_requirements": false,
+    "download_size": "311",
+    "download_title": "CPTAC-CCRCC Annotation Metadata",
+    "data_license": "CC BY 4.0",
+    "download_size_unit": "kb",
+    "download_type": "Image Annotations",
+    "download_url": "",
+    "download_access": "Public",
+    "date_updated": "2025-10-20"
+  },
+  {
+    "id": 46305,
+    "slug": "cptac-ccrcc-tumor-annotations-da-rad",
+    "download_file": {
+      "ID": "52902",
+      "guid": "https://www.cancerimagingarchive.net/wp-content/uploads/CPTAC-CCRCC_Tumor-Annotations-manifest_10-20-2025.tcia"
+    },
+    "download_requirements": "Requires TCIA Data Retriever",
+    "download_size": "28.61",
+    "download_title": "CPTAC-CCRCC Annotations - Segmentations, Seed Points, and Negative Findings Assessments",
+    "data_license": "CC BY 4.0",
+    "download_size_unit": "mb",
+    "download_type": "Radiology Images",
+    "download_url": "",
+    "download_access": "Public",
+    "date_updated": "2025-10-20"
+  },
+  {
+    "id": 45577,
+    "slug": "tcga-kirc-radiogenomics-da-other",
+    "download_file": {
+      "ID": "8721",
+      "guid": "https://stage.cancerimagingarchive.net/wp-content/uploads/FullDataforAnalysis071714.csv"
+    },
+    "download_requirements": false,
+    "download_size": "17.04",
+    "download_title": "Radiologist annotations, mutation status, and clinical variables",
+    "data_license": "CC BY 3.0",
+    "download_size_unit": "kb",
+    "download_type": [
+      "Clinical Data",
+      "Image Annotations"
+    ],
+    "download_url": "",
+    "download_access": "Public",
+    "date_updated": "2023-11-20"
+  },
+  {
+    "id": 44607,
+    "slug": "cptac-gbm-da-path",
+    "download_file": false,
+    "download_requirements": "Requires IBM Aspera Connect",
+    "download_size": "154.4",
+    "download_title": "Tissue Slide Images",
+    "data_license": "CC BY 4.0",
+    "download_size_unit": "gb",
+    "download_type": "Pathology Images",
+    "download_url": "https://faspex.cancerimagingarchive.net/",
+    "download_access": "Public",
+    "date_updated": "2026-10-22"
+  },
+  {
+    "id": 44397,
+    "slug": "cptac-aml-da-other",
+    "download_file": {
+      "ID": "51708",
+      "guid": "https://www.cancerimagingarchive.net/wp-content/uploads/CPTAC-AML-Additional-Data-Elements_04142025.xlsx"
+    },
+    "download_requirements": false,
+    "download_size": "33",
+    "download_title": "Additional data elements",
+    "data_license": "CC BY 4.0",
+    "download_size_unit": "kb",
+    "download_type": [
+      "Other",
+      "Clinical Data"
+    ],
+    "download_url": "",
+    "download_access": "Public",
+    "date_updated": "2025-04-15"
+  },
+  {
+    "id": 44395,
+    "slug": "cptac-aml-da-path",
+    "download_file": false,
+    "download_requirements": "Requires IBM Aspera Connect",
+    "download_size": "1.02",
+    "download_title": "Tissue Slide Images",
+    "data_license": "CC BY 4.0",
+    "download_size_unit": "tb",
+    "download_type": "Pathology Images",
+    "download_url": "https://faspex.cancerimagingarchive.net/aspera/faspex",
+    "download_access": "Public",
+    "date_updated": "2025-04-15"
+  },
+  {
+    "id": 43983,
+    "slug": "tcga-kirc-da-rad",
+    "download_file": {
+      "ID": "7993",
+      "guid": "https://stage.cancerimagingarchive.net/wp-content/uploads/TCIA_TCGA-KIRC_09-16-2015.tcia"
+    },
+    "download_requirements": "Requires TCIA Data Retriever",
+    "download_size": "91.56",
+    "download_title": "Images",
+    "data_license": "CC BY 3.0",
+    "download_size_unit": "gb",
+    "download_type": "Radiology Images",
+    "download_url": "",
+    "download_access": "Public",
+    "date_updated": "2023-11-20"
+  }
+]

@@ -1,0 +1,526 @@
+"""Citations and licences of a dataset, its companions and the archives they come from, as text or BibTeX.
+
+Every reference below was checked against PubMed (or, for papers PubMed does not index, against Crossref)
+before it was written here; the registry cites papers by PubMed id, or by DOI for those.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from radget.errors import ConfigError
+from radget.registry import Companion, Dataset
+
+
+@dataclass(frozen=True)
+class Reference:
+    """One verified publication."""
+
+    key: str
+    authors: str  # "Fedorov A, et al." style, as cited
+    title: str
+    journal: str
+    year: int
+    volume: str
+    pages: str
+    doi: str
+    pubmed: int | None = None
+    issue: str = ""
+
+    def text(self) -> str:
+        """Vancouver-style citation."""
+        issue = f"({self.issue})" if self.issue else ""
+        pm = f" PMID: {self.pubmed}." if self.pubmed else ""
+        where = f"{self.journal}. {self.year};{self.volume}{issue}:{self.pages}"
+        return f"{self.authors} {self.title} {where}. doi:{self.doi}.{pm}"
+
+    def bibtex(self) -> str:
+        """A BibTeX @article entry."""
+        fields = {
+            "author": self.authors.replace(", et al.", " and others").rstrip("."),
+            "title": self.title.rstrip("."),
+            "journal": self.journal,
+            "year": str(self.year),
+            "volume": self.volume,
+            "number": self.issue,
+            "pages": self.pages,
+            "doi": self.doi,
+            "pmid": str(self.pubmed or ""),
+        }
+        body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields.items() if v)
+        return f"@article{{{self.key},\n{body}\n}}"
+
+
+# Checked in PubMed on 2026-11-16 and 2026-11-17 (Ristea et al. and Bouget et al. against Crossref).
+REFERENCES: dict[str, Reference] = {
+    "pubmed:36610989": Reference(
+        "luebbert2023gget",
+        "Luebbert L, Pachter L.",
+        "Efficient querying of genomic reference databases with gget.",
+        "Bioinformatics",
+        2023,
+        "39",
+        "btac836",
+        "10.1093/bioinformatics/btac836",
+        pubmed=36610989,
+        issue="1",
+    ),
+    "pubmed:37999984": Reference(
+        "fedorov2023idc",
+        "Fedorov A, et al.",
+        "National Cancer Institute Imaging Data Commons: "
+        "Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence.",
+        "Radiographics",
+        2023,
+        "43",
+        "e230180",
+        "10.1148/rg.230180",
+        pubmed=37999984,
+        issue="12",
+    ),
+    "pubmed:23884657": Reference(
+        "clark2013tcia",
+        "Clark K, et al.",
+        "The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository.",
+        "J Digit Imaging",
+        2013,
+        "26",
+        "1045-57",
+        "10.1007/s10278-013-9622-7",
+        pubmed=23884657,
+        issue="6",
+    ),
+    "pubmed:21452728": Reference(
+        "armato2011lidc",
+        "Armato SG 3rd, et al.",
+        "The Lung Image Database Consortium (LIDC) and "
+        "Image Database Resource Initiative (IDRI): a completed reference database of lung nodules "
+        "on CT scans.",
+        "Med Phys",
+        2011,
+        "38",
+        "915-31",
+        "10.1118/1.3528204",
+        pubmed=21452728,
+        issue="2",
+    ),
+    "pubmed:27991677": Reference(
+        "hugo2017fourdlung",
+        "Hugo GD, et al.",
+        "A longitudinal four-dimensional computed tomography "
+        "and cone beam computed tomography dataset for image-guided radiation therapy research in "
+        "lung cancer.",
+        "Med Phys",
+        2017,
+        "44",
+        "762-771",
+        "10.1002/mp.12059",
+        pubmed=27991677,
+        issue="2",
+    ),
+    "pubmed:30325352": Reference(
+        "bakr2018radiogenomic",
+        "Bakr S, et al.",
+        "A radiogenomic dataset of non-small cell lung cancer.",
+        "Sci Data",
+        2018,
+        "5",
+        "180202",
+        "10.1038/sdata.2018.202",
+        pubmed=30325352,
+    ),
+    "pubmed:24892406": Reference(
+        "aerts2014radiomics",
+        "Aerts HJWL, et al.",
+        "Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach.",
+        "Nat Commun",
+        2014,
+        "5",
+        "4006",
+        "10.1038/ncomms5006",
+        pubmed=24892406,
+    ),
+    "pubmed:36038778": Reference(
+        "vanguri2022mind",
+        "Vanguri RS, et al.",
+        "Multimodal integration of radiology, pathology and "
+        "genomics for prediction of response to PD-(L)1 blockade in patients with non-small cell "
+        "lung cancer.",
+        "Nat Cancer",
+        2022,
+        "3",
+        "1151-1164",
+        "10.1038/s43018-022-00416-8",
+        pubmed=36038778,
+        issue="10",
+    ),
+    "pubmed:32649874": Reference(
+        "gillette2020luad",
+        "Gillette MA, et al.",
+        "Proteogenomic Characterization Reveals Therapeutic Vulnerabilities in Lung Adenocarcinoma.",
+        "Cell",
+        2020,
+        "182",
+        "200-225.e35",
+        "10.1016/j.cell.2020.06.013",
+        pubmed=32649874,
+        issue="1",
+    ),
+    "pubmed:34358469": Reference(
+        "satpathy2021lscc",
+        "Satpathy S, et al.",
+        "A proteogenomic portrait of lung squamous cell carcinoma.",
+        "Cell",
+        2021,
+        "184",
+        "4348-4371.e40",
+        "10.1016/j.cell.2021.07.016",
+        pubmed=34358469,
+        issue="16",
+    ),
+    # The CPTAC cohorts' proteogenomic papers, as their PDC studies name them; checked in PubMed on 2026-12-01.
+    "pubmed:42286338": Reference(
+        "chu2026aml",
+        "Chu SA, et al.",
+        "Integrated proteogenomic and metabolomic profiling of acute myeloid leukemias to identify molecular subtypes "
+        "and associated therapy targets.",
+        "Nat Cancer",
+        2026,
+        "7",
+        "993-1015",
+        "10.1038/s43018-026-01175-6",
+        pubmed=42286338,
+        issue="6",
+    ),
+    "pubmed:33212010": Reference(
+        "krug2020brca",
+        "Krug K, et al.",
+        "Proteogenomic Landscape of Breast Cancer Tumorigenesis and Targeted Therapy.",
+        "Cell",
+        2020,
+        "183",
+        "1436-1456.e31",
+        "10.1016/j.cell.2020.10.036",
+        pubmed=33212010,
+        issue="5",
+    ),
+    "pubmed:31675502": Reference(
+        "clark2019ccrcc",
+        "Clark DJ, et al.",
+        "Integrated Proteogenomic Characterization of Clear Cell Renal Cell Carcinoma.",
+        "Cell",
+        2019,
+        "179",
+        "964-983.e31",
+        "10.1016/j.cell.2019.10.007",
+        pubmed=31675502,
+        issue="4",
+    ),
+    "pubmed:31031003": Reference(
+        "vasaikar2019coad",
+        "Vasaikar S, et al.",
+        "Proteogenomic Analysis of Human Colon Cancer Reveals New Therapeutic Opportunities.",
+        "Cell",
+        2019,
+        "177",
+        "1035-1049.e19",
+        "10.1016/j.cell.2019.03.030",
+        pubmed=31031003,
+        issue="4",
+    ),
+    "pubmed:33577785": Reference(
+        "wang2021gbm",
+        "Wang LB, et al.",
+        "Proteogenomic and metabolomic characterization of human glioblastoma.",
+        "Cancer Cell",
+        2021,
+        "39",
+        "509-528.e20",
+        "10.1016/j.ccell.2021.01.006",
+        pubmed=33577785,
+        issue="4",
+    ),
+    "pubmed:33417831": Reference(
+        "huang2021hnscc",
+        "Huang C, et al.",
+        "Proteogenomic insights into the biology and treatment of HPV-negative head and neck squamous cell carcinoma.",
+        "Cancer Cell",
+        2021,
+        "39",
+        "361-379.e16",
+        "10.1016/j.ccell.2020.12.007",
+        pubmed=33417831,
+        issue="3",
+    ),
+    "pubmed:32529193": Reference(
+        "mcdermott2020ov",
+        "McDermott JE, et al.",
+        "Proteogenomic Characterization of Ovarian HGSC Implicates Mitotic Kinases, Replication Stress in Observed "
+        "Chromosomal Instability.",
+        "Cell Rep Med",
+        2020,
+        "1",
+        "100004",  # PubMed gives no pages: the article number its DOI ends in
+        "10.1016/j.xcrm.2020.100004",
+        pubmed=32529193,
+        issue="1",
+    ),
+    "pubmed:34534465": Reference(
+        "cao2021pda",
+        "Cao L, et al.",
+        "Proteogenomic characterization of pancreatic ductal adenocarcinoma.",
+        "Cell",
+        2021,
+        "184",
+        "5031-5052.e26",
+        "10.1016/j.cell.2021.08.023",
+        pubmed=34534465,
+        issue="19",
+    ),
+    "pubmed:42013851": Reference(
+        "wang2026stad",
+        "Wang Y, et al.",
+        "A 15-layer multi-omics analysis of gastric cancer ecotypes provides therapeutic insights.",
+        "Cell Rep Med",
+        2026,
+        "7",
+        "102756",
+        "10.1016/j.xcrm.2026.102756",
+        pubmed=42013851,
+        issue="5",
+    ),
+    "pubmed:32059776": Reference(
+        "dou2020ucec",
+        "Dou Y, et al.",
+        "Proteogenomic Characterization of Endometrial Carcinoma.",
+        "Cell",
+        2020,
+        "180",
+        "729-748.e26",
+        "10.1016/j.cell.2020.01.026",
+        pubmed=32059776,
+        issue="4",
+    ),
+    "pubmed:27653561": Reference(
+        "grossman2016gdc",
+        "Grossman RL, et al.",
+        "Toward a Shared Vision for Cancer Genomic Data.",
+        "N Engl J Med",
+        2016,
+        "375",
+        "1109-12",
+        "10.1056/NEJMp1607591",
+        pubmed=27653561,
+        issue="12",
+    ),
+    "pubmed:23193258": Reference(
+        "barrett2013geo",
+        "Barrett T, et al.",
+        "NCBI GEO: archive for functional genomics data sets--update.",
+        "Nucleic Acids Res",
+        2013,
+        "41",
+        "D991-5",
+        "10.1093/nar/gks1193",
+        pubmed=23193258,
+        issue="Database issue",
+    ),
+    "pubmed:33129142": Reference(
+        "draelos2021radchestct",
+        "Draelos RL, Dov D, Mazurowski MA, Lo JY, Henao R, Rubin GD, Carin L.",
+        "Machine-learning-based multiple abnormality prediction with large-scale chest computed tomography volumes.",
+        "Med Image Anal",
+        2021,
+        "67",
+        "101857",
+        "10.1016/j.media.2020.101857",
+        pubmed=33129142,
+    ),
+    "pubmed:39964271": Reference(
+        "akinci2025totalsegmentatormri",
+        "Akinci D'Antonoli T, et al.",
+        "TotalSegmentator MRI: Robust Sequence-independent Segmentation of Multiple Anatomic Structures in MRI.",
+        "Radiology",
+        2025,
+        "314",
+        "e241613",
+        "10.1148/radiol.241613",
+        pubmed=39964271,
+        issue="2",
+    ),
+    "pubmed:40665582": Reference(
+        "thummerer2025synthrad",
+        "Thummerer A, et al.",
+        "SynthRAD2025 Grand Challenge dataset: Generating synthetic CTs for radiotherapy from head to abdomen.",
+        "Med Phys",
+        2025,
+        "52",
+        "e17981",
+        "10.1002/mp.17981",
+        pubmed=40665582,
+        issue="7",
+    ),
+    "pubmed:41559108": Reference(
+        "rojaspizarro2026recist",
+        "Rojas-Pizarro R, et al.",
+        "A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes.",
+        "Sci Data",
+        2026,
+        "13",
+        "270",
+        "10.1038/s41597-026-06597-6",
+        pubmed=41559108,
+        issue="1",
+    ),
+    "pubmed:39441110": Reference(  # checked in PubMed on 2026-12-01
+        "bartnik2024wawtace",
+        "Bartnik K, et al.",
+        "WAW-TACE: A Hepatocellular Carcinoma Multiphase CT Dataset with Segmentations, Radiomics Features, and "
+        "Clinical Data.",
+        "Radiol Artif Intell",
+        2024,
+        "6",
+        "e240296",
+        "10.1148/ryai.240296",
+        pubmed=39441110,
+        issue="6",
+    ),
+    "10.1080/21681163.2022.2043778": Reference(
+        "bouget2023mediastinal",
+        "Bouget D, Pedersen A, Vanel J, Leira HO, Langø T.",
+        "Mediastinal lymph nodes segmentation using 3D convolutional neural network ensembles and anatomical "
+        "priors guiding.",
+        "Computer Methods in Biomechanics and Biomedical Engineering: Imaging & Visualization",
+        2023,
+        "11",
+        "44-58",
+        "10.1080/21681163.2022.2043778",
+        issue="1",
+    ),
+    "10.1016/j.neucom.2023.03.072": Reference(
+        "ristea2023cytran",
+        "Ristea N-C, Miron A-I, Savencu O, Georgescu M-I, Verga N, Khan FS, Ionescu RT.",
+        "CyTran: A cycle-consistent transformer with multi-level consistency for non-contrast to contrast CT "
+        "translation.",
+        "Neurocomputing",
+        2023,
+        "538",
+        "126211",
+        "10.1016/j.neucom.2023.03.072",
+    ),
+}
+IDC = "pubmed:37999984"
+GGET = "pubmed:36610989"
+TCIA = "pubmed:23884657"
+GEO = "pubmed:23193258"
+GDC = "pubmed:27653561"
+TCIA_DOI = "10.7937/"
+COMPANION_ARCHIVES = {"geo": GEO, "gdc": GDC, "tcia_files": TCIA}  # the archive a companion source cites
+
+
+def archives(ds: Dataset) -> list[Reference]:
+    """The archives a dataset comes from, to be cited with it (IDC; TCIA for collections with TCIA DOIs)."""
+    out = []
+    if ds.source == "idc":
+        out.append(REFERENCES[IDC])
+    if ds.source == "tcia" or any(d.lower().startswith(TCIA_DOI) for d in ds.dois):
+        out.append(REFERENCES[TCIA])
+    return out
+
+
+def key(ref: int | str) -> str:
+    """The REFERENCES key of a PubMed id (int) or a DOI (str)."""
+    return f"pubmed:{ref}" if isinstance(ref, int) else ref
+
+
+def papers(refs: tuple[int | str, ...]) -> list[Reference]:
+    """References for PubMed ids (or DOIs) that radget has verified records for."""
+    return [REFERENCES[key(r)] for r in refs if key(r) in REFERENCES]
+
+
+def companion_refs(c: Companion) -> list[Reference]:
+    """A companion's papers (by PubMed id or DOI) plus its archive's reference (GEO, GDC, TCIA)."""
+    refs = papers((*c.papers, *c.dois))
+    archive = COMPANION_ARCHIVES.get(c.source)
+    if archive and REFERENCES[archive] not in refs:
+        refs.append(REFERENCES[archive])
+    return refs
+
+
+def text(ds: Dataset) -> str:
+    """Plain-text citation block for one dataset."""
+    refs = papers((*ds.papers, *ds.dois))
+    lines = [f"{ds.title} ({ds.dataset_id})", f"  Licence: {ds.licence}", f"  Cite: {ds.citation}"]
+    lines += [f"  DOI: https://doi.org/{d}" for d in ds.dois]
+    lines += [f"  Paper: {r.text()}" for r in refs if r.text().split(" doi:")[0] not in ds.citation]
+    lines += [f"  Archive: {r.text()}" for r in archives(ds)]
+    for c in ds.companions:
+        lines += [
+            f"  Companion {c.source}:{c.accession} ({c.title})",
+            *([f"    Origin: {c.origin}"] if c.origin else []),
+            f"    Licence: {c.licence}",
+            f"    Cite: {c.citation}",
+        ]
+        lines += [f"    DOI: https://doi.org/{d}" for d in c.dois]
+        archive = REFERENCES.get(COMPANION_ARCHIVES.get(c.source, ""))
+        lines += [f"    Archive: {r.text()}" for r in companion_refs(c) if r == archive]
+    return "\n".join(lines)
+
+
+def bibtex(ds: Dataset) -> str:
+    """BibTeX entries for one dataset: its DOIs as @misc, then every verified paper and archive."""
+    entries = []
+    for k, d in enumerate(d for d in ds.dois if d not in {r.doi for r in REFERENCES.values()}):
+        entries.append(
+            f"@misc{{{ds.dataset_id}{'' if k == 0 else k + 1},\n  title = {{{ds.title}}},\n"
+            f"  doi = {{{d}}},\n  note = {{Licence: {ds.licence}}}\n}}"
+        )
+    refs = papers((*ds.papers, *ds.dois)) + archives(ds) + [r for c in ds.companions for r in companion_refs(c)]
+    seen: set[str] = set()
+    for r in refs:
+        if r.key not in seen:
+            seen.add(r.key)
+            entries.append(r.bibtex())
+    return "\n\n".join(entries)
+
+
+# radget itself, as in CITATION.cff (a test checks that the two agree).
+AUTHOR = ("Book", "Abraham J.", "Book AJ.")
+TITLE = "radget: efficient retrieval of public medical imaging datasets"
+AFFILIATION = "Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab"
+URL = "https://github.com/SecondBook5/radget"
+
+
+def software_text() -> str:
+    """Radget's own citation, in the style of the others."""
+    from radget import __version__
+
+    return f"{AUTHOR[2]} {TITLE} (version {__version__}). {AFFILIATION}. {URL}"
+
+
+def software(fmt: str = "text", acknowledge: bool = False) -> str:
+    """The citation block of radget itself; with acknowledge, also the tool its design follows (gget)."""
+    from radget import __version__
+
+    gget = REFERENCES[GGET]
+    if fmt == "bibtex":
+        entry = (
+            f"@software{{radget,\n  author = {{{AUTHOR[0]}, {AUTHOR[1]}}},\n  title = {{{TITLE}}},\n"
+            f"  version = {{{__version__}}},\n  organization = {{{AFFILIATION}}},\n  url = {{{URL}}}\n}}"
+        )
+        return entry + (f"\n\n{gget.bibtex()}" if acknowledge else "")
+    lines = ["radget (the software)", f"  Cite: {software_text()}"]
+    if acknowledge:
+        lines.append(f"  Acknowledgment: radget's design follows gget. {gget.text()}")
+    return "\n".join(lines)
+
+
+def cite(datasets: list[Dataset], fmt: str = "text") -> str:
+    """Citations of several datasets, separated by blank lines, then radget's own.
+
+    With no datasets: radget's citation and the acknowledgement of gget, whose design it follows.
+    """
+    if fmt not in ("text", "bibtex"):
+        raise ConfigError("format must be text or bibtex")
+    blocks = [(text if fmt == "text" else bibtex)(ds) for ds in datasets]
+    return "\n\n".join([*blocks, software(fmt, acknowledge=not datasets)]) + "\n"

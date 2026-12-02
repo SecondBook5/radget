@@ -1,0 +1,54 @@
+radget
+Copyright (c) 2026, Memorial Sloan Kettering Cancer Center (BSD 2-Clause, see LICENSE).
+
+radget includes code and data adapted from two repositories of the Pachter Lab, both under the BSD
+2-Clause License reproduced below:
+
+  * src/radget/filters.py adapts the series filters of tcia_radiology_processing/utils.py
+    (BAD_SERIES_KEYWORD, BASE_PATTERNS, PHASE_PATTERNS, PROJECT_OVERRIDES, normalize, has_tokens,
+    categorize_region_tcga, categorize_phase, is_viable_dicom_series) from
+    https://github.com/pachterlab/tcia-radiology-processing (commit 50a87c0, 2026-06-15). The module carries
+    this notice in its header and lists what was changed.
+
+  * src/radget/pubmed.py adapts the PubMed half of the catalog's pipeline from radiology_dataset_db
+    (PUBMED_QUERY_RADIOLOGY of radiology_dataset_db/config.py; search_pubmed, fetch_pubmed_details,
+    fetch_pubmed_citation_counts, the _extract_* record readers, match_pubmed_query,
+    add_column_to_isolate_mesh_terms_from_pubmed_matches and check_url of radiology_dataset_db/pubmed_utils.py;
+    the citation filter and the row assembly of scripts/build_db.py and
+    radiology_dataset_db/extract_radiology_dataset_information_llm.py) from
+    https://github.com/pachterlab/radiology_dataset_db (commit 865cb16, 2026-03-29). It is used by
+    `radget catalog mine` (src/radget/mine.py). The module carries this notice in its header and lists what
+    was changed.
+
+  * src/radget/data/radiology_db.csv is data/radiology_db.csv of
+    https://github.com/pachterlab/radiology_dataset_db (commit 865cb16, 2026-03-29), unchanged: a
+    literature-mined catalog of public radiology datasets with a manual verification flag. It is used by
+    `radget search` (src/radget/catalog.py). src/radget/data/radiology_db.lock.json records the commit and
+    the file's sha256; `radget catalog update --execute` replaces the file with the one at another commit.
+
+---------------------------------------------------------------------------------------------------------
+
+BSD 2-Clause License
+
+Copyright (c) 2026, Pachter Lab
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

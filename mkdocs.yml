@@ -1,0 +1,28 @@
+site_name: radget
+site_description: radget enables efficient retrieval of public medical imaging datasets
+repo_url: https://github.com/SecondBook5/radget
+docs_dir: docs
+strict: true
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - scheme: slate
+      toggle: { icon: material/brightness-4, name: Light mode }
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
+nav:
+  - Home: index.md
+  - Find and describe: [search.md, catalog.md, info.md, list.md, cite.md, setup.md, options.md]
+  - Fetch and check: [manifest.md, download.md, verify.md, import.md, unpack.md, migrate.md]
+  - Sources: [idc.md, tcia.md, synapse.md, direct.md, zenodo.md, geo.md, gdc.md, pdc.md]
+  - Guides: [layout.md, iris.md, nlst.md, tcga_cptac.md, design.md]

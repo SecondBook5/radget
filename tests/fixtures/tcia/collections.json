@@ -1,0 +1,41 @@
+[
+  {
+    "id": 44417,
+    "slug": "cptac-aml",
+    "collection_doi": "10.7937/TCIA.2019.B6FOE619",
+    "collection_downloads": [
+      51690,
+      44395,
+      44397
+    ],
+    "version_number": "5",
+    "date_updated": "2025-04-15",
+    "subjects": "180",
+    "collection_short_title": "CPTAC-AML"
+  },
+  {
+    "id": 44721,
+    "slug": "cptac-gbm",
+    "collection_doi": "10.7937/K9/TCIA.2018.3RJE41Q1",
+    "collection_downloads": [
+      44605,
+      44607
+    ],
+    "version_number": "17",
+    "date_updated": "2026-10-22",
+    "subjects": "200",
+    "collection_short_title": "CPTAC-GBM"
+  },
+  {
+    "id": 44001,
+    "slug": "tcga-kirc",
+    "collection_doi": "10.7937/K9/TCIA.2016.V6PBVTDR",
+    "collection_downloads": [
+      43983
+    ],
+    "version_number": "3",
+    "date_updated": "2020-05-29",
+    "subjects": "267",
+    "collection_short_title": "TCGA-KIRC"
+  }
+]

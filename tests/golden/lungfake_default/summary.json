@@ -1,0 +1,72 @@
+{
+  "collection": "lungfake",
+  "idc_data_version": "v25",
+  "packages": {
+    "idc-index": "0.0.0+test",
+    "idc-index-data": "0.0.0+test",
+    "s5cmd": "0.0.0+test"
+  },
+  "repo_commit": "0000000000000000000000000000000000000000",
+  "created_utc": "2026-01-02T03:04:05Z",
+  "groups": [
+    "ct",
+    "pt",
+    "mr",
+    "rtstruct",
+    "seg"
+  ],
+  "shards": 2,
+  "series": 10,
+  "files": 1424,
+  "size_TB": 0.001,
+  "max_series_per_folder": 1,
+  "by_group": {
+    "ct": {
+      "series": 6,
+      "files": 1092,
+      "size_TB": 0.001
+    },
+    "mr": {
+      "series": 1,
+      "files": 30,
+      "size_TB": 0.0
+    },
+    "pt": {
+      "series": 1,
+      "files": 300,
+      "size_TB": 0.0
+    },
+    "rtstruct": {
+      "series": 1,
+      "files": 1,
+      "size_TB": 0.0
+    },
+    "seg": {
+      "series": 1,
+      "files": 1,
+      "size_TB": 0.0
+    }
+  },
+  "analysis_results": {},
+  "seg_masks": {
+    "series": 1,
+    "with_known_source_series": 1,
+    "source_series_in_this_download": 1,
+    "seg_index_url": "https://example.invalid/idc-index-data/seg_index.parquet"
+  },
+  "source_DOIs": [
+    "10.0000/fake.lungfake"
+  ],
+  "licenses": [
+    "CC BY 3.0"
+  ],
+  "series_revised_idc_version_range": [
+    4,
+    4
+  ],
+  "query": "SELECT crdc_series_uuid, series_aws_url, instanceCount, series_size_MB, Modality, analysis_result_id, series_init_idc_version, series_revised_idc_version, source_DOI, license_short_name, PatientID, StudyInstanceUID, SeriesInstanceUID, CASE WHEN Modality = 'CT' AND analysis_result_id IS NULL THEN 'ct' WHEN Modality = 'PT' AND analysis_result_id IS NULL THEN 'pt' WHEN Modality = 'MR' AND analysis_result_id IS NULL THEN 'mr' WHEN Modality = 'RTSTRUCT' AND analysis_result_id IS NULL THEN 'rtstruct' WHEN Modality = 'SEG' AND analysis_result_id IS NULL THEN 'seg' WHEN Modality = 'SM' AND analysis_result_id IS NULL THEN 'pathology' WHEN analysis_result_id IN ('dicom_fake_nodules') THEN 'expert' WHEN analysis_result_id IN ('bamf_aimi_annotations') THEN 'ai' END AS \"group\" FROM index WHERE collection_id = 'lungfake'",
+  "shard_sha256": {
+    "shard_000.csv": "1b3037d24678e73104dbdf5ea94d1cb31020908bfc5fde2bccb8594a92f4d011",
+    "shard_001.csv": "e23addb69d1fc1fb30de198ad540b5672ade3951e29f3c1e42f9a4ce99a9be47"
+  }
+}

@@ -1,0 +1,3 @@
+crdc_series_uuid,series_aws_url,relpath,instanceCount,series_size_MB,group,Modality,analysis_result_id,series_init_idc_version,series_revised_idc_version,source_DOI,license_short_name,PatientID,StudyInstanceUID,SeriesInstanceUID,segmented_SeriesInstanceUID,segmented_relpath
+045dd89b-5f49-535f-b4a1-90a7b2b02403,s3://idc-open-data/045dd89b-5f49-535f-b4a1-90a7b2b02403/*,ct/04/045dd89b-5f49-535f-b4a1-90a7b2b02403,3,0.000303,ct,CT,,4,4,10.0000/fake.tiny,CC BY 4.0,FAKE-tinyfake-003,1.2.3.4.0.3.1,1.2.3.4.3,,
+97414db9-23ad-52c6-9e3e-408204cfff91,s3://idc-open-data/97414db9-23ad-52c6-9e3e-408204cfff91/*,ct/97/97414db9-23ad-52c6-9e3e-408204cfff91,3,0.000302,ct,CT,,4,4,10.0000/fake.tiny,CC BY 4.0,FAKE-tinyfake-002,1.2.3.4.0.2.1,1.2.3.4.2,,

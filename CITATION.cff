@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use radget, please cite it as below, and cite the datasets you download (radget cite <dataset>)."
+title: "radget: efficient retrieval of public medical imaging datasets"
+type: software
+version: 0.1.0
+license: BSD-2-Clause
+repository-code: "https://github.com/SecondBook5/radget"
+abstract: >-
+  radget is a free, open-source command-line tool and Python package that enables efficient retrieval of
+  public medical imaging datasets. It consists of separate but interoperable modules, each designed to find,
+  download, verify or cite one dataset source in a single line of code.
+keywords:
+  - medical imaging
+  - radiology
+  - DICOM
+  - Imaging Data Commons
+  - reproducibility
+authors:
+  - family-names: Book
+    given-names: Abraham J.
+    orcid: "https://orcid.org/0009-0004-7058-7510"
+    affiliation: "Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab"
+references:
+  - type: article
+    title: "Efficient querying of genomic reference databases with gget"
+    authors:
+      - family-names: Luebbert
+        given-names: Laura
+      - family-names: Pachter
+        given-names: Lior
+    journal: Bioinformatics
+    year: 2023
+    volume: 39
+    issue: "1"
+    pmcid: PMC9835474
+    start: btac836
+    doi: 10.1093/bioinformatics/btac836
+    notes: "radget's design follows gget."

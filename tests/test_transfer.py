@@ -1,0 +1,224 @@
+"""The transfer loop's failure paths: interruption, refusals, unexpected errors, lost ledger lines."""
+
+import hashlib
+import os
+import signal
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from radget import manifests, pipeline, provenance, transfer
+from radget.errors import AccessRefused
+from radget.transfer import Placed, TransferFailed
+from radget.verify import ledger_checksums, verify_manifest
+from tests import fake_index
+
+PAYLOADS = [f"object {k}\n".encode() * (k + 1) for k in range(6)]
+
+
+def row(k, payload):
+    oid = f"00000000-0000-4000-8000-{k:012d}"
+    return {
+        "object_id": oid,
+        "relpath": f"acc/files/{oid[:2]}/{oid}",
+        "stored_name": oid + ".txt",
+        "group": "files",
+        "files": 1,
+        "bytes": len(payload),
+        "md5": "",  # like GEO: the only checksum is the sha256 recorded in the ledger
+        "sha256": "",
+        "url": f"https://example.invalid/{k}",
+        "version": "r1",
+        "licence": "CC0",
+    }
+
+
+class Fetcher:
+    """Writes each payload; behaviour per row index: an exception to raise, or a callable to run first."""
+
+    ledger_header = ("object_id", "release", "files", "bytes", "completed_utc", "slurm_job", "sha256")
+    failed_header = ("object_id", "group", "error")
+
+    def __init__(self, rows, actions=None):
+        self.release = "r1"
+        self.index = {r["object_id"]: k for k, r in enumerate(rows)}
+        self.actions = actions or {}
+        self.calls: dict[int, int] = {}
+        self.lock = threading.Lock()
+
+    def fetch(self, r, part: Path) -> Placed:
+        k = self.index[r["object_id"]]
+        with self.lock:
+            self.calls[k] = self.calls.get(k, 0) + 1
+        action = self.actions.get(k)
+        if isinstance(action, BaseException):
+            raise action
+        if callable(action):
+            action()
+        data = PAYLOADS[k]
+        (part / r["stored_name"]).write_bytes(data)
+        return Placed(1, len(data), hashlib.sha256(data).hexdigest())
+
+    def ledger_row(self, r, placed, now, job):
+        return (r["object_id"], self.release, "1", str(placed.bytes), now, job, placed.sha256)
+
+    def failed_row(self, r, error):
+        return (r["object_id"], r["group"], error)
+
+
+@pytest.fixture
+def shards(tmp_path, monkeypatch):
+    """Six single-file objects in two shards; returns (manifest folder, rows, area)."""
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    rows = [row(k, p) for k, p in enumerate(PAYLOADS)]
+    with fake_index.fixed_provenance():
+        manifests.build(
+            tmp_path / "m",
+            rows,
+            shards=2,
+            summary={
+                "dataset": "toy",
+                "source": "geo",
+                "release": "r1",
+                "created_utc": provenance.utc_now(),
+                "repo_commit": "x",
+            },
+        )
+    return tmp_path / "m", rows, tmp_path / "area"
+
+
+def shard_rows(mdir, k):
+    return manifests.read_csv(mdir / manifests.shard_name(k))
+
+
+def run(mdir, area, fetcher, k=0, **kw):
+    return transfer.run_shard(mdir / manifests.shard_name(k), area, fetcher, log=lambda _: None, **kw)
+
+
+def ledger_ids(mdir, k=0):
+    lines = (mdir / "ledger" / f"shard_{k:03d}.tsv").read_text().splitlines()[1:]
+    return [line.split("\t")[0] for line in lines]
+
+
+def test_an_access_refusal_stops_the_shard_and_keeps_the_ledger(shards):
+    mdir, rows, area = shards
+    mine = shard_rows(mdir, 0)
+    second = rows.index(next(r for r in rows if r["object_id"] == mine[1]["object_id"]))
+    fetcher = Fetcher(rows, {second: AccessRefused("https://example.invalid refused access (HTTP 403)")})
+    result = run(mdir, area, fetcher, workers=1, retries=3)
+    assert (result["ok"], result["failed"], result["stopped"]) == (1, 1, len(mine) - 2)
+    assert fetcher.calls[second] == 1  # not retried
+    assert ledger_ids(mdir) == [mine[0]["object_id"]]
+    assert "HTTP 403" in (mdir / "ledger" / "shard_000.failed.tsv").read_text()
+    assert not list(area.glob("**/*.partial"))
+
+
+def test_any_other_error_fails_only_that_object(shards):
+    mdir, rows, area = shards
+    mine = shard_rows(mdir, 0)
+    bad = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
+    fetcher = Fetcher(rows, {bad: OSError("disk hiccup")})
+    result = run(mdir, area, fetcher, workers=2, retries=2)
+    assert (result["ok"], result["failed"], result["stopped"]) == (len(mine) - 1, 1, 0)
+    assert fetcher.calls[bad] == 2  # retried like any transfer failure
+    assert sorted(ledger_ids(mdir)) == sorted(r["object_id"] for r in mine[1:])
+    assert "OSError: disk hiccup" in (mdir / "ledger" / "shard_000.failed.tsv").read_text()
+    report = verify_manifest(mdir, area, dataset="toy", deep=True, log=lambda _: None)
+    done = len(mine) - 1  # shard 1 has not run yet
+    assert (report["complete"], report["missing"], report["mismatch"]) == (done, len(rows) - done, 0)
+
+
+def test_a_failure_that_would_repeat_is_not_retried(shards):
+    mdir, rows, area = shards
+    k = rows.index(next(r for r in rows if r["object_id"] == shard_rows(mdir, 0)[0]["object_id"]))
+    fetcher = Fetcher(rows, {k: TransferFailed("sha256 differs from the pin", retry=False)})
+    run(mdir, area, fetcher, workers=1, retries=3)
+    assert fetcher.calls[k] == 1
+
+
+def test_sigterm_finishes_running_objects_starts_no_new_one_and_a_rerun_resumes(shards):
+    mdir, rows, area = shards
+    mine = shard_rows(mdir, 0)
+    first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
+
+    def term():  # as Slurm does at the time limit; the handler runs in the main thread
+        os.kill(os.getpid(), signal.SIGTERM)
+        time.sleep(0.5)
+
+    marker = signal.getsignal(signal.SIGTERM)
+    result = run(mdir, area, Fetcher(rows, {first: term}), workers=1, retries=1)
+    assert signal.getsignal(signal.SIGTERM) is marker  # the previous handler is back
+    assert (result["ok"], result["stopped"], result["failed"]) == (1, len(mine) - 1, 0)
+    assert ledger_ids(mdir) == [mine[0]["object_id"]]
+    assert not list(area.glob("**/*.partial"))
+    result = run(mdir, area, Fetcher(rows), workers=2, retries=1)
+    assert (result["skipped"], result["ok"], result["stopped"]) == (1, len(mine) - 1, 0)
+    assert sorted(ledger_ids(mdir)) == sorted(r["object_id"] for r in mine)
+
+
+def test_a_stopped_shard_ends_the_run(shards, monkeypatch):
+    mdir, rows, area = shards
+    k = rows.index(next(r for r in rows if r["object_id"] == shard_rows(mdir, 0)[0]["object_id"]))
+    fetcher = Fetcher(rows, {k: AccessRefused("refused (HTTP 401)")})
+    results = pipeline._run(mdir, area, fetcher, pipeline.Options(workers=1, retries=1), None, lambda _: None)
+    assert len(results) == 1  # shard 1 never started
+    assert not (mdir / "ledger" / "shard_001.tsv").exists()
+
+
+def test_a_lost_ledger_line_is_recorded_late(shards):
+    mdir, rows, area = shards
+    run(mdir, area, Fetcher(rows), workers=2, retries=1)
+    path = mdir / "ledger" / "shard_000.tsv"
+    lines = path.read_text().splitlines()
+    path.write_text("\n".join(lines[:-1]) + "\n")  # as if killed between the rename and the ledger write
+    lost = lines[-1].split("\t")[0]
+    assert lost not in ledger_checksums(mdir)
+    result = run(mdir, area, Fetcher(rows), workers=2, retries=1)
+    assert result["skipped"] == len(shard_rows(mdir, 0))
+    last = path.read_text().splitlines()[-1].split("\t")
+    assert last[0] == lost and last[5].endswith(":recorded_late")
+    assert ledger_checksums(mdir)[lost] == lines[-1].split("\t")[6]
+
+
+class Resumable:
+    """A fetcher of one file that serves byte ranges: each attempt adds one chunk and fails until it is whole."""
+
+    ledger_header = ("object_id", "release", "files", "bytes", "completed_utc", "slurm_job", "sha256")
+    failed_header = ("object_id", "group", "error")
+    resumable = True
+
+    def __init__(self, data, chunk):
+        self.release, self.data, self.chunk, self.seen = "r1", data, chunk, []
+
+    def fetch(self, r, part: Path) -> Placed:
+        f = part / r["stored_name"]
+        held = f.read_bytes() if f.exists() else b""
+        self.seen.append((len(held), sorted(p.name for p in part.iterdir())))
+        f.write_bytes(self.data[: len(held) + self.chunk])
+        if f.stat().st_size < len(self.data):
+            raise TransferFailed("cut off", wait=60)
+        return Placed(1, len(self.data), hashlib.sha256(self.data).hexdigest())
+
+    def ledger_row(self, r, placed, now, job):
+        return (r["object_id"], self.release, "1", str(placed.bytes), now, job, placed.sha256)
+
+    def failed_row(self, r, error):
+        return (r["object_id"], r["group"], error)
+
+
+def test_a_resumable_file_is_kept_between_attempts_and_runs_and_waits_are_honoured(tmp_path, monkeypatch):
+    waits = []
+    monkeypatch.setattr(transfer.time, "sleep", waits.append)
+    r = row(0, PAYLOADS[5])
+    fetcher = Resumable(PAYLOADS[5], 20)
+    status, _, err = transfer.place(r, tmp_path, fetcher, 2, threading.Event(), lambda *_: None)
+    assert (status, err, waits) == ("failed", "cut off", [60.0])  # the source's wait, not 5 s; none after the last
+    part = tmp_path / (r["relpath"] + ".partial")
+    assert (part / r["stored_name"]).stat().st_size == 40  # kept for the next run
+    (part / "stray.tmp").write_bytes(b"not ours")
+    status, _, _ = transfer.place(r, tmp_path, fetcher, 3, threading.Event(), lambda *_: None)
+    assert status == "ok" and (tmp_path / r["relpath"] / r["stored_name"]).read_bytes() == PAYLOADS[5]
+    assert fetcher.seen[2] == (40, [r["stored_name"]])  # resumed at 40 bytes, the stray file removed
+    assert not part.exists()

@@ -1,0 +1,2264 @@
+# radget dataset registry: what each dataset is, where it comes from, what is fetched by default,
+# its licence and citation, and the molecular companions fetched next to its images.
+#
+# One [datasets.<id>] table per dataset. Dataset ids are lower-case snake_case and name the folder
+# <root>/<id>/ (see docs/layout.md). Keys:
+#   title, summary          shown by `radget info` and `radget search`
+#   source, accession       where the images come from: idc (IDC collection_id), tcia (TCIA collection
+#                           name), synapse (project id), direct (an archive pinned by sha256), zenodo (the
+#                           record id of one version: the digits after zenodo.org/records/)
+#   modalities, body_regions  for search (body_regions = [] when the source does not name them)
+#   licence, citation, dois, pubmed (PubMed ids, all verified)   shown by `radget cite`
+#   confirm                 restrictive or unclear terms: `radget download` then asks for an explicit
+#                           confirmation (--accept-licence), which the dataset card records. A Zenodo
+#                           record under a non-commercial, no-derivatives or unstated licence stops the
+#                           manifest build until its entry has confirm
+#   not_fetched             sentences, each naming a part of the dataset that exists elsewhere and that
+#                           radget does not fetch, with the reason; shown by `radget info`, recorded in
+#                           DATASET.json and printed by `radget download`
+#   catalog                 rows of the bundled literature catalog that describe this dataset
+#   groups, download        what the source holds and what is fetched by default (below)
+#   shards                  manifest shards = Slurm array tasks
+#   layout                  "standard" (default); "legacy_nlst" is set only by the site file of a site that
+#                           holds NLST in its older folders, together with [datasets.nlst.legacy]
+#   companions              molecular data fetched with `radget download --companions`, or files the
+#                           owner downloads himself (source = "manual": origin, file_name, optional sha256
+#                           and bytes, confirm) and copies in with `radget import <id> <file>`. A
+#                           tcia_files companion is the plain files of one TCIA page (accession = the
+#                           page's slug), each pinned: files = [{ name = "...", bytes = N, sha256 = "..." }];
+#                           a file added, removed or changed on the page stops the manifest build
+#
+# Zenodo groups file the record's files by name: <group> = { files = ["exact name", "*.zip", ...] }; the
+# first group that matches wins, and a file that matches none stops the manifest build.
+#
+# IDC groups: every series of a collection must fit one group, so nothing new in a later IDC release is
+# downloaded before someone has looked at it:
+#   <group> = { modalities = [...] }          original-collection series of these Modality values
+#   expert / ai = { analysis_results = [...] } IDC analysis results made by people / by software
+# Slide microscopy (SM) always sits in a group of its own. Sizes in comments: GB = 10^9 bytes, from the
+# IDC v25 index (idc-index-data 25.0.5).
+#
+# Nothing here belongs to one site. Data lands under [defaults] root (~ is the home folder) unless RADGET_ROOT
+# or --root names another folder. A cluster keeps its own root, and the folders of a dataset it downloaded
+# before radget had one layout, in a site file (local/site.toml in its checkout, or the file RADGET_SITE names;
+# docs/iris.md, examples/site.example.toml).
+
+schema_version = 1
+
+[defaults]
+root = "~/radget_data"
+shards = 1
+
+# Data releases. idc must match idc-index-data in requirements.txt (25.0.5 = v25); manifest builds stop
+# if the installed index differs.
+[releases]
+idc = "v25"
+
+# ---------------------------------------------------------------------------------------------------
+# National Lung Screening Trial. Its shards, groups, manifest format and ledgers are those it was first
+# downloaded and verified with (2026-11-16, docs/nlst.md) and must stay exactly as they are. A site that
+# holds that download in its older folders says so in its site file (layout = "legacy_nlst" and the three
+# folders); `radget migrate nlst` can move it into the standard layout later, on request.
+[datasets.nlst]
+title = "National Lung Screening Trial (NLST)"
+summary = "Low-dose screening CT of 26,254 participants, pathology slides, and expert lesion annotations."
+source = "idc"
+accession = "nlst"
+modalities = ["CT", "SM", "SEG", "SR"]
+body_regions = ["chest"]
+licence = "CC BY 4.0 (CT and annotations); CC BY 3.0 (pathology slides, as listed by IDC)"
+citation = "National Lung Screening Trial Research Team. Data from the National Lung Screening Trial (NLST) [Data set]. The Cancer Imaging Archive. 2013."
+dois = ["10.7937/TCIA.HMQ8-J677"]
+catalog = [{ name = "NLSTseg", pubmed = 40849438 }]
+shards = 40  # ~5,230 series, ~300 GB each (default groups)
+download = ["ct", "pathology", "expert"]  # 209,147 series, 12.0 TB
+
+[datasets.nlst.groups]
+ct = { modalities = ["CT"] }  # original trial CT, 11.1 TB
+pathology = { modalities = ["SM"] }  # whole-slide images, 0.87 TB
+# LIDC-annot-NLST501 (radiologist nodule masks + 24 corrected CTs), NLSTSeg (manual lesion masks +
+# radiomics), NLST-Sybil (radiologist lesion bounding boxes); ~13 GB
+expert = { analysis_results = ["lidc_annot_nlst501", "nlstseg", "nlst_sybil"] }
+# TotalSegmentator v1.5.6 SEG + radiomics, nnU-Net/BPR, BAMF-AIMI; 14.3 TB, off
+ai = { analysis_results = ["totalsegmentator_ct_segmentations", "nnu_net_bpr_annotations", "bamf_aimi_annotations"] }
+
+# NLST files that IDC does not carry, fetched from TCIA by `radget download nlst --extras`.
+[datasets.nlst.extras]
+tcia_pins = "nlst_tcia_files.tsv"
+
+# ---------------------------------------------------------------------------------------------------
+# Public lung collections in IDC. Default: every series of the original collection, i.e. all CT
+# reconstructions plus PT, MR, NM, CR, DX, RTSTRUCT and SEG where present, and the slide microscopy of
+# TCGA and CPTAC. Analysis results are listed (so a new one stops the build) but only fetched on request.
+
+[datasets.tcga_luad]
+title = "TCGA-LUAD radiology and pathology"
+summary = "Lung adenocarcinoma cases of The Cancer Genome Atlas: CT, PET and NM, with whole-slide images."
+source = "idc"
+accession = "tcga_luad"
+modalities = ["CT", "PT", "NM", "SM"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Albertina, B., Watson, M., Holback, C., Jarosz, R., Kirk, S., Lee, Y., Rieger-Christ, K., & Lemmerman, J. (2016). The Cancer Genome Atlas Lung Adenocarcinoma Collection (TCGA-LUAD) (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.JGNIHEP5"
+dois = ["10.7937/k9/tcia.2016.jgnihep5", "10.5281/zenodo.12689915"]
+shards = 3
+download = ["ct", "pt", "nm", "pathology"]  # 2,232 series, 665.9 GB (slides 646.3 GB)
+
+[datasets.tcga_luad.groups]
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+nm = { modalities = ["NM"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689915)
+# BAMF-AIMI (nnU-Net SEG, ~10% reviewed by a radiologist), Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the
+# slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 613 GB, off
+ai = { analysis_results = ["bamf_aimi_annotations", "pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_luad.companions]]
+source = "gdc"
+accession = "TCGA-LUAD"
+title = "TCGA-LUAD open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_lusc]
+title = "TCGA-LUSC radiology and pathology"
+summary = "Lung squamous cell carcinoma cases of The Cancer Genome Atlas: CT, PET and NM, with whole-slide images."
+source = "idc"
+accession = "tcga_lusc"
+modalities = ["CT", "PT", "NM", "SM"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Kirk, S., Lee, Y., Kumar, P., Filippini, J., Albertina, B., Watson, M., Rieger-Christ, K., & Lemmerman, J. (2016). The Cancer Genome Atlas Lung Squamous Cell Carcinoma Collection (TCGA-LUSC) (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.TYGKKFMQ"
+dois = ["10.7937/k9/tcia.2016.tygkkfmq", "10.5281/zenodo.12690008"]
+shards = 3
+download = ["ct", "pt", "nm", "pathology"]  # 1,891 series, 640.0 GB (slides 625.0 GB)
+
+[datasets.tcga_lusc.groups]
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+nm = { modalities = ["NM"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690008)
+ai = { analysis_results = ["bamf_aimi_annotations", "pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_lusc.companions]]
+source = "gdc"
+accession = "TCGA-LUSC"
+title = "TCGA-LUSC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.cptac_luad]
+title = "CPTAC-LUAD radiology and pathology"
+summary = "Lung adenocarcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT, PET and MR, with whole-slide images."
+source = "idc"
+accession = "cptac_luad"
+modalities = ["CT", "PT", "MR", "SM"]
+body_regions = ["chest"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Lung Adenocarcinoma Collection (CPTAC-LUAD) (Version 13) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.pat12tbs"
+dois = ["10.7937/k9/tcia.2018.pat12tbs", "10.5281/zenodo.12666813"]
+shards = 2
+download = ["ct", "pt", "mr", "pathology"]  # 1,585 series, 521.5 GB (slides 481.9 GB)
+
+[datasets.cptac_luad.groups]
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+mr = { modalities = ["MR"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666813)
+
+[[datasets.cptac_luad.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 lung adenocarcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Bronchus and lung"], disease_type = ["adenomas and adenocarcinomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Gillette MA, et al. Proteogenomic Characterization Reveals Therapeutic Vulnerabilities in Lung Adenocarcinoma. Cell. 2020;182(1):200-225.e35."
+dois = ["10.1016/j.cell.2020.06.013"]
+pubmed = [32649874]
+
+[[datasets.cptac_luad.companions]]
+source = "pdc"
+accession = "PDC000153"
+title = "CPTAC LUAD Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Gillette MA, et al. Proteogenomic Characterization Reveals Therapeutic Vulnerabilities in Lung Adenocarcinoma. Cell. 2020;182(1):200-225.e35."
+dois = ["10.1016/j.cell.2020.06.013"]
+pubmed = [32649874]
+
+[[datasets.cptac_luad.companions]]
+source = "pdc"
+accession = "PDC000149"
+title = "CPTAC LUAD Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Gillette MA, et al. Proteogenomic Characterization Reveals Therapeutic Vulnerabilities in Lung Adenocarcinoma. Cell. 2020;182(1):200-225.e35."
+dois = ["10.1016/j.cell.2020.06.013"]
+pubmed = [32649874]
+
+[datasets.cptac_lscc]
+title = "CPTAC-LSCC radiology and pathology"
+summary = "Lung squamous cell carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT and PET, with whole-slide images."
+source = "idc"
+accession = "cptac_lscc"
+modalities = ["CT", "PT", "SM"]
+body_regions = ["chest"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Lung Squamous Cell Carcinoma Collection (CPTAC-LSCC) (Version 15) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2018.6EMUB5L2"
+dois = ["10.7937/k9/tcia.2018.6emub5l2", "10.5281/zenodo.12666807"]
+not_fetched = ["Radiology images of TCIA's CPTAC-LSCC collection that include the head (537.39 MB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
+shards = 2
+download = ["ct", "pt", "pathology"]  # 1,314 series, 509.7 GB (slides 479.6 GB)
+
+[datasets.cptac_lscc.groups]
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666807)
+
+[[datasets.cptac_lscc.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 lung squamous cell carcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Bronchus and lung"], disease_type = ["squamous cell neoplasms"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Satpathy S, et al. A proteogenomic portrait of lung squamous cell carcinoma. Cell. 2021;184(16):4348-4371.e40."
+dois = ["10.1016/j.cell.2021.07.016"]
+pubmed = [34358469]
+
+[[datasets.cptac_lscc.companions]]
+source = "pdc"
+accession = "PDC000234"
+title = "CPTAC LSCC Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Satpathy S, et al. A proteogenomic portrait of lung squamous cell carcinoma. Cell. 2021;184(16):4348-4371.e40."
+dois = ["10.1016/j.cell.2021.07.016"]
+pubmed = [34358469]
+
+[[datasets.cptac_lscc.companions]]
+source = "pdc"
+accession = "PDC000232"
+title = "CPTAC LSCC Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Satpathy S, et al. A proteogenomic portrait of lung squamous cell carcinoma. Cell. 2021;184(16):4348-4371.e40."
+dois = ["10.1016/j.cell.2021.07.016"]
+pubmed = [34358469]
+
+# ---------------------------------------------------------------------------------------------------
+# The other TCGA and CPTAC cohorts of IDC v25 (the lung four are above), registered like them: every
+# original modality and the slides by default, analysis results listed (so a new one stops the build) but
+# off, and the cohort's GDC cases (for CPTAC also its PDC studies) as companions. Every value was read
+# from its source on 2026-12-01:
+# groups, sizes, licences and DOIs from the IDC v25 index; the citation from TCIA's data citation of the
+# collection's DOI or, where IDC holds only the slides, from the Zenodo record of IDC's slide conversion
+# (cited by the concept DOI the index gives, which names all its versions); the cancer type from the GDC
+# project; body_regions from the series themselves (radget idc <id> --describe: a region carried by at
+# least 10 % of the series that name one), [] for a cohort with slides only. A cohort whose radiology is
+# restricted at TCIA is registered with its slides and says so in not_fetched. docs/tcga_cptac.md lists
+# them all.
+
+[datasets.tcga_acc]
+title = "TCGA-ACC pathology"
+summary = "Adrenocortical carcinoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_acc"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-ACC collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690035"
+dois = ["10.5281/zenodo.12690035"]
+shards = 2
+download = ["pathology"]  # 323 series, 431.1 GB
+
+[datasets.tcga_acc.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690035)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 69 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_acc.companions]]
+source = "gdc"
+accession = "TCGA-ACC"
+title = "TCGA-ACC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_blca]
+title = "TCGA-BLCA radiology and pathology"
+summary = "Bladder urothelial carcinoma cases of The Cancer Genome Atlas: CT, MR, DX, CR and PET, with whole-slide images."
+source = "idc"
+accession = "tcga_blca"
+modalities = ["CT", "MR", "DX", "CR", "PT", "SM"]
+body_regions = ["abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Kirk, S., Lee, Y., Lucchesi, F. R., Aredes, N. D., Gruszauskas, N., Catto, J., Garcia, K., Jarosz, R., Duddalwar, V., Varghese, B., Rieger-Christ, K., & Lemmerman, J. (2016). The Cancer Genome Atlas Urothelial Bladder Carcinoma Collection (TCGA-BLCA) (Version 8) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.8LNG8XDR"
+dois = ["10.7937/k9/tcia.2016.8lng8xdr", "10.5281/zenodo.12690045"]
+shards = 4
+download = ["ct", "mr", "dx", "cr", "pt", "pathology"]  # 1,977 series, 933.0 GB (slides 875.0 GB)
+
+[datasets.tcga_blca.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+dx = { modalities = ["DX"] }
+cr = { modalities = ["CR"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690045)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 599 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_blca.companions]]
+source = "gdc"
+accession = "TCGA-BLCA"
+title = "TCGA-BLCA open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_brca]
+title = "TCGA-BRCA radiology and pathology"
+summary = "Breast invasive carcinoma cases of The Cancer Genome Atlas: MR and mammography, with whole-slide images."
+source = "idc"
+accession = "tcga_brca"
+modalities = ["MR", "MG", "SM"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Lingle, W., Erickson, B. J., Zuley, M. L., Jarosz, R., Bonaccio, E., Filippini, J., Net, J. M., Levi, L., Morris, E. A., Figler, G. G., Elnajjar, P., Kirk, S., Lee, Y., Giger, M., & Gruszauskas, N. (2016). The Cancer Genome Atlas Breast Invasive Carcinoma Collection (TCGA-BRCA) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.AB2NAZRP"
+dois = ["10.7937/k9/tcia.2016.ab2nazrp", "10.5281/zenodo.12689962"]
+shards = 7
+download = ["mr", "mg", "pathology"]  # 4,988 series, 1,807.3 GB (slides 1,719.1 GB)
+
+[datasets.tcga_brca.groups]
+mr = { modalities = ["MR"] }
+mg = { modalities = ["MG"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689962)
+# DICOM-SR-Breast-Clinical (the cohort's clinical and measurement data as DICOM SR, DI-Cubed project); 1 MB, off
+expert = { analysis_results = ["dicom_sr_breast_clinical"] }
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 1,275 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_brca.companions]]
+source = "gdc"
+accession = "TCGA-BRCA"
+title = "TCGA-BRCA open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+# TCIA's analysis result tcga-breast-radiogenomics: its 5 files, pinned as served on 2026-12-01.
+[[datasets.tcga_brca.companions]]
+source = "tcia_files"
+accession = "tcga-breast-radiogenomics"
+title = "TCGA Breast Phenotype Research Group Data sets"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Morris, E., Burnside, E., Whitman, G., Zuley, M., Bonaccio, E., Ganott, M., Sutton, E., Net, J., Brandt, K., Li, H., Drukker, K., Perou, C., & Giger, M. L. (2014). Using Computer-extracted Image Phenotypes from Tumors on Breast MRI to Predict Stage [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2014.8SIPIY6G"
+dois = ["10.7937/k9/tcia.2014.8sipiy6g"]
+files = [
+    { name = "brca-clinicalforwiki.xls", bytes = 160768, sha256 = "49671bd7299214731840b52ddc67d3f2435eeefb47cec1703482f3c9dc859f77" },
+    { name = "Perou-TCGA-BRCA-MRIsPAM50GHI21NKI70-MAILED.xlsx", bytes = 28391, sha256 = "ca9746b5241269d6d495a64c798098e682e361f312fbea21edb1e1c14501aafe" },
+    { name = "tcga-breast-radiologist-reads.xls", bytes = 227328, sha256 = "0e476b63990e3d82f427c46bd45554ada19b1b8898bd34282afe0c84126ed2d1" },
+    { name = "TCGA-Run-2014_91cases_features_UChicago-V2010-MRI-Workstation.xls", bytes = 74752, sha256 = "d70309bd774d6a55a97235c65ad1194013aea4528a7aa4634863222cbebbdbb4" },
+    { name = "TCGA_Segmented_Lesions_UofC.zip", bytes = 105181, sha256 = "9c5705c15023accdec5334eaf2195fd73a182a70e7c7f584c6877a2bddcad7f8" },
+]
+
+[datasets.tcga_cesc]
+title = "TCGA-CESC radiology and pathology"
+summary = "Cervical squamous cell carcinoma and endocervical adenocarcinoma cases of The Cancer Genome Atlas: MR, with whole-slide images."
+source = "idc"
+accession = "tcga_cesc"
+modalities = ["MR", "SM"]
+body_regions = ["pelvis"]  # the cervix's region: series descriptions name a region for under 10 % of the series
+licence = "CC BY 3.0"
+citation = "Lucchesi, F. R., & Aredes, N. D. (2016). The Cancer Genome Atlas Cervical Squamous Cell Carcinoma and Endocervical Adenocarcinoma Collection (TCGA-CESC) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.SQ4M8YP4"
+dois = ["10.7937/k9/tcia.2016.sq4m8yp4", "10.5281/zenodo.12689956"]
+download = ["mr", "pathology"]  # 1,092 series, 338.9 GB (slides 329.4 GB)
+
+[datasets.tcga_cesc.groups]
+mr = { modalities = ["MR"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689956)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 283 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_cesc.companions]]
+source = "gdc"
+accession = "TCGA-CESC"
+title = "TCGA-CESC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_chol]
+title = "TCGA-CHOL pathology"
+summary = "Cholangiocarcinoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_chol"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-CHOL collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689990"
+dois = ["10.5281/zenodo.12689990"]
+download = ["pathology"]  # 110 series, 99.6 GB
+
+[datasets.tcga_chol.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689990)
+
+[[datasets.tcga_chol.companions]]
+source = "gdc"
+accession = "TCGA-CHOL"
+title = "TCGA-CHOL open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_coad]
+title = "TCGA-COAD radiology and pathology"
+summary = "Colon adenocarcinoma cases of The Cancer Genome Atlas: CT and OT, with whole-slide images."
+source = "idc"
+accession = "tcga_coad"
+modalities = ["CT", "OT", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Kirk, S., Lee, Y., Sadow, C. A., Levine, S., Roche, C., Bonaccio, E., & Filiippini, J. (2016). The Cancer Genome Atlas Colon Adenocarcinoma Collection (TCGA-COAD) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.HJJHBOXZ"
+dois = ["10.7937/k9/tcia.2016.hjjhboxz", "10.5281/zenodo.12689970"]
+shards = 2
+download = ["ct", "ot", "pathology"]  # 1,535 series, 461.7 GB (slides 457.2 GB)
+
+[datasets.tcga_coad.groups]
+ct = { modalities = ["CT"] }
+ot = { modalities = ["OT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689970)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 470 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_coad.companions]]
+source = "gdc"
+accession = "TCGA-COAD"
+title = "TCGA-COAD open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_dlbc]
+title = "TCGA-DLBC pathology"
+summary = "Lymphoid neoplasm diffuse large B-cell lymphoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_dlbc"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-DLBC collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690047"
+dois = ["10.5281/zenodo.12690047"]
+download = ["pathology"]  # 103 series, 56.1 GB
+
+[datasets.tcga_dlbc.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690047)
+
+[[datasets.tcga_dlbc.companions]]
+source = "gdc"
+accession = "TCGA-DLBC"
+title = "TCGA-DLBC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_esca]
+title = "TCGA-ESCA radiology and pathology"
+summary = "Esophageal carcinoma cases of The Cancer Genome Atlas: CT, with whole-slide images."
+source = "idc"
+accession = "tcga_esca"
+modalities = ["CT", "SM"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 3.0"
+citation = "Lucchesi, F. R., & Aredes, N. D. (2016). The Cancer Genome Atlas Esophageal Carcinoma Collection (TCGA-ESCA) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.VPTNRGFY"
+dois = ["10.7937/k9/tcia.2016.vptnrgfy", "10.5281/zenodo.12690012"]
+download = ["ct", "pathology"]  # 522 series, 253.3 GB (slides 242.3 GB)
+
+[datasets.tcga_esca.groups]
+ct = { modalities = ["CT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690012)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 34 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_esca.companions]]
+source = "gdc"
+accession = "TCGA-ESCA"
+title = "TCGA-ESCA open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_gbm]
+title = "TCGA-GBM pathology"
+summary = "Glioblastoma multiforme cases of The Cancer Genome Atlas: whole-slide images only. Its radiology is restricted at TCIA."
+source = "idc"
+accession = "tcga_gbm"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-GBM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690010"
+dois = ["10.5281/zenodo.12690010"]
+not_fetched = ["Radiology images of TCIA's TCGA-GBM collection (73.51 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
+shards = 3
+download = ["pathology"]  # 2,053 series, 655.3 GB
+
+[datasets.tcga_gbm.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690010)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-GBM360 (aggressiveness maps on the slides, made by the GBM360 algorithm); 402 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_gbm360"] }
+
+[[datasets.tcga_gbm.companions]]
+source = "gdc"
+accession = "TCGA-GBM"
+title = "TCGA-GBM open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+# TCIA's analysis result gbm-mr-ner-outcomes: its 1 file, pinned as served on 2026-12-01.
+[[datasets.tcga_gbm.companions]]
+source = "tcia_files"
+accession = "gbm-mr-ner-outcomes"
+title = "Outcome Prediction in Patients with Glioblastoma by Using Imaging, Clinical, and Genomic Biomarkers: Focus on the Nonenhancing Component of the Tumor"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Jain R, Poisson LM, Gutman D, Scarpace L, Hwang SN, Holder CA, Wintermark M, Rao A, Colen RR, Kirby J, Freymann J, Jaffe CC, Mikkelsen T, and Flanders A. (2014). Outcome Prediction in Patients with Glioblastoma by Using Imaging, Clinical, and Genomic Biomarkers: Focus on the Nonenhancing Component of the Tumor. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2014.FAB7YRPZ"
+dois = ["10.7937/k9/tcia.2014.fab7yrpz"]
+files = [
+    { name = "JainPoisson_2014_Radiology_Dataset.xlsx", bytes = 34287, sha256 = "9c273d57f331dbd59e11db339589635bc5cce83e853fadef63b61e53f166986a" },
+]
+
+# TCIA's analysis result tcga-gbm-qi-radiogenomics: its 2 files, pinned as served on 2026-12-01.
+[[datasets.tcga_gbm.companions]]
+source = "tcia_files"
+accession = "tcga-gbm-qi-radiogenomics"
+title = "Glioblastoma multiforme: exploratory radiogenomic analysis by using quantitative image features"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Gevaert O, Mitchell LA, Achrol AS, Xu J, Echegaray S, Steinberg GK, Cheshier SH, Napel S, Zaharchuk G, Plevritis SK. (2014). Glioblastoma multiforme: exploratory radiogenomic analysis by using quantitative image features. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2014.rjeftjbu"
+dois = ["10.7937/k9/tcia.2014.rjeftjbu"]
+files = [
+    { name = "SupplementaryDataZIP_AIMfiles.zip", bytes = 610752, sha256 = "8e0560497cebcdfd6ab182590cf46cd97c5ab55bb89c2d5818900a9a5c658d9b" },
+    { name = "tcga-gbm-segmentation-summary.xls", bytes = 125952, sha256 = "68b1f071cf5de885d8811833f6afe58ce5a48a7df6297610d03cab457a7222fd" },
+]
+
+# TCIA's analysis result tcga-gbm-radiogenomics: its 1 file, pinned as served on 2026-12-01.
+[[datasets.tcga_gbm.companions]]
+source = "tcia_files"
+accession = "tcga-gbm-radiogenomics"
+title = "MR Imaging Predictors of Molecular Profile and Survival: Multi-institutional Study of the TCGA Glioblastoma Data Set"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Gutman DA, Cooper LA, Hwang SN, Holder CA, Gao J, Aurora TD, Dunn WD Jr, Scarpace L, Mikkelsen T, Jain R, Wintermark M, Jilwan M, Raghavan P, Huang E, Clifford RJ, Mongkolwat P, Kleper V, Freymann J, Kirby J, Zinn PO, Moreno CS, Jaffe C, Colen R, Rubin DL, Saltz J, Flanders A, Brat DJ. (2014). MR Imaging Predictors of Molecular Profile and Survival: Multi-institutional Study of the TCGA Glioblastoma Data Set. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2014.4HTXYRCN"
+dois = ["10.7937/k9/tcia.2014.4htxyrcn"]
+files = [
+    { name = "Gutman2012_Supp.xlsx", bytes = 30639, sha256 = "c4094144c4f777df913461ccc3e1c3d5ffb51d1ed2e593d6e2b891d17251dccc" },
+]
+
+[datasets.tcga_hnsc]
+title = "TCGA-HNSC pathology"
+summary = "Head and neck squamous cell carcinoma cases of The Cancer Genome Atlas: whole-slide images only. Its radiology is restricted at TCIA."
+source = "idc"
+accession = "tcga_hnsc"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-HNSC collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690033"
+dois = ["10.5281/zenodo.12690033"]
+not_fetched = ["Radiology images of TCIA's TCGA-HNSC collection (129.63 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
+shards = 2
+download = ["pathology"]  # 1,263 series, 574.0 GB
+
+[datasets.tcga_hnsc.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690033)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 97 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_hnsc.companions]]
+source = "gdc"
+accession = "TCGA-HNSC"
+title = "TCGA-HNSC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_kich]
+title = "TCGA-KICH radiology and pathology"
+summary = "Kidney chromophobe cases of The Cancer Genome Atlas: CT and MR, with whole-slide images."
+source = "idc"
+accession = "tcga_kich"
+modalities = ["CT", "MR", "SM"]
+body_regions = ["abdomen"]
+licence = "CC BY 3.0"
+citation = "Linehan, M. W., Gautam, R., Sadow, C. A., & Levine, S. (2016). The Cancer Genome Atlas Kidney Chromophobe Collection (TCGA-KICH) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.YU3RBCZN"
+dois = ["10.7937/k9/tcia.2016.yu3rbczn", "10.5281/zenodo.12690004"]
+download = ["ct", "mr", "pathology"]  # 435 series, 318.8 GB (slides 314.2 GB)
+
+[datasets.tcga_kich.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690004)
+# RCC-AID (kidney, mass and cyst SEG on CT: a public model's masks, each checked and corrected by two annotators); 2 MB, off
+expert = { analysis_results = ["rcc_aid"] }
+# BAMF-AIMI (nnU-Net SEG, ~10% reviewed by a radiologist); 70 MB, off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+[[datasets.tcga_kich.companions]]
+source = "gdc"
+accession = "TCGA-KICH"
+title = "TCGA-KICH open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_kirc]
+title = "TCGA-KIRC radiology and pathology"
+summary = "Kidney renal clear cell carcinoma cases of The Cancer Genome Atlas: CT, MR and CR, with whole-slide images."
+source = "idc"
+accession = "tcga_kirc"
+modalities = ["CT", "MR", "CR", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Akin, O., Elnajjar, P., Heller, M., Jarosz, R., Erickson, B. J., Kirk, S., Lee, Y., Linehan, M. W., Gautam, R., Vikram, R., Garcia, K. M., Roche, C., Bonaccio, E., & Filippini, J. (2016). The Cancer Genome Atlas Kidney Renal Clear Cell Carcinoma Collection (TCGA-KIRC) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.V6PBVTDR"
+dois = ["10.7937/k9/tcia.2016.v6pbvtdr", "10.5281/zenodo.12689952"]
+shards = 4
+download = ["ct", "mr", "cr", "pathology"]  # 4,827 series, 922.7 GB (slides 831.2 GB)
+
+[datasets.tcga_kirc.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+cr = { modalities = ["CR"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689952)
+# RCC-AID (kidney, mass and cyst SEG on CT: a public model's masks, each checked and corrected by two annotators); 5 MB, off
+expert = { analysis_results = ["rcc_aid"] }
+# BAMF-AIMI (nnU-Net SEG, ~10% reviewed by a radiologist), TCGA-SBU-TIL-Maps (TIL maps on the slides); 0.8 GB, off
+ai = { analysis_results = ["bamf_aimi_annotations", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_kirc.companions]]
+source = "gdc"
+accession = "TCGA-KIRC"
+title = "TCGA-KIRC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+# TCIA's analysis result tcga-kirc-radiogenomics: its 1 file, pinned as served on 2026-12-01.
+[[datasets.tcga_kirc.companions]]
+source = "tcia_files"
+accession = "tcga-kirc-radiogenomics"
+title = "Radiogenomics of Clear Cell Renal Cell Carcinoma: Preliminary Findings of The Cancer Genome Atlas-Renal Cell Carcinoma (TCGA-RCC) Research Group"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Shinagare AB, Vikram R, Jaffe C, Akin O, Kirby J, Huang E, Freymann J, Sainani NI, Sadow CA, Bathala TK, Rubin DL, Oto A, Heller MT, Surabhi VR, Katabathina V, Silverman SG. (2014). Radiogenomics of Clear Cell Renal Cell Carcinoma: Preliminary Findings of The Cancer Genome Atlas-Renal Cell Carcinoma (TCGA-RCC) Research Group. The Cancer Imaging Archive. http://doi.org/10.7937/K9/TCIA.2014.K6M61GDW"
+dois = ["10.7937/k9/tcia.2014.k6m61gdw"]
+files = [
+    { name = "FullDataforAnalysis071714.csv", bytes = 17452, sha256 = "11d705c56219641575d13bac29c00f89bdfbe55a67fc3c2c86ce5199ae38c3b6" },
+]
+
+[datasets.tcga_kirp]
+title = "TCGA-KIRP radiology and pathology"
+summary = "Kidney renal papillary cell carcinoma cases of The Cancer Genome Atlas: MR, CT and PET, with whole-slide images."
+source = "idc"
+accession = "tcga_kirp"
+modalities = ["MR", "CT", "PT", "SM"]
+body_regions = ["abdomen"]
+licence = "CC BY 3.0"
+citation = "Linehan, M., Gautam, R., Kirk, S., Lee, Y., Roche, C., Bonaccio, E., Filippini, J., Rieger-Christ, K., Lemmerman, J., & Jarosz, R. (2016). The Cancer Genome Atlas Cervical Kidney Renal Papillary Cell Carcinoma Collection (TCGA-KIRP) (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.ACWOGBEF"
+dois = ["10.7937/k9/tcia.2016.acwogbef", "10.5281/zenodo.12689919"]
+shards = 2
+download = ["mr", "ct", "pt", "pathology"]  # 1,149 series, 432.4 GB (slides 422.2 GB)
+
+[datasets.tcga_kirp.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689919)
+# RCC-AID (kidney, mass and cyst SEG on CT: a public model's masks, each checked and corrected by two annotators); 2 MB, off
+expert = { analysis_results = ["rcc_aid"] }
+# BAMF-AIMI (nnU-Net SEG, ~10% reviewed by a radiologist); 78 MB, off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+[[datasets.tcga_kirp.companions]]
+source = "gdc"
+accession = "TCGA-KIRP"
+title = "TCGA-KIRP open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_lgg]
+title = "TCGA-LGG pathology"
+summary = "Brain lower grade glioma cases of The Cancer Genome Atlas: whole-slide images only. Its radiology is restricted at TCIA."
+source = "idc"
+accession = "tcga_lgg"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-LGG collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689948"
+dois = ["10.5281/zenodo.12689948"]
+not_fetched = ["Radiology images of TCIA's TCGA-LGG collection (42.92 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
+shards = 5
+download = ["pathology"]  # 1,572 series, 1,194.6 GB
+
+[datasets.tcga_lgg.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689948)
+
+[[datasets.tcga_lgg.companions]]
+source = "gdc"
+accession = "TCGA-LGG"
+title = "TCGA-LGG open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+# TCIA's analysis result tcga-lgg-mask: its 4 files, pinned as served on 2026-12-01.
+[[datasets.tcga_lgg.companions]]
+source = "tcia_files"
+accession = "tcga-lgg-mask"
+title = "ROI Masks Defining Low-Grade Glioma Tumor Regions In the TCGA-LGG Image Collection"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Su, C., Vallières, M., & Bai, H. (2017). ROI Masks Defining Low-Grade Glioma Tumor Regions In the TCGA-LGG Image Collection [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2017.BD7SGWCA"
+dois = ["10.7937/k9/tcia.2017.bd7sgwca"]
+files = [
+    { name = "ROIdata-TCGA-LGG-20170131.zip", bytes = 2185825, sha256 = "6481c7e8217546d2420a7f64739b4da238fa8ec04b2e674cfce144bc9fa37b25" },
+    { name = "TCGA_clinical_INFO.csv", bytes = 36249, sha256 = "9724e0174fb10baa5dc5102ca0eac688b057b3fbbd53682ad0ded5900edceb21" },
+    { name = "TCGA_vasari_INFO.csv", bytes = 12592, sha256 = "023789faac3a470453de179b8ca13a58961519f8fae80d4e861297021a3d69a7" },
+    { name = "VASARI_MR_featurekey.pdf", bytes = 114021, sha256 = "60b54746c519e2431c9d4f2983e4adb3c150261aa44557db743ccd10f81eff96" },
+]
+
+[datasets.tcga_lihc]
+title = "TCGA-LIHC radiology and pathology"
+summary = "Liver hepatocellular carcinoma cases of The Cancer Genome Atlas: MR, CT and PET, with whole-slide images."
+source = "idc"
+accession = "tcga_lihc"
+modalities = ["MR", "CT", "PT", "SM"]
+body_regions = ["abdomen"]  # the liver's region: series descriptions name a region for under 10 % of the series
+licence = "CC BY 3.0"
+citation = "Erickson, B. J., Kirk, S., Lee, Y., Bathe, O., Kearns, M., Gerdes, C., Rieger-Christ, K., & Lemmerman, J. (2016). The Cancer Genome Atlas Liver Hepatocellular Carcinoma Collection (TCGA-LIHC) (Version 5) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ"
+dois = ["10.7937/k9/tcia.2016.immqw8uq", "10.5281/zenodo.12690002"]
+shards = 3
+download = ["mr", "ct", "pt", "pathology"]  # 2,558 series, 697.8 GB (slides 641.4 GB)
+
+[datasets.tcga_lihc.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690002)
+# BAMF-AIMI (nnU-Net SEG, ~10% reviewed by a radiologist), TCGA-SBU-TIL-Maps (TIL maps on the slides); 0.4 GB, off
+ai = { analysis_results = ["bamf_aimi_annotations", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_lihc.companions]]
+source = "gdc"
+accession = "TCGA-LIHC"
+title = "TCGA-LIHC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_meso]
+title = "TCGA-MESO pathology"
+summary = "Mesothelioma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_meso"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-MESO collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689966"
+dois = ["10.5281/zenodo.12689966"]
+download = ["pathology"]  # 175 series, 114.7 GB
+
+[datasets.tcga_meso.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689966)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 28 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_meso.companions]]
+source = "gdc"
+accession = "TCGA-MESO"
+title = "TCGA-MESO open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_ov]
+title = "TCGA-OV radiology and pathology"
+summary = "Ovarian serous cystadenocarcinoma cases of The Cancer Genome Atlas: CT, MR and OT, with whole-slide images."
+source = "idc"
+accession = "tcga_ov"
+modalities = ["CT", "MR", "OT", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Holback, C., Jarosz, R., Prior, F., Mutch, D. G., Bhosale, P., Garcia, K., Lee, Y., Kirk, S., Sadow, C. A., Levine, S., Sala, E., Elnajjar, P., Morgan, T., & Erickson, B. J. (2016). The Cancer Genome Atlas Ovarian Cancer Collection (TCGA-OV) (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.NDO1MDFQ"
+dois = ["10.7937/k9/tcia.2016.ndo1mdfq", "10.5281/zenodo.12689954"]
+shards = 2
+download = ["ct", "mr", "ot", "pathology"]  # 2,325 series, 516.2 GB (slides 487.9 GB)
+
+[datasets.tcga_ov.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+ot = { modalities = ["OT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689954)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 29 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_ov.companions]]
+source = "gdc"
+accession = "TCGA-OV"
+title = "TCGA-OV open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+# TCIA's analysis result tcga-ov-proteogenomics: its 1 file, pinned as served on 2026-12-01.
+[[datasets.tcga_ov.companions]]
+source = "tcia_files"
+accession = "tcga-ov-proteogenomics"
+title = "Integration of CT-based Qualitative and Radiomic Features with Proteomic Variables in Patients with High-Grade Serous Ovarian Cancer: An Exploratory Analysis"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Beer, L., Sahin, H., Blazic, I., Vargas, H. A., Veeraraghavan, H., Kirby, J., Fevrier-Sullivan, B., Freymann, J., Jaffe, C., Conrads, T., Maxwell, G., Darcy, K., Huang, E., & Sala, E. (2019). Data from Integration of CT-based Qualitative and Radiomic Features with Proteomic Variables in Patients with High-Grade Serous Ovarian Cancer: An Exploratory Analysis (TCGA-OV-Proteogenomics) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2019.9stoinf1"
+dois = ["10.7937/tcia.2019.9stoinf1"]
+files = [
+    { name = "2020_02_26_HGSOC_proteomics.csv", bytes = 11844, sha256 = "de1fa3f36722a22a074c6d15b29c5b2dc203183d32b9201ea4eb109146ee5ca1" },
+]
+
+# TCIA's analysis result tcga-ov-radiogenomics: its 4 files, pinned as served on 2026-12-01.
+[[datasets.tcga_ov.companions]]
+source = "tcia_files"
+accession = "tcga-ov-radiogenomics"
+title = "Imaging Features, and Correlations with Genomic and Clinical Data from the TCGA Ovarian Radiology Research Group"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Vargas, A., Huang, E., Lakhman, Y., Ippolito, J., Bhosale, P., Mellnick, V., Shinagare, A., Anello, M., Kirby, J., Fevrier-Sullivan, B., Freymann, J., Jaffe, C., & Sala, E. (2016). Imaging Features, and Correlations with Genomic and Clinical Data from the TCGA Ovarian Radiology Research Group. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.PSJOXM47"
+dois = ["10.7937/k9/tcia.2016.psjoxm47"]
+files = [
+    { name = "ClinicalData101515.csv", bytes = 6346, sha256 = "7f00735ac6206d3de89068bd6f1a6168db0bb465b1b45422790bea06a16e90a4" },
+    { name = "CLOVARScores121715.csv", bytes = 5353, sha256 = "47c2a781431d488f9335e3030dfb878563fb22a38ed58d5a3afecab929863717" },
+    { name = "CompleteImageFeatureData012116.csv", bytes = 175016, sha256 = "9d8f73ade6934bd392c80d34cff13d1f7c61c76a2e49a1f034ab1c1ebc5e8d2b" },
+    { name = "ImageFeatureConsensusMeasurements012116.csv", bytes = 24541, sha256 = "cad1278a6121eadb15a5e7b44bfa3f5fb453e17498e8da01d09499a799c888eb" },
+]
+
+[datasets.tcga_paad]
+title = "TCGA-PAAD pathology"
+summary = "Pancreatic adenocarcinoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_paad"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-PAAD collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689972"
+dois = ["10.5281/zenodo.12689972"]
+download = ["pathology"]  # 466 series, 317.1 GB
+
+[datasets.tcga_paad.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689972)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 239 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_paad.companions]]
+source = "gdc"
+accession = "TCGA-PAAD"
+title = "TCGA-PAAD open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_pcpg]
+title = "TCGA-PCPG pathology"
+summary = "Pheochromocytoma and paraganglioma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_pcpg"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-PCPG collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689964"
+dois = ["10.5281/zenodo.12689964"]
+download = ["pathology"]  # 385 series, 354.7 GB
+
+[datasets.tcga_pcpg.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689964)
+
+[[datasets.tcga_pcpg.companions]]
+source = "gdc"
+accession = "TCGA-PCPG"
+title = "TCGA-PCPG open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_prad]
+title = "TCGA-PRAD radiology and pathology"
+summary = "Prostate adenocarcinoma cases of The Cancer Genome Atlas: MR, CT and PET, with whole-slide images."
+source = "idc"
+accession = "tcga_prad"
+modalities = ["MR", "CT", "PT", "SM"]
+body_regions = ["abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Zuley, M. L., Jarosz, R., Drake, B. F., Rancilio, D., Klim, A., Rieger-Christ, K., & Lemmerman, J. (2016). The Cancer Genome Atlas Prostate Adenocarcinoma Collection (TCGA-PRAD) (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.YXOGLM4Y"
+dois = ["10.7937/k9/tcia.2016.yxoglm4y", "10.5281/zenodo.12689935"]
+shards = 2
+download = ["mr", "ct", "pt", "pathology"]  # 1,379 series, 614.4 GB (slides 610.7 GB)
+
+[datasets.tcga_prad.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689935)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 445 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_prad.companions]]
+source = "gdc"
+accession = "TCGA-PRAD"
+title = "TCGA-PRAD open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_read]
+title = "TCGA-READ radiology and pathology"
+summary = "Rectum adenocarcinoma cases of The Cancer Genome Atlas: MR and CT, with whole-slide images."
+source = "idc"
+accession = "tcga_read"
+modalities = ["MR", "CT", "SM"]
+body_regions = ["abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Kirk, S., Lee, Y., Sadow, C. A., & Levine, S. (2016). The Cancer Genome Atlas Rectum Adenocarcinoma Collection (TCGA-READ) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.F7PPNPNU"
+dois = ["10.7937/k9/tcia.2016.f7ppnpnu", "10.5281/zenodo.12689998"]
+download = ["mr", "ct", "pathology"]  # 564 series, 142.7 GB (slides 142.3 GB)
+
+[datasets.tcga_read.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689998)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 148 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_read.companions]]
+source = "gdc"
+accession = "TCGA-READ"
+title = "TCGA-READ open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_sarc]
+title = "TCGA-SARC radiology and pathology"
+summary = "Sarcoma cases of The Cancer Genome Atlas: MR and CT, with whole-slide images."
+source = "idc"
+accession = "tcga_sarc"
+modalities = ["MR", "CT", "SM"]
+body_regions = ["head_neck", "chest", "abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Roche, C., Bonaccio, E., & Filippini, J. (2016). The Cancer Genome Atlas Sarcoma Collection (TCGA-SARC) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.CX6YLSUX"
+dois = ["10.7937/k9/tcia.2016.cx6ylsux", "10.5281/zenodo.12689917"]
+shards = 5
+download = ["mr", "ct", "pathology"]  # 923 series, 1,151.2 GB (slides 1,148.4 GB)
+
+[datasets.tcga_sarc.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689917)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 65 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_sarc.companions]]
+source = "gdc"
+accession = "TCGA-SARC"
+title = "TCGA-SARC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_skcm]
+title = "TCGA-SKCM pathology"
+summary = "Skin cutaneous melanoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_skcm"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-SKCM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690039"
+dois = ["10.5281/zenodo.12690039"]
+shards = 3
+download = ["pathology"]  # 950 series, 738.8 GB
+
+[datasets.tcga_skcm.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690039)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 607 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_skcm.companions]]
+source = "gdc"
+accession = "TCGA-SKCM"
+title = "TCGA-SKCM open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_stad]
+title = "TCGA-STAD radiology and pathology"
+summary = "Stomach adenocarcinoma cases of The Cancer Genome Atlas: CT, with whole-slide images."
+source = "idc"
+accession = "tcga_stad"
+modalities = ["CT", "SM"]
+body_regions = ["abdomen"]  # BodyPartExamined is STOMACH for every CT series
+licence = "CC BY 3.0"
+citation = "Lucchesi, F. R., & Aredes, N. D. (2016). The Cancer Genome Atlas Stomach Adenocarcinoma Collection (TCGA-STAD) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.GDHL9KIM"
+dois = ["10.7937/k9/tcia.2016.gdhl9kim", "10.5281/zenodo.12690037"]
+shards = 3
+download = ["ct", "pathology"]  # 1,505 series, 709.8 GB (slides 686.5 GB)
+
+[datasets.tcga_stad.groups]
+ct = { modalities = ["CT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690037)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 425 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_stad.companions]]
+source = "gdc"
+accession = "TCGA-STAD"
+title = "TCGA-STAD open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_tgct]
+title = "TCGA-TGCT pathology"
+summary = "Testicular germ cell tumor cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_tgct"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-TGCT collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689995"
+dois = ["10.5281/zenodo.12689995"]
+shards = 2
+download = ["pathology"]  # 413 series, 472.9 GB
+
+[datasets.tcga_tgct.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689995)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 39 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_tgct.companions]]
+source = "gdc"
+accession = "TCGA-TGCT"
+title = "TCGA-TGCT open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_thca]
+title = "TCGA-THCA radiology and pathology"
+summary = "Thyroid carcinoma cases of The Cancer Genome Atlas: CT and PET, with whole-slide images."
+source = "idc"
+accession = "tcga_thca"
+modalities = ["CT", "PT", "SM"]
+body_regions = ["head_neck"]
+licence = "CC BY 3.0"
+citation = "Kirk, S., Lee, Y., Roche, C., Bonaccio, E., Filippini, J., & Jarosz, R. (2016). The Cancer Genome Atlas Thyroid Cancer Collection (TCGA-THCA) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.9ZFRVF1B"
+dois = ["10.7937/k9/tcia.2016.9zfrvf1b", "10.5281/zenodo.12689958"]
+shards = 3
+download = ["ct", "pt", "pathology"]  # 1,186 series, 766.1 GB (slides 765.0 GB)
+
+[datasets.tcga_thca.groups]
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689958)
+
+[[datasets.tcga_thca.companions]]
+source = "gdc"
+accession = "TCGA-THCA"
+title = "TCGA-THCA open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_thym]
+title = "TCGA-THYM pathology"
+summary = "Thymoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_thym"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-THYM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689913"
+dois = ["10.5281/zenodo.12689913"]
+download = ["pathology"]  # 318 series, 327.3 GB
+
+[datasets.tcga_thym.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689913)
+# TCGA-SBU-TIL-Maps (TIL maps on the slides); 32 MB, off
+ai = { analysis_results = ["tcga_sbu_til_maps"] }
+
+[[datasets.tcga_thym.companions]]
+source = "gdc"
+accession = "TCGA-THYM"
+title = "TCGA-THYM open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_ucec]
+title = "TCGA-UCEC radiology and pathology"
+summary = "Uterine corpus endometrial carcinoma cases of The Cancer Genome Atlas: CT, MR, PET and CR, with whole-slide images."
+source = "idc"
+accession = "tcga_ucec"
+modalities = ["CT", "MR", "PT", "CR", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Erickson, B. J., Mutch, D., Lippmann, L., & Jarosz, R. (2016). The Cancer Genome Atlas Uterine Corpus Endometrial Carcinoma Collection (TCGA-UCEC) (Version 4) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.GKJ0ZWAC"
+dois = ["10.7937/k9/tcia.2016.gkj0zwac", "10.5281/zenodo.12689968"]
+shards = 5
+download = ["ct", "mr", "pt", "cr", "pathology"]  # 2,283 series, 1,142.2 GB (slides 1,104.3 GB)
+
+[datasets.tcga_ucec.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+pt = { modalities = ["PT"] }
+cr = { modalities = ["CR"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689968)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 923 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_ucec.companions]]
+source = "gdc"
+accession = "TCGA-UCEC"
+title = "TCGA-UCEC open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_ucs]
+title = "TCGA-UCS pathology"
+summary = "Uterine carcinosarcoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_ucs"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-UCS collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689981"
+dois = ["10.5281/zenodo.12689981"]
+download = ["pathology"]  # 154 series, 168.3 GB
+
+[datasets.tcga_ucs.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689981)
+
+[[datasets.tcga_ucs.companions]]
+source = "gdc"
+accession = "TCGA-UCS"
+title = "TCGA-UCS open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.tcga_uvm]
+title = "TCGA-UVM pathology"
+summary = "Uveal melanoma cases of The Cancer Genome Atlas: whole-slide images only."
+source = "idc"
+accession = "tcga_uvm"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 3.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-UVM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690041"
+dois = ["10.5281/zenodo.12690041"]
+download = ["pathology"]  # 150 series, 102.3 GB
+
+[datasets.tcga_uvm.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690041)
+# Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 77 GB, off
+ai = { analysis_results = ["pan_cancer_nuclei_seg_dicom", "tcga_sbu_til_maps"] }
+
+[[datasets.tcga_uvm.companions]]
+source = "gdc"
+accession = "TCGA-UVM"
+title = "TCGA-UVM open-access molecular and clinical files (NCI GDC)"
+data_types = ["Clinical Supplement", "Biospecimen Supplement", "Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Masked Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+# The other CPTAC cohorts. The cancer type is the one in TCIA's collection title. A GDC companion's filters
+# are the primary sites and disease types of the GDC cases that the cohort's imaging patients are (matched by
+# submitter id), in the project that holds them; the PDC companions are the cohort's proteome and
+# phosphoproteome studies, registered when the study names a paper that PubMed confirms, which the GDC
+# companion then cites too.
+
+[datasets.cptac_aml]
+title = "CPTAC-AML radiology and pathology"
+summary = "Acute myeloid leukemia cases of the Clinical Proteomic Tumor Analysis Consortium: CT and ultrasound, with whole-slide images."
+source = "idc"
+accession = "cptac_aml"
+modalities = ["CT", "US", "SM"]
+body_regions = ["head_neck", "chest", "abdomen"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Acute Myeloid Leukemia Collection (CPTAC-AML) (Version 5) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.b6foe619"
+dois = ["10.7937/tcia.2019.b6foe619", "10.5281/zenodo.12666740"]
+shards = 2
+download = ["ct", "us", "pathology"]  # 169 series, 425.3 GB (slides 422.8 GB)
+
+[datasets.cptac_aml.groups]
+ct = { modalities = ["CT"] }
+us = { modalities = ["US"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666740)
+
+# 83 of 91 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_aml.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 acute myeloid leukemia open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Hematopoietic and reticuloendothelial systems"], disease_type = ["Myeloid Leukemias"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Chu SA, et al. Integrated proteogenomic and metabolomic profiling of acute myeloid leukemias to identify molecular subtypes and associated therapy targets. Nat Cancer. 2026;7(6):993-1015."
+dois = ["10.1038/s43018-026-01175-6"]
+pubmed = [42286338]
+
+# 73 of 91 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_aml.companions]]
+source = "pdc"
+accession = "PDC000554"
+title = "CPTAC AML Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Chu SA, et al. Integrated proteogenomic and metabolomic profiling of acute myeloid leukemias to identify molecular subtypes and associated therapy targets. Nat Cancer. 2026;7(6):993-1015."
+dois = ["10.1038/s43018-026-01175-6"]
+pubmed = [42286338]
+
+# 73 of 91 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_aml.companions]]
+source = "pdc"
+accession = "PDC000556"
+title = "CPTAC AML Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Chu SA, et al. Integrated proteogenomic and metabolomic profiling of acute myeloid leukemias to identify molecular subtypes and associated therapy targets. Nat Cancer. 2026;7(6):993-1015."
+dois = ["10.1038/s43018-026-01175-6"]
+pubmed = [42286338]
+
+# TCIA's collection cptac-aml: its 1 file, pinned as served on 2026-12-01.
+[[datasets.cptac_aml.companions]]
+source = "tcia_files"
+accession = "cptac-aml"
+title = "The Clinical Proteomic Tumor Analysis Consortium Acute Myeloid Leukemia Collection"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Acute Myeloid Leukemia Collection (CPTAC-AML) (Version 5) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.b6foe619"
+dois = ["10.7937/tcia.2019.b6foe619"]
+files = [
+    { name = "CPTAC-AML-Additional-Data-Elements_04142025.xlsx", bytes = 30620, sha256 = "9fab0243db6601fd44b1494c687c109ffb8e470a40b5b51020a44b6c8becf615" },
+]
+
+[datasets.cptac_brca]
+title = "CPTAC-BRCA pathology"
+summary = "Breast invasive carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only."
+source = "idc"
+accession = "cptac_brca"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 4.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-BRCA collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666759"
+dois = ["10.5281/zenodo.12666759"]
+download = ["pathology"]  # 653 series, 123.1 GB
+
+[datasets.cptac_brca.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666759)
+
+# 123 of 198 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_brca.companions]]
+source = "gdc"
+accession = "CPTAC-2"
+title = "CPTAC-2 breast invasive carcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Breast"], disease_type = ["Ductal and Lobular Neoplasms", "Not Reported", "Cystic, Mucinous and Serous Neoplasms", "Adenomas and Adenocarcinomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Krug K, et al. Proteogenomic Landscape of Breast Cancer Tumorigenesis and Targeted Therapy. Cell. 2020;183(5):1436-1456.e31."
+dois = ["10.1016/j.cell.2020.10.036"]
+pubmed = [33212010]
+
+# 123 of 198 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_brca.companions]]
+source = "pdc"
+accession = "PDC000120"
+title = "Prospective Breast BI Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Krug K, et al. Proteogenomic Landscape of Breast Cancer Tumorigenesis and Targeted Therapy. Cell. 2020;183(5):1436-1456.e31."
+dois = ["10.1016/j.cell.2020.10.036"]
+pubmed = [33212010]
+
+# 123 of 198 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_brca.companions]]
+source = "pdc"
+accession = "PDC000121"
+title = "Prospective Breast BI Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Krug K, et al. Proteogenomic Landscape of Breast Cancer Tumorigenesis and Targeted Therapy. Cell. 2020;183(5):1436-1456.e31."
+dois = ["10.1016/j.cell.2020.10.036"]
+pubmed = [33212010]
+
+[datasets.cptac_ccrcc]
+title = "CPTAC-CCRCC radiology and pathology"
+summary = "Clear cell renal cell carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT and MR, with whole-slide images."
+source = "idc"
+accession = "cptac_ccrcc"
+modalities = ["CT", "MR", "SM"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Clear Cell Renal Cell Carcinoma Collection (CPTAC-CCRCC) (Version 14) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.oblamn27"
+dois = ["10.7937/k9/tcia.2018.oblamn27", "10.5281/zenodo.12666768"]
+download = ["ct", "mr", "pathology"]  # 1,648 series, 276.8 GB (slides 215.4 GB)
+
+[datasets.cptac_ccrcc.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666768)
+# CPTAC-CCRCC-Tumor-Annotations (RTSTRUCT: lesions annotated by radiologists and reviewed by board-certified radiologists); 29 MB, off
+expert = { analysis_results = ["cptac_ccrcc_tumor_annotations"] }
+# BAMF-AIMI (nnU-Net SEG, ~10% reviewed by a radiologist); 0.2 GB, off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# 232 of 233 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_ccrcc.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 clear cell renal cell carcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Kidney"], disease_type = ["Adenomas and Adenocarcinomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Clark DJ, et al. Integrated Proteogenomic Characterization of Clear Cell Renal Cell Carcinoma. Cell. 2019;179(4):964-983.e31."
+dois = ["10.1016/j.cell.2019.10.007"]
+pubmed = [31675502]
+
+# 110 of 233 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_ccrcc.companions]]
+source = "pdc"
+accession = "PDC000127"
+title = "CPTAC CCRCC Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Clark DJ, et al. Integrated Proteogenomic Characterization of Clear Cell Renal Cell Carcinoma. Cell. 2019;179(4):964-983.e31."
+dois = ["10.1016/j.cell.2019.10.007"]
+pubmed = [31675502]
+
+# 110 of 233 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_ccrcc.companions]]
+source = "pdc"
+accession = "PDC000128"
+title = "CPTAC CCRCC Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Clark DJ, et al. Integrated Proteogenomic Characterization of Clear Cell Renal Cell Carcinoma. Cell. 2019;179(4):964-983.e31."
+dois = ["10.1016/j.cell.2019.10.007"]
+pubmed = [31675502]
+
+# TCIA's analysis result cptac-ccrcc-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
+[[datasets.cptac_ccrcc.companions]]
+source = "tcia_files"
+accession = "cptac-ccrcc-tumor-annotations"
+title = "Annotations for The Clinical Proteomic Tumor Analysis Consortium Clear Cell Renal Cell Carcinoma Collection"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Rozenfeld, M., & Jordan, P. (2023). Annotations for The Clinical Proteomic Tumor Analysis Consortium Clear Cell Renal Cell Carcinoma Collection (CPTAC-CCRCC-Tumor-Annotations) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/SKQ4-QX48"
+dois = ["10.7937/skq4-qx48"]
+files = [
+    { name = "Metadata_Report_CPTAC_CCRCC_2025_10_20-1.csv", bytes = 310827, sha256 = "870b39b267a99964a4638df55497516b75d1160cb87302997a268f5c23b1d825" },
+]
+
+[datasets.cptac_cm]
+title = "CPTAC-CM radiology and pathology"
+summary = "Cutaneous melanoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT, MR and PET, with whole-slide images."
+source = "idc"
+accession = "cptac_cm"
+modalities = ["CT", "MR", "PT", "SM"]
+body_regions = ["head_neck", "chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Cutaneous Melanoma Collection (CPTAC-CM) (Version 12) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.odu24gze"
+dois = ["10.7937/k9/tcia.2018.odu24gze", "10.5281/zenodo.12666775"]
+not_fetched = ["78 CT series (11.0 GB) that TCIA's CPTAC-CM collection holds and IDC v25 lacks (counted on 2026-12-01): fetch the collection from TCIA with radget tcia CPTAC-CM --download."]
+download = ["ct", "mr", "pt", "pathology"]  # 597 series, 156.3 GB (slides 141.4 GB)
+
+[datasets.cptac_cm.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666775)
+
+# 78 of 95 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_cm.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 cutaneous melanoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Skin"], disease_type = ["Nevi and Melanomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12."
+dois = ["10.1056/NEJMp1607591"]
+pubmed = [27653561]
+
+[datasets.cptac_coad]
+title = "CPTAC-COAD pathology"
+summary = "Colon adenocarcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only."
+source = "idc"
+accession = "cptac_coad"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 4.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-COAD collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666784"
+dois = ["10.5281/zenodo.12666784"]
+download = ["pathology"]  # 372 series, 70.2 GB
+
+[datasets.cptac_coad.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666784)
+
+# 106 of 178 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_coad.companions]]
+source = "gdc"
+accession = "CPTAC-2"
+title = "CPTAC-2 colon adenocarcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Colon", "Rectum"], disease_type = ["Adenomas and Adenocarcinomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Vasaikar S, et al. Proteogenomic Analysis of Human Colon Cancer Reveals New Therapeutic Opportunities. Cell. 2019;177(4):1035-1049.e19."
+dois = ["10.1016/j.cell.2019.03.030"]
+pubmed = [31031003]
+
+# 101 of 178 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_coad.companions]]
+source = "pdc"
+accession = "PDC000116"
+title = "Prospective Colon PNNL Proteome Qeplus (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Vasaikar S, et al. Proteogenomic Analysis of Human Colon Cancer Reveals New Therapeutic Opportunities. Cell. 2019;177(4):1035-1049.e19."
+dois = ["10.1016/j.cell.2019.03.030"]
+pubmed = [31031003]
+
+# 101 of 178 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_coad.companions]]
+source = "pdc"
+accession = "PDC000117"
+title = "Prospective Colon PNNL Phosphoproteome Lumos (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Vasaikar S, et al. Proteogenomic Analysis of Human Colon Cancer Reveals New Therapeutic Opportunities. Cell. 2019;177(4):1035-1049.e19."
+dois = ["10.1016/j.cell.2019.03.030"]
+pubmed = [31031003]
+
+[datasets.cptac_gbm]
+title = "CPTAC-GBM pathology"
+summary = "Glioblastoma multiforme cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only. Its radiology is restricted at TCIA."
+source = "idc"
+accession = "cptac_gbm"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 4.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-GBM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666788"
+dois = ["10.5281/zenodo.12666788"]
+not_fetched = ["Radiology images of TCIA's CPTAC-GBM collection (41.1 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
+download = ["pathology"]  # 462 series, 100.9 GB
+
+[datasets.cptac_gbm.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666788)
+
+# 158 of 178 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_gbm.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 glioblastoma multiforme open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Brain"], disease_type = ["Gliomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Wang LB, et al. Proteogenomic and metabolomic characterization of human glioblastoma. Cancer Cell. 2021;39(4):509-528.e20."
+dois = ["10.1016/j.ccell.2021.01.006"]
+pubmed = [33577785]
+
+# 100 of 178 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_gbm.companions]]
+source = "pdc"
+accession = "PDC000204"
+title = "CPTAC GBM Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Wang LB, et al. Proteogenomic and metabolomic characterization of human glioblastoma. Cancer Cell. 2021;39(4):509-528.e20."
+dois = ["10.1016/j.ccell.2021.01.006"]
+pubmed = [33577785]
+
+# 100 of 178 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_gbm.companions]]
+source = "pdc"
+accession = "PDC000205"
+title = "CPTAC GBM Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Wang LB, et al. Proteogenomic and metabolomic characterization of human glioblastoma. Cancer Cell. 2021;39(4):509-528.e20."
+dois = ["10.1016/j.ccell.2021.01.006"]
+pubmed = [33577785]
+
+[datasets.cptac_hnscc]
+title = "CPTAC-HNSCC pathology"
+summary = "Head and neck squamous cell carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only. Its radiology is restricted at TCIA."
+source = "idc"
+accession = "cptac_hnscc"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 4.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-HNSCC collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666803"
+dois = ["10.5281/zenodo.12666803"]
+not_fetched = ["Radiology images of TCIA's CPTAC-HNSCC collection (246.08 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
+download = ["pathology"]  # 390 series, 111.4 GB
+
+[datasets.cptac_hnscc.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666803)
+
+# 110 of 112 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_hnscc.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 head and neck squamous cell carcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Larynx", "Other and unspecified parts of tongue", "Floor of mouth", "Other and ill-defined sites in lip, oral cavity and pharynx", "Lip", "Oropharynx", "Gum", "Other and ill-defined sites", "Other and unspecified parts of mouth", "Tonsil", "Base of tongue"], disease_type = ["Squamous Cell Neoplasms"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Huang C, et al. Proteogenomic insights into the biology and treatment of HPV-negative head and neck squamous cell carcinoma. Cancer Cell. 2021;39(3):361-379.e16."
+dois = ["10.1016/j.ccell.2020.12.007"]
+pubmed = [33417831]
+
+# 110 of 112 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_hnscc.companions]]
+source = "pdc"
+accession = "PDC000221"
+title = "CPTAC HNSCC Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Huang C, et al. Proteogenomic insights into the biology and treatment of HPV-negative head and neck squamous cell carcinoma. Cancer Cell. 2021;39(3):361-379.e16."
+dois = ["10.1016/j.ccell.2020.12.007"]
+pubmed = [33417831]
+
+# 110 of 112 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_hnscc.companions]]
+source = "pdc"
+accession = "PDC000222"
+title = "CPTAC HNSCC Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Huang C, et al. Proteogenomic insights into the biology and treatment of HPV-negative head and neck squamous cell carcinoma. Cancer Cell. 2021;39(3):361-379.e16."
+dois = ["10.1016/j.ccell.2020.12.007"]
+pubmed = [33417831]
+
+# TCIA's analysis result cptac-hnscc-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
+[[datasets.cptac_hnscc.companions]]
+source = "tcia_files"
+accession = "cptac-hnscc-tumor-annotations"
+title = "Annotations for The Clinical Proteomic Tumor Analysis Consortium Head and Neck Squamous Cell Carcinoma Collection"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Rozenfeld, M., & Jordan, P. (2023). Annotations for The Clinical Proteomic Tumor Analysis Consortium Head and Neck Squamous Cell Carcinoma Collection (CPTAC-HNSCC-Tumor-Annotations) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/PFEC-T641"
+dois = ["10.7937/pfec-t641"]
+files = [
+    { name = "Metadata_Report_CPTAC_HNSCC_2025_10_21.csv", bytes = 342661, sha256 = "69ce69cd2686dfe663f2804ebff82d1445ef652f9a4dc8db7d95b1ab9317d146" },
+]
+
+[datasets.cptac_ov]
+title = "CPTAC-OV pathology"
+summary = "Ovarian serous cystadenocarcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only."
+source = "idc"
+accession = "cptac_ov"
+modalities = ["SM"]
+body_regions = []
+licence = "CC BY 4.0"
+citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-OV collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666842"
+dois = ["10.5281/zenodo.12666842"]
+download = ["pathology"]  # 222 series, 58.4 GB
+
+[datasets.cptac_ov.groups]
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666842)
+
+# 63 of 73 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_ov.companions]]
+source = "gdc"
+accession = "CPTAC-2"
+title = "CPTAC-2 ovarian serous cystadenocarcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Ovary", "Other and unspecified female genital organs", "Retroperitoneum and peritoneum"], disease_type = ["Cystic, Mucinous and Serous Neoplasms"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "McDermott JE, et al. Proteogenomic Characterization of Ovarian HGSC Implicates Mitotic Kinases, Replication Stress in Observed Chromosomal Instability. Cell Rep Med. 2020;1(1):100004."
+dois = ["10.1016/j.xcrm.2020.100004"]
+pubmed = [32529193]
+
+# 59 of 73 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_ov.companions]]
+source = "pdc"
+accession = "PDC000118"
+title = "Prospective Ovarian PNNL Proteome Qeplus (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "McDermott JE, et al. Proteogenomic Characterization of Ovarian HGSC Implicates Mitotic Kinases, Replication Stress in Observed Chromosomal Instability. Cell Rep Med. 2020;1(1):100004."
+dois = ["10.1016/j.xcrm.2020.100004"]
+pubmed = [32529193]
+
+# 59 of 73 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_ov.companions]]
+source = "pdc"
+accession = "PDC000119"
+title = "Prospective Ovarian PNNL Phosphoproteome Lumos (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "McDermott JE, et al. Proteogenomic Characterization of Ovarian HGSC Implicates Mitotic Kinases, Replication Stress in Observed Chromosomal Instability. Cell Rep Med. 2020;1(1):100004."
+dois = ["10.1016/j.xcrm.2020.100004"]
+pubmed = [32529193]
+
+[datasets.cptac_pda]
+title = "CPTAC-PDA radiology and pathology"
+summary = "Pancreatic ductal adenocarcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT, MR, PET and ultrasound, with whole-slide images."
+source = "idc"
+accession = "cptac_pda"
+modalities = ["CT", "MR", "PT", "US", "SM"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Pancreatic Ductal Adenocarcinoma Collection (CPTAC-PDA) (Version 15) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.sc20fo18"
+dois = ["10.7937/k9/tcia.2018.sc20fo18", "10.5281/zenodo.12666859"]
+download = ["ct", "mr", "pt", "us", "pathology"]  # 1,690 series, 170.1 GB (slides 102.9 GB)
+
+[datasets.cptac_pda.groups]
+ct = { modalities = ["CT"] }
+mr = { modalities = ["MR"] }
+pt = { modalities = ["PT"] }
+us = { modalities = ["US"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666859)
+# CPTAC-PDA-Tumor-Annotations (RTSTRUCT: lesions annotated by radiologists and reviewed by board-certified radiologists); 15 MB, off
+expert = { analysis_results = ["cptac_pda_tumor_annotations"] }
+
+# 153 of 195 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_pda.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 pancreatic ductal adenocarcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Pancreas"], disease_type = ["Ductal and Lobular Neoplasms"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Cao L, et al. Proteogenomic characterization of pancreatic ductal adenocarcinoma. Cell. 2021;184(19):5031-5052.e26."
+dois = ["10.1016/j.cell.2021.08.023"]
+pubmed = [34534465]
+
+# 146 of 195 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_pda.companions]]
+source = "pdc"
+accession = "PDC000270"
+title = "CPTAC PDA Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Cao L, et al. Proteogenomic characterization of pancreatic ductal adenocarcinoma. Cell. 2021;184(19):5031-5052.e26."
+dois = ["10.1016/j.cell.2021.08.023"]
+pubmed = [34534465]
+
+# 146 of 195 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_pda.companions]]
+source = "pdc"
+accession = "PDC000271"
+title = "CPTAC PDA Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Cao L, et al. Proteogenomic characterization of pancreatic ductal adenocarcinoma. Cell. 2021;184(19):5031-5052.e26."
+dois = ["10.1016/j.cell.2021.08.023"]
+pubmed = [34534465]
+
+# TCIA's analysis result cptac-pda-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
+[[datasets.cptac_pda.companions]]
+source = "tcia_files"
+accession = "cptac-pda-tumor-annotations"
+title = "Annotations for The Clinical Proteomic Tumor Analysis Consortium Pancreatic Ductal Adenocarcinoma Collection"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Rozenfeld, M., & Jordan, P. (2023). Annotations for The Clinical Proteomic Tumor Analysis Consortium Pancreatic Ductal Adenocarcinoma Collection (CPTAC-PDA-Tumor-Annotations) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/BW9V-BX61"
+dois = ["10.7937/bw9v-bx61"]
+files = [
+    { name = "Metadata_Report_CPTAC_PDA_2025_10_20-1.csv", bytes = 260282, sha256 = "3bff13e48fd7708671f00443953bc7cf27eca26baa3a4b1ce65347bd9559ea14" },
+]
+
+[datasets.cptac_sar]
+title = "CPTAC-SAR radiology and pathology"
+summary = "Sarcoma cases of the Clinical Proteomic Tumor Analysis Consortium: MR, CT and PET, with whole-slide images."
+source = "idc"
+accession = "cptac_sar"
+modalities = ["MR", "CT", "PT", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Sarcomas Collection (CPTAC-SAR) (Version 10) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.9bt23r95"
+dois = ["10.7937/tcia.2019.9bt23r95", "10.5281/zenodo.12666862"]
+download = ["mr", "ct", "pt", "pathology"]  # 570 series, 98.6 GB (slides 83.4 GB)
+
+[datasets.cptac_sar.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666862)
+
+# No companions: none of its 88 imaging patients is a GDC case, and the PDC lists no study of this cohort (2026-12-01).
+
+[datasets.cptac_stad]
+title = "CPTAC-STAD radiology"
+summary = "Stomach adenocarcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT and ultrasound."
+source = "idc"
+accession = "cptac_stad"
+modalities = ["CT", "US"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2026). The Clinical Proteomic Tumor Analysis Consortium Stomach Adenocarcinoma Collection (CPTAC-STAD) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/jw9a-8k71"
+dois = ["10.7937/jw9a-8k71"]
+not_fetched = ["Whole-slide images: TCIA publishes them only as an IBM Aspera package (1.1 TB as TCIA states), which radget does not fetch."]
+download = ["ct", "us"]  # 99 series, 21.0 GB
+
+[datasets.cptac_stad.groups]
+ct = { modalities = ["CT"] }
+us = { modalities = ["US"] }
+
+# 20 of 20 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_stad.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 stomach adenocarcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Stomach"], disease_type = ["Adenomas and Adenocarcinomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Wang Y, et al. A 15-layer multi-omics analysis of gastric cancer ecotypes provides therapeutic insights. Cell Rep Med. 2026;7(5):102756."
+dois = ["10.1016/j.xcrm.2026.102756"]
+pubmed = [42013851]
+
+# 20 of 20 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_stad.companions]]
+source = "pdc"
+accession = "PDC000614"
+title = "CPTAC STAD Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Wang Y, et al. A 15-layer multi-omics analysis of gastric cancer ecotypes provides therapeutic insights. Cell Rep Med. 2026;7(5):102756."
+dois = ["10.1016/j.xcrm.2026.102756"]
+pubmed = [42013851]
+
+# 20 of 20 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_stad.companions]]
+source = "pdc"
+accession = "PDC000615"
+title = "CPTAC STAD Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Wang Y, et al. A 15-layer multi-omics analysis of gastric cancer ecotypes provides therapeutic insights. Cell Rep Med. 2026;7(5):102756."
+dois = ["10.1016/j.xcrm.2026.102756"]
+pubmed = [42013851]
+
+[datasets.cptac_ucec]
+title = "CPTAC-UCEC radiology and pathology"
+summary = "Uterine corpus endometrial carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: MR, CT, PET and ultrasound, with whole-slide images."
+source = "idc"
+accession = "cptac_ucec"
+modalities = ["MR", "CT", "PT", "US", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Uterine Corpus Endometrial Carcinoma Collection (CPTAC-UCEC) (Version 13) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.3r3juisw"
+dois = ["10.7937/k9/tcia.2018.3r3juisw", "10.5281/zenodo.12666865"]
+download = ["mr", "ct", "pt", "us", "pathology"]  # 2,842 series, 257.3 GB (slides 177.1 GB)
+
+[datasets.cptac_ucec.groups]
+mr = { modalities = ["MR"] }
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+us = { modalities = ["US"] }
+pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666865)
+# CPTAC-UCEC-Tumor-Annotations (RTSTRUCT: lesions annotated by radiologists and reviewed by board-certified radiologists); 35 MB, off
+expert = { analysis_results = ["cptac_ucec_tumor_annotations"] }
+
+# 238 of 254 imaging patients are GDC cases under these filters (2026-12-01).
+[[datasets.cptac_ucec.companions]]
+source = "gdc"
+accession = "CPTAC-3"
+title = "CPTAC-3 uterine corpus endometrial carcinoma open-access genomic files (NCI GDC)"
+filters = { primary_site = ["Uterus, NOS"], disease_type = ["Adenomas and Adenocarcinomas"] }
+data_types = ["Masked Somatic Mutation", "Gene Expression Quantification", "Copy Number Segment", "Gene Level Copy Number"]
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Dou Y, et al. Proteogenomic Characterization of Endometrial Carcinoma. Cell. 2020;180(4):729-748.e26."
+dois = ["10.1016/j.cell.2020.01.026"]
+pubmed = [32059776]
+
+# 102 of 254 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_ucec.companions]]
+source = "pdc"
+accession = "PDC000125"
+title = "CPTAC UCEC Discovery Study - Proteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Dou Y, et al. Proteogenomic Characterization of Endometrial Carcinoma. Cell. 2020;180(4):729-748.e26."
+dois = ["10.1016/j.cell.2020.01.026"]
+pubmed = [32059776]
+
+# 102 of 254 imaging patients are cases of this study (2026-12-01).
+[[datasets.cptac_ucec.companions]]
+source = "pdc"
+accession = "PDC000126"
+title = "CPTAC UCEC Discovery Study - Phosphoproteome (NCI PDC)"
+data_categories = ["Protein Assembly"]
+licence = "PDC open-access data; use is subject to the NCI PDC data use policies"
+citation = "Dou Y, et al. Proteogenomic Characterization of Endometrial Carcinoma. Cell. 2020;180(4):729-748.e26."
+dois = ["10.1016/j.cell.2020.01.026"]
+pubmed = [32059776]
+
+# TCIA's analysis result cptac-ucec-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
+[[datasets.cptac_ucec.companions]]
+source = "tcia_files"
+accession = "cptac-ucec-tumor-annotations"
+title = "Annotations for The Clinical Proteomic Tumor Analysis Consortium Uterine Corpus Endometrial Carcinoma Collection"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Rozenfeld, M., & Jordan, P. (2023). Annotations for The Clinical Proteomic Tumor Analysis Consortium Uterine Corpus Endometrial Carcinoma Collection (CPTAC-UCEC-Tumor-Annotations) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/89M3-KQ43"
+dois = ["10.7937/89m3-kq43"]
+files = [
+    { name = "Metadata_Report_CPTAC_UCEC_2025-10-20.csv", bytes = 290166, sha256 = "95368d7110eb1e9f13d622533f617f8b37278bba4aa0e9ec5e97f975b7d1fd5c" },
+]
+
+# NSCLC-Radiomics (Lung1). CC BY-NC 3.0: NON-COMMERCIAL use only (stored in idc-open-data-cr). The
+# collection's own contours: RTSTRUCT, and SEG covering the primary tumour, lungs, heart, oesophagus and
+# spinal cord (per IDC's seg_index).
+[datasets.nsclc_radiomics]
+title = "NSCLC-Radiomics (Lung1)"
+summary = "Pre-treatment CT of 422 non-small cell lung cancer patients with radiotherapy contours (MAASTRO)."
+source = "idc"
+accession = "nsclc_radiomics"
+modalities = ["CT", "RTSTRUCT", "SEG"]
+body_regions = ["chest"]
+licence = "CC BY-NC 3.0 (non-commercial use only)"
+citation = "NSCLC-Radiomics (Lung1) [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2015.pf0m9rei"]
+pubmed = [24892406]  # Aerts et al., Nat Commun 2014
+download = ["ct", "rtstruct", "seg"]  # 1,265 series, 35.8 GB
+
+[datasets.nsclc_radiomics.groups]
+ct = { modalities = ["CT"] }
+rtstruct = { modalities = ["RTSTRUCT"] }
+seg = { modalities = ["SEG"] }
+ai = { analysis_results = ["nnu_net_bpr_annotations"] }  # nnU-Net-BPR: AI-derived SEG + SR (CC BY 4.0)
+
+# NSCLC-Radiomics-Genomics (Lung3). CC BY-NC 3.0: NON-COMMERCIAL use only.
+[datasets.nsclc_radiomics_genomics]
+title = "NSCLC-Radiomics-Genomics (Lung3)"
+summary = "Pre-treatment CT of 89 NSCLC patients whose tumour gene expression is in GEO (GSE58661)."
+source = "idc"
+accession = "nsclc_radiomics_genomics"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY-NC 3.0 (non-commercial use only)"
+citation = "NSCLC-Radiomics-Genomics (Lung3) [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2015.l4fret6z"]
+pubmed = [24892406]  # Aerts et al., Nat Commun 2014
+download = ["ct"]  # 89 series, 7.1 GB
+
+[datasets.nsclc_radiomics_genomics.groups]
+ct = { modalities = ["CT"] }
+
+# GSE58661: 89 samples; each CEL file is named after its TCIA PatientID (GSMnnn_<PatientID>.CEL.gz).
+[[datasets.nsclc_radiomics_genomics.companions]]
+source = "geo"
+accession = "GSE58661"
+title = "Gene expression arrays of the 89 Lung3 patients (Affymetrix, GPL15048)"
+folders = ["matrix", "suppl"]
+link = { field = "supplementary_file", pattern = '_([A-Za-z0-9-]+)\.CEL\.gz$' }
+licence = "No licence stated in the GEO record; the dataset terms of NSCLC-Radiomics-Genomics apply to the matching images"
+citation = "Aerts HJWL, et al. Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach. Nat Commun. 2014;5:4006."
+dois = ["10.1038/ncomms5006"]
+pubmed = [24892406]
+
+# NSCLC Radiogenomics. SEG: the collection's own 144 segmentations (IDC's segment codes for them read
+# Heart (87), Tissue (56) or upper arm (1); look at them before use).
+[datasets.nsclc_radiogenomics]
+title = "NSCLC Radiogenomics"
+summary = "CT and PET/CT of 211 NSCLC subjects with tumour segmentations; RNA-seq of 130 in GEO (GSE103584)."
+source = "idc"
+accession = "nsclc_radiogenomics"
+modalities = ["CT", "PT", "SEG"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "NSCLC Radiogenomics [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2017.7hs46erv"]
+pubmed = [30325352]  # Bakr et al., Sci Data 2018
+catalog = [{ name = "A radiogenomic dataset of non-small cell lung cancer", pubmed = 30325352 }]
+shards = 2
+download = ["ct", "pt", "seg"]  # 1,351 series, 98.0 GB
+
+[datasets.nsclc_radiogenomics.groups]
+ct = { modalities = ["CT"] }
+pt = { modalities = ["PT"] }
+seg = { modalities = ["SEG"] }
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# GSE103584: 130 RNA-seq samples; each sample title is the TCIA PatientID.
+[[datasets.nsclc_radiogenomics.companions]]
+source = "geo"
+accession = "GSE103584"
+title = "RNA-seq of 130 NSCLC tumours (Illumina, GPL16791)"
+folders = ["matrix", "suppl"]
+link = { field = "title" }
+licence = "No licence stated in the GEO record; the dataset terms of NSCLC Radiogenomics apply to the matching images"
+citation = "Bakr S, et al. A radiogenomic dataset of non-small cell lung cancer. Sci Data. 2018;5:180202."
+dois = ["10.1038/sdata.2018.202"]
+pubmed = [30325352]
+
+# LIDC-IDRI; CR and DX are chest radiographs.
+[datasets.lidc_idri]
+title = "LIDC-IDRI"
+summary = "Thoracic CT of 1,010 patients with lung nodules marked by four radiologists, plus chest radiographs."
+source = "idc"
+accession = "lidc_idri"
+modalities = ["CT", "CR", "DX"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Armato SG 3rd, et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Med Phys. 2011;38(2):915-31."
+dois = ["10.7937/k9/tcia.2015.lo9ql9sx", "10.1118/1.3528204"]
+pubmed = [21452728]
+catalog = [{ name = "LIDC/IDRI Database", pubmed = 21452728 }]
+shards = 3
+download = ["ct", "cr", "dx"]  # 1,308 series, 133.1 GB
+
+[datasets.lidc_idri.groups]
+ct = { modalities = ["CT"] }
+cr = { modalities = ["CR"] }
+dx = { modalities = ["DX"] }
+# DICOM-LIDC-IDRI-Nodules (10.7937/tcia.2018.h7umfurq): the LIDC radiologists' nodule outlines and
+# ratings as DICOM SEG + SR
+expert = { analysis_results = ["dicom_lidc_idri_nodules"] }
+# QIN-LungCT-Seg (10.7937/k9/tcia.2015.1buvfjr7): outputs of the QIN challenge segmentation algorithms
+ai = { analysis_results = ["qin_lungct_seg"] }
+
+# RIDER Lung CT (repeat "coffee-break" CT). SEG: the collection's own lesion masks.
+[datasets.rider_lung_ct]
+title = "RIDER Lung CT"
+summary = "Same-day repeat CT of 32 lung cancer patients for measurement-variability studies."
+source = "idc"
+accession = "rider_lung_ct"
+modalities = ["CT", "SEG"]
+body_regions = ["chest"]
+licence = "CC BY 4.0"
+citation = "RIDER Lung CT [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2015.u1x8a5nr"]
+download = ["ct", "seg"]  # 936 series, 43.0 GB
+
+[datasets.rider_lung_ct.groups]
+ct = { modalities = ["CT"] }
+seg = { modalities = ["SEG"] }
+# QIBA-VolCT-1B (10.7937/tcia.2020.1c3h-vp70): five readers' lesion measurements (PR, SEG, SR) made
+# with semi-automatic software. RIDER-LungCT-Seg (10.7937/tcia.2020.jit9grk8): GTV contours that IDC
+# describes as "manual and automatic"; check which before treating them as manual.
+expert = { analysis_results = ["qiba_volct_1b", "rider_lungct_seg"] }
+ai = { analysis_results = ["qin_lungct_seg"] }  # QIN challenge segmentation algorithms
+
+[datasets.ct_lymph_nodes]
+title = "CT Lymph Nodes"
+summary = "CT of 176 patients with lymph node annotations (mediastinal and abdominal)."
+source = "idc"
+accession = "ct_lymph_nodes"
+modalities = ["CT", "SEG"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 3.0"
+citation = "CT Lymph Nodes [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2015.aqiidcnm"]
+download = ["ct", "seg"]  # 352 series (176 CT, 176 SEG), 57.0 GB (IDC v25)
+
+[datasets.ct_lymph_nodes.groups]
+ct = { modalities = ["CT"] }
+seg = { modalities = ["SEG"] }
+
+# Refined masks of every lymph node, each with its IASLC station(s), for the 89 mediastinal patients of CT
+# Lymph Nodes, made by Bouget et al. (SINTEF): the NIH masks refined by a medical trainee under an expert's
+# supervision (paper below). Published as CT_NIH_Annotations.zip on Google Drive and linked from
+# github.com/dbouget/ct_mediastinal_structures_segmentation and github.com/raidionics/LyNoS; TCIA does not
+# list it. The owner downloads it and runs `radget import ct_lymph_nodes <file> --accept-licence`. Pinned
+# from the owner's copy (downloaded 2026-11-06; md5 ba57be4a4c6b3dad18898e2b21a9d039), so another file is
+# refused: 180 members, all stored or deflated, none encrypted: NIH/stations_nih.csv (the stations) and one
+# NIfTI lymph node label map per patient, NIH/PatN/patN_labels_LymphNodes.nii.gz, for Pat1 to Pat90 except
+# Pat43. Not yet checked: which TCIA PatientID each PatN is, and the masks' geometry against the CT.
+[[datasets.ct_lymph_nodes.companions]]
+source = "manual"
+accession = "CT_NIH_Annotations"
+title = "Refined mediastinal lymph node masks and stations for 89 patients (Bouget et al., SINTEF)"
+origin = "Google Drive file 1iVCnZc1GHwtx9scyAXdANqz2HdQArTHn (CT_NIH_Annotations.zip), linked from the authors' GitHub repositories; downloaded by the owner"
+file_name = "CT_NIH_Annotations.zip"
+licence = "unverified - see notes: no licence is stated for this file (the authors' repositories license their code only: BSD-2-Clause, MIT); the CT it annotates is CC BY 3.0. Ask the authors before redistributing it"
+citation = "Bouget D, Pedersen A, Vanel J, Leira HO, Langø T. Mediastinal lymph nodes segmentation using 3D convolutional neural network ensembles and anatomical priors guiding. Computer Methods in Biomechanics and Biomedical Engineering: Imaging & Visualization. 2023;11(1):44-58."
+dois = ["10.1080/21681163.2022.2043778"]
+confirm = "no licence is stated for CT_NIH_Annotations.zip, so its reuse terms are unknown: use it for research and do not redistribute it without the authors' permission"
+sha256 = "ab08c58627ee74e472d7075b400dc7bcc9bff3103960b33ffaae1f51de637d1c"
+bytes = 1555532
+
+[datasets.mediastinal_lymph_node_seg]
+title = "Mediastinal Lymph Node SEG"
+summary = "CT of 513 patients with mediastinal lymph node segmentations."
+source = "idc"
+accession = "mediastinal_lymph_node_seg"
+modalities = ["CT", "SEG"]
+body_regions = ["chest"]
+licence = "CC BY 4.0"
+citation = "Mediastinal-Lymph-Node-SEG [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/qvaz-ja09"]
+download = ["ct", "seg"]  # 1,026 series (513 CT, 513 SEG), 34.4 GB (IDC v25)
+
+[datasets.mediastinal_lymph_node_seg.groups]
+ct = { modalities = ["CT"] }
+seg = { modalities = ["SEG"] }
+
+# 4D-Lung: 4D fan-beam and cone-beam CT of 20 NSCLC patients during chemoradiotherapy; RTSTRUCT =
+# targets and organs at risk drawn by a radiation oncologist.
+[datasets.4d_lung]
+title = "4D-Lung"
+summary = "Serial 4D CT and 4D cone-beam CT of 20 locally advanced NSCLC patients during chemoradiotherapy."
+source = "idc"
+accession = "4d_lung"
+modalities = ["CT", "RTSTRUCT"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Hugo GD, et al. A longitudinal four-dimensional computed tomography and cone beam computed tomography dataset for image-guided radiation therapy research in lung cancer. Med Phys. 2017;44(2):762-771."
+dois = ["10.7937/k9/tcia.2016.eln8ygle", "10.1002/mp.12059"]
+pubmed = [27991677]
+catalog = [{ name = "4D-Lung", pubmed = 27991677 }]
+shards = 4
+download = ["ct", "rtstruct"]  # 6,690 series, 183.0 GB
+
+[datasets.4d_lung.groups]
+ct = { modalities = ["CT"] }
+rtstruct = { modalities = ["RTSTRUCT"] }
+
+# ---------------------------------------------------------------------------------------------------
+# Zenodo records, each pinned to one version by its record id. Facts below were read from the Zenodo API
+# (/api/records/<id>, its versions, and the record page) on 2026-11-17.
+
+# SynthRAD2025 training data, v2 (latest of 2 versions; v1 is record 14918214). v2 note: "All CT and CBCT
+# datasets are now properly clipped (-1024,3071)". The dataset's main record (doi:10.5281/zenodo.14918089,
+# read 2026-11-17), which this record cites, states: Task 1 (MRI-to-CT conversion) is in Task1.zip and
+# Task 2 (CBCT-to-CT conversion) in Task2.zip; within each task the cases are filed by anatomical region:
+# head and neck (HN), thorax (TH) and abdomen (AB). Each patient folder: ct.mha, mr.mha (Task 1) or cbct.mha
+# (Task 2), and mask.mha (dilated patient outline; no organ labels); per region an overview folder with the
+# imaging parameters (xlsx) and overview PNGs. Its table of training cases: Task 1, 578 (HN 221, TH 182,
+# AB 175; thorax from centres A and B only, 91 each); Task 2, 955. Centre D's training data (Task 1: 65 HN;
+# Task 2: 181) is a separate download from the challenge site under a limited, challenge-only licence, not
+# part of this record. Only Task 1 (MR) is fetched by default; Task 2 is CBCT (`-g all` adds it).
+# Concept DOI 10.5281/zenodo.14918213; code: github.com/SynthRAD2025/preprocessing.
+[datasets.synthrad2025_train]
+title = "SynthRAD2025 Grand Challenge dataset: Training"
+summary = "Training data of the SynthRAD2025 challenge: CT paired with MR (Task 1) or CBCT (Task 2) of the head and neck, thorax and abdomen (preprocessed .mha), with dilated patient-outline masks."
+source = "zenodo"
+accession = "15373853"
+modalities = ["CT", "MR"]  # Task 2's CBCT is CT in DICOM terms
+body_regions = ["head_neck", "chest", "abdomen"]
+licence = "CC BY-NC 4.0 (Zenodo licence cc-by-nc-4.0): non-commercial use only"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Thummerer A, van der Bijl E, Galapon A Jr, Kamp F, Maspero M. SynthRAD2025 Grand Challenge dataset: Training (v2) [Data set]. Zenodo. 2025."
+dois = ["10.5281/zenodo.15373853", "10.1002/mp.17981"]
+pubmed = [40665582]  # Thummerer et al., Med Phys 2025 (the dataset paper)
+catalog = [{ name = "SynthRAD2025 Grand Challenge dataset", pubmed = 40665582 }]
+shards = 2  # with both tasks (-g all): one file per Slurm task
+download = ["mr_ct"]  # Task 1: 1 file, 14,846,718,591 bytes (14.8 GB)
+
+[datasets.synthrad2025_train.groups]
+mr_ct = { files = ["synthRAD2025_Task1_Train.zip"] }  # Task 1, MR and CT: 14,846,718,591 bytes
+cbct_ct = { files = ["synthRAD2025_Task2_Train.zip"] }  # Task 2, CBCT and CT: 11,978,062,547 bytes
+
+# CT with RECIST 1.1 measurements, version 1.1.0 (latest of 2; v1.0.0 is record 16250465): 1,246 manually
+# segmented lesions in 58 CT scans of 22 cancer patients (Clinical Hospital of the University of Chile),
+# with diameters of 82 target lesions. The record's README.md (read 2026-11-17) describes final-formatted.zip:
+# the 58 CT series and their lesion-instance masks as compressed NIfTI (.nii.gz), filed by region (abdomen,
+# thorax) into train and test, each with images/, masks/ and labels/ (JSON maps from mask values to lesion
+# labels); file names join the patient id and the DICOM SeriesInstanceUID. Also patients.csv (sex, age,
+# diagnosis, histology as NCI Thesaurus terms), series.json (acquisition and study dates),
+# windows_mapping.json, and recist_measurements.csv (82 target lesions: the major axis for tumours, the
+# minor axis for lymph nodes). Code: github.com/robertorojasp06/recist-dataset.
+[datasets.recist_ct]
+title = "A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes"
+summary = "CT of 22 cancer patients (58 scans, thorax and abdomen, NIfTI): 1,246 manually segmented lesions (tumours and lymph nodes) and RECIST 1.1 measurements."
+source = "zenodo"
+accession = "17788162"
+modalities = ["CT"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 4.0 (Zenodo licence cc-by-4.0)"
+citation = "Rojas-Pizarro R, Vásquez-Venegas C, Eyssautier Susarte MF, Pereira Retamales G, Härtel S, Cabrera-Vives G. A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes (version 1.1.0) [Data set]. Zenodo. 2025."
+dois = ["10.5281/zenodo.17788162", "10.1038/s41597-026-06597-6"]
+pubmed = [41559108]  # Rojas-Pizarro et al., Sci Data 2026 (the dataset paper)
+catalog = [{ name = "A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes", pubmed = 41559108 }]
+download = ["readme", "archive"]  # 2 files, 4,661,281,287 bytes (4.7 GB)
+
+[datasets.recist_ct.groups]
+readme = { files = ["README.md"] }  # 8,148 bytes
+archive = { files = ["final-formatted.zip"] }  # 4,661,273,139 bytes
+
+# RAD-ChestCT, version 1.0 (the only version): an initial release of 3,630 chest CT volumes (compressed
+# numpy .npz, converted from DICOM) of the 35,747 scans of 19,661 adult patients, with scan-level labels
+# (84 abnormalities x 52 locations) extracted from the reports with SARLE; no voxel masks. RESTRICTED: the
+# record is public but its files are not (anonymous file listing answers 403). Duke University grants
+# them on request (user or guest requests on the record page) under CC BY-NC-ND 4.0 or a custom Duke
+# licence; derivatives contributed back must have their copyright assigned to Duke. The record's metadata
+# states no licence. radget stops at the manifest with the access instructions; no files are listed.
+[datasets.rad_chestct]
+title = "RAD-ChestCT Dataset"
+summary = "Chest CT volumes (3,630 of 35,747, as .npz) with report-derived abnormality and location labels; files by request."
+source = "zenodo"
+accession = "6406114"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "No licence in the Zenodo record; restricted files owned by Duke University, granted on request under CC BY-NC-ND 4.0 or a custom Duke licence"
+confirm = "files granted by Duke University on request, under CC BY-NC-ND 4.0 (non-commercial, no derivatives) or a custom Duke licence; contributions of derivatives require assigning their copyright to Duke"
+citation = "Draelos RL, Dov D, Mazurowski MA, Lo JY, Henao R, Rubin GD, Carin L. RAD-ChestCT Dataset (version 1.0) [Data set]. Zenodo. 2020."
+dois = ["10.5281/zenodo.6406114", "10.1016/j.media.2020.101857"]
+pubmed = [33129142]  # Draelos et al., Med Image Anal 2021
+download = ["files"]
+
+[datasets.rad_chestct.groups]
+files = { files = ["*"] }  # names unknown until access is granted
+
+# TotalSegmentator MRI dataset, version 3.0.0 (latest of 3): 1,296 MR images with segmentations of the 50
+# structures of TotalSegmentator's "total" task (the record does not list them: do not assume a thymus or
+# lymph node label), sampled from clinical routine across sequences, scanners and institutions, now with
+# whole-body and paediatric MR. Only v3.0.0 is CC BY 4.0; v2.0.0 (14710732) and v1.0.0 (11367005) are
+# CC BY-NC-SA 2.0, so keep this pin. The record asks users to cite the paper (arXiv:2405.19492, published
+# in Radiology). Code: github.com/wasserth/TotalSegmentator.
+[datasets.totalsegmentator_mri]
+title = "TotalSegmentator MRI dataset: 1296 MRI images with segmentations for 50 anatomical regions"
+summary = "1,296 MR images of many sequences, scanners and institutions with segmentations of 50 anatomical structures."
+source = "zenodo"
+accession = "22688334"
+modalities = ["MR"]
+body_regions = []  # not named by the record (whole-body and other MR)
+licence = "CC BY 4.0 (Zenodo licence cc-by-4.0); earlier versions of the record are CC BY-NC-SA 2.0"
+citation = "Wasserthal J, Akinci D'Antonoli T. TotalSegmentator MRI dataset: 1296 MRI images with segmentations for 50 anatomical regions (version 3.0.0) [Data set]. Zenodo. 2026."
+dois = ["10.5281/zenodo.22688334", "10.1148/radiol.241613"]
+pubmed = [39964271]  # Akinci D'Antonoli et al., Radiology 2025 (arXiv:2405.19492)
+download = ["archive"]  # 1 file, 15,201,570,846 bytes (15.2 GB)
+
+[datasets.totalsegmentator_mri.groups]
+archive = { files = ["TotalsegmentatorMRI_dataset_v300.zip"] }
+
+# WAW-TACE (the record carries no version label; it is the latest version of concept 11063784, read
+# 2026-12-01): multiphase abdominal CT of 233 treatment-naive patients with hepatocellular carcinoma treated
+# with transarterial chemoembolization (Medical University of Warsaw), with 377 hand-crafted liver tumour
+# masks, automated segmentations of internal organs, extracted radiomics features and clinical data. The
+# record's description names neither the image format inside the zips nor the CT phases: read the paper and
+# ct_hcc_metadata_v2.csv before relying on either.
+[datasets.waw_tace]
+title = "WAW-TACE: A Hepatocellular Carcinoma Multiphase CT Dataset with Segmentations, Radiomics Features, and Clinical Data"
+summary = "Multiphase abdominal CT of 233 treatment-naive hepatocellular carcinoma patients treated with transarterial chemoembolization: 377 manual liver tumour masks, automated organ masks, radiomics features and clinical data."
+source = "zenodo"
+accession = "12741586"
+modalities = ["CT"]
+body_regions = ["abdomen"]
+licence = "CC BY 4.0 (Zenodo licence cc-by-4.0)"
+citation = "Bartnik K, Bartczak T, Krzyziński M, Korzeniowski K, Lamparski K, Węgrzyn P, Lam E, Bartkowiak M, Wróblewski T, Mech K, Januszewicz M, Biecek P. WAW-TACE: A Hepatocellular Carcinoma Multiphase CT Dataset with Segmentations, Radiomics Features, and Clinical Data [Data set]. Zenodo. 2024."
+dois = ["10.5281/zenodo.12741586", "10.1148/ryai.240296"]
+pubmed = [39441110]  # Bartnik et al., Radiol Artif Intell 2024 (the dataset paper)
+shards = 5  # 10 files dealt round-robin by object id: with 5, each CT zip is in a Slurm task of its own
+download = ["ct", "tumor_masks", "organ_masks", "tables"]  # 10 files, 48,216,023,155 bytes (48.2 GB)
+
+[datasets.waw_tace.groups]
+# the CT images, in four zips: 47,150,576,432 bytes (47.2 GB)
+ct = { files = ["ct_scans_1_4_wawtace_09_05_24.zip", "ct_scans_2_4_wawtace_09_05_24.zip", "ct_scans_3_4_wawtace_09_05_24.zip", "ct_scans_4_4_wawtace_09_05_24.zip"] }
+tumor_masks = { files = ["tumor_masks_wawtace_v1_08_05_2024.zip"] }  # 2,295,210 bytes
+organ_masks = { files = ["organ_masks_wawtace_09_05_2024.zip"] }  # 1,040,633,161 bytes
+# clinical data, per-scan CT metadata, radiomics features, and the definitions of the clinical variables
+tables = { files = ["clinical_data_wawtace_v2_15_07_2024.xlsx", "ct_hcc_metadata_v2.csv", "radiomics_data_wawtace_09_05_2024.xlsx", "supplementary_table_s1_definitions_v2.xlsx"] }
+
+# ---------------------------------------------------------------------------------------------------
+# Coltea-Lung-CT-100W: 100 triphasic chest CTs (native, early portal-venous, late arterial) of female
+# patients, published by the authors on Google Drive (file id from https://github.com/ristea/cycle-transformer).
+# The archive is kept as downloaded: its inner folder names are the authors', so it is not unpacked.
+[datasets.coltea]
+title = "Coltea-Lung-CT-100W"
+summary = "Triphasic chest CT (native, early portal-venous, late arterial) of 100 female patients."
+source = "direct"
+accession = "coltea"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY-SA 4.0 (as declared in the authors' repository README)"
+citation = "Ristea N-C, Miron A-I, Savencu O, Georgescu M-I, Verga N, Khan FS, Ionescu RT. CyTran: A cycle-consistent transformer with multi-level consistency for non-contrast to contrast CT translation. Neurocomputing. 2023;538:126211."
+dois = ["10.1016/j.neucom.2023.03.072"]
+download = ["archive"]
+
+[datasets.coltea.archive]
+gdrive_id = "1wCqysjTuuKbwx05qFheXU_oiCTDv80Ai"
+file_name = "coltea.zip"
+sha256 = "2895e8d0298dfa60195b9d3a169bb74f69846fa0662b81408f65836dd93b1580"
+bytes = 10478163889
+
+[datasets.coltea.groups]
+archive = {}
+
+# MSK-MIND radiology on Synapse (project syn26642505; radiology folder syn26722571): NIfTI volumes, with
+# segmentations as .mha and .yml files. Needs a Synapse personal access token in SYNAPSE_AUTH_TOKEN and the
+# project's conditions for use accepted on synapse.org. Files are stored under their Synapse ids because
+# the original names carry DICOM UIDs and dates; the mapping stays in the private manifest.
+[datasets.msk_mind]
+title = "MSK-MIND lung immunotherapy cohort (radiology)"
+summary = "Pre-treatment CT volumes and lesion segmentations of NSCLC patients treated with PD-(L)1 blockade."
+source = "synapse"
+accession = "syn26642505"
+modalities = ["CT", "SEG"]
+body_regions = ["chest"]
+licence = "Synapse conditions for use of project syn26642505 (accept them on synapse.org before downloading)"
+citation = "Vanguri RS, et al. Multimodal integration of radiology, pathology and genomics for prediction of response to PD-(L)1 blockade in patients with non-small cell lung cancer. Nat Cancer. 2022;3(10):1151-1164."
+dois = ["10.1038/s43018-022-00416-8"]
+pubmed = [36038778]
+download = ["volumes", "segmentations", "segmentation_meta"]
+
+[datasets.msk_mind.groups]
+volumes = { parent = "syn26722571", extensions = [".nii.gz", ".nii"] }
+segmentations = { parent = "syn26722571", extensions = [".mha"] }
+segmentation_meta = { parent = "syn26722571", extensions = [".yml", ".yaml"] }

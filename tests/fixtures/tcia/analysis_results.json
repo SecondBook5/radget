@@ -1,0 +1,27 @@
+[
+  {
+    "id": 46313,
+    "slug": "cptac-ccrcc-tumor-annotations",
+    "result_doi": "10.7937/SKQ4-QX48",
+    "result_downloads": [
+      46305,
+      46307
+    ],
+    "version_number": "2",
+    "date_updated": "2025-10-20",
+    "result_short_title": "CPTAC-CCRCC-Tumor-Annotations",
+    "subjects": "60"
+  },
+  {
+    "id": 45581,
+    "slug": "tcga-kirc-radiogenomics",
+    "result_doi": "10.7937/K9/TCIA.2014.K6M61GDW",
+    "result_downloads": [
+      45577
+    ],
+    "version_number": "1",
+    "date_updated": "2015-05-28",
+    "result_short_title": "TCGA-KIRC-Radiogenomics",
+    "subjects": "103"
+  }
+]

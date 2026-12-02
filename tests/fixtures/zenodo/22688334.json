@@ -1,0 +1,47 @@
+{
+  "id": 22688334,
+  "conceptrecid": "11367004",
+  "doi": "10.5281/zenodo.22688334",
+  "conceptdoi": "10.5281/zenodo.11367004",
+  "metadata": {
+    "title": "TotalSegmentator MRI dataset: 1296 MRI images with segmentations for 50 anatomical regions",
+    "doi": "10.5281/zenodo.22688334",
+    "publication_date": "2026-09-10",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Wasserthal, Jakob"
+      },
+      {
+        "name": "Akinci D'Antonoli, Tugba"
+      }
+    ],
+    "version": "3.0.0",
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 2,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "11367004"
+          }
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "id": "3d470254-0be3-4af9-ab34-892d39a0ccb9",
+      "key": "TotalsegmentatorMRI_dataset_v300.zip",
+      "size": 15201570846,
+      "checksum": "md5:33622489fbea62de33410031fd7cbf61",
+      "links": {
+        "self": "https://zenodo.org/api/records/22688334/files/TotalsegmentatorMRI_dataset_v300.zip/content"
+      }
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Manual">
+      <PMID Version="1">34285240</PMID>
+      <Article PubModel="Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <PubDate>
+              <Year>2021</Year>
+              <Month>Jul</Month>
+              <Day>20</Day>
+            </PubDate>
+          </JournalIssue>
+          <Title>Scientific data</Title>
+        </Journal>
+        <ArticleTitle>A multispeaker dataset of raw and reconstructed speech production real-time MRI video and 3D volumetric images.</ArticleTitle>
+        <Abstract>
+          <AbstractText>Real-time magnetic resonance imaging (RT-MRI) of human speech production is enabling significant advances in speech science, linguistics, bio-inspired speech technology development, and clinical applications.</AbstractText>
+          <CopyrightInformation>© 2021. The Author(s).</CopyrightInformation>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Lim</LastName>
+            <ForeName>Yongwan</ForeName>
+            <Initials>Y</Initials>
+          </Author>
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Toutios</LastName>
+            <ForeName>Asterios</ForeName>
+            <Initials>A</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Bliesener</LastName>
+            <ForeName>Yannick</ForeName>
+            <Initials>Y</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Tian</LastName>
+            <ForeName>Ye</ForeName>
+            <Initials>Y</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Lingala</LastName>
+            <ForeName>Sajan Goud</ForeName>
+            <Initials>SG</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Vaz</LastName>
+            <ForeName>Colin</ForeName>
+            <Initials>C</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Sorensen</LastName>
+            <ForeName>Tanner</ForeName>
+            <Initials>T</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Oh</LastName>
+            <ForeName>Miran</ForeName>
+            <Initials>M</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Harper</LastName>
+            <ForeName>Sarah</ForeName>
+            <Initials>S</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Chen</LastName>
+            <ForeName>Weiyi</ForeName>
+            <Initials>W</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Lee</LastName>
+            <ForeName>Yoonjeong</ForeName>
+            <Initials>Y</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Töger</LastName>
+            <ForeName>Johannes</ForeName>
+            <Initials>J</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Monteserin</LastName>
+            <ForeName>Mairym Lloréns</ForeName>
+            <Initials>ML</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Smith</LastName>
+            <ForeName>Caitlin</ForeName>
+            <Initials>C</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Godinez</LastName>
+            <ForeName>Bianca</ForeName>
+            <Initials>B</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Goldstein</LastName>
+            <ForeName>Louis</ForeName>
+            <Initials>L</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Byrd</LastName>
+            <ForeName>Dani</ForeName>
+            <Initials>D</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Nayak</LastName>
+            <ForeName>Krishna S</ForeName>
+            <Initials>KS</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Narayanan</LastName>
+            <ForeName>Shrikanth S</ForeName>
+            <Initials>SS</Initials>
+          </Author>
+        </AuthorList>
+        <ArticleDate DateType="Electronic">
+          <Year>2021</Year>
+          <Month>07</Month>
+          <Day>20</Day>
+        </ArticleDate>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D000293" MajorTopicYN="N">Adolescent</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D000328" MajorTopicYN="N">Adult</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D003199" MajorTopicYN="N">Computer Systems</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D005260" MajorTopicYN="N">Female</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D006801" MajorTopicYN="N">Humans</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D007830" MajorTopicYN="N">Larynx</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D008279" MajorTopicYN="N">Magnetic Resonance Imaging</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D008297" MajorTopicYN="N">Male</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D008875" MajorTopicYN="N">Middle Aged</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D013060" MajorTopicYN="Y">Speech</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D013997" MajorTopicYN="N">Time Factors</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D014741" MajorTopicYN="N">Video Recording</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D055815" MajorTopicYN="N">Young Adult</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">34285240</ArticleId>
+        <ArticleId IdType="doi">10.1038/s41597-021-00976-x</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Curated">
+      <PMID Version="1">43015310</PMID>
+      <Article PubModel="Electronic">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <PubDate>
+              <Year>2026</Year>
+              <Month>Jul</Month>
+              <Day>22</Day>
+            </PubDate>
+          </JournalIssue>
+          <Title>Scientific data</Title>
+        </Journal>
+        <ArticleTitle>An in vivo validation dataset for dynamic volumetric MRI.</ArticleTitle>
+        <Abstract>
+          <AbstractText>Dynamic volumetric MRI provides valuable information on in vivo motion and biomechanics, with applications spanning cardiac, musculoskeletal, or pulmonary imaging, amongst others.</AbstractText>
+          <CopyrightInformation>© 2026. The Author(s).</CopyrightInformation>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y">
+            <LastName>van Riel</LastName>
+            <ForeName>Max H C</ForeName>
+            <Initials>MHC</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Heesterbeek</LastName>
+            <ForeName>David G J</ForeName>
+            <Initials>DGJ</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Froeling</LastName>
+            <ForeName>Martijn</ForeName>
+            <Initials>M</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>van den Berg</LastName>
+            <ForeName>Cornelis A T</ForeName>
+            <Initials>CAT</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Sbrizzi</LastName>
+            <ForeName>Alessandro</ForeName>
+            <Initials>A</Initials>
+          </Author>
+        </AuthorList>
+        <ArticleDate DateType="Electronic">
+          <Year>2026</Year>
+          <Month>07</Month>
+          <Day>22</Day>
+        </ArticleDate>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D008279" MajorTopicYN="Y">Magnetic Resonance Imaging</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D006801" MajorTopicYN="N">Humans</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D007091" MajorTopicYN="N">Image Processing, Computer-Assisted</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D000465" MajorTopicYN="N">Algorithms</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D018482" MajorTopicYN="N">Muscle, Skeletal</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">43015310</ArticleId>
+        <ArticleId IdType="doi">10.1038/s41597-026-07939-0</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation Status="MEDLINE" Owner="NLM" IndexingMethod="Automated">
+      <PMID Version="1">42978367</PMID>
+      <Article PubModel="Print">
+        <Journal>
+          <JournalIssue CitedMedium="Internet">
+            <PubDate>
+              <Year>2026</Year>
+              <Month>Nov</Month>
+            </PubDate>
+          </JournalIssue>
+          <Title>Medical physics</Title>
+        </Journal>
+        <ArticleTitle>A public projection imaging dataset for fieldfree line magnetic particle imaging.</ArticleTitle>
+        <Abstract>
+          <AbstractText>Furthermore, we provide open-source codes for data processing, image reconstruction, simulation implementation, and deep learning demonstrations at https://github.com/BUAALGH/FFL-MPI-Data.</AbstractText>
+          <CopyrightInformation>© 2026 American Association of Physicists in Medicine.</CopyrightInformation>
+        </Abstract>
+        <AuthorList CompleteYN="Y">
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Li</LastName>
+            <ForeName>Guanghui</ForeName>
+            <Initials>G</Initials>
+          </Author>
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Du</LastName>
+            <ForeName>Haicheng</ForeName>
+            <Initials>H</Initials>
+          </Author>
+          <Author ValidYN="Y" EqualContrib="Y">
+            <LastName>Chen</LastName>
+            <ForeName>Ziwei</ForeName>
+            <Initials>Z</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Li</LastName>
+            <ForeName>Yimeng</ForeName>
+            <Initials>Y</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Wang</LastName>
+            <ForeName>Chang</ForeName>
+            <Initials>C</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Zou</LastName>
+            <ForeName>Wenxuan</ForeName>
+            <Initials>W</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Yang</LastName>
+            <ForeName>Wenying</ForeName>
+            <Initials>W</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Liu</LastName>
+            <ForeName>Xueying</ForeName>
+            <Initials>X</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Tang</LastName>
+            <ForeName>Zhenchao</ForeName>
+            <Initials>Z</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>Tian</LastName>
+            <ForeName>Jie</ForeName>
+            <Initials>J</Initials>
+          </Author>
+          <Author ValidYN="Y">
+            <LastName>An</LastName>
+            <ForeName>Yu</ForeName>
+            <Initials>Y</Initials>
+          </Author>
+        </AuthorList>
+      </Article>
+      <MeshHeadingList>
+        <MeshHeading>
+          <DescriptorName UI="D000099164" MajorTopicYN="Y">Magnetic Particle Imaging</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D007091" MajorTopicYN="Y">Image Processing, Computer-Assisted</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D019047" MajorTopicYN="N">Phantoms, Imaging</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D000465" MajorTopicYN="N">Algorithms</DescriptorName>
+        </MeshHeading>
+        <MeshHeading>
+          <DescriptorName UI="D016208" MajorTopicYN="Y">Databases, Factual</DescriptorName>
+        </MeshHeading>
+      </MeshHeadingList>
+    </MedlineCitation>
+    <PubmedData>
+      <ArticleIdList>
+        <ArticleId IdType="pubmed">42978367</ArticleId>
+        <ArticleId IdType="doi">10.1002/mp.70724</ArticleId>
+      </ArticleIdList>
+    </PubmedData>
+  </PubmedArticle>
+</PubmedArticleSet>
