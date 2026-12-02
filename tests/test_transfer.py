@@ -4,7 +4,6 @@ import hashlib
 import os
 import signal
 import threading
-import time
 from pathlib import Path
 
 import pytest
@@ -143,12 +142,15 @@ def test_sigterm_finishes_running_objects_starts_no_new_one_and_a_rerun_resumes(
     mine = shard_rows(mdir, 0)
     first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
 
+    stop = threading.Event()
+
     def term():  # as Slurm does at the time limit; the handler runs in the main thread
         os.kill(os.getpid(), signal.SIGTERM)
-        time.sleep(0.5)
+        # Wait for the handler itself (time.sleep is stubbed out here): only it sets the run's stop event.
+        assert stop.wait(10), "the SIGTERM handler did not run"
 
     marker = signal.getsignal(signal.SIGTERM)
-    result = run(mdir, area, Fetcher(rows, {first: term}), workers=1, retries=1)
+    result = run(mdir, area, Fetcher(rows, {first: term}), workers=1, retries=1, stop=stop)
     assert signal.getsignal(signal.SIGTERM) is marker  # the previous handler is back
     assert (result["ok"], result["stopped"], result["failed"]) == (1, len(mine) - 1, 0)
     assert ledger_ids(mdir) == [mine[0]["object_id"]]

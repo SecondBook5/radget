@@ -2,9 +2,12 @@
 and rate limits."""
 
 import hashlib
+import io
 import json
 import socket
+import struct
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import ClassVar
 
@@ -12,6 +15,7 @@ import pytest
 
 from radget import http, transfer
 from radget.errors import AccessRefused, HostNotAllowed, RateLimited, SourceError
+from radget.sources import common
 from radget.sources.common import FileFetcher
 
 
@@ -66,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
 def server():
     Handler.seen = []
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
     thread.start()
     yield f"http://127.0.0.1:{srv.server_address[1]}"
     srv.shutdown()
@@ -185,10 +189,21 @@ class Ranged(BaseHTTPRequestHandler):
 
     mode: ClassVar[dict[str, object]] = {}
     seen: ClassVar[list[str | None]] = []
+    hold: ClassVar[threading.Event] = threading.Event()  # a stalled answer waits on it (time.sleep is stubbed)
 
     def do_GET(self):
         rng = self.headers.get("Range")
         Ranged.seen.append(rng)
+        if len(Ranged.seen) <= int(self.mode.get("reset", 0)):  # as the GDC does to 13 to 45% of requests
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            self.connection.close()
+            self.wfile = io.BytesIO()  # nothing left to flush
+            self.close_connection = True
+            return
+        if self.path == "/missing":
+            self.send_response(404)
+            self.end_headers()
+            return
         if self.path == "/busy":
             if len(Ranged.seen) <= int(self.mode.get("busy", 1)):
                 self.send_response(429)
@@ -220,6 +235,12 @@ class Ranged(BaseHTTPRequestHandler):
             self.wfile.write(body[: len(body) // 2])  # then the connection closes: cut off midway
             self.close_connection = True
             return
+        if self.mode.get("stall") and len(Ranged.seen) == 1:
+            self.wfile.write(body[: len(body) // 2])
+            self.wfile.flush()
+            Ranged.hold.wait(float(self.mode["stall"]))  # then nothing: the connection hangs, still open
+            self.close_connection = True
+            return
         self.wfile.write(body)
 
     def log_message(self, *args):
@@ -230,11 +251,12 @@ class Ranged(BaseHTTPRequestHandler):
 def ranged(monkeypatch):
     waits = []
     monkeypatch.setattr(http.time, "sleep", waits.append)
-    Ranged.seen, Ranged.mode = [], {}
+    Ranged.seen, Ranged.mode, Ranged.hold = [], {}, threading.Event()
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Ranged)
-    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
     thread.start()
     yield f"http://127.0.0.1:{srv.server_address[1]}", waits
+    Ranged.hold.set()
     srv.shutdown()
     srv.server_close()
 
@@ -275,13 +297,17 @@ def test_rate_limits_are_waited_for_as_long_as_asked(ranged):
     assert e.value.retry_after == 7.0 and e.value.code == 429
 
 
+def file_row(url, path="/file"):
+    oid = "00000000-0000-4000-8000-000000000003"
+    row = {"object_id": oid, "relpath": f"files/00/{oid}", "stored_name": f"{oid}.bin", "group": "files"}
+    return row | {"bytes": str(len(DATA)), "md5": hashlib.md5(DATA).hexdigest(), "url": f"{url}{path}"}
+
+
 def test_a_zenodo_style_fetch_resumes_inside_the_transfer_loop(ranged, tmp_path, monkeypatch):
     url, _ = ranged
     monkeypatch.setattr(transfer.time, "sleep", lambda s: None)
     Ranged.mode = {"drop": True}
-    oid = "00000000-0000-4000-8000-000000000001"
-    row = {"object_id": oid, "relpath": f"files/00/{oid}", "stored_name": f"{oid}.zip", "group": "files"}
-    row |= {"bytes": str(len(DATA)), "md5": hashlib.md5(DATA).hexdigest(), "url": f"{url}/file"}
+    row = file_row(url)
     placed = []
     status, got, err = transfer.place(
         row, tmp_path, FileFetcher("r", resumable=True), 2, threading.Event(), lambda r, p: placed.append(p)
@@ -289,3 +315,44 @@ def test_a_zenodo_style_fetch_resumes_inside_the_transfer_loop(ranged, tmp_path,
     assert (status, err) == ("ok", "") and got.sha256 == hashlib.sha256(DATA).hexdigest()
     assert (tmp_path / row["relpath"] / row["stored_name"]).read_bytes() == DATA
     assert Ranged.seen == [None, f"bytes={len(DATA) // 2}-"]
+
+
+def test_a_stalled_file_transfer_is_given_up_and_tried_again(ranged, tmp_path, monkeypatch):
+    """A connection that sends nothing for STALL seconds is dropped and tried again, not waited on for 600 s."""
+    url, _ = ranged
+    monkeypatch.setattr(transfer.time, "sleep", lambda s: None)
+    monkeypatch.setattr(common, "STALL", 0.3)
+    Ranged.mode = {"stall": 1.5}
+    row = file_row(url)
+    began = time.monotonic()
+    status, _, err = transfer.place(row, tmp_path, FileFetcher("r", resumable=True), 2, threading.Event(), print)
+    assert (status, err) == ("ok", "") and time.monotonic() - began < 1.2  # not the 1.5 s of the stall
+    assert (tmp_path / row["relpath"] / row["stored_name"]).read_bytes() == DATA
+    assert len(Ranged.seen) == 2  # the block in flight when it stalled is lost, so the file starts over
+
+
+def test_a_reset_connection_is_tried_again_within_one_attempt(ranged, tmp_path):
+    """The GDC resets many of its connections: one object attempt survives two resets in a row."""
+    url, waits = ranged
+    Ranged.mode = {"reset": 2}
+    (tmp_path / "p").mkdir()
+    placed = FileFetcher("r").fetch(file_row(url), tmp_path / "p")
+    assert placed.bytes == len(DATA) and len(Ranged.seen) == 3 and len(waits) == 2
+
+
+def test_a_missing_file_is_asked_for_once_per_attempt(ranged, tmp_path):
+    url, waits = ranged
+    (tmp_path / "p").mkdir()
+    with pytest.raises(transfer.TransferFailed, match="HTTP 404"):
+        FileFetcher("r").fetch(file_row(url, "/missing"), tmp_path / "p")
+    assert len(Ranged.seen) == 1 and waits == []
+
+
+def test_a_signed_url_is_asked_for_once_per_attempt(ranged, tmp_path):
+    """A source that signs each URL (PDC) gets a fresh one per attempt; a second connection could find it expired."""
+    url, _ = ranged
+    Ranged.mode = {"reset": 1}
+    (tmp_path / "p").mkdir()
+    with pytest.raises(transfer.TransferFailed, match="reset"):
+        FileFetcher("r", resolve=lambda row: row["url"]).fetch(file_row(url), tmp_path / "p")
+    assert len(Ranged.seen) == 1

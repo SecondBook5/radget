@@ -61,6 +61,16 @@ def summary(ds_id: str, source: str, accessions: list[str], release: str, api: s
     }
 
 
+# Seconds a file transfer may wait for an answer or a block before the attempt is given up (and resumed,
+# where the source serves ranges). File hosts answer at once; a GDC connection that stalls stays silent for good.
+STALL = 120
+# Connections one attempt at an object may make before the server answers: the GDC resets 13 to 45% of
+# them (curl's too), and another connection costs seconds, where a failed object costs a rerun. A source that
+# signs its URLs (resolve) connects once per attempt: each attempt signs a fresh URL, and a second connection
+# with an old one could find it expired (HTTP 403, which stops the whole run).
+CONNECTIONS = 3
+
+
 class FileFetcher:
     """Downloads one file per object; checks size and, where the manifest gives one, MD5 or a pinned sha256.
 
@@ -91,7 +101,15 @@ class FileFetcher:
         dest = part / row["stored_name"]
         try:
             url = self.resolve(row) if self.resolve else row["url"]
-            got = http.download(url, dest, retries=1, resume=self.resumable, hosts=self.hosts)
+            got = http.download(
+                url,
+                dest,
+                timeout=STALL,
+                retries=1,
+                resume=self.resumable,
+                hosts=self.hosts,
+                connections=1 if self.resolve else CONNECTIONS,
+            )
         except HostNotAllowed as e:  # another attempt would be redirected the same way
             raise TransferFailed(str(e), retry=False) from e
         except SourceError as e:

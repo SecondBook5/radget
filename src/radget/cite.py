@@ -6,10 +6,66 @@ before it was written here; the registry cites papers by PubMed id, or by DOI fo
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from radget.errors import ConfigError
 from radget.registry import Companion, Dataset
+
+INITIALS = re.compile(r"^[A-Z](?:-?[A-Z])*$")  # PubMed's initials: AE, HJWL, N-C
+SUFFIX = re.compile(r"^(?:Jr|Sr|\d+(?:st|nd|rd|th))$")  # Jr, 3rd
+LATEX_SPECIAL = re.compile(r"([&%#$_])")  # characters LaTeX reads as commands ("Imaging & Visualization")
+VERBATIM = ("doi", "url")  # fields bibliography styles print as given
+
+
+def bibtex_entry(kind: str, key: str, fields: dict[str, str]) -> str:
+    """One BibTeX entry, leaving out empty fields.
+
+    The title is braced, so bibliography styles keep its capitals, and LaTeX's special characters are escaped
+    in every field but doi and url.
+    """
+    lines = []
+    for k, v in fields.items():
+        if not v:
+            continue
+        if k not in VERBATIM:
+            v = LATEX_SPECIAL.sub(r"\\\1", v)
+        if k == "title":
+            v = "{" + v + "}"
+        lines.append(f"  {k} = {{{v}}}")
+    return f"@{kind}{{{key},\n" + ",\n".join(lines) + "\n}"
+
+
+def bibtex_name(name: str) -> str:
+    """One author as cited, in BibTeX's "Last, Jr, First" form.
+
+    Args:
+        name: a surname and initials as PubMed gives them ("Kavur AE", "Armato SG 3rd", "Ristea N-C"),
+            or a group ("National Lung Screening Trial Research Team").
+
+    Returns:
+        "Kavur, A. E.", "Armato, 3rd, S. G.", "Ristea, N.-C."; a group, which has no initials, braced as
+        one name ("{National Lung Screening Trial Research Team}"), as BibTeX writes groups.
+    """
+    parts = name.split()
+    suffix = parts.pop() if len(parts) > 2 and SUFFIX.match(parts[-1]) else ""
+    if len(parts) < 2 or not INITIALS.match(parts[-1]):
+        return "{" + name + "}"
+    first = "-".join(" ".join(f"{c}." for c in part) for part in parts.pop().split("-"))
+    return ", ".join(filter(None, [" ".join(parts), suffix, first]))
+
+
+def bibtex_authors(authors: str) -> str:
+    """Authors as cited ("Fedorov A, et al.", "Luebbert L, Pachter L.") as a BibTeX author field.
+
+    Args:
+        authors: the authors as Reference.authors holds them, comma-separated, ending in "." or "et al.".
+
+    Returns:
+        The names joined by " and ", with "et al." as BibTeX's "others".
+    """
+    names = [n.strip() for n in authors.rstrip(".").split(", ")]
+    return " and ".join("others" if n == "et al" else bibtex_name(n) for n in names)
 
 
 @dataclass(frozen=True)
@@ -37,7 +93,7 @@ class Reference:
     def bibtex(self) -> str:
         """A BibTeX @article entry."""
         fields = {
-            "author": self.authors.replace(", et al.", " and others").rstrip("."),
+            "author": bibtex_authors(self.authors),
             "title": self.title.rstrip("."),
             "journal": self.journal,
             "year": str(self.year),
@@ -47,8 +103,7 @@ class Reference:
             "doi": self.doi,
             "pmid": str(self.pubmed or ""),
         }
-        body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields.items() if v)
-        return f"@article{{{self.key},\n{body}\n}}"
+        return bibtex_entry("article", self.key, fields)
 
 
 # Checked in PubMed on 2026-11-16 and 2026-11-17 (Ristea et al. and Bouget et al. against Crossref).
@@ -482,10 +537,8 @@ def bibtex(ds: Dataset) -> str:
     """BibTeX entries for one dataset: its DOIs as @misc, then every verified paper and archive."""
     entries = []
     for k, d in enumerate(d for d in ds.dois if d not in {r.doi for r in REFERENCES.values()}):
-        entries.append(
-            f"@misc{{{ds.dataset_id}{'' if k == 0 else k + 1},\n  title = {{{ds.title}}},\n"
-            f"  doi = {{{d}}},\n  note = {{Licence: {ds.licence}}}\n}}"
-        )
+        key = ds.dataset_id + ("" if k == 0 else str(k + 1))
+        entries.append(bibtex_entry("misc", key, {"title": ds.title, "doi": d, "note": f"Licence: {ds.licence}"}))
     refs = papers((*ds.papers, *ds.dois)) + archives(ds) + [r for c in ds.companions for r in companion_refs(c)]
     seen: set[str] = set()
     for r in refs:
@@ -515,9 +568,16 @@ def software(fmt: str = "text", acknowledge: bool = False) -> str:
 
     gget = REFERENCES[GGET]
     if fmt == "bibtex":
-        entry = (
-            f"@software{{radget,\n  author = {{{AUTHOR[0]}, {AUTHOR[1]}}},\n  title = {{{TITLE}}},\n"
-            f"  version = {{{__version__}}},\n  organization = {{{AFFILIATION}}},\n  url = {{{URL}}}\n}}"
+        entry = bibtex_entry(
+            "software",
+            "radget",
+            {
+                "author": f"{AUTHOR[0]}, {AUTHOR[1]}",
+                "title": TITLE,
+                "version": __version__,
+                "organization": AFFILIATION,
+                "url": URL,
+            },
         )
         return entry + (f"\n\n{gget.bibtex()}" if acknowledge else "")
     lines = ["radget (the software)", f"  Cite: {software_text()}"]

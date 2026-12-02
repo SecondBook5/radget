@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from radget import catalog, curate, filters, hashing, registry
-from radget.cite import REFERENCES, cite
+from radget.cite import REFERENCES, bibtex_authors, bibtex_entry, cite
 from radget.errors import ConfigError
 
 DATASETS = registry.load()
@@ -52,6 +52,17 @@ def test_registry_rows_come_first_and_catalog_rows_are_mapped():
     assert rows[0]["origin"] == "registry" and rows[0]["radget_dataset"] == "lidc_idri"
     mapped = [r for r in rows if r["origin"] == "catalog" and r["radget_dataset"] == "lidc_idri"]
     assert mapped and mapped[0]["verified"] is True and mapped[0]["radget_source"] == "idc"
+
+
+def test_rows_matching_more_keywords_come_first():
+    """ "CHAOS abdominal segmentation" lists CHAOS first, not every dataset with "segmentation" in registry order."""
+    rows = catalog.search(DATASETS, ["CHAOS", "abdominal", "segmentation"])
+    assert rows[0]["radget_dataset"] == "chaos"
+    assert [r["origin"] for r in rows] == sorted((r["origin"] for r in rows), key=["registry", "catalog"].index)
+    found = [r["name"] for r in catalog.search(DATASETS, ["segmentation", "LIDC"]) if r["origin"] == "catalog"]
+    assert found[0] == "LIDC/IDRI Database"  # in catalog order, a TCIA row with "segmentation" only came first
+    limited = catalog.search(DATASETS, ["CHAOS", "abdominal", "segmentation"], limit=1)
+    assert [r["radget_dataset"] for r in limited] == ["chaos"]
 
 
 def test_filters_combine():
@@ -157,6 +168,44 @@ def test_cite_bibtex():
     assert "@article{ristea2023cytran," in bib and "doi = {10.1016/j.neucom.2023.03.072}" in bib
     with pytest.raises(ConfigError):
         cite([DATASETS["tcga_luad"]], "ris")
+
+
+@pytest.mark.parametrize(
+    ("authors", "bib"),
+    [
+        ("Luebbert L, Pachter L.", "Luebbert, L. and Pachter, L."),
+        ("Kavur AE, et al.", "Kavur, A. E. and others"),
+        ("Aerts HJWL, et al.", "Aerts, H. J. W. L. and others"),
+        ("Armato SG 3rd, et al.", "Armato, 3rd, S. G. and others"),
+        ("Ristea N-C, Miron A-I, Savencu O.", "Ristea, N.-C. and Miron, A.-I. and Savencu, O."),
+        ("Akinci D'Antonoli T, et al.", "Akinci D'Antonoli, T. and others"),
+        ("National Lung Screening Trial Research Team.", "{National Lung Screening Trial Research Team}"),
+    ],
+)
+def test_bibtex_names_are_last_comma_first(authors, bib):
+    """BibTeX reads "Kavur AE" as first name Kavur, last name AE; "Kavur, A. E." is the surname Kavur."""
+    assert bibtex_authors(authors) == bib
+
+
+def test_bibtex_escapes_what_latex_reads_as_commands():
+    entry = bibtex_entry("misc", "k", {"title": "A & B 100%", "doi": "10.1/x_y", "note": "", "journal": "C_D"})
+    assert entry == "@misc{k,\n  title = {{A \\& B 100\\%}},\n  doi = {10.1/x_y},\n  journal = {C\\_D}\n}"
+    bib = "\n".join(r.bibtex() for r in REFERENCES.values())
+    assert "Imaging \\& Visualization" in bib and " & " not in bib
+
+
+def test_bibtex_keeps_the_capitals_of_titles():
+    """Styles lower-case a title outside braces ("(LIDC)" became "(lidc)"); a braced title keeps its case."""
+    bib = cite([DATASETS["chaos"], DATASETS["lidc_idri"]], "bibtex")
+    assert "  title = {{CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data}}," in bib
+    assert "  title = {{The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative" in bib
+
+
+def test_every_reference_has_bibtex_names():
+    for ref in REFERENCES.values():
+        names = bibtex_authors(ref.authors).split(" and ")
+        assert all(n == "others" or ", " in n or n.startswith("{") for n in names), ref.key
+        assert f"  author = {{{bibtex_authors(ref.authors)}}}," in ref.bibtex()
 
 
 def test_a_tcia_files_companion_cites_tcia():

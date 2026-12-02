@@ -26,7 +26,8 @@ repos:
         types_or: [file, symlink]
         stages: [pre-commit, pre-merge-commit, commit-msg, pre-push, manual]
         require_serial: true
-        exclude: ^src/radget/data/radiology_db(_additions|_rejected)?\.csv$
+        # The bundled catalog, and the two skill-plugin manifests, whose folder name the host that reads them fixes.
+        exclude: ^(src/radget/data/radiology_db(_additions|_rejected)?\.csv|\.claude-plugin/marketplace\.json|skills/radget/\.claude-plugin/plugin\.json)$  # guard: allow no-ai-attribution
       - id: no-assistant-files
         name: no assistant files
         entry: repo-guards hook no-assistant-files

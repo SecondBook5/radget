@@ -17,27 +17,32 @@
   "shards": 2,
   "series": 30,
   "files": 2028,
+  "bytes": 2379893881,
   "size_TB": 0.002,
   "max_series_per_folder": 2,
   "by_group": {
     "ai": {
       "series": 6,
       "files": 6,
+      "bytes": 226597280,
       "size_TB": 0.0
     },
     "ct": {
       "series": 12,
       "files": 1912,
+      "bytes": 861929550,
       "size_TB": 0.001
     },
     "expert": {
       "series": 10,
       "files": 98,
+      "bytes": 61903243,
       "size_TB": 0.0
     },
     "pathology": {
       "series": 2,
       "files": 12,
+      "bytes": 1229463808,
       "size_TB": 0.001
     }
   },

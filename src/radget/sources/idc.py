@@ -18,7 +18,9 @@ Layout: <group>/<uu>/<uuid>/ (original-collection groups such as ct, pathology) 
 <group>/<analysis_result_id>/<uu>/<uuid>/ (expert, ai), uu = the first two hex characters. For SEG rows,
 segmented_relpath gives the folder of the image series the mask was drawn on.
 
-This format is exactly the one NLST was downloaded and verified with on IRIS; tests/golden pins it.
+The shard format is exactly the one NLST was downloaded and verified with on IRIS; tests/golden pins it.
+summary.json has since gained the exact bytes of the download and of each group, and gives size_TB in
+TB of 10^12 bytes.
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ from radget.transfer import Placed, TransferFailed
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
 BUCKETS = ("idc-open-data", "idc-open-data-two", "idc-open-data-cr")  # IDC's public AWS buckets
+TB = 10**12  # sizes are decimal, as IDC's are (series_size_MB counts 10^6 bytes)
 COLUMNS = [
     "crdc_series_uuid",
     "series_aws_url",
@@ -64,22 +67,113 @@ PACKAGES = ("idc-index", "idc-index-data", "s5cmd")
 
 
 def client() -> Any:
-    """The idc-index client (its bundled index is the pinned data release)."""
-    try:
-        from idc_index import IDCClient  # type: ignore[attr-defined,unused-ignore]
-    except ImportError as e:
-        raise RadgetError("idc-index is not installed: run `radget setup idc`") from e
-    return IDCClient.client()
+    """The index of the pinned data release, as installed with idc-index (see BundledIndex).
+
+    A process that has already imported idc_index (one working with idc-index itself, or the tests'
+    stand-in) gets idc-index's own shared IDCClient instead.
+    """
+    loaded = sys.modules.get("idc_index")
+    if loaded is not None:
+        return loaded.IDCClient.client()
+    return BundledIndex.client()
 
 
-def relpath(row: Any, analysis_groups: set[str]) -> str:
+class BundledIndex:
+    """The parts of idc-index's IDCClient that radget uses, read from the files idc-index-data installs.
+
+    IDCClient loads the whole index (every series of the release) into pandas when it is built, and
+    duckdb scans that DataFrame for every query. Here duckdb reads the parquet file itself, only the
+    columns a query names. The `index` table is IDCClient's, crdc_series_uuid included (IDCClient
+    takes it from series_aws_url: the fourth part split at "/"). sql_query knows that table only;
+    any other attribute is IDCClient's, built on first use.
+    """
+
+    _shared: BundledIndex | None = None
+
+    @classmethod
+    def client(cls) -> BundledIndex:
+        """One per process, as IDCClient.client() is."""
+        if cls._shared is None:
+            cls._shared = cls()
+        return cls._shared
+
+    def __init__(self) -> None:
+        """Open a duckdb connection with the view `index`, and list the indices as idc-index does."""
+        try:
+            import duckdb
+            import idc_index_data
+            import platformdirs
+        except ImportError as e:
+            raise RadgetError("idc-index is not installed: run `radget setup idc`") from e
+        from importlib.metadata import version
+
+        self._version: str = idc_index_data.__version__
+        self._idc: Any = None
+        parquet = str(idc_index_data.IDC_INDEX_PARQUET_FILEPATH).replace("'", "''")
+        self._con = duckdb.connect()
+        self._con.execute(
+            "CREATE VIEW \"index\" AS SELECT * REPLACE (string_split(series_aws_url, '/')[4] AS crdc_series_uuid) "
+            f"FROM read_parquet('{parquet}')"
+        )
+        # Where idc-index finds an index, and downloads one that is not bundled (IDCClient.indices_overview).
+        data_dir = platformdirs.user_data_dir("idc_index_data", "IDC", version=version("idc-index-data"))
+        assets = f"https://github.com/ImagingDataCommons/idc-index-data/releases/download/{self._version}"
+        self.indices_overview: dict[str, dict[str, Any]] = {}
+        for internal, meta in idc_index_data.INDEX_METADATA.items():
+            name = {"idc_index": "index"}.get(internal, internal)
+            bundled = meta.get("parquet_filepath")
+            local = os.path.join(data_dir, f"{name}.parquet")
+            here = bundled is not None or os.path.exists(local)
+            self.indices_overview[name] = {
+                "installed": here,
+                "url": None if bundled is not None else f"{assets}/{name}.parquet",
+                "file_path": str(bundled) if bundled is not None else (local if here else None),
+            }
+
+    def get_idc_version(self) -> str:
+        """The IDC data release of the installed index, as IDCClient gives it: v<major of idc-index-data>."""
+        from packaging.version import Version
+
+        return f"v{Version(self._version).major}"
+
+    def sql_query(self, query: str) -> Any:
+        """The query's result as a pandas DataFrame, as IDCClient.sql_query returns it."""
+        return self._con.query(query).to_df()
+
+    def fetch_index(self, name: str) -> None:
+        """Load seg_index from disk as IDCClient does; downloading it, or any other index, is IDCClient's."""
+        path = self.indices_overview.get(name, {}).get("file_path")
+        if name != "seg_index" or path is None or not os.path.exists(path):
+            self._full().fetch_index(name)
+        elif name not in vars(self):
+            import pandas as pd
+
+            setattr(self, name, pd.read_parquet(path))
+
+    def _full(self) -> Any:
+        """idc-index's IDCClient (it loads the whole index into pandas), for what this class does not answer."""
+        if self._idc is None:
+            try:
+                from idc_index import IDCClient  # type: ignore[attr-defined,unused-ignore]
+            except ImportError as e:
+                raise RadgetError("idc-index is not installed: run `radget setup idc`") from e
+            self._idc = IDCClient.client()
+        return self._idc
+
+    def __getattr__(self, name: str) -> Any:
+        """Anything else (index, seg_index once IDCClient has fetched it, ...) is IDCClient's."""
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return getattr(self._full(), name)
+
+
+def relpath(group: str, analysis_result_id: Any, u: str, analysis_groups: set[str]) -> str:
     """The series folder relative to the images folder."""
-    u = row.crdc_series_uuid
-    if row.group in analysis_groups:
-        if not SAFE.match(row.analysis_result_id):
-            raise ValueError(f"unsafe analysis_result_id {row.analysis_result_id!r}")
-        return f"{row.group}/{row.analysis_result_id}/{u[:2]}/{u}"
-    return f"{row.group}/{u[:2]}/{u}"
+    if group in analysis_groups:
+        if not SAFE.match(analysis_result_id):
+            raise ValueError(f"unsafe analysis_result_id {analysis_result_id!r}")
+        return f"{group}/{analysis_result_id}/{u[:2]}/{u}"
+    return f"{group}/{u[:2]}/{u}"
 
 
 def series_query(ds: Dataset) -> str:
@@ -155,7 +249,10 @@ def build_manifest(
         )
     if df["crdc_series_uuid"].duplicated().any() or df["SeriesInstanceUID"].duplicated().any():
         raise SourceError("duplicate series in the collection")
-    df["relpath"] = df.apply(relpath, axis=1, args=(ds.analysis_groups,))
+    df["relpath"] = [
+        relpath(g, ar, u, ds.analysis_groups)
+        for g, ar, u in zip(df["group"], df["analysis_result_id"], df["crdc_series_uuid"], strict=True)
+    ]
 
     # For masks, record which image series they were drawn on and that series' folder in this layout
     # (looked up across the whole collection, even if its group isn't being downloaded).
@@ -197,11 +294,12 @@ def build_manifest(
         os.chmod(path, provenance.PRIVATE_FILE)
         shard_hashes[path.name] = sha256(path)
 
+    df["bytes"] = df["series_size_MB"].map(mb_bytes)
+    total = int(df["bytes"].sum())
     by_group = df.groupby("group").agg(
-        series=("crdc_series_uuid", "size"),
-        files=("instanceCount", "sum"),
-        size_TB=("series_size_MB", lambda s: round(s.sum() / 1024 / 1024, 3)),
+        series=("crdc_series_uuid", "size"), files=("instanceCount", "sum"), bytes=("bytes", "sum")
     )
+    by_group["size_TB"] = [round(int(b) / TB, 3) for b in by_group["bytes"]]
     segs = df[df["Modality"] == "SEG"]
     selected_paths = set(df["relpath"])
     summary = {
@@ -214,7 +312,8 @@ def build_manifest(
         "shards": shards,
         "series": len(df),
         "files": int(df["instanceCount"].sum()),
-        "size_TB": round(float(df["series_size_MB"].sum()) / 1024 / 1024, 3),
+        "bytes": total,
+        "size_TB": round(total / TB, 3),
         "max_series_per_folder": int(df["relpath"].str.rsplit("/", n=1).str[0].value_counts().max()),
         "by_group": {
             g: {k: (float(v) if k == "size_TB" else int(v)) for k, v in r.items()}
@@ -248,9 +347,14 @@ def build_manifest(
     return summary
 
 
+def mb_bytes(mb: object) -> int:
+    """Exact bytes from an IDC series_size_MB, which IDC stores to the byte (MB = 10^6 bytes)."""
+    return int((Decimal(str(mb)) * 1_000_000).to_integral_value())
+
+
 def expected_bytes(row: dict[str, str]) -> int:
-    """Exact bytes of a series: IDC stores series_size_MB to the byte (MB = 10^6 bytes)."""
-    return int((Decimal(row["series_size_MB"]) * 1_000_000).to_integral_value())
+    """Exact bytes of a series, from its manifest row."""
+    return mb_bytes(row["series_size_MB"])
 
 
 def find_s5cmd() -> str:
@@ -338,7 +442,7 @@ def describe(collection_id: str) -> list[dict[str, Any]]:
         e = counts.setdefault(key, {"series": 0, "files": 0, "bytes": 0})
         e["series"] += 1
         e["files"] += int(r.instanceCount)
-        e["bytes"] += round(float(r.series_size_MB) * 1_000_000)
+        e["bytes"] += mb_bytes(r.series_size_MB)
     return [
         {"collection_id": collection_id, "modality": m, "region": reg, "phase": ph, "viable": v, **e}
         for (m, reg, ph, v), e in sorted(counts.items())
@@ -365,7 +469,7 @@ def listing(collection_id: str) -> list[dict[str, Any]]:
             "analysis_result_id": r.analysis_result_id if isinstance(r.analysis_result_id, str) else None,
             "series": int(r.series),
             "files": int(r.files),
-            "bytes": round(float(r.mb) * 1_000_000),
+            "bytes": mb_bytes(r.mb),
             "licence": r.license_short_name,
             "doi": r.source_DOI,
         }

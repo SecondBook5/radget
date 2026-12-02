@@ -78,6 +78,22 @@ def test_summary(lung):
     assert s["shard_sha256"] == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in shards}
 
 
+def test_sizes_are_exact_bytes_and_decimal_terabytes(lung):
+    """IDC's series_size_MB counts 10^6 bytes: a summary gives the exact bytes, and TB of 10^12 bytes."""
+    lung.fx.add("lungfake", "CT", patient=1, files=2, size_mb=750_000.000001)
+    lung.fx.add("lungfake", "CT", patient=2, files=3, size_mb=250_000.000002)
+    mdir = lung()
+    s = json.loads((mdir / "summary.json").read_text())
+    got = rows(mdir)
+    exact = sum(idc.expected_bytes(r) for r in got)
+    ct = sum(idc.expected_bytes(r) for r in got if r["group"] == "ct")
+    assert (s["bytes"], s["by_group"]["ct"]["bytes"]) == (exact, ct)
+    assert s["size_TB"] == round(exact / 10**12, 3) == 1.001  # MB taken as 1024^2 bytes gave 0.954
+    assert s["by_group"]["ct"]["size_TB"] == round(ct / 10**12, 3)
+    card = json.loads((lung.root / "lungfake" / "DATASET.json").read_text())
+    assert card["groups"]["ct"]["bytes"] == ct
+
+
 def test_slides_and_analysis_results_only_when_asked_for(lung):
     got = rows(lung(groups="ct,pathology"))
     assert len([r for r in got if r["Modality"] == "SM"]) == 2

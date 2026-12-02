@@ -125,6 +125,17 @@ radget.cite(["tcga_luad", "nsclc_radiogenomics"], format="bibtex")
 
 Whole datasets are large (TCGA-LUAD with slides 666 GB, NLST 12 TB): run them as Slurm jobs, as below. `python examples/synthetic_dataset.py` runs search, info, a pinned download, deep verification and a citation offline, on synthetic data.
 
+### Use with Claude Code <!-- guard: allow no-ai-attribution -->
+
+[`skills/radget/`](skills/radget/SKILL.md) is a skill that teaches Claude Code radget's workflow: find, size, settle the scope, confirm licence terms with the user, pilot, download (as Slurm arrays on a cluster), verify and cite. Install it as a plugin: <!-- guard: allow no-ai-attribution -->
+
+```text
+/plugin marketplace add SecondBook5/radget
+/plugin install radget@radget
+```
+
+Or copy the folder to `~/.claude/skills/radget/`. If radget is missing, the skill asks before installing it into an environment of its own. <!-- guard: allow no-ai-attribution -->
+
 ## Running on a Slurm cluster
 
 Run these on the login node; every heavy step is a Slurm job. The partitions named here (`cpushort`, `cpu`) are those of the IRIS cluster the wrappers were written on; use your cluster's. `<checkout>` is where you clone radget on the cluster's data storage. Datasets land under the cluster's cohort root, which its site file names (`local/site.toml`, see [the cluster guide](docs/slurm.md); set `RADGET_ROOT` for another), and logs in `<root>/<dataset>/logs/`.
@@ -203,8 +214,8 @@ Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover t
 |---|---|---|---|---|---|---|
 | NLST (`nlst`) | IDC | CT, pathology, expert annotations | 209,147 | 12.0 TB | CC BY 4.0; slides CC BY 3.0 | |
 | The 46 TCGA and CPTAC cohorts (`tcga_*`, `cptac_*`; [one row each](docs/tcga_cptac.md)) | IDC | every original modality and the **slides** (19 cohorts have slides only, one radiology only) | 54,419 | 21.0 TB (slides 20.2 TB) | CC BY 3.0 (TCGA), CC BY 4.0 (CPTAC) | GDC project or cases; PDC proteome and phosphoproteome (CPTAC); files of the cohort's own TCIA pages |
-| NSCLC-Radiomics, Lung1 (`nsclc_radiomics`) | IDC | CT, RTSTRUCT, SEG | 1,265 | 35.8 GB | **CC BY-NC 3.0** | |
-| NSCLC-Radiomics-Genomics, Lung3 (`nsclc_radiomics_genomics`) | IDC | CT | 89 | 7.1 GB | **CC BY-NC 3.0** | GEO GSE58661 |
+| NSCLC-Radiomics, Lung1 (`nsclc_radiomics`) | IDC | CT, RTSTRUCT, SEG | 1,265 | 35.8 GB | **CC BY-NC 3.0**, confirmed on download | |
+| NSCLC-Radiomics-Genomics, Lung3 (`nsclc_radiomics_genomics`) | IDC | CT | 89 | 7.1 GB | **CC BY-NC 3.0**, confirmed on download | GEO GSE58661 |
 | NSCLC Radiogenomics (`nsclc_radiogenomics`) | IDC | CT, PT, SEG | 1,351 | 98.0 GB | CC BY 3.0 | GEO GSE103584 |
 | LIDC-IDRI (`lidc_idri`) | IDC | CT, CR, DX | 1,308 | 133.1 GB | CC BY 3.0 | |
 | RIDER Lung CT (`rider_lung_ct`) | IDC | CT, SEG | 936 | 43.0 GB | CC BY 4.0 | |
@@ -220,7 +231,7 @@ Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover t
 | WAW-TACE, hepatocellular carcinoma (`waw_tace`) | Zenodo 12741586 | multiphase abdominal CT (4 zips), tumour and organ masks, radiomics and clinical tables | 10 files | 48.2 GB | CC BY 4.0 | |
 | CHAOS, healthy abdominal organs (`chaos`) | Zenodo 3431873 | training zip (DICOM CT and MR with organ masks), testing zip (images only) | 2 files | 2.0 GB | **CC BY-NC-SA 4.0**, confirmed on download | |
 
-- **Non-commercial:** NSCLC-Radiomics and NSCLC-Radiomics-Genomics are CC BY-NC 3.0, SynthRAD2025 is CC BY-NC 4.0 and CHAOS is CC BY-NC-SA 4.0, for non-commercial use only; `radget download synthrad2025_train` and `radget download chaos` ask for a confirmation (`--accept-licence`).
+- **Non-commercial:** NSCLC-Radiomics and NSCLC-Radiomics-Genomics are CC BY-NC 3.0, SynthRAD2025 is CC BY-NC 4.0 and CHAOS is CC BY-NC-SA 4.0, for non-commercial use only; downloading any of them asks for a confirmation (`--accept-licence`).
 - **Zenodo:** each entry pins one version of the record. RAD-ChestCT's files are restricted (granted by Duke University on request), so radget registers it but does not fetch it. SynthRAD2025's main record (doi:10.5281/zenodo.14918089) puts MR-to-CT in Task 1 and CBCT-to-CT in Task 2, each with head and neck, thorax and abdomen cases; only Task 1 is fetched by default (`--groups all` adds Task 2), and centre D's cases are published separately, under a challenge-only licence. TotalSegmentator MRI does not list its 50 structures.
 - **Manual companion:** `ct_lymph_nodes` carries the refined lymph node masks and stations of Bouget et al. for its 89 mediastinal patients (`CT_NIH_Annotations.zip`, published on Google Drive; the registry pins its sha256 and size, so any other file is refused). You download the file and run `radget import ct_lymph_nodes <file> --accept-licence`; no licence is stated for it, so ask the authors before redistributing it ([import](docs/import.md)).
 - **Analysis results** (IDC's expert and AI-made annotation sets) are listed in every IDC entry so that a new one stops the build, and fetched only on request (`--groups all` or by name).
@@ -234,7 +245,7 @@ Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover t
 - **"fit no group":** the source holds something the registry entry does not list (a new modality or analysis result); decide where it belongs, then add it to a group.
 - **A shard "does not match the sha256 in summary.json":** the manifest changed while a download used it; rebuild on purpose with `--force`, then rerun.
 - **Failed objects** are listed in `ledger/shard_NNN.failed.tsv`; rerunning retries them, and finished objects are never fetched again. An access refusal (HTTP 401 or 403) stops the shard at once.
-- **"needs your explicit confirmation":** the dataset's licence is non-commercial or not stated; read it (`radget info <dataset>`), then rerun with `--accept-licence` (Slurm: `IDC_ACCEPT_LICENCE=1`) if your use complies.
+- **"need your explicit confirmation":** the dataset's licence is non-commercial or not stated; read it (`radget info <dataset>`), then rerun with `--accept-licence` (Slurm: `IDC_ACCEPT_LICENCE=1`) if your use complies.
 
 More on running under Slurm: [docs/slurm.md](docs/slurm.md).
 

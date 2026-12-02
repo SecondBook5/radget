@@ -6,8 +6,8 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=%x_%j.out
 #
-# Builds the manifest (shards + summary.json) of $COLLECTION (default nlst). NLST peaks at about 3.3 GB of
-# memory and takes 15-95 s (measured locally). The header above is NLST's, so a plain sbatch of another
+# Builds the manifest (shards + summary.json) of $COLLECTION (default nlst). NLST peaks at about 1.5 GB of
+# memory and takes about 6 s (measured on a workstation, 2026-12-02). The header above is NLST's, so a plain sbatch of another
 # dataset stops at once; use submit.sh for those.
 #   any dataset:      bash slurm/submit.sh <dataset> manifest     (sets job name and log folder)
 #   all IDC datasets: bash slurm/submit.sh all manifest

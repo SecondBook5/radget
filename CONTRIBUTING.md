@@ -23,6 +23,7 @@ docs/                one page per module and the common options, plus layout, IR
 local/               one site's own settings (its folders, its env); a site adds it to its own copy, radget has none
 slurm/, config.sh    the IRIS wrappers
 examples/            a runnable synthetic example
+skills/radget/       the radget skill (SKILL.md, references/slurm.md); tests/test_skill.py keeps it in step
 ```
 
 Dependencies flow one way: `cli` → `api` / `source_api` → `imports` / `archives` → `pipeline` → library modules and `sources/`. Sources never import `pipeline` or the API; what differs between sources is declared in each source module (`pinned_release`, `FETCHED`, `LINKS`; see `sources/__init__.py`), never tested by name in the pipeline.

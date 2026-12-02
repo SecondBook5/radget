@@ -268,8 +268,13 @@ def download(
     retries: int = 3,
     resume: bool = False,
     hosts: tuple[str, ...] = (),
+    connections: int = 1,
 ) -> Fetched:
     """Stream a URL to dest, hashing as it goes (md5 and sha256).
+
+    timeout is the longest wait, in seconds, for an answer or for any block of the file. Each of the retries
+    tries makes up to connections connections: one that fails before the server answers, or is answered
+    with a 5xx error, is made again 5 and 10 s later; an HTTP 4xx answer never is.
 
     With hosts, the URL and every redirect must be on one of them: HostNotAllowed otherwise, at once.
 
@@ -291,7 +296,7 @@ def download(
         hdrs = {**(headers or {}), **({"Range": f"bytes={start}-"} if start else {})}
         wait = backoff(attempt)
         try:
-            with _open(_request(url, None, hdrs, "GET"), timeout, 1, hosts) as r:
+            with _open(_request(url, None, hdrs, "GET"), timeout, connections, hosts) as r:
                 mode = "ab" if start and continues(r, start) else "wb"
                 if mode == "wb" and start:  # the server sent the whole file: start over
                     m, s, n = hashlib.md5(usedforsecurity=False), hashlib.sha256(), 0
@@ -316,6 +321,7 @@ def download(
             if attempt == retries:
                 if isinstance(e, RateLimited):
                     raise
-                raise SourceError(f"download failed after {retries} attempts: {url.split('?')[0]}: {e}") from e
+                tries = f" after {retries} attempts" if retries > 1 else ""
+                raise SourceError(f"download failed{tries}: {url.split('?')[0]}: {e}") from e
             time.sleep(wait)
     raise SourceError(f"{url}: no response")  # pragma: no cover

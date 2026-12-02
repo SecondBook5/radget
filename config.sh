@@ -32,6 +32,7 @@ RADGET=("$IDC_PY" -I -B -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); fro
 # memory per task. The HTTP sources (TCIA, Synapse, Google Drive, Zenodo, GEO, GDC, PDC) get 8 objects at once per
 # task unless IDC_WORKERS is set; load_collection picks the default for the dataset's source.
 IDC_WORKERS_GIVEN="${IDC_WORKERS:-${NLST_WORKERS:-}}"
+HTTP_WORKERS="${IDC_WORKERS_GIVEN:-8}"  # an HTTP source's download, and every companions job
 : "${IDC_WORKERS:=${NLST_WORKERS:-32}}"
 : "${IDC_S5_WORKERS:=${NLST_S5_WORKERS:-32}}"
 
@@ -109,7 +110,7 @@ load_collection() {
     COLL_RELEASE_ARGS=(--release "$IDC_VERSION")
     IDC_WORKERS="${IDC_WORKERS_GIVEN:-32}"
   else
-    IDC_WORKERS="${IDC_WORKERS_GIVEN:-8}"
+    IDC_WORKERS="$HTTP_WORKERS"
   fi
   # The manifest folder of that release under the (possibly overridden) manifest root, named by radget.
   local placed

@@ -27,10 +27,14 @@ classifiers = [
 ]
 # Ranges here; the exact, tested versions are in requirements.txt and requirements.lock.
 # idc-index-data is the IDC data release (25.0.5 = v25) and must match [releases] idc in the registry.
+# duckdb, packaging and platformdirs come with idc-index; radget reads the bundled index with them.
 dependencies = [
+    "duckdb>=1.0",
     "idc-index>=0.13.5",
     "idc-index-data==25.0.5",
+    "packaging",
     "pandas>=2.2",
+    "platformdirs",
 ]
 
 [project.optional-dependencies]
@@ -87,7 +91,7 @@ files = ["src"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["pandas", "pandas.*", "idc_index", "idc_index.*", "gdown"]
+module = ["pandas", "pandas.*", "idc_index", "idc_index.*", "idc_index_data", "duckdb", "duckdb.*", "platformdirs", "packaging", "packaging.*", "gdown"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

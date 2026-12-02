@@ -36,3 +36,6 @@ no-identifiers 32529193  # PubMed id: McDermott JE et al., Cell Rep Med 2020 (th
 no-identifiers 34534465  # PubMed id: Cao L et al., Cell 2021 (the CPTAC-PDA proteogenomic paper)
 no-identifiers 42013851  # PubMed id: Wang Y et al., Cell Rep Med 2026 (the CPTAC-STAD proteogenomic paper)
 no-identifiers 32059776  # PubMed id: Dou Y et al., Cell 2020 (the CPTAC-UCEC proteogenomic paper)
+no-identifiers 12000001  # byte total of a group in tests/golden/lungfake_default/summary.json (made-up index)
+no-identifiers 40000001  # byte total of a group in tests/golden/lungfake_default/summary.json (made-up index)
+no-identifiers 61903243  # byte total of the expert group in tests/golden/nlst_*/summary.json (made-up index)

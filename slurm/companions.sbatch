@@ -30,5 +30,5 @@ else
   echo "companion manifests exist ($built); downloading from the latest (IDC_FORCE=1 rebuilds)"
 fi
 "${RADGET[@]}" download "$COLLECTION" --config "$IDC_CONFIG" --data-root "$COLL_DATA" \
-  --manifest-root "$COLL_MANIFEST_ROOT" --companions --no-images --workers 8 ${IDC_ACCEPT_LICENCE:+--accept-licence}
+  --manifest-root "$COLL_MANIFEST_ROOT" --companions --no-images --workers "$HTTP_WORKERS" ${IDC_ACCEPT_LICENCE:+--accept-licence}
 echo "end_utc=$(date -u +%FT%TZ)"

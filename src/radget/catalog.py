@@ -191,9 +191,10 @@ def write_rows(path: Path, rows: Iterable[dict[str, Any]], columns: Sequence[str
     provenance.write_bytes(path, buf.getvalue().encode("utf-8-sig" if bom else "utf-8"))
 
 
-def _matches(text: str, keywords: list[str], andor: str) -> bool:
-    hits = [k.lower() in text for k in keywords]
-    return all(hits) if andor == "and" else any(hits)
+def _hits(text: str, keywords: list[str], andor: str) -> int:
+    """How many keywords the text holds; 0 when it does not match (any keyword, or all with "and")."""
+    hits = sum(k.lower() in text for k in keywords)
+    return hits if hits == len(keywords) or (hits and andor != "and") else 0
 
 
 def _verified(value: object) -> bool | None:
@@ -227,14 +228,16 @@ def search(
         limit: at most this many rows.
 
     Returns:
-        One dict per match: registered datasets first, then catalog rows.
+        One dict per match: registered datasets first, then catalog rows; within each, rows that hold
+        more of the keywords come first.
     """
     want_mod = MODALITY_ALIASES.get((modality or "").upper().replace(" ", ""), {(modality or "").upper()})
     by_catalog = {(name, pmid): d for d in datasets.values() for name, pmid in d.catalog}
-    out: list[dict[str, Any]] = []
+    found: list[tuple[int, int, dict[str, Any]]] = []  # (0 registry or 1 catalog, minus the keywords held, row)
     for d in datasets.values():
         text = " ".join([d.dataset_id, d.title, d.summary, d.accession, " ".join(d.modalities)]).lower()
-        if keywords and not _matches(text, keywords, andor):
+        hits = _hits(text, keywords or [], andor)
+        if keywords and not hits:
             continue
         if modality and not (set(d.modalities) & want_mod):
             continue
@@ -242,28 +245,28 @@ def search(
             continue
         if source and source != d.source and source not in {c.source for c in d.companions}:
             continue
-        out.append(
-            {
-                "name": d.title,
-                "radget_dataset": d.dataset_id,
-                "radget_source": d.source,
-                "origin": "registry",
-                "verified": None,
-                "modalities": list(d.modalities),
-                "body_regions": list(d.body_regions),
-                "companions": [f"{c.source}:{c.accession}" for c in d.companions],
-                "licence": d.licence,
-                "dois": list(d.dois),
-                "pubmed": list(d.papers),
-            }
-        )
+        row: dict[str, Any] = {
+            "name": d.title,
+            "radget_dataset": d.dataset_id,
+            "radget_source": d.source,
+            "origin": "registry",
+            "verified": None,
+            "modalities": list(d.modalities),
+            "body_regions": list(d.body_regions),
+            "companions": [f"{c.source}:{c.accession}" for c in d.companions],
+            "licence": d.licence,
+            "dois": list(d.dois),
+            "pubmed": list(d.papers),
+        }
+        found.append((0, -hits, row))
     df = load()
     for r in df.itertuples(index=False):
         ds = by_catalog.get((r.name, int(r.pmid)))
         rsrc = ds.source if ds else source_of(r.dataset_link)
         flag = _verified(r.verified)
         text = " ".join(str(x) for x in (r.name, r.paper_title, r.mesh_terms, r.additional_data) if isinstance(x, str))
-        if keywords and not _matches(text.lower(), keywords, andor):
+        hits = _hits(text.lower(), keywords or [], andor)
+        if keywords and not hits:
             continue
         if modality and not (_tokens(r.modalities) & want_mod):
             continue
@@ -273,23 +276,23 @@ def search(
             continue
         if verified and flag is not True:
             continue
-        out.append(
-            {
-                "name": r.name,
-                "radget_dataset": ds.dataset_id if ds else None,
-                "radget_source": rsrc,
-                "origin": "catalog",
-                "verified": flag,
-                "catalog": r.catalog,
-                "modalities": sorted(_tokens(r.modalities)),
-                "body_regions": sorted(t.lower() for t in _tokens(r.body_regions)),
-                "num_patients": None if r.num_patients != r.num_patients else int(r.num_patients),
-                "num_images": None if r.num_images != r.num_images else int(r.num_images),
-                "paper_title": r.paper_title,
-                "paper_year": int(r.paper_year),
-                "paper_link": r.paper_link,
-                "pubmed": [int(r.pmid)],
-                "dataset_link": r.dataset_link if isinstance(r.dataset_link, str) else None,
-            }
-        )
+        row = {
+            "name": r.name,
+            "radget_dataset": ds.dataset_id if ds else None,
+            "radget_source": rsrc,
+            "origin": "catalog",
+            "verified": flag,
+            "catalog": r.catalog,
+            "modalities": sorted(_tokens(r.modalities)),
+            "body_regions": sorted(t.lower() for t in _tokens(r.body_regions)),
+            "num_patients": None if r.num_patients != r.num_patients else int(r.num_patients),
+            "num_images": None if r.num_images != r.num_images else int(r.num_images),
+            "paper_title": r.paper_title,
+            "paper_year": int(r.paper_year),
+            "paper_link": r.paper_link,
+            "pubmed": [int(r.pmid)],
+            "dataset_link": r.dataset_link if isinstance(r.dataset_link, str) else None,
+        }
+        found.append((1, -hits, row))
+    out = [row for *_, row in sorted(found, key=lambda f: f[:2])]  # stable: ties keep their order
     return out[:limit] if limit else out

@@ -1,0 +1,14 @@
+{
+  "name": "radget",
+  "owner": {
+    "name": "Abraham J. Book"
+  },
+  "description": "radget: efficient retrieval of public medical imaging datasets.",
+  "plugins": [
+    {
+      "name": "radget",
+      "source": "./skills/radget",
+      "description": "Find, size, download, verify and cite public medical imaging datasets with radget, on a workstation or a Slurm cluster."
+    }
+  ]
+}

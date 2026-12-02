@@ -2,7 +2,7 @@
 
 # radget search
 
-Search radget's registry and a bundled catalog of 468 public radiology datasets mined from the literature by the Pachter Lab ([radiology_dataset_db](https://github.com/pachterlab/radiology_dataset_db)). Registered datasets come first; catalog rows show the curators' `verified` flag, the radget dataset they describe (if any), and the source radget could fetch them from.\
+Search radget's registry and a bundled catalog of 468 public radiology datasets mined from the literature by the Pachter Lab ([radiology_dataset_db](https://github.com/pachterlab/radiology_dataset_db)). Registered datasets come first, and within each part the rows that hold more of the keywords; catalog rows show the curators' `verified` flag, the radget dataset they describe (if any), and the source radget could fetch them from.\
 Return format: JSON (command line) or data frame/CSV (Python).
 
 **Positional argument**\

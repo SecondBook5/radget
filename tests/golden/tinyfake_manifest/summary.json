@@ -15,17 +15,20 @@
   "shards": 2,
   "series": 4,
   "files": 10,
+  "bytes": 956,
   "size_TB": 0.0,
   "max_series_per_folder": 1,
   "by_group": {
     "ct": {
       "series": 3,
       "files": 9,
+      "bytes": 906,
       "size_TB": 0.0
     },
     "seg": {
       "series": 1,
       "files": 1,
+      "bytes": 50,
       "size_TB": 0.0
     }
   },

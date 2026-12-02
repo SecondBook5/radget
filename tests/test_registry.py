@@ -1,5 +1,6 @@
 """The dataset registry (src/radget/registry.py and data/datasets.toml)."""
 
+import re
 import textwrap
 from pathlib import Path
 
@@ -240,6 +241,14 @@ def test_every_dataset_has_licence_citation_and_verified_papers():
         assert d.licence and d.citation
         for pmid in [*d.papers, *[p for c in d.companions for p in c.papers]]:
             assert f"pubmed:{pmid}" in REFERENCES, f"{d.dataset_id}: PubMed {pmid} has no verified record"
+
+
+def test_restrictive_licences_ask_for_confirmation():
+    """A non-commercial or no-derivatives licence, or none stated, is fetched only after the user confirms it."""
+    restrictive = re.compile(r"\bN[CD]\b|non-commercial|no licence", re.I)
+    for d in rg.load().values():
+        if restrictive.search(d.licence.split(";")[0]):
+            assert d.confirm, f"{d.dataset_id}: {d.licence!r} has no confirm"
 
 
 def test_companions():

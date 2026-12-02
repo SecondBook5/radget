@@ -18,32 +18,38 @@
   "shards": 2,
   "series": 10,
   "files": 1424,
+  "bytes": 633861114,
   "size_TB": 0.001,
   "max_series_per_folder": 1,
   "by_group": {
     "ct": {
       "series": 6,
       "files": 1092,
+      "bytes": 580111110,
       "size_TB": 0.001
     },
     "mr": {
       "series": 1,
       "files": 30,
+      "bytes": 12000001,
       "size_TB": 0.0
     },
     "pt": {
       "series": 1,
       "files": 300,
+      "bytes": 40000001,
       "size_TB": 0.0
     },
     "rtstruct": {
       "series": 1,
       "files": 1,
+      "bytes": 250001,
       "size_TB": 0.0
     },
     "seg": {
       "series": 1,
       "files": 1,
+      "bytes": 1500001,
       "size_TB": 0.0
     }
   },

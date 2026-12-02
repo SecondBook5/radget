@@ -33,6 +33,8 @@ def _groups(summary: dict[str, Any]) -> dict[str, dict[str, Any]]:
     for g, v in summary.get("by_group", {}).items():
         if manifests.is_idc(summary):
             out[g] = {"objects": v["series"], "files": v["files"], "size_TB": v["size_TB"]}
+            if "bytes" in v:  # older manifests (NLST's of 2026-11-16) have size_TB only
+                out[g]["bytes"] = v["bytes"]
         else:
             out[g] = {"objects": v["objects"], "files": v["files"], "bytes": v["bytes"]}
     return out

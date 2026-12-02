@@ -287,23 +287,21 @@ def test_submit_manifest_verify_and_companions(sh):
 def test_companions_job_builds_then_downloads(sh):
     # nsclc_radiogenomics has a GEO companion only, so the gdc and pdc patterns match nothing.
     root = sh.tmp / "m"
-    out = sh.bash(
-        f'bash "{REPO}/slurm/companions.sbatch"', COLLECTION="nsclc_radiogenomics", IDC_MANIFEST_ROOT=str(root)
-    ).stdout
+
+    def job(**env):
+        script = f'bash "{REPO}/slurm/companions.sbatch"'
+        return sh.bash(script, COLLECTION="nsclc_radiogenomics", IDC_MANIFEST_ROOT=str(root), **env).stdout
+
+    out, confirmed, wider = job(), job(IDC_ACCEPT_LICENCE="1"), job(IDC_WORKERS="16")
     assert (
         f"RUN radget manifest nsclc_radiogenomics --config {CONFIG} --manifest-root {root} --companions --no-images"
     ) in out
     assert f"RUN radget download nsclc_radiogenomics --config {CONFIG} --data-root " in out
     assert "--companions --no-images --workers 8" in out
     assert "end_utc=" in out and "--accept-licence" not in out
-    confirmed = sh.bash(
-        f'bash "{REPO}/slurm/companions.sbatch"',
-        COLLECTION="nsclc_radiogenomics",
-        IDC_MANIFEST_ROOT=str(root),
-        IDC_ACCEPT_LICENCE="1",
-    ).stdout
     assert confirmed.split("RUN radget download")[1].split("\n")[0].endswith("--workers 8 --accept-licence")
     assert "--accept-licence" not in confirmed.split("RUN radget manifest")[1].split("\n")[0]
+    assert "--companions --no-images --workers 16" in wider  # IDC_WORKERS, when given, sets the companions' too
 
 
 def test_companions_job_reuses_built_manifests(sh):
