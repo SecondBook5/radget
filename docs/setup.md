@@ -2,12 +2,12 @@
 
 # radget setup
 
-Install (or with `--check`, only report) what one source needs beyond radget itself, like `gget setup`: `idc` checks idc-index, s5cmd and the installed IDC release; `direct` installs gdown for Google Drive; `synapse` checks that `SYNAPSE_AUTH_TOKEN` is set (never printing it); the others need nothing extra. Packages are installed into the running Python at the versions pinned in `requirements.txt`.\
+Install (or with `--check`, only report) what one source needs beyond radget itself, like `gget setup`: `idc` checks idc-index, s5cmd and the installed IDC release; `direct` installs gdown for Google Drive; `synapse` checks that `SYNAPSE_AUTH_TOKEN` is set and `midrc` that `MIDRC_CREDENTIALS` names a file (never printing either); the others need nothing extra. Packages are installed into the running Python at the versions pinned in `requirements.txt`.\
 Return format: JSON.
 
 **Positional argument**\
 `source`\
-idc, tcia, synapse, direct, zenodo, geo, gdc or pdc.
+idc, tcia, synapse, direct, zenodo, midrc, geo, gdc or pdc.
 
 **Optional arguments**\
 `-o` `--out`\

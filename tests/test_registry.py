@@ -203,7 +203,7 @@ def test_cptac_cohorts_link_to_the_gdc_and_the_pdc():
 
 # The TCIA pages that hold files for one cohort alone (its collection page, or an analysis result related to
 # that collection only), as enumerated on 2026-12-01; tests/sources/test_tcia_files_live.py asks TCIA again.
-TCIA_PAGES = {
+COHORT_TCIA_PAGES = {
     "cptac_aml": {"cptac-aml"},
     "cptac_ccrcc": {"cptac-ccrcc-tumor-annotations"},
     "cptac_hnscc": {"cptac-hnscc-tumor-annotations"},
@@ -215,6 +215,11 @@ TCIA_PAGES = {
     "tcga_lgg": {"tcga-lgg-mask"},
     "tcga_ov": {"tcga-ov-proteogenomics", "tcga-ov-radiogenomics"},
 }
+TCIA_PAGES = {
+    **COHORT_TCIA_PAGES,
+    "midrc_ricord_1a": {"midrc-ricord-1a"},
+    "midrc_ricord_1b": {"midrc-ricord-1b"},
+}
 
 
 def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
@@ -222,16 +227,27 @@ def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
     found = {
         did: {c.accession for c in d.companions if c.source == "tcia_files"}
         for did, d in datasets.items()
-        if any(c.source == "tcia_files" for c in d.companions)
+        if did in COHORTS and any(c.source == "tcia_files" for c in d.companions)
     }
-    assert found == TCIA_PAGES and set(found) <= COHORTS
+    assert found == COHORT_TCIA_PAGES
     slugs = [s for pages in found.values() for s in pages]
     assert len(slugs) == len(set(slugs)) == 13  # a page belongs to one cohort
     for did in found:
         comps = datasets[did].companions
         assert comps[-1].source == "tcia_files", did  # after the cohort's GDC and PDC companions
         assert all(c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"), did
-    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 24
+    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 27  # 24 cohort + 3 RICORD
+
+
+def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
+    datasets = rg.load()
+    for did, files in (("midrc_ricord_1a", 2), ("midrc_ricord_1b", 1)):
+        d = datasets[did]
+        assert d.source == "idc" and d.accession == did and d.confirm and tuple(d.download) == ("ct",)
+        (comp,) = d.companions
+        assert comp.source == "tcia_files" and comp.accession == did.replace("_", "-")
+        assert comp.confirm and comp.dois and len(comp.files) == files
+        assert all(f.bytes and len(f.sha256) == 64 for f in comp.files)
 
 
 def test_every_dataset_has_licence_citation_and_verified_papers():

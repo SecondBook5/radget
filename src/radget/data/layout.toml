@@ -13,10 +13,10 @@ release = '^[A-Za-z0-9][A-Za-z0-9._-]*$'
 uuid = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
 synapse = '^syn[0-9]+$'
 # Object ids by source: IDC crdc_series_uuid; TCIA uuid5(NAMESPACE_OID, SeriesInstanceUID); Synapse
-# entity id; GDC and PDC file_id; GEO, direct, Zenodo and TCIA files uuid5(NAMESPACE_URL, source URL or
-# Drive id);
+# entity id; GDC and PDC file_id; MIDRC the uuid of its object id (dg.MD1R/<uuid>); GEO, direct, Zenodo
+# and TCIA files uuid5(NAMESPACE_URL, source URL or Drive id);
 # manual imports uuid5(NAMESPACE_URL, "sha256:<the file's sha256>").
-object_id = { idc = "uuid", tcia = "uuid", synapse = "synapse", direct = "uuid", zenodo = "uuid", geo = "uuid", gdc = "uuid", pdc = "uuid", manual = "uuid", tcia_files = "uuid" }
+object_id = { idc = "uuid", tcia = "uuid", synapse = "synapse", direct = "uuid", zenodo = "uuid", geo = "uuid", gdc = "uuid", pdc = "uuid", manual = "uuid", tcia_files = "uuid", midrc = "uuid" }
 # uu: the first two hex characters of the object id when it is a UUID, else of sha256(object id).
 uu = '^[0-9a-f]{2}$'
 # Files every dataset folder may hold, and nothing else at its top level.

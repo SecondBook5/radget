@@ -6,6 +6,7 @@
     radget.tcia("tcga-kirc-radiogenomics", files="*", download=True)   the plain files of a TCIA page
     radget.gdc("TCGA-LUAD")                       open-access files of a GDC project
     radget.zenodo("22688334")                     the files of one version of a Zenodo record
+    radget.midrc("selection.csv")                 MIDRC data files listed by object id (MIDRC_CREDENTIALS)
 
 Each one lists what the source holds, or with download=True fetches it into the standard layout as a dataset
 defined on the fly (same manifests, verification and card as a registered dataset).
@@ -72,9 +73,9 @@ def _source_run(
     """Build (or reuse) the manifest of an ad-hoc dataset, download it and verify it.
 
     An existing manifest is reused, so a rerun resumes, unless it was built for another selection (other
-    --files or groups): it is then rebuilt, and the files already downloaded stay. For companions, selection
-    is what the caller selects (as the source records it in summary.json), and accept_licence confirms a
-    companion's terms.
+    --files or groups): it is then rebuilt, and the files already downloaded stay. selection is what the
+    caller selects, as the source records it in summary.json (for images, when the dataset's groups do not
+    say it all: a MIDRC selection file); accept_licence confirms a companion's terms.
     """
     _, paths = pipeline.resolve(ds, root=root)
     opts = pipeline.Options(workers=workers, limit=limit)
@@ -93,7 +94,7 @@ def _source_run(
     else:
         mdir = paths.manifest_dir(ds.source, pipeline.images_release(ds))
         held = manifests.read_summary(mdir).get("selection") if (mdir / "summary.json").exists() else None
-        wanted = ds.selection(ds.download)
+        wanted = selection if selection is not None else ds.selection(ds.download)
         if (mdir / "summary.json").exists() and held in (None, wanted):
             built = {"manifest_dir": str(mdir), "reused": True}
         else:
@@ -335,6 +336,56 @@ def zenodo(
     )
     confirmation = pipeline.confirm(ds.dataset_id, ds.confirm, accept_licence)
     return _source_run(ds, False, limit, workers, root, confirmation, rec=rec)
+
+
+def midrc(
+    selection: str | Path,
+    download: bool = False,
+    accept_licence: bool = False,
+    dataset_id: str | None = None,
+    root: PathLike = None,
+    limit: int | None = None,
+    workers: int = 8,
+    json: bool = False,
+    out: PathLike = None,
+    verbose: bool = True,
+) -> Any:
+    """MIDRC data files listed by object id in a selection CSV (column object_id; needs MIDRC_CREDENTIALS).
+
+    Lists each object's modality, series description, slice thickness, size, project and licence. With
+    download, fetch them into the standard layout, checked against MIDRC's size and MD5; MIDRC's data use
+    agreement needs accept_licence=True. Object ids that MIDRC's index does not know, or that are not open
+    access, are refused and named. The dataset id defaults to midrc_<first 12 hex of the selection's sha256>.
+    """
+    configure(verbose)
+    from radget.sources import midrc as src
+
+    if not download:
+        return table(src.listing(selection), json, out)
+    ids = src.read_selection(selection)
+    digest = src.selection_sha256(ids)
+    did = dataset_id or src.default_dataset_id(ids)
+    ds = _adhoc(
+        "midrc",
+        digest[:12],
+        did,
+        title=f"MIDRC selection of {len(ids)} data file(s)",
+        summary=f"Fetched with radget midrc from a selection of {len(ids)} object id(s)",
+        licence=src.LICENCE,
+        citation=src.CITATION,
+        groups=(),
+        download=(),
+        confirm=src.TERMS,
+    )
+    confirmation = pipeline.confirm(ds.dataset_id, ds.confirm, accept_licence)  # before any request
+    recs = src.records(ids)
+    mods = sorted({str(r.get("modality") or "other") for r in recs})
+    grps = tuple(Group(src.group_of({"modality": m}), modalities=(m,)) for m in mods)
+    ds = Dataset(**{**ds.__dict__, "groups": grps, "download": tuple(g.name for g in grps)})
+    picked = {"object_ids_sha256": [digest]}
+    return _source_run(
+        ds, False, limit, workers, root, confirmation, selection=picked, selection_file=selection, recs=recs
+    )
 
 
 def _companion_source(

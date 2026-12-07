@@ -2082,6 +2082,73 @@ download = ["ct", "rtstruct"]  # 6,690 series, 183.0 GB
 ct = { modalities = ["CT"] }
 rtstruct = { modalities = ["RTSTRUCT"] }
 
+# MIDRC-RICORD release 1a and 1b: chest CT of COVID-19 positive (1a) and negative (1b) patients from four
+# sites, with no cancer annotation. Counts from the IDC v25 index; the clinical tables (TCIA, read
+# 2026-12-07) record sex per study: 1a 44 F / 76 M, 1b 63 F / 57 M of 120 studies each.
+[datasets.midrc_ricord_1a]
+title = "MIDRC-RICORD-1a: chest CT, COVID-19 positive"
+summary = "120 chest CT studies of 110 COVID-19 positive adults from four international sites, with expert segmentations and labels of the affected lung."
+source = "idc"
+accession = "midrc_ricord_1a"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY-NC 4.0 (non-commercial use only)"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Tsai, E., Simpson, S., Lungren, M.P., Hershman, M., Roshkovan, L., Colak, E., Erickson, B.J., Shih, G., Stein, A., Kalpathy-Cramer, J., Shen, J., Hafez, M.A.F., John, S., Rajiah, P., Pogatchnik, B.P., Mongan, J.T., Altinmakas, E., Ranschaert, E., Kitamura, F.C., Topff, L., Moy, L., Kanne, J.P., & Wu, C. (2020). Data from the Medical Imaging Data Resource Center – RSNA International COVID Radiology Database Release 1a – Chest CT Covid+ (MIDRC-RICORD-1A). The Cancer Imaging Archive. DOI: https://doi.org/10.7937/VTW4-X588"
+dois = ["10.7937/vtw4-x588", "10.1148/radiol.2021203957"]
+pubmed = [33399506]
+catalog = [{ name = "RSNA International COVID-19 Open Radiology Database (RICORD)", pubmed = 33399506 }]
+download = ["ct"]  # 229 series, 11.7 GB
+
+[datasets.midrc_ricord_1a.groups]
+ct = { modalities = ["CT"] }
+
+# TCIA page midrc-ricord-1a: its annotations (MD.ai JSON, zipped) and clinical table, pinned as served
+# on 2026-12-07.
+[[datasets.midrc_ricord_1a.companions]]
+source = "tcia_files"
+accession = "midrc-ricord-1a"
+title = "MIDRC-RICORD-1a annotations and clinical data"
+licence = "CC BY-NC 4.0 (as TCIA states for each file)"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Tsai, E., Simpson, S., Lungren, M.P., Hershman, M., Roshkovan, L., Colak, E., Erickson, B.J., Shih, G., Stein, A., Kalpathy-Cramer, J., Shen, J., Hafez, M.A.F., John, S., Rajiah, P., Pogatchnik, B.P., Mongan, J.T., Altinmakas, E., Ranschaert, E., Kitamura, F.C., Topff, L., Moy, L., Kanne, J.P., & Wu, C. (2020). Data from the Medical Imaging Data Resource Center – RSNA International COVID Radiology Database Release 1a – Chest CT Covid+ (MIDRC-RICORD-1A). The Cancer Imaging Archive. DOI: https://doi.org/10.7937/VTW4-X588"
+dois = ["10.7937/vtw4-x588"]
+files = [
+    { name = "MIDRC-RICORD-1a_annotations_labelgroup_all_2020-Dec-8.json_.zip", bytes = 14284859, sha256 = "9e04670887e979ce288e280a40ca825e434c2a5dc0d9c8513c0cb34d7f8b6b32" },
+    { name = "MIDRC-RICORD-1a-Clinical-Data-Jan-13-2021.xlsx", bytes = 24732, sha256 = "b364eb5fa80c10de0e4ed4c86fabd90fba50e4b9943b78ccc6e030b63a2aa8a7" },
+]
+
+[datasets.midrc_ricord_1b]
+title = "MIDRC-RICORD-1b: chest CT, COVID-19 negative"
+summary = "120 chest CT studies of 117 COVID-19 negative adults from four international sites."
+source = "idc"
+accession = "midrc_ricord_1b"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY-NC 4.0 (non-commercial use only)"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Tsai, E. B., Simpson, S., Lungren, M. P., Hershman, M., Roshkovan, L., Colak, E., Erickson, B. J., Shih, G., Stein, A., Kalpathy-Cramer, J., Shen, J., Hafez, M. A. F., John, S., Rajiah, P., Pogatchnik, B. P., Mongan, J. T., Altinmakas, E., Ranschaert, E., Kitamura, F. C.,Topff, L., Moy, L., Kanne, J.P., Wu, C. (2021). Medical Imaging Data Resource Center (MIDRC) – RSNA International COVID-19 Open Radiology Database (RICORD) Release 1b – Chest CT Covid-  (MIDRC-RICORD-1B) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/31V8-4A40"
+dois = ["10.7937/31v8-4a40", "10.1148/radiol.2021203957"]
+pubmed = [33399506]
+catalog = [{ name = "RSNA International COVID-19 Open Radiology Database (RICORD)", pubmed = 33399506 }]
+download = ["ct"]  # 120 series, 8.7 GB
+
+[datasets.midrc_ricord_1b.groups]
+ct = { modalities = ["CT"] }
+
+# TCIA page midrc-ricord-1b: its clinical table, pinned as served on 2026-12-07.
+[[datasets.midrc_ricord_1b.companions]]
+source = "tcia_files"
+accession = "midrc-ricord-1b"
+title = "MIDRC-RICORD-1b clinical data"
+licence = "CC BY-NC 4.0 (as TCIA states for each file)"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Tsai, E. B., Simpson, S., Lungren, M. P., Hershman, M., Roshkovan, L., Colak, E., Erickson, B. J., Shih, G., Stein, A., Kalpathy-Cramer, J., Shen, J., Hafez, M. A. F., John, S., Rajiah, P., Pogatchnik, B. P., Mongan, J. T., Altinmakas, E., Ranschaert, E., Kitamura, F. C.,Topff, L., Moy, L., Kanne, J.P., Wu, C. (2021). Medical Imaging Data Resource Center (MIDRC) – RSNA International COVID-19 Open Radiology Database (RICORD) Release 1b – Chest CT Covid-  (MIDRC-RICORD-1B) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/31V8-4A40"
+dois = ["10.7937/31v8-4a40"]
+files = [
+    { name = "MIDRC-RICORD-1b-Clinical-Data-Feb-2021.xlsx", bytes = 25999, sha256 = "ec139de99a539d2a3decd47743a5047f20cc94733dd6d19a0f301b8043028f2e" },
+]
+
 # ---------------------------------------------------------------------------------------------------
 # Zenodo records, each pinned to one version by its record id. Facts below were read from the Zenodo API
 # (/api/records/<id>, its versions, and the record page) on 2026-11-17.

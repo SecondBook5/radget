@@ -21,6 +21,7 @@ PACKAGES: dict[str, list[str]] = {
     "idc": ["idc-index==0.13.5", "idc-index-data==25.0.5"],
     "direct": ["gdown==6.5.1"],
     "zenodo": [],
+    "midrc": [],
     "tcia": [],
     "synapse": [],
     "geo": [],
@@ -37,6 +38,7 @@ ENDPOINTS = {
     "pdc": "https://pdc.cancer.gov/graphql?query=%7BallPrograms%7Bprogram_id%7D%7D",
     "direct": "https://drive.google.com/",
     "zenodo": "https://zenodo.org/api/records/15373853",  # SynthRAD2025 training data, a registered record
+    "midrc": "https://data.midrc.org/user/_status",  # MIDRC's authentication service: "Healthy"
 }
 
 
@@ -53,7 +55,12 @@ def status(source: str) -> dict[str, Any]:
             out["idc_release"] = str(client().get_idc_version())
     if source == "synapse":
         out["token_set"] = bool(os.environ.get("SYNAPSE_AUTH_TOKEN", "").strip())
-    out["ready"] = not missing and out.get("s5cmd", True) and out.get("token_set", True)
+    if source == "midrc":
+        where = os.environ.get("MIDRC_CREDENTIALS", "").strip()
+        out["credentials_set"] = bool(where) and Path(where).expanduser().is_file()
+    out["ready"] = (
+        not missing and out.get("s5cmd", True) and out.get("token_set", True) and out.get("credentials_set", True)
+    )
     return out
 
 
@@ -61,7 +68,7 @@ def setup(source: str, check: bool = False, reach: bool = False) -> dict[str, An
     """Install a source's pinned packages into the running Python (unless check), then report its status.
 
     Args:
-        source: idc, tcia, synapse, direct, zenodo, geo, gdc or pdc.
+        source: idc, tcia, synapse, direct, zenodo, midrc, geo, gdc or pdc.
         check: only report, install nothing.
         reach: also try the source's public endpoint (one small request).
     """

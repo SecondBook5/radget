@@ -173,6 +173,18 @@ REFERENCES: dict[str, Reference] = {
         pubmed=27991677,
         issue="2",
     ),
+    "pubmed:33399506": Reference(
+        "tsai2021ricord",
+        "Tsai EB, et al.",
+        "The RSNA International COVID-19 Open Radiology Database (RICORD).",
+        "Radiology",
+        2021,
+        "299",
+        "E204-E213",
+        "10.1148/radiol.2021203957",
+        pubmed=33399506,
+        issue="1",
+    ),
     "pubmed:30325352": Reference(
         "bakr2018radiogenomic",
         "Bakr S, et al.",

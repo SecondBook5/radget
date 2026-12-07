@@ -14,7 +14,7 @@ src/radget/          the package: one module per concern (about 500 lines at mos
   manifests.py, transfer.py, verify.py, card.py, links.py, provenance.py, hashing.py, http.py, output.py
   catalog.py, filters.py, cite.py, deps.py, migrate.py, extract.py (safe ZIP extraction)
   curate.py, mine.py, pubmed.py   radget catalog: update and promote; mine, on PubMed (adapted, BSD 2-Clause)
-  sources/           one module per source: idc, tcia, synapse, direct, zenodo, geo, gdc, pdc, tcia_files, and manual
+  sources/           one module per source: idc, tcia, synapse, direct, zenodo, midrc, geo, gdc, pdc, tcia_files, and manual
                      (files the owner downloads himself and copies in with radget import)
   data/              datasets.toml, layout.toml, the catalog (its lock, its additions), NLST's TCIA pins
 tests/               pytest, mirroring the package; synthetic fixtures only
@@ -42,7 +42,7 @@ The privacy guards in `.pre-commit-config.yaml` run the `repo-guards` command. U
 
 - **Tests first.** New behaviour comes with tests; a refactor starts with a golden test of current behaviour. One commit either moves code or changes behaviour, never both.
 - **Golden files** (`tests/golden/`) pin the IDC and NLST formats that downloaded NLST on IRIS. Rewrite them (`WRITE_GOLDEN=1 pytest ...`) only for a deliberate format change, and say so in the commit and the CHANGELOG.
-- **No network in tests.** Sources are tested against `tests/http_fakes.py` (and `tests/test_http.py` against a server on localhost), the made-up IDC index in `tests/fake_index.py`, and recorded API answers in `tests/fixtures/` (Zenodo records; PubMed and iCite answers, see `tests/fixtures/pubmed/README.md`; answers of TCIA's site API, see `tests/fixtures/tcia/README.md`; all trimmed to the fields radget reads). Checks against the real IDC index run only with `IDC_REAL_INDEX=1`, against the live Zenodo API (the registered records, unchanged) only with `RADGET_LIVE_ZENODO=1`, and against TCIA's live site API (every registered page still holds exactly its pinned files) only with `RADGET_LIVE_TCIA=1`.
+- **No network in tests.** Sources are tested against `tests/http_fakes.py` (and `tests/test_http.py` against a server on localhost), the made-up IDC index in `tests/fake_index.py`, and recorded API answers in `tests/fixtures/` (Zenodo records; PubMed and iCite answers, see `tests/fixtures/pubmed/README.md`; answers of TCIA's site API, see `tests/fixtures/tcia/README.md`; all trimmed to the fields radget reads). Checks against the real IDC index run only with `IDC_REAL_INDEX=1`, against the live Zenodo API (the registered records, unchanged) only with `RADGET_LIVE_ZENODO=1`, against TCIA's live site API (every registered page still holds exactly its pinned files) only with `RADGET_LIVE_TCIA=1`, and against the live MIDRC commons (a token, one known object, a signed URL and a ranged read of its first bytes) only with `RADGET_LIVE_MIDRC=1` and `MIDRC_CREDENTIALS`.
 - **Docs follow the parser.** `tests/test_docs.py` fails when an option is undocumented or has no worked example (shared options: `docs/options.md`), when a page is missing from the navigation, or when a public page names a site path.
 - **New sources and endpoints** are checked against the provider's current documentation before any code is written; never guess an endpoint. What cannot be verified is written down for the maintainers' release checklist, never assumed.
 - **Citations** are added to `src/radget/cite.py` only after checking them in PubMed (or Crossref when PubMed does not index the paper).
@@ -53,7 +53,7 @@ The privacy guards in `.pre-commit-config.yaml` run the `repo-guards` command. U
 
 - No patient identifiers in git, logs or stdout. Reports carry counts only. Tests use made-up identifiers (`FAKE-...`, UIDs under `1.2.3.4`).
 - Identifier-bearing names never become paths: folders are named by object ids (IDC UUIDs, Synapse ids, GDC/PDC file ids, uuid5 of TCIA SeriesInstanceUIDs). The private mapping lives only in manifests and link tables (mode 600), which are git-ignored and stay on the cluster.
-- Tokens come only from environment variables (`SYNAPSE_AUTH_TOKEN`, `GITHUB_TOKEN` or `GH_TOKEN`, `NCBI_API_KEY`); never write, log or echo them.
+- Tokens come only from environment variables (`SYNAPSE_AUTH_TOKEN`, `GITHUB_TOKEN` or `GH_TOKEN`, `NCBI_API_KEY`, and `MIDRC_CREDENTIALS`, the path of a key file whose key and tokens are never shown); never write, log or echo them.
 - Controlled-access data is out of scope and refused, as are restricted Zenodo records. Data under a non-commercial or unstated licence is fetched only after an explicit confirmation (`confirm` in the registry), which the dataset card records.
 - Files from unvetted shares (a personal Google Drive link) are never fetched by radget: the owner downloads them and runs `radget import`. Archives are never unpacked automatically; `radget unpack` refuses unsafe member paths.
 - Tools never delete source data or overwrite finished downloads; destructive or moving actions (`radget migrate --execute`) need an explicit request and leave a record.

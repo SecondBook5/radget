@@ -34,6 +34,7 @@ MODULES = [
     "pdc",
     "direct",
     "zenodo",
+    "midrc",
     "import",
     "unpack",
     "catalog",

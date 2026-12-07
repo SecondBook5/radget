@@ -39,3 +39,4 @@ no-identifiers 32059776  # PubMed id: Dou Y et al., Cell 2020 (the CPTAC-UCEC pr
 no-identifiers 12000001  # byte total of a group in tests/golden/lungfake_default/summary.json (made-up index)
 no-identifiers 40000001  # byte total of a group in tests/golden/lungfake_default/summary.json (made-up index)
 no-identifiers 61903243  # byte total of the expert group in tests/golden/nlst_*/summary.json (made-up index)
+no-identifiers 14284859  # file size in bytes: MIDRC-RICORD-1a annotations zip (TCIA page midrc-ricord-1a)

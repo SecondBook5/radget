@@ -34,16 +34,16 @@ Public imaging collections change: series are revised, annotation sets are added
 | [`radget cite`](docs/cite.md) | Citations and licences, as text or BibTeX; with no dataset, radget's own |
 | [`radget setup`](docs/setup.md) | Install or check what one source needs |
 | [`radget migrate`](docs/migrate.md) | Move a dataset from an older layout into the standard one, on request |
-| [`radget idc`](docs/idc.md) · [`tcia`](docs/tcia.md) · [`synapse`](docs/synapse.md) · [`direct`](docs/direct.md) · [`zenodo`](docs/zenodo.md) | Image sources: NCI Imaging Data Commons, The Cancer Imaging Archive (its series, and with `--files` the other files of a collection's or analysis result's page), Synapse, pinned archives, Zenodo records |
+| [`radget idc`](docs/idc.md) · [`tcia`](docs/tcia.md) · [`synapse`](docs/synapse.md) · [`direct`](docs/direct.md) · [`zenodo`](docs/zenodo.md) · [`midrc`](docs/midrc.md) | Image sources: NCI Imaging Data Commons, The Cancer Imaging Archive (its series, and with `--files` the other files of a collection's or analysis result's page), Synapse, pinned archives, Zenodo records, and data files of the MIDRC data commons chosen by object id (API key, data use agreement confirmed) |
 | [`radget geo`](docs/geo.md) · [`gdc`](docs/gdc.md) · [`pdc`](docs/pdc.md) | Molecular companions: NCBI GEO, NCI Genomic Data Commons, NCI Proteomic Data Commons |
 
 Every module is also a Python function with the same name and arguments (`radget.search`, `radget.info`, `radget.idc`, ...; `radget catalog <action>` is `radget.catalog_<action>`). Tables come back as JSON on the command line and as DataFrames in Python; `-o` saves, `--csv` gives CSV, and `-q` silences progress ([common options](docs/options.md)).
 
 ### Three ways in
 
-- **The registry** (`datasets.toml`): 63 datasets: NLST, the 46 TCGA and CPTAC cohorts of IDC ([guide](docs/tcga_cptac.md)), six further lung collections, two lymph node collections, Coltea, MSK-MIND, and six Zenodo records (SynthRAD2025 paired CT and MR/CBCT, a RECIST CT set, RAD-ChestCT, the TotalSegmentator MRI dataset, the WAW-TACE multiphase liver CT dataset, the CHAOS abdominal CT and MR segmentation challenge data), each with its groups, licence, citation and companions. `radget manifest`, `download`, `verify` and `cite` take their ids.
+- **The registry** (`datasets.toml`): 65 datasets: NLST, the 46 TCGA and CPTAC cohorts of IDC ([guide](docs/tcga_cptac.md)), six further lung collections, the two MIDRC-RICORD chest CT collections (COVID-19 positive and negative), two lymph node collections, Coltea, MSK-MIND, and six Zenodo records (SynthRAD2025 paired CT and MR/CBCT, a RECIST CT set, RAD-ChestCT, the TotalSegmentator MRI dataset, the WAW-TACE multiphase liver CT dataset, the CHAOS abdominal CT and MR segmentation challenge data), each with its groups, licence, citation and companions. `radget manifest`, `download`, `verify` and `cite` take their ids.
 - **The catalog**: 468 public radiology datasets mined from the literature by the Pachter Lab, searchable with `radget search`; rows that radget can fetch are marked. The bundled file is pinned to one upstream commit by its sha256, and `radget catalog` updates it, mines PubMed for papers it lacks and adds the rows a person has reviewed, never without `--execute`.
-- **The source modules**: any public IDC or TCIA collection, Synapse folder, pinned archive, Zenodo record, GEO series, GDC project or PDC study, fetched with `--download` into the same layout as a registered dataset.
+- **The source modules**: any public IDC or TCIA collection, Synapse folder, pinned archive, Zenodo record, GEO series, GDC project or PDC study, or a selection of open MIDRC data files (a CSV of object ids), fetched with `--download` into the same layout as a registered dataset.
 
 ### What radget does not do
 
@@ -60,7 +60,7 @@ Every module is also a Python function with the same name and arguments (`radget
 ```mermaid
 flowchart LR
   reg["datasets.toml<br/>sources, groups, licences,<br/>citations, companions"] --> man["radget manifest"]
-  src[("IDC · TCIA · Synapse · archives · Zenodo<br/>GEO · GDC · PDC")] --> man
+  src[("IDC · TCIA · Synapse · archives · Zenodo · MIDRC<br/>GEO · GDC · PDC")] --> man
   man --> mf["manifests/&lt;source&gt;/&lt;release&gt;/<br/>shards + summary.json (sha256)"]
   mf --> dl["radget download<br/>one Slurm task per shard"]
   src --> dl
@@ -198,7 +198,7 @@ Every dataset, from every source, lands in the same structure under one root (`-
 |---|---|
 | Release pinned | IDC: `idc-index-data==25.0.5` (v25); the build stops if the installed index differs. GDC: the data release (`dr46.0`). Zenodo: the record id of one version (a new version is a registry change). Others: the build date, with study and entity versions recorded. |
 | Manifest can't drift | `summary.json` holds the sha256 of every shard; download and verify refuse a changed shard. |
-| Every object checked | IDC and TCIA series: exact file count and bytes. GDC, PDC, Synapse and Zenodo files: the provider's MD5. Archives: the pinned sha256. GEO: sha256 recorded at download; imported files: sha256 at import (checked against `--expect-sha256` or the registry's pin). Objects download into `.partial`, are checked, renamed into place and made read-only. |
+| Every object checked | IDC and TCIA series: exact file count and bytes. GDC, PDC, Synapse, Zenodo and MIDRC files: the provider's MD5. Archives: the pinned sha256. GEO: sha256 recorded at download; imported files: sha256 at import (checked against `--expect-sha256` or the registry's pin). Objects download into `.partial`, are checked, renamed into place and made read-only. |
 | Provenance per object | `ledger/shard_NNN.tsv`: id, release, files, bytes, UTC time, Slurm job (and sha256 for single files), written as each object is placed. |
 | Dataset card | `DATASET.json`: source, release, retrieval time (UTC, ISO 8601), licence, citation, DOIs, counts per group, manifest sha256s, the registry's and the dataset entry's sha256, radget version and commit, last verification. |
 | One report schema | `verification_<UTC>.json` (`radget.verification/1`) for every source, with link counts for companions; counts only, never identifiers. |

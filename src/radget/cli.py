@@ -8,8 +8,9 @@
     radget verify tcga_luad --deep            radget pdc PDC000153
     radget cite tcga_luad --format bibtex     radget direct <url>
     radget setup idc                          radget zenodo 22688334
-    radget import ct_lymph_nodes <file>       radget unpack ct_lymph_nodes <new folder>
-    radget migrate nlst                       radget catalog update --ref latest
+    radget import ct_lymph_nodes <file>       radget midrc selection.csv
+    radget unpack ct_lymph_nodes <folder>     radget catalog update --ref latest
+    radget migrate nlst
     radget catalog mine candidates.csv        radget catalog promote candidates.csv --execute
 
 Results go to stdout as JSON (or CSV with --csv); progress goes to stderr (silenced by -q).
@@ -215,7 +216,7 @@ def build_parser() -> argparse.ArgumentParser:
     _out(p)
 
     p = sub.add_parser("setup", help="install or check what one source needs")
-    p.add_argument("source", choices=["idc", "tcia", "synapse", "direct", "zenodo", "geo", "gdc", "pdc"])
+    p.add_argument("source", choices=["idc", "tcia", "synapse", "direct", "zenodo", "midrc", "geo", "gdc", "pdc"])
     p.add_argument("--check", action="store_true", help="only report; install nothing")
     p.add_argument("--reach", action="store_true", help="also try the source's public endpoint")
     _out(p)
@@ -282,6 +283,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("zenodo", help="Zenodo: the files of one version of a record")
     _adhoc(p, "record_id", "Zenodo record id, such as 22688334 (the digits after zenodo.org/records/)")
     p.add_argument("--files", help="with --download: comma-separated file names or glob patterns (default: all)")
+    _accept(p)
+    p.add_argument("--limit", type=int, help="pilot: only the first N files")
+    p.add_argument("-w", "--workers", type=int, default=8)
+
+    p = sub.add_parser("midrc", help="MIDRC data commons: data files listed by object id (MIDRC_CREDENTIALS)")
+    _adhoc(p, "selection", "CSV with an object_id column of MIDRC data_file object ids (dg.MD1R/<uuid>)")
     _accept(p)
     p.add_argument("--limit", type=int, help="pilot: only the first N files")
     p.add_argument("-w", "--workers", type=int, default=8)
@@ -455,6 +462,17 @@ def run(a: argparse.Namespace) -> tuple[Any, bool]:
             a.record_id,
             a.download,
             a.files,
+            a.accept_licence,
+            a.dataset_id,
+            a.root,
+            a.limit,
+            a.workers,
+            json=True,
+            verbose=verbose,
+        ),
+        "midrc": lambda: source_api.midrc(
+            a.selection,
+            a.download,
             a.accept_licence,
             a.dataset_id,
             a.root,

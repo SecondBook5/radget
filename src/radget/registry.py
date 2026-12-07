@@ -26,7 +26,8 @@ from typing import Any
 from radget.errors import ConfigError
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "data" / "datasets.toml"
-IMAGE_SOURCES = ("idc", "tcia", "synapse", "direct", "zenodo")
+IMAGE_SOURCES = ("idc", "tcia", "synapse", "direct", "zenodo", "midrc")
+ADHOC_ONLY = ("midrc",)  # sources defined by a selection file, fetched with their module, never registered
 # manual: files the owner fetches and `radget import`s; tcia_files: the plain files of a TCIA page
 COMPANION_SOURCES = ("geo", "gdc", "pdc", "manual", "tcia_files")
 LAYOUTS = ("standard", "legacy_nlst")
@@ -444,6 +445,8 @@ def _dataset(did: str, entry: object, defaults: dict[str, Any], releases: dict[s
     source = _text(entry, "source", where)
     if source not in IMAGE_SOURCES:
         raise ConfigError(f"{where}: source must be one of {IMAGE_SOURCES}")
+    if source in ADHOC_ONLY:
+        raise ConfigError(f"{where}: a {source} dataset is a selection file, fetched with radget {source} <file>")
     if not isinstance(entry.get("groups"), dict) or not entry["groups"]:
         raise ConfigError(f"{where} needs a [datasets.{did}.groups] table")
     groups = tuple(_group(did, source, name, spec) for name, spec in entry["groups"].items())

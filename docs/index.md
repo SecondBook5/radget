@@ -21,7 +21,8 @@ Book AJ. radget: efficient retrieval of public medical imaging datasets (version
 | [info](info.md): the dataset card | [verify](verify.md): file counts, bytes and checksums | [synapse](synapse.md): Synapse (token) |
 | [list](list.md): registered datasets | [import](import.md): a file you downloaded yourself, pinned | [direct](direct.md): pinned archives, Google Drive |
 | [cite](cite.md): citations and licences | [unpack](unpack.md): a checked archive, into a new folder | [zenodo](zenodo.md): one version of a Zenodo record |
-| [setup](setup.md): what a source needs | [migrate](migrate.md): older layouts into the standard one | [geo](geo.md) · [gdc](gdc.md) · [pdc](pdc.md): molecular companions |
+| [setup](setup.md): what a source needs | [migrate](migrate.md): older layouts into the standard one | [midrc](midrc.md): MIDRC data commons, by object id (API key) |
+| | | [geo](geo.md) · [gdc](gdc.md) · [pdc](pdc.md): molecular companions |
 
 Every module is also a Python function with the same name and arguments (`radget catalog <action>` is `radget.catalog_<action>`). Results are JSON on the command line (CSV with `--csv`) and DataFrames or dicts in Python. The options every module shares are on one page: [Common options](options.md).
 

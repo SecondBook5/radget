@@ -31,7 +31,7 @@ from radget.api import (
     verify,
 )
 from radget.errors import RadgetError
-from radget.source_api import direct, gdc, geo, idc, pdc, synapse, tcia, zenodo
+from radget.source_api import direct, gdc, geo, idc, midrc, pdc, synapse, tcia, zenodo
 
 list = list_  # radget.list mirrors `radget list`; left out of __all__ so `import *` keeps the built-in
 globals()["import"] = import_  # `radget import`: getattr(radget, "import") works; in code, radget.import_
@@ -51,6 +51,7 @@ __all__ = [
     "import_",
     "info",
     "manifest",
+    "midrc",
     "migrate",
     "pdc",
     "search",

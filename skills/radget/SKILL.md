@@ -78,6 +78,7 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 | TCIA collection; its page's other files | `radget tcia "<Collection Name>" --download`; `radget tcia "<name>" --files` |
 | Zenodo record (one version) | `radget zenodo <record_id> [--files "*.zip"] --download` |
 | Synapse folder | `radget synapse <syn_id> --download` (needs `SYNAPSE_AUTH_TOKEN` in the environment) |
+| MIDRC data files, by object id | `radget midrc <selection.csv> --download --accept-licence` (a CSV with an `object_id` column; needs `MIDRC_CREDENTIALS`, the path of the user's MIDRC key file) |
 | A pinned file or archive | `radget direct <url> --sha256 <hex> --download` |
 | GEO series, GDC project, PDC study | `radget geo GSE…`, `radget gdc TCGA-…`, `radget pdc PDC…`, each with `--download` |
 
@@ -89,7 +90,7 @@ These modules skip the registry's curated groups, licence record and citation, s
 
 - **Patient identifiers stay where radget puts them.** Manifests (`shard_*.csv`, `cases.csv`) and link tables hold PatientIDs, case ids and DICOM UIDs and are written mode 600. Read them only to count: print row counts and counts of distinct values, never the values, not even as a tally (`Counter`, `value_counts`, `sort | uniq -c`, `head`). Never commit `manifests/` or `links/`.
 - **Finished objects are read-only and never altered.** Do not chmod, move or delete them to get past an error. Use `--refetch-mismatched` for damaged objects and `radget manifest … --force` for a new selection.
-- **Refusals are final.** radget refuses controlled-access data, restricted Zenodo records, TCIA limited-access collections and IBM Aspera packages. Tell the user what was refused and where it lives (`not_fetched` says), and do not fetch it with another tool.
+- **Refusals are final.** radget refuses controlled-access data, restricted Zenodo records, MIDRC objects outside its open commons, TCIA limited-access collections and IBM Aspera packages. Tell the user what was refused and where it lives (`not_fetched` says), and do not fetch it with another tool.
 - **No heavy work on a cluster login node.** `search`, `info`, `list` and `cite` are light. So are `radget idc` listings (under a second, about 160 MB). IDC manifest builds (NLST: about 6 s and 1.5 GB), downloads and deep verification are jobs.
 - **`radget setup <source>` installs packages** into the running Python. Use `radget setup <source> --check` to only report, and add `--reach` to also ask whether the source answers from this machine (on a cluster, from a compute node).
 
