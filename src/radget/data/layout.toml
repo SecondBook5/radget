@@ -35,6 +35,20 @@ links = "{dataset_dir}/links"
 link_table = "{links}/{source}_{accession}.csv"
 logs = "{dataset_dir}/logs"
 
+# A cohort store: each cohort's folder holds the download under dicoms/, beside what is made from it
+# (patients/, scan_index.csv). Same entries as the standard layout, one level down. A site file selects
+# it per dataset (layout = "cohort_store").
+[layouts.cohort_store]
+dataset_dir = "{root}/{dataset_id}/dicoms"
+card = "{dataset_dir}/DATASET.json"
+images = "{dataset_dir}/images"
+companions = "{dataset_dir}/companions"
+manifests = "{dataset_dir}/manifests"
+manifest_dir = "{manifests}/{source}/{release}"
+links = "{dataset_dir}/links"
+link_table = "{links}/{source}_{accession}.csv"
+logs = "{dataset_dir}/logs"
+
 # NLST as downloaded and verified on IRIS on 2026-11-16. Its folders stay where they are; only the
 # dataset card is added, next to the manifests. `radget migrate nlst --execute` moves it into the
 # standard layout, on request.

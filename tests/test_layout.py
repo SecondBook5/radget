@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 from radget import layout, registry
-from radget.errors import ConfigError
+from radget.errors import ConfigError, RadgetError
+from radget.migrate import plan as migrate_plan
+from tests import site_helpers
 
 ROOT = Path("/cohorts")
 SPEC = layout.spec()
@@ -114,3 +116,23 @@ def test_folder_options_expand_the_home_folder():
     p = layout.paths_for(ds, root="~/cohorts", data_root="~/staging/images")
     assert p.dataset_dir == Path.home() / "cohorts" / "tcga_luad"
     assert p.images == Path.home() / "staging" / "images"
+
+
+def test_a_site_can_keep_a_dataset_in_a_cohort_store(tmp_path, monkeypatch):
+    text = site_helpers.SITE + '\n[datasets.lidc_idri]\nlayout = "cohort_store"\n'
+    monkeypatch.setenv("RADGET_SITE", str(site_helpers.write(tmp_path / "site.toml", text)))
+    ds = registry.get("lidc_idri")
+    assert ds.layout == "cohort_store"
+    p = layout.paths_for(ds)
+    folder = Path(site_helpers.ROOT) / "lidc_idri" / "dicoms"
+    assert (p.dataset_dir, p.card, p.images, p.manifests, p.logs) == (
+        folder,
+        folder / "DATASET.json",
+        folder / "images",
+        folder / "manifests",
+        folder / "logs",
+    )
+    assert p.manifest_dir("idc", "v25") == folder / "manifests" / "idc" / "v25"
+    assert layout.paths_for(registry.get("rider_lung_ct")).dataset_dir == Path(site_helpers.ROOT) / "rider_lung_ct"
+    with pytest.raises(RadgetError, match="cohort store"):
+        migrate_plan(ds)

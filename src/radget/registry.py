@@ -30,7 +30,7 @@ IMAGE_SOURCES = ("idc", "tcia", "synapse", "direct", "zenodo", "midrc")
 ADHOC_ONLY = ("midrc",)  # sources defined by a selection file, fetched with their module, never registered
 # manual: files the owner fetches and `radget import`s; tcia_files: the plain files of a TCIA page
 COMPANION_SOURCES = ("geo", "gdc", "pdc", "manual", "tcia_files")
-LAYOUTS = ("standard", "legacy_nlst")
+LAYOUTS = ("standard", "cohort_store", "legacy_nlst")
 ANALYSIS_GROUPS = ("expert", "ai")  # IDC analysis results are filed as made by people or by software
 SLIDES = "SM"  # slide microscopy: kept in a group of its own so it can be switched on or off
 ID = re.compile(r"^[a-z0-9][a-z0-9_]*$")  # dataset, group and analysis result ids
@@ -468,11 +468,11 @@ def _dataset(did: str, entry: object, defaults: dict[str, Any], releases: dict[s
     if layout not in LAYOUTS:
         raise ConfigError(f"{where} layout must be one of {LAYOUTS}")
     legacy = _legacy(did, entry.get("legacy")) if layout == "legacy_nlst" else None
-    if layout == "standard" and "legacy" in entry:
+    if layout != "legacy_nlst" and "legacy" in entry:
         raise ConfigError(f"{where}: [legacy] paths only go with layout = 'legacy_nlst'")
     companions = tuple(_companion(did, k, c) for k, c in enumerate(entry.get("companions", [])))
-    if companions and layout != "standard":
-        raise ConfigError(f"{where}: companions need the standard layout")
+    if companions and layout == "legacy_nlst":
+        raise ConfigError(f"{where}: companions need the standard or cohort_store layout")
     archive = _archive(did, entry["archive"]) if "archive" in entry else None
     if (source == "direct") != (archive is not None):
         raise ConfigError(f"{where}: a direct dataset, and only a direct dataset, has an [archive] table")

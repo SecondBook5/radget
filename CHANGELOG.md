@@ -7,6 +7,8 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 To be released as 0.1.0. The NLST IDC downloader becomes radget, a package with one command and gget-style modules.
 
 ### Added
+- Pediatric-CT-SEG in the registry (`pediatric_ct_seg`, IDC v25): 359 pediatric CTs with expert RTSTRUCT contours of up to 29 organs, thymus in 169.
+- The cohort-store layout (`layout = "cohort_store"` in a site file): a dataset's folders sit in `<root>/<dataset>/dicoms/`, beside the site's own outputs; `radget migrate` refuses such a dataset.
 - One `radget` command and a Python API with the same names and arguments: `search`, `info`, `list`, `manifest`, `download`, `verify`, `cite`, `setup`, `migrate`, and the source modules `idc`, `tcia`, `synapse`, `direct`, `geo`, `gdc`, `pdc`. JSON or CSV on the command line, DataFrames in Python, `-o`, `--csv`, `-q` everywhere.
 - The dataset registry `datasets.toml` (replacing `collections.toml`): source, groups, licence, citation, DOIs, PubMed ids and molecular companions per dataset.
 - One on-disk layout for every source, defined in `layout.toml` and `docs/layout.md`, with `DATASET.json` dataset cards, `manifests/<source>/<release>/` and `links/` tables; NLST keeps its verified folders through an explicit legacy layout, and `radget migrate nlst` can move it later.

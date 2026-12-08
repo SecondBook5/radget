@@ -37,6 +37,16 @@ Every dataset, from every source, lands in the same structure under one root. Co
 
 **Archives stay packed.** An archive is kept as delivered. `radget unpack` extracts one, on request, into a new folder outside the dataset's folders, after checking its checksum and every member's path ([unpack](unpack.md)).
 
+## The cohort-store layout
+
+A site that keeps each cohort in one folder, with the download beside what is made from it, selects the cohort-store layout for that dataset in its site file (`layout = "cohort_store"` under `[datasets.<id>]`). The download then sits one level down, in `<root>/<dataset>/dicoms/`, with exactly the entries of the standard layout (`DATASET.json`, `images/`, `companions/`, `manifests/`, `links/`, `logs/`); the cohort folder itself holds the site's own outputs. `radget migrate` never moves such a dataset.
+
+```
+<root>/<dataset>/
+    dicoms/          the radget dataset: DATASET.json, images/, manifests/, ...
+    ...              the site's outputs (radget never writes here)
+```
+
 ## The legacy NLST layout
 
 NLST was first downloaded and verified on 2026-11-16, on the IRIS cluster at Memorial Sloan Kettering, before this layout existed. That site keeps those folders through an explicit legacy layout, which its site file declares (`layout = "legacy_nlst"` and a `[datasets.nlst.legacy]` table naming the three folders, see the [Slurm guide](slurm.md)), so `radget download nlst` and `radget verify nlst` work on them unchanged. Everywhere else NLST lands in the standard layout. The older folders look like this:

@@ -2007,6 +2007,25 @@ seg = { modalities = ["SEG"] }
 expert = { analysis_results = ["qiba_volct_1b", "rider_lungct_seg"] }
 ai = { analysis_results = ["qin_lungct_seg"] }  # QIN challenge segmentation algorithms
 
+[datasets.pediatric_ct_seg]
+title = "Pediatric-CT-SEG"
+summary = "359 pediatric chest-abdomen-pelvis and abdomen-pelvis CTs (5 days to 16 years, three scanners) with expert contours of up to 29 organs, thymus in 169."
+source = "idc"
+accession = "pediatric_ct_seg"
+modalities = ["CT", "RTSTRUCT"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Jordan P, Adamson PM, Bhattbhatt V, et al. (2021). Pediatric Chest/Abdomen/Pelvic CT Exams with Expert Organ Contours (Pediatric-CT-SEG) (Version 2) [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/TCIA.X0H0-1706", "10.1002/mp.15485"]
+download = ["ct", "rtstruct"]  # IDC v25: 359 CT series (56.6 GB) and 359 RTSTRUCT (7.5 GB)
+
+[datasets.pediatric_ct_seg.groups]
+ct = { modalities = ["CT"] }
+# Expert contours (RTSTRUCT, one per CT): 25 structures contoured manually by four medical analysts, lungs, skin and
+# bones semi-automatically then corrected; QA by a radiation oncologist (Jordan et al., Med Phys 2022). 297 of 359
+# CTs were reformatted to 2 mm before contouring, and the end slices of some reformatted volumes have artefacts.
+rtstruct = { modalities = ["RTSTRUCT"] }
+
 [datasets.ct_lymph_nodes]
 title = "CT Lymph Nodes"
 summary = "CT of 176 patients with lymph node annotations (mediastinal and abdominal)."

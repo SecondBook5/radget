@@ -40,8 +40,13 @@ def plan(ds: Dataset, root: Path | str | None = None) -> list[tuple[Path, Path]]
     The first pair is always the images folder and the second the manifest folder.
 
     Raises:
-        RadgetError: the dataset is already in the standard layout and nothing of it is in the previous one.
+        RadgetError: the dataset is already in the standard layout and nothing of it is in the previous one,
+            or the site keeps it in a cohort store (layout = "cohort_store"), which migrate never moves.
     """
+    if ds.layout == "cohort_store":
+        raise RadgetError(
+            f"{ds.dataset_id}: this site keeps it in a cohort store; migrate moves only into the standard layout"
+        )
     new = paths_for(Dataset(**{**ds.__dict__, "layout": "standard", "legacy": None}), root=root)
     if ds.layout == "legacy_nlst":
         old = paths_for(ds)
