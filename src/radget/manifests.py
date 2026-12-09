@@ -11,15 +11,16 @@ schema key in summary.json). Manifests of the other sources share the columns be
 from __future__ import annotations
 
 import csv
+import io
 import json
-import os
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 from radget.errors import IntegrityError, RadgetError
 from radget.hashing import sha256
-from radget.provenance import PRIVATE_FILE, write_json
+from radget.provenance import write_json, write_text
+from radget.registry import COMPANION_SOURCES
 
 SCHEMA = "radget.manifest/1"
 # Columns of every non-IDC manifest. files/bytes are what the object folder must hold; md5 and sha256
@@ -60,8 +61,7 @@ def write_shards(out: Path, rows: list[dict[str, Any]], columns: list[str], shar
     hashes = {}
     for k, part in df.groupby("_shard"):
         path = out / shard_name(int(k))
-        part[columns].to_csv(path, index=False)
-        os.chmod(path, PRIVATE_FILE)
+        write_text(path, part[columns].to_csv(index=False), private=True)
         hashes[path.name] = sha256(path)
     return hashes
 
@@ -69,6 +69,15 @@ def write_shards(out: Path, rows: list[dict[str, Any]], columns: list[str], shar
 def write_summary(out: Path, summary: dict[str, Any]) -> None:
     """Write summary.json (indent 2, trailing newline), the format the IDC manifests always had."""
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+
+
+def already_built(out: Path, dataset_id: str, *, companions: bool = False) -> RadgetError:
+    """The error for a manifest that exists: what downloads what it lists, and what --force would do to it."""
+    options, replaced = (" --companions", "a new one") if companions else ("", "one of only the groups now asked for")
+    return RadgetError(
+        f"{out}/summary.json exists: `radget download {dataset_id}{options}` fetches what it lists; --force REPLACES "
+        f"it with {replaced} (files already downloaded stay)"
+    )
 
 
 def build(
@@ -96,7 +105,7 @@ def build(
         The summary as written.
     """
     if (out / "summary.json").exists() and not force:
-        raise RadgetError(f"{out}/summary.json exists; pass --force to rebuild (downloaded objects are kept)")
+        raise already_built(out, str(summary.get("dataset")), companions=summary.get("source") in COMPANION_SOURCES)
     if not rows:
         raise RadgetError(f"nothing selected for {out}")
     if shards < 1 or shards > len(rows):
@@ -131,14 +140,12 @@ def build(
 
 def write_csv(path: Path, rows: list[dict[str, Any]], private: bool = False) -> None:
     """Write a list of dicts as CSV (columns from the first row); mode 600 when private."""
-    path.parent.mkdir(parents=True, exist_ok=True)
     fields = list(rows[0]) if rows else ["empty"]
-    with open(path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
-    if private:
-        os.chmod(path, PRIVATE_FILE)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=fields)
+    w.writeheader()
+    w.writerows(rows)
+    write_text(path, buf.getvalue(), private=private)
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -163,6 +170,11 @@ def read_summary(mdir: Path) -> dict[str, Any]:
 def is_idc(summary: dict[str, Any]) -> bool:
     """True for a manifest in the IDC format (the one NLST was downloaded with)."""
     return "idc_data_version" in summary and "schema" not in summary
+
+
+def accession(summary: dict[str, Any]) -> str:
+    """The accession the manifest lists ("" when it does not say): a collection, a record, a project."""
+    return str(summary.get("collection" if is_idc(summary) else "accession") or "")
 
 
 def check_shards(mdir: Path, summary: dict[str, Any]) -> list[Path]:

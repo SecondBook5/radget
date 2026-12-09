@@ -29,7 +29,7 @@ Pilot: only the first N series or files.
 Series or files in parallel (default 8).
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)), and so is a folder that already holds another collection or page.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).
@@ -40,10 +40,10 @@ Python: `out="path"`.
 
 **Flags**\
 `-d` `--download`\
-Fetch into the standard layout instead of only listing: builds a manifest (or reuses an existing one), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another (`tcia_<collection>` for series, `tcia_files_<slug>` for a page's files).
+Fetch into the standard layout instead of only listing: builds a manifest (or reuses the existing one, unless it was built for another selection: it is then rebuilt, and what is already downloaded stays), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another (`tcia_<collection>` for series, `tcia_files_<slug>` for a page's files).
 
 `--accept-licence`\
-With `--files --download`: confirm the terms of files that TCIA publishes under anything other than CC BY (a non-commercial licence, or none stated). On a terminal radget asks instead. The confirmation is recorded in `DATASET.json`.\
+With `--download`: confirm the terms of series or files that TCIA publishes under anything other than CC BY (a non-commercial licence, or none stated). On a terminal radget asks instead; in a script or Slurm job the download stops without it and names the licences. The confirmation is recorded in `DATASET.json`.\
 Python: `accept_licence=True`.
 
 `-csv` `--csv`\

@@ -4,7 +4,8 @@ Endpoints: GEO accession display in text form (https://www.ncbi.nlm.nih.gov/geo/
 form=text) for the series and its samples, and the GEO download site over HTTPS
 (https://ftp.ncbi.nlm.nih.gov/geo/series/<GSEnnn>/<GSE>/{matrix,suppl}/, laid out as described in
 ftp.ncbi.nlm.nih.gov/geo/README.txt). GEO publishes no checksums, so each file's sha256 and size are
-recorded at download time and verification checks against them.
+recorded at download time and verification checks against them. For the same reason a file is fetched from
+NCBI's host only, over HTTPS all the way.
 
 cases.csv links each GEO sample (GSM) to the imaging PatientID it carries, read from the sample field
 the registry names (for example the sample title, or a pattern in the supplementary file name).
@@ -21,16 +22,18 @@ from radget import http, links, manifests, provenance
 from radget.errors import ConfigError, RadgetError, SourceError
 from radget.layout import companion_relpath
 from radget.registry import Companion, Dataset
-from radget.sources.common import FileFetcher, safe_ext, summary, unique
+from radget.sources.common import FileFetcher, by_accession, safe_ext, summary, unique
 
 ACC = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi"
 DOWNLOAD = "https://ftp.ncbi.nlm.nih.gov/geo"
+HOSTS = ("ftp.ncbi.nlm.nih.gov",)  # the only ones a file is fetched from
 SERIES = r"GSE[0-9]+"  # a GEO series accession
 GSE = re.compile(rf"^{SERIES}$")
 COLUMNS = [*manifests.COLUMNS, "accession", "file_name"]
 
 FETCHED = True  # radget lists and downloads this source's files
 LINKS = True  # its manifests carry cases.csv, the patient-to-case table behind the link tables
+PUBLIC_NAMES = False  # published file names: a supplementary file can be named after a patient
 
 
 def current_release() -> str:
@@ -112,6 +115,11 @@ def sample_cases(comp: Companion, found: list[dict[str, list[str]]]) -> list[dic
     return rows
 
 
+def selection(comps: list[Companion]) -> dict[str, list[str]]:
+    """What each companion selects: its folders, and the field and pattern its patients are read with (cases.csv)."""
+    return by_accession(comps, lambda c: (*c.folders, f"link field {c.link_field}", f"link pattern {c.link_pattern}"))
+
+
 def build_manifest(
     ds: Dataset, comps: list[Companion], out: Path, *, release: str, force: bool = False
 ) -> dict[str, Any]:
@@ -121,9 +129,9 @@ def build_manifest(
         for folder, url in series_files(comp.accession, comp.folders):
             oid = str(uuid.uuid5(uuid.NAMESPACE_URL, url))
             name = url.rsplit("/", 1)[-1]
-            size = http.content_length(url)
+            size = http.content_length(url, hosts=HOSTS)
             if not size:  # verification compares sizes, so a file of unknown size could never pass
-                raise SourceError(f"GEO gave no size for {comp.accession} {folder}/{name}; try again later")
+                raise SourceError(f"GEO gave no size for {comp.accession} {folder}/{oid}; try again later")
             rows.append(
                 {
                     "object_id": oid,
@@ -151,6 +159,7 @@ def build_manifest(
         release,
         DOWNLOAD,
         samples={c.accession: sum(r["accession"] == c.accession for r in cases) for c in comps},
+        selection=selection(comps),
     )
     return manifests.build(
         out, unique(rows), shards=1, summary=info, columns=COLUMNS, force=force, private_tables={"cases.csv": cases}
@@ -159,7 +168,7 @@ def build_manifest(
 
 def fetcher(release: str, opts: Any) -> FileFetcher:
     """GEO files download over HTTPS; their sha256 is recorded in the ledger."""
-    return FileFetcher(release)
+    return FileFetcher(release, hosts=HOSTS)
 
 
 def listing(accession: str) -> list[dict[str, Any]]:
@@ -178,6 +187,6 @@ def listing(accession: str) -> list[dict[str, Any]]:
         "pubmed": get("!Series_pubmed_id"),
     }
     return [
-        {**base, "folder": f, "file": u.rsplit("/", 1)[-1], "bytes": http.content_length(u)}
+        {**base, "folder": f, "file": u.rsplit("/", 1)[-1], "bytes": http.content_length(u, hosts=HOSTS)}
         for f, u in series_files(accession, ("matrix", "suppl"))
     ]

@@ -8,9 +8,9 @@ Two older layouts exist, both written down in data/layout.toml:
 Nothing moves unless execute is set: the default returns the plan. The move renames folders on the same
 file system (it never copies and deletes), so it is quick and leaves every series folder byte-identical;
 relpaths in the manifest are relative, so the manifest and its sha256s stay valid. Every pair is checked
-before anything moves, and if one rename fails the earlier ones are undone. A record of the move is
-written next to the manifest. For NLST the registry entry must then be switched to the standard layout by
-hand (a recorded decision); NLST's TCIA extras (inputs/tcia/) are not part of the move.
+before anything moves, no rename replaces what is at its target, and if one fails the earlier ones are undone.
+A record of the move is written next to the manifest. For NLST the registry entry must then be switched to the
+standard layout by hand (a recorded decision); NLST's TCIA extras (inputs/tcia/) are not part of the move.
 """
 
 from __future__ import annotations
@@ -84,6 +84,20 @@ def check(pairs: list[tuple[Path, Path]]) -> None:
             raise RadgetError(f"{a} and {b.parent} are on different file systems; radget only renames")
 
 
+def _rename(a: Path, b: Path) -> None:
+    """Rename a to b, which must not exist: os.rename alone replaces a file or an empty folder without asking."""
+    folder = a.is_dir() and not a.is_symlink()
+    if folder:
+        b.mkdir()  # fails if b exists; from here on b is ours to replace
+    else:
+        b.touch(exist_ok=False)
+    try:
+        os.rename(a, b)
+    except OSError:
+        b.rmdir() if folder else b.unlink()
+        raise
+
+
 def move(pairs: list[tuple[Path, Path]]) -> None:
     """Rename every existing source to its target; if one rename fails, undo the earlier ones."""
     done: list[tuple[Path, Path]] = []
@@ -91,11 +105,11 @@ def move(pairs: list[tuple[Path, Path]]) -> None:
         for a, b in pairs:
             if a.exists():
                 b.parent.mkdir(parents=True, exist_ok=True)
-                os.rename(a, b)
+                _rename(a, b)
                 done.append((a, b))
     except OSError as e:
         for a, b in reversed(done):
-            os.rename(b, a)
+            _rename(b, a)
         raise RadgetError(f"the move failed and was undone ({e}); nothing was moved") from e
 
 
@@ -123,9 +137,15 @@ def migrate(
     before = verify_manifest(old_mdir, old_images, dataset=ds.dataset_id, deep=deep, workers=workers)
     if not before["passed"]:
         raise RadgetError("verification failed before the move; nothing was moved")
+    check(pairs)  # again: the verification can take hours
     move(pairs)
     after = verify_manifest(new_mdir, new_images, dataset=ds.dataset_id, deep=False, workers=workers)
-    if ds.layout == "legacy_nlst":
+    if not after["passed"]:
+        next_step = (
+            "the folders were moved, but the verification after the move did not pass: read "
+            f"{new_mdir / 'incomplete.csv'} before anything else"
+        )
+    elif ds.layout == "legacy_nlst":
         next_step = f"set layout = 'standard' for [datasets.{ds.dataset_id}] in the registry (and remove [legacy])"
     else:
         next_step = (
@@ -137,6 +157,7 @@ def migrate(
         "moved_utc": provenance.utc_now(),
         "verified_before": before["passed"],
         "verified_after": after["passed"],
+        "passed": after["passed"],
         "radget_commit": provenance.repo_commit(),
         "next_step": next_step,
     }

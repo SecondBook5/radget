@@ -92,6 +92,11 @@ SITE_ENV = "RADGET_SITE"  # names the site file
 SITE_DATASET_KEYS = {"layout", "legacy"}  # all a site file may set for a dataset: where it already lies
 
 
+def plain_file_name(name: str) -> bool:
+    """Whether a file name is one visible path component: no separator or control character, no leading dot."""
+    return bool(name) and name.isprintable() and not name.startswith(".") and not set(name) & {"/", "\\"}
+
+
 def _in(ids: tuple[str, ...]) -> str:
     return "(" + ", ".join(f"'{i}'" for i in ids) + ")"
 
@@ -111,6 +116,12 @@ class Group:
     def is_analysis(self) -> bool:
         """True for an expert/ai group; its folders carry the analysis_result_id."""
         return bool(self.analysis_results)
+
+    def holds(self, modality: str | None, analysis_result: str | None) -> bool:
+        """Whether a series belongs here: by its analysis result or, for an original one, by its modality."""
+        if analysis_result:
+            return analysis_result in self.analysis_results
+        return not self.is_analysis and modality in self.modalities
 
     def condition(self) -> str:
         """The SQL condition (on IDC's index table) for a series to belong to this group."""
@@ -158,13 +169,21 @@ class Companion:
 
 @dataclass(frozen=True)
 class Archive:
-    """One file published outside an archive service, pinned by sha256 and size."""
+    """One file published outside an archive service, pinned by sha256 and size.
+
+    Raises:
+        ConfigError: file_name, which the file is stored under, is not a plain file name.
+    """
 
     file_name: str
     sha256: str
     bytes: int
     url: str = ""
     gdrive_id: str = ""
+
+    def __post_init__(self) -> None:
+        if not plain_file_name(self.file_name):
+            raise ConfigError(f"{self.file_name!r} is not a plain file name (no folder, no leading dot)")
 
 
 @dataclass(frozen=True)
@@ -317,7 +336,7 @@ def _pinned(value: object, where: str) -> tuple[PinnedFile, ...]:
     out = []
     for f in value:
         name, size, digest = f["name"], f["bytes"], f["sha256"]
-        if not isinstance(name, str) or not name or "/" in name or name.startswith("."):
+        if not isinstance(name, str) or not plain_file_name(name):
             raise ConfigError(f"{where}: a files name must be a plain file name")
         if not isinstance(size, int) or isinstance(size, bool) or size < 1:
             raise ConfigError(f"{where}: a files entry needs bytes (the exact size)")
@@ -383,7 +402,7 @@ def _companion(did: str, k: int, entry: object) -> Companion:
                 f"{where}: a tcia_files companion lists files = [{{ name = ..., bytes = ..., sha256 = ... }}]"
             )
     if source == "manual":
-        if c.file_name and ("/" in c.file_name or c.file_name.startswith(".")):
+        if c.file_name and not plain_file_name(c.file_name):
             raise ConfigError(f"{where}: file_name must be a plain file name")
         if c.sha256 and not SHA256.match(c.sha256):
             raise ConfigError(f"{where}: sha256 must be 64 lower-case hex characters")
@@ -415,7 +434,7 @@ def _archive(did: str, spec: object) -> Archive:
     if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         raise ConfigError(f"{where} needs bytes (the exact size)")
     name = _text(spec, "file_name", where)
-    if "/" in name or name.startswith("."):
+    if not plain_file_name(name):
         raise ConfigError(f"{where}: file_name must be a plain file name")
     return Archive(name, spec["sha256"], size, str(spec.get("url", "")), str(spec.get("gdrive_id", "")))
 

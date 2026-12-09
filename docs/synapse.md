@@ -11,7 +11,7 @@ A Synapse id, e.g. `syn26722571` (MSK-MIND radiology).
 
 **Optional arguments**\
 `--extensions`\
-With `--download`: comma-separated file extensions to fetch, e.g. `.nii.gz,.mha`.
+With `--download`: comma-separated file extensions to fetch, e.g. `.nii.gz,.mha`. Files with any other extension are left out, and their number is given (`files_left_out` in the manifest's result).
 
 `--limit`\
 Pilot: only the first N files.
@@ -20,7 +20,7 @@ Pilot: only the first N files.
 Files in parallel (default 8).
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)), and so is a folder that already holds another Synapse entity.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).
@@ -31,7 +31,7 @@ Python: `out="path"`.
 
 **Flags**\
 `-d` `--download`\
-Fetch into the standard layout instead of only listing: builds a manifest (or reuses an existing one), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
+Fetch into the standard layout instead of only listing: builds a manifest (or reuses the existing one, unless it was built for another selection: it is then rebuilt, and what is already downloaded stays), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
 
 `-csv` `--csv`\
 Command line only. Returns results in CSV format.\

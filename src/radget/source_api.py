@@ -15,13 +15,16 @@ defined on the fly (same manifests, verification and card as a registered datase
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from radget import manifests, pipeline, registry
 from radget.errors import AccessRefused, RadgetError
+from radget.layout import Paths
 from radget.output import configure, log, table
 from radget.registry import Archive, Companion, Dataset, Group
+from radget.sources.common import licence_terms
 
 PathLike = str | Path | None
 
@@ -31,10 +34,15 @@ def _slug(text: str) -> str:
 
 
 def _adhoc(source: str, accession: str, dataset_id: str | None, **kw: Any) -> Dataset:
-    """A dataset defined on the fly by a source module (not in the registry); same layout as any other."""
+    """A dataset defined on the fly by a source module (never one of the registry's); same layout as any other."""
     did = dataset_id or f"{source}_{_slug(accession)}"
     if not registry.ID.match(did):
         raise RadgetError(f"dataset id {did!r}: use lower case letters, digits and _")
+    if did in registry.load():  # its folder is the registered dataset's: this run would replace its manifest
+        raise RadgetError(
+            f"{did} is a registered dataset: fetch it with radget manifest {did} and radget download {did}, "
+            f"or give this download another --dataset-id"
+        )
     default_root, _ = registry.settings()
     base: dict[str, Any] = {
         "dataset_id": did,
@@ -58,6 +66,21 @@ def _adhoc(source: str, accession: str, dataset_id: str | None, **kw: Any) -> Da
     return Dataset(**{**base, **kw})
 
 
+def _only_this(ds: Dataset, paths: Paths, source: str, accession: str) -> None:
+    """Refuse a folder that holds another accession of the source: one folder would mix the two."""
+    for path in sorted((paths.manifests / source).glob("*/summary.json")):
+        held = manifests.accession(manifests.read_summary(path.parent))
+        if held and held.casefold() != accession.casefold():
+            raise RadgetError(
+                f"{ds.dataset_id} holds {source}:{held}; give another --dataset-id to fetch {source}:{accession}"
+            )
+
+
+def _rebuilding(held: Any, wanted: Any) -> str:
+    built_for = f"for {held}" if held else "before radget recorded what a manifest selects"
+    return f"the manifest was built {built_for}; rebuilding it for {wanted} (files already downloaded stay)"
+
+
 def _source_run(
     ds: Dataset,
     companion: bool,
@@ -68,16 +91,22 @@ def _source_run(
     *,
     accept_licence: bool = False,
     selection: dict[str, list[str]] | None = None,
+    any_accession: bool = False,
     **source_args: Any,
 ) -> dict[str, Any]:
     """Build (or reuse) the manifest of an ad-hoc dataset, download it and verify it.
 
     An existing manifest is reused, so a rerun resumes, unless it was built for another selection (other
-    --files or groups): it is then rebuilt, and the files already downloaded stay. selection is what the
-    caller selects, as the source records it in summary.json (for images, when the dataset's groups do not
-    say it all: a MIDRC selection file); accept_licence confirms a companion's terms.
+    --files, groups, extensions or data types), or does not say for which: it is then rebuilt, and the files
+    already downloaded stay. selection is what the caller selects, as the source records it in summary.json
+    (for images, when the dataset's groups do not say it all: a MIDRC selection file); accept_licence
+    confirms a companion's terms. A folder that holds another accession of the source is refused, unless
+    any_accession: the accession then names the request (a selection file, a pinned file), not a collection.
     """
     _, paths = pipeline.resolve(ds, root=root)
+    if not any_accession:
+        for source, accession in [(c.source, c.accession) for c in ds.companions] or [(ds.source, ds.accession)]:
+            _only_this(ds, paths, source, accession)
     opts = pipeline.Options(workers=workers, limit=limit)
     built: Any
     if companion:  # reuse the latest manifests, so a rerun resumes
@@ -85,7 +114,7 @@ def _source_run(
         kept = [manifests.read_summary(p).get("selection") for _, p in existing]
         changed = selection is not None and any(k != selection for k in kept)
         if changed:
-            log(f"the manifest was built for {kept[0]}; rebuilding it for {selection} (files already downloaded stay)")
+            log(_rebuilding(kept[0], selection))
         if existing and not changed:
             built = {pipeline.companion_label(s, p): str(p) for s, p in existing}
         else:
@@ -93,17 +122,18 @@ def _source_run(
         got = pipeline.download_companions(ds, paths, opts, log=log, accept_licence=accept_licence)
     else:
         mdir = paths.manifest_dir(ds.source, pipeline.images_release(ds))
-        held = manifests.read_summary(mdir).get("selection") if (mdir / "summary.json").exists() else None
+        exists = (mdir / "summary.json").exists()
+        held = manifests.read_summary(mdir).get("selection") if exists else None
         wanted = selection if selection is not None else ds.selection(ds.download)
-        if (mdir / "summary.json").exists() and held in (None, wanted):
+        if exists and held == wanted:
             built = {"manifest_dir": str(mdir), "reused": True}
         else:
-            if held is not None:
-                log(f"{mdir} was built for {held}; rebuilding it for {wanted} (files already downloaded stay)")
+            if exists:
+                log(_rebuilding(held, wanted))
             built = pipeline.build_images(
-                ds, paths, groups=list(ds.download), shards=1, release=None, force=held is not None, **source_args
+                ds, paths, groups=list(ds.download), shards=1, release=None, force=exists, **source_args
             )
-            built["rebuilt_for_new_selection"] = held is not None
+            built["rebuilt_for_new_selection"] = exists
         got = pipeline.download_images(ds, paths, opts, log=log, confirmation=confirmation)
     return {"dataset": ds.dataset_id, "manifest": built, "download": got, "verify": pipeline.verify(ds, paths, log=log)}
 
@@ -117,6 +147,7 @@ def idc(
     root: PathLike = None,
     limit: int | None = None,
     workers: int = 8,
+    accept_licence: bool = False,
     json: bool = False,
     out: PathLike = None,
     verbose: bool = True,
@@ -125,7 +156,8 @@ def idc(
 
     With describe, count the original series by body region, contrast phase and usability (read from
     series descriptions). With download, fetch its original-collection series (groups: modalities in lower
-    case) into the standard layout.
+    case) into the standard layout. Series under a licence other than CC BY, or under none, need
+    accept_licence=True.
     """
     configure(verbose)
     from radget.sources import idc as src
@@ -143,10 +175,22 @@ def idc(
     ds = _adhoc(
         "idc", collection_id, dataset_id, groups=grps, release=registry.settings()[1].get("idc", ""), download=()
     )
-    ds = Dataset(
-        **{**ds.__dict__, "download": tuple(ds.select_groups(groups or [g.name for g in grps if not g.is_analysis]))}
-    )
-    return _source_run(ds, False, limit, workers, root)
+    names = ds.select_groups(groups or [g.name for g in grps if not g.is_analysis])
+    chosen = [ds.group(name) for name in names]
+    stated: Counter[str] = Counter()
+    for r in rows:
+        if any(g.holds(r["modality"], r["analysis_result_id"]) for g in chosen):
+            stated[r["licence"] or ""] += r["series"]
+    return _fetch_series(ds, names, licence_terms("IDC", stated, "series"), accept_licence, limit, workers, root)
+
+
+def _fetch_series(
+    ds: Dataset, groups: list[str], terms: str, accept_licence: bool, limit: int | None, workers: int, root: PathLike
+) -> dict[str, Any]:
+    """Fetch some groups of an ad-hoc collection, once the terms of their series, if any, are confirmed."""
+    ds = Dataset(**{**ds.__dict__, "download": tuple(groups), "confirm": terms})
+    confirmation = pipeline.confirm(ds.dataset_id, ds.confirm, accept_licence)  # before any write
+    return _source_run(ds, False, limit, workers, root, confirmation)
 
 
 def _tcia_files(
@@ -201,7 +245,8 @@ def tcia(
     With no collection: every TCIA collection and analysis result. With a collection: its series by modality,
     and with download, those series. With files ("*", or names and glob patterns): the other downloads of the
     collection's or analysis result's page (found by slug or short title), each with its status, and with
-    download, the files radget fetches of them; terms that need a confirmation need accept_licence=True.
+    download, the files radget fetches of them. Series or files under a licence other than CC BY, or under
+    none, need accept_licence=True.
     """
     configure(verbose)
     from radget.sources import tcia as src
@@ -217,13 +262,18 @@ def tcia(
         if not download:
             return table(tcia_files.listing(collection, patterns), json, out)
         return _tcia_files(collection, patterns, accept_licence, dataset_id, root, limit, workers)
-    rows = src.listing(collection)
+    found = src.public_series(collection)
+    rows = src.counts(collection, found)
     if not download:
         return table(rows, json, out)
     grps = tuple(Group(str(r["modality"]).lower(), modalities=(str(r["modality"]),)) for r in rows)
     ds = _adhoc("tcia", collection, dataset_id, groups=grps, download=())
-    ds = Dataset(**{**ds.__dict__, "download": tuple(ds.select_groups(groups or [g.name for g in grps]))})
-    return _source_run(ds, False, limit, workers, root)
+    names = ds.select_groups(groups or [g.name for g in grps])
+    chosen = [ds.group(name) for name in names]
+    stated = Counter(
+        str(r.get("LicenseName") or "") for r in found if any(g.holds(str(r.get("Modality")), None) for g in chosen)
+    )
+    return _fetch_series(ds, names, licence_terms("TCIA", stated, "series"), accept_licence, limit, workers, root)
 
 
 def synapse(
@@ -240,24 +290,29 @@ def synapse(
 ) -> Any:
     """Files under a Synapse folder or project, by extension (needs SYNAPSE_AUTH_TOKEN).
 
-    With download and extensions, fetch them.
+    With download and extensions, fetch the files with these extensions.
     """
     configure(verbose)
     from radget.sources import synapse as src
 
     if not download:
         return table(src.listing(entity_id), json, out)
-    exts = tuple(extensions.split(",") if isinstance(extensions, str) else extensions or ())
+    named = extensions.split(",") if isinstance(extensions, str) else extensions or ()
+    exts = tuple(e.strip().lower() for e in named if e.strip())
     if not exts:
         raise RadgetError("name the file extensions to fetch, for example --extensions .nii.gz,.mha")
     ds = _adhoc(
         "synapse",
         entity_id,
         dataset_id,
-        groups=(Group("files", parent=entity_id, extensions=exts),),
+        groups=(Group("files", parent=entity_id, extensions=exts), Group("other", parent=entity_id)),
         download=("files",),
     )
-    return _source_run(ds, False, limit, workers, root)
+    result = _source_run(ds, False, limit, workers, root)
+    left = result["manifest"].get("files_left_out")
+    if left:
+        log(f"{left} file(s) under {entity_id} have another extension and are left out")
+    return result
 
 
 def direct(
@@ -280,6 +335,7 @@ def direct(
         return table(src.listing(url), json, out)
     if not (sha256 and size and file_name):
         raise RadgetError("a direct download is pinned: give --sha256, --size and --file-name")
+    pipeline.at_least(1, size=size)
     gid = url[len("gdrive:") :] if url.startswith("gdrive:") else ""
     archive = Archive(file_name, sha256, size, url="" if gid else url, gdrive_id=gid)
     ds = _adhoc(
@@ -290,7 +346,7 @@ def direct(
         download=("archive",),
         archive=archive,
     )
-    return _source_run(ds, False, None, 1, root)
+    return _source_run(ds, False, None, 1, root, any_accession=True)
 
 
 def zenodo(
@@ -384,7 +440,16 @@ def midrc(
     ds = Dataset(**{**ds.__dict__, "groups": grps, "download": tuple(g.name for g in grps)})
     picked = {"object_ids_sha256": [digest]}
     return _source_run(
-        ds, False, limit, workers, root, confirmation, selection=picked, selection_file=selection, recs=recs
+        ds,
+        False,
+        limit,
+        workers,
+        root,
+        confirmation,
+        selection=picked,
+        any_accession=True,
+        selection_file=selection,
+        recs=recs,
     )
 
 
@@ -412,7 +477,7 @@ def _companion_source(
         **comp,
     )
     ds = _adhoc(source, accession, dataset_id, groups=(), download=(), companions=(c,))
-    return _source_run(ds, True, None, 8, root)
+    return _source_run(ds, True, None, 8, root, selection=mod.selection([c]))
 
 
 def geo(

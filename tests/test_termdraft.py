@@ -3,6 +3,7 @@
 import codecs
 import csv
 import hashlib
+import importlib.util
 import json
 import re
 import sys
@@ -279,7 +280,7 @@ def test_semantic_needs_its_extra(tmp_path, monkeypatch, thesaurus, first_draft)
     pytest.importorskip("rapidfuzz")
     monkeypatch.setitem(sys.modules, "transformers", None)  # not installed
     review = tmp_path / "terms.tsv"
-    with pytest.raises(RadgetError, match=r"pip install radget\[semantic\]"):
+    with pytest.raises(RadgetError, match=r"pip install -e '\.\[semantic\]'"):
         termdraft.draft(review, semantic=True, log=lambda line: None)
     assert not review.exists() and thesaurus == []
 
@@ -287,7 +288,7 @@ def test_semantic_needs_its_extra(tmp_path, monkeypatch, thesaurus, first_draft)
 def test_draft_without_rapidfuzz_says_which_extra(tmp_path, monkeypatch, thesaurus, first_draft):
     monkeypatch.setitem(sys.modules, "rapidfuzz", None)  # not installed
     review = tmp_path / "terms.tsv"
-    with pytest.raises(RadgetError, match=r"pip install radget\[terms\]"):
+    with pytest.raises(RadgetError, match=r"pip install -e '\.\[terms\]'"):
         termdraft.draft(review, log=lambda line: None)
     assert not review.exists() and thesaurus == []
 
@@ -354,7 +355,7 @@ def review_of(folder, files, edits=None, keep=None):
         if key[0] == "pattern" or keep is None or key in keep
     ]
     review = folder / "terms.tsv"
-    catalog.write_rows(review, lines, termdraft.REVIEW_COLUMNS, bom=True, delimiter="\t")
+    catalog.write_rows(review, lines, termdraft.REVIEW_COLUMNS, spreadsheet=True, delimiter="\t")
     pins = {
         n: {"sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "bytes": f.stat().st_size} for n, f in files.items()
     }
@@ -389,6 +390,23 @@ def test_promote_shows_what_it_would_accept_and_writes_nothing(tmp_path, monkeyp
     assert result["patterns_accepted"] == [] and result["applied"] is False
     assert result["synonyms"] == 5 and result["synonyms_left_out"] == []  # C12427's names, each once in any case
     assert snapshot(bundled) == before and not terms.TABLE.exists()
+
+
+def test_a_term_a_spreadsheet_would_run_as_a_formula_is_text_in_the_review(tmp_path, monkeypatch, thesaurus, bundled):
+    client, files = fake_tables(tmp_path, monkeypatch)
+    client._fx.add("pedfake", "RTSTRUCT", patient=3, roi_names=["=Lt Parotid", "-cork_03"])
+    client.index = client._fx.index()
+    key = ("rtstruct", "=Lt Parotid")
+    monkeypatch.setitem(DRAFTED, key, DRAFTED["rtstruct", "Lt Parotid"])
+    review = review_of(tmp_path, files, {key: {"accept": "yes"}}, [key])
+    assert "\t'=Lt Parotid\t" in review.read_text()
+    result = promote(client, review, reviewer="AJB", execute=True)
+    assert result["problems"] == [] and table_rows()[key].accepted_by == "AJB"
+    if importlib.util.find_spec("rapidfuzz"):
+        drafted = tmp_path / "again.tsv"
+        with fake_index.installed(client):
+            termdraft.draft(drafted, log=lambda line: None)
+        assert "\t'-cork_03\t" in drafted.read_text() and ("rtstruct", "'-cork_03") in by_term(drafted)
 
 
 def test_promote_execute_needs_a_reviewer_and_records_them(tmp_path, monkeypatch, thesaurus, bundled):

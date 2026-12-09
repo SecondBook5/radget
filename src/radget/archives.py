@@ -13,7 +13,7 @@ from typing import Any, NamedTuple
 from radget import manifests
 from radget.errors import IntegrityError, RadgetError
 from radget.layout import Paths
-from radget.pipeline import built_images_manifest, companion_manifests, source_module
+from radget.pipeline import built_images_manifest, companion_manifests, identity, label, source_module
 from radget.registry import Dataset
 from radget.verify import check, expect, ledger_checksums
 
@@ -29,9 +29,9 @@ class Listed(NamedTuple):
     mdir: Path
 
     @property
-    def name(self) -> str:
-        """The published file name (the stored name when the source gives none)."""
-        return self.row.get("file_name") or self.row["stored_name"]
+    def label(self) -> str:
+        """What messages call it: its published name, or its object id where names can carry identifiers."""
+        return label(self.source, self.row)
 
     @property
     def placed(self) -> bool:
@@ -70,12 +70,12 @@ def imported(ds: Dataset, archive: Listed) -> bool:
 def how_to_get(ds: Dataset, archive: Listed) -> str:
     """The command that places a missing archive: download it, or import the file you have."""
     if imported(ds, archive):
-        return f"download {archive.name} yourself, then radget import {ds.dataset_id} <file>"
+        return f"download {archive.label} yourself, then radget import {ds.dataset_id} <file>"
     return f"radget download {ds.dataset_id} (or radget import {ds.dataset_id} <file> for a copy you have)"
 
 
 def choose(ds: Dataset, listed: list[Listed], file_name: str | None) -> Listed:
-    """The archive to unpack: the one named, else the only one placed (or listed).
+    """The archive to unpack: the one named (by file name or object id), else the only one placed (or listed).
 
     Raises:
         RadgetError: none is listed, the name matches none, or several remain to choose from.
@@ -85,16 +85,16 @@ def choose(ds: Dataset, listed: list[Listed], file_name: str | None) -> Listed:
             f"{ds.dataset_id}'s manifests list no ZIP archive: build its manifest, then download or import it"
         )
     if file_name:
-        chosen = [a for a in listed if file_name in (a.row.get("file_name"), a.row.get("stored_name"))]
+        chosen = [a for a in listed if file_name in (a.row.get(k) for k in ("file_name", "stored_name", "object_id"))]
         if not chosen:
-            raise RadgetError(
-                f"{ds.dataset_id} lists no archive {file_name!r}; it lists {sorted(a.name for a in listed)}"
-            )
+            public = all(source_module(a.source).PUBLIC_NAMES for a in listed)
+            asked = repr(file_name) if public else "by that name"
+            raise RadgetError(f"{ds.dataset_id} lists no archive {asked}; it lists {sorted(a.label for a in listed)}")
     else:
         chosen = [a for a in listed if a.placed] or listed
     if len(chosen) > 1:
-        names = sorted(a.name for a in chosen)
-        raise RadgetError(f"name the archive with --file-name; {ds.dataset_id} holds {names}")
+        labels = sorted(a.label for a in chosen)
+        raise RadgetError(f"name the archive with --file-name; {ds.dataset_id} holds {labels}")
     return chosen[0]
 
 
@@ -125,23 +125,23 @@ def unpack(
     row, mdir = archive.row, archive.mdir
     status, note = check(archive.area / row["relpath"], expect(row, False, ledger_checksums(mdir)), deep=True)
     if status == "missing":
-        raise RadgetError(f"{archive.name} is not downloaded yet: {how_to_get(ds, archive)}")
+        raise RadgetError(f"{archive.label} is not downloaded yet: {how_to_get(ds, archive)}")
     if status != "ok":
         again = (
             f"radget import {ds.dataset_id} <file> with your copy of it"
             if imported(ds, archive)
             else f"radget verify {ds.dataset_id} --deep, then radget download {ds.dataset_id} --refetch-mismatched"
         )
-        raise IntegrityError(f"{archive.name} does not check out ({note}), so it is not opened; replace it: {again}")
-    log(f"{archive.name}: checksum ok; extracting into {target}")
+        raise IntegrityError(f"{archive.label} does not check out ({note}), so it is not opened; replace it: {again}")
+    log(f"{archive.label}: checksum ok; extracting into {target}")
     record = {
         "dataset": ds.dataset_id,
         "object_id": row["object_id"],
-        "file_name": archive.name,
+        "file_name": row.get("file_name") or row["stored_name"],
         "archive_bytes": int(row["bytes"]),
         "archive_md5": row.get("md5") or None,
         "archive_sha256": row.get("sha256") or ledger_checksums(mdir).get(row["object_id"]) or None,
         "manifest_dir": str(mdir),
     }
-    got = extract.extract(archive.area / row["relpath"] / row["stored_name"], target, record)
-    return {"dataset": ds.dataset_id, "file_name": archive.name, **got}
+    got = extract.extract(archive.area / row["relpath"] / row["stored_name"], target, record, archive.label)
+    return {"dataset": ds.dataset_id, **identity(archive.source, row), **got}

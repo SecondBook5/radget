@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from radget import manifests, provenance
+from radget import http, manifests, provenance
 from radget.errors import AccessRefused, RateLimited
 from radget.hashing import make_read_only, sha256
 
@@ -57,6 +57,18 @@ class TransferFailed(Exception):
     def of(cls, e: Exception) -> TransferFailed:
         """The failure of one attempt from a source's error (keeping the wait a rate limit asks for)."""
         return cls(str(e), wait=e.retry_after if isinstance(e, RateLimited) else 0.0)
+
+
+def stored_path(row: dict[str, str], part: Path) -> Path:
+    """Where a manifest row's file is written: part/<stored_name>.
+
+    Raises:
+        TransferFailed: the name is a path that leads out of part (or is empty), so nothing is written.
+    """
+    dest = part / row["stored_name"]
+    if dest.resolve().parent != part.resolve():
+        raise TransferFailed("the manifest's stored_name is not a plain file name", retry=False)
+    return dest
 
 
 @dataclass(frozen=True)
@@ -142,13 +154,13 @@ def place(
 
 
 def prepare(part: Path, keep: str) -> None:
-    """An empty .partial folder; with keep (a resumable file), that file stays and nothing else does."""
+    """An empty .partial folder; with keep (a resumable file), only that file and the note of its version stay."""
     if not keep or not part.is_dir():
         shutil.rmtree(part, ignore_errors=True)
         part.mkdir(parents=True)
         return
     for entry in part.iterdir():
-        if entry.name != keep:
+        if entry.name not in (keep, http.version_file(part / keep).name):
             if entry.is_dir() and not entry.is_symlink():
                 shutil.rmtree(entry)
             else:
@@ -244,7 +256,8 @@ def run_shard(
         only: only these object ids (radget import places one file of a manifest).
 
     Returns:
-        Counts (ok, skipped, failed, stopped), bytes, seconds and the failed-list path if any.
+        Counts (ok, skipped, failed, stopped), bytes, seconds and the failed-list path if any. The list keeps
+        the objects an earlier run failed and this one did not try (limit, only, or a stop).
     """
     mdir = shard.parent
     summary = manifests.read_summary(mdir)
@@ -276,6 +289,13 @@ def _late_checksum(row: dict[str, str], area: Path, fetcher: Fetcher, recorded: 
     return Placed(1, f.stat().st_size, sha256(f)) if f.is_file() else None
 
 
+def _still_failed(path: Path, untried: set[str]) -> list[str]:
+    """The lines of an earlier run's failed list about objects that this run did not try."""
+    if not path.exists():
+        return []
+    return [line for line in path.read_text().splitlines()[1:] if line.split("\t")[0] in untried]
+
+
 def _run(
     shard: Path,
     area: Path,
@@ -293,6 +313,11 @@ def _run(
 
     mdir = shard.parent
     rows = manifests.read_csv(shard)
+
+    def object_id(row: dict[str, str]) -> str:
+        return fetcher.failed_row(row, "")[0]
+
+    untried = {object_id(r) for r in rows}
     if only is not None:
         rows = [r for r in rows if r["object_id"] in only]
     rows = rows[:limit] if limit else rows
@@ -333,6 +358,8 @@ def _run(
                     stop.set()
                     status, placed, err = "failed", None, f"{type(e).__name__}: {e}"
                 counts[status] += 1
+                if status != "stopped":
+                    untried.discard(object_id(row))
                 if status == "ok" and placed is not None:
                     got += placed.bytes
                 elif status == "skipped":
@@ -349,11 +376,11 @@ def _run(
                         f"stopped={counts['stopped']} {got / 1e9:.1f} GB in {el / 3600:.2f} h "
                         f"({got / 1e6 / max(el, 1):.1f} MB/s)"
                     )
-    if failures:
+    listed = _still_failed(failed_path, untried) + ["\t".join(f) for f in failures]
+    if listed:
         with open(failed_path, "w") as fh:
-            fh.write("\t".join(fetcher.failed_header) + "\n")
-            fh.writelines("\t".join(f) + "\n" for f in failures)
-        log(f"{len(failures)} failed objects listed in {failed_path}; rerun this shard to retry them")
+            fh.writelines(line + "\n" for line in ["\t".join(fetcher.failed_header), *listed])
+        log(f"{len(listed)} failed objects listed in {failed_path}; rerun this shard to retry them")
     elif failed_path.exists():
         failed_path.unlink()
     if stop.is_set():
@@ -366,5 +393,5 @@ def _run(
         **counts,
         "bytes": got,
         "seconds": round(time.time() - t0, 1),
-        "failed_list": str(failed_path) if failures else None,
+        "failed_list": str(failed_path) if listed else None,
     }

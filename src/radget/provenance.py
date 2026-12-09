@@ -5,8 +5,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import secrets
 import subprocess
-import threading
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
@@ -52,18 +52,21 @@ def package_versions(names: tuple[str, ...]) -> dict[str, str]:
 
 
 def repo_commit() -> str:
-    """The git commit of the radget source tree, with -dirty when it has uncommitted changes."""
+    """The git commit of the radget source tree, with -dirty when it has uncommitted changes.
+
+    An installed radget has none: the repository git finds then is that of the project its environment is in.
+    """
     src = Path(__file__).resolve().parent
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(src), *args], capture_output=True, text=True, check=True).stdout.strip()
+
     try:
-        commit = subprocess.run(
-            ["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
-        ).stdout.strip()
-        dirty = subprocess.run(
-            ["git", "-C", str(src), "status", "--porcelain"], capture_output=True, text=True, check=True
-        ).stdout.strip()
-        return commit + ("-dirty" if dirty else "")
+        if (Path(git("rev-parse", "--show-toplevel")) / "src" / "radget").resolve() == src:
+            return git("rev-parse", "HEAD") + ("-dirty" if git("status", "--porcelain") else "")
     except (OSError, subprocess.CalledProcessError):
-        return "unknown (not a git checkout)"
+        pass
+    return "unknown (installed package)"
 
 
 def write_json(path: Path, data: Any, private: bool = False) -> None:
@@ -77,19 +80,21 @@ def write_text(path: Path, text: str, private: bool = False) -> None:
 
 
 def write_bytes(path: Path, data: bytes, private: bool = False) -> None:
-    """Write a file atomically, exactly as given; mode 600 when private."""
+    """Write a file atomically, exactly as given; mode 600, from the start, when private."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")  # unique: array tasks race
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, PRIVATE_FILE if private else 0o644)
-    with os.fdopen(fd, "wb") as fh:
-        fh.write(data)
-    if private:
-        os.chmod(tmp, PRIVATE_FILE)
-    os.replace(tmp, path)
+    tmp = path.with_name(f"{path.name}.{secrets.token_hex(8)}.tmp")  # unique: array tasks race
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, PRIVATE_FILE if private else 0o644)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def private_dir(path: Path) -> Path:
     """Create a folder (and parents) and make it mode 700."""
-    path.mkdir(parents=True, exist_ok=True)
-    os.chmod(path, PRIVATE_DIR)
+    path.mkdir(mode=PRIVATE_DIR, parents=True, exist_ok=True)
+    os.chmod(path, PRIVATE_DIR)  # a folder that was there
     return path

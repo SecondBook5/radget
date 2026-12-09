@@ -18,7 +18,7 @@ if [ -n "${RADGET_SITE:-}" ]; then export RADGET_SITE; fi
 : "${COLLECTION:=nlst}"
 : "${IDC_CONFIG:=${RADGET_CONFIG:-$REPO/src/radget/data/datasets.toml}}"
 
-# Conda env with requirements.txt installed (slurm/setup_env.sh creates it); one env for every dataset.
+# Conda env with requirements.lock installed (slurm/setup_env.sh creates it); one env for every dataset.
 # Set IDC_ENV in local/site.sh to keep it on the cluster's data storage instead of the home folder.
 : "${IDC_ENV:=${NLST_ENV:-$HOME/radget_env}}"
 IDC_PY="$IDC_ENV/bin/python"

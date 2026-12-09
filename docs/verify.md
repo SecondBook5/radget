@@ -3,7 +3,7 @@
 # radget verify
 
 Check a download against its manifests (images and companions). Always: the shard files match `summary.json`, and every object folder exists (single files: present with the exact size). With `--deep`: series folders hold exactly the expected files and bytes (IDC, TCIA), and single files match their checksum (MD5 from the GDC, the PDC, Synapse or Zenodo; the pinned sha256 for archives; the sha256 recorded at download for GEO and for unpinned TCIA files, the pinned sha256 for a registered TCIA page's files, or the one recorded at import for manual files). Writes `incomplete.csv` (ids and statuses only) and `verification_<UTC>.json` in each manifest folder, and the link counts of every companion. The report schema is the same for every source (below).\
-Return format: JSON. Exit status 1 if verification did not pass.
+Return format: JSON. Exit status 1 if verification did not pass: an object is missing or does not match, or a companion source has no manifest although another has (see below).
 
 **Positional argument**\
 `dataset`\
@@ -65,7 +65,7 @@ radget.verify("nsclc_radiogenomics", deep=True)
 radget.verify("tcga_luad", companions=False, workers=32)
 radget.verify("tcga_luad", images=False)
 ```
-&rarr; When some companion manifests are built and another companion source has none, verify names it on stderr and under `"not_built"`: its files are neither fetched nor verified.\
+&rarr; When some companion manifests are built and another companion source has none (its build stopped), its files are neither fetched nor verified, so the verification does not pass: `"passed"` is false, the exit status is 1, and the source is named on stderr, under `"not_built"` and in the `last_verification` of `DATASET.json`. Run `radget manifest <dataset> --companions --no-images --force` and download again, or check the images alone with `--no-companions`. A dataset whose companions were never built is verified on its images, and passes on them.\
 &rarr; Returns `{"dataset", "passed", "reports": [...], "links": {"geo:GSE103584": {"imaging_patients", "companion_cases", "matched", "imaging_only", "companion_only", "table_matches"}}}`
 
 ### The report: `radget.verification/1`
@@ -79,7 +79,7 @@ radget.verify("tcga_luad", images=False)
 | `manifest_created_utc`, `manifest_repo_commit`, `summary_sha256` | which manifest |
 | `objects_in_manifest`, `objects_expected`, `complete`, `missing`, `mismatch`, `passed` | the result |
 | `links` | link counts per companion (images report) |
-| `radget_version`, `radget_commit` | which code checked it |
+| `radget_version`, `radget_commit` | which code checked it (the commit of a radget run from a clone; `unknown (installed package)` otherwise) |
 
 Records written before radget (NLST, 2026-11-16) used other names for the same facts: `idc_data_version` is now `release`, `dest` is `data_root`, `series_in_manifest` is `objects_in_manifest`, `series_expected` is `objects_expected`. The manifest and ledgers they checked are unchanged, so `radget verify nlst` checks the NLST download on IRIS as it is.
 

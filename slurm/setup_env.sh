@@ -11,13 +11,14 @@ if [ ! -x "$IDC_PY" ]; then  # conda is needed only to create the env
   command -v conda >/dev/null || { echo "conda not on PATH; try 'module avail anaconda' and load it first"; exit 1; }
   conda create -y -p "$IDC_ENV" -c conda-forge --override-channels python=3.13 pip
 fi
-"$IDC_PY" -m pip install --no-cache-dir -r "$REPO/requirements.txt"
-"${RADGET[@]}" --version  # radget runs from this checkout's src/ (no install needed)
+"$IDC_PY" -m pip install --no-cache-dir --require-hashes -r "$REPO/requirements.lock"
+"$IDC_PY" -m pip install --no-deps -e "$REPO"  # the env's radget command; the jobs run this checkout's src/
+"${RADGET[@]}" --version
 load_collection
 
 got=$("$IDC_PY" -I -c "from idc_index import IDCClient; print(IDCClient.client().get_idc_version())")
 echo "IDC release in env: $got (the registry expects $IDC_VERSION)"
-[ "$got" = "$IDC_VERSION" ] || { echo "MISMATCH: fix requirements.txt or [releases] idc in the registry"; exit 1; }
+[ "$got" = "$IDC_VERSION" ] || { echo "MISMATCH: fix requirements.lock or [releases] idc in the registry"; exit 1; }
 
 # seg_index (which image series each SEG mask was drawn on) is fetched here, once. idc-index writes it in
 # place in its cache, so manifest jobs fetching it at the same time (submit.sh all) could leave a damaged

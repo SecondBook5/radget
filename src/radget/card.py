@@ -28,6 +28,10 @@ def _manifests(ds: Dataset, paths: Paths) -> list[Path]:
     return sorted(p.parent for p in paths.manifests.glob("*/*/summary.json"))
 
 
+def _release(summary: dict[str, Any]) -> str:
+    return str(summary["idc_data_version"] if manifests.is_idc(summary) else summary["release"])
+
+
 def _groups(summary: dict[str, Any]) -> dict[str, dict[str, Any]]:
     out = {}
     for g, v in summary.get("by_group", {}).items():
@@ -75,6 +79,7 @@ def write(
     ds: Dataset,
     paths: Paths,
     *,
+    images: Path | None = None,
     retrieved_utc: str | None = None,
     verification: dict[str, Any] | None = None,
     confirmation: tuple[str, dict[str, str]] | None = None,
@@ -84,6 +89,8 @@ def write(
     Args:
         ds: the dataset.
         paths: its folders.
+        images: the images manifest that downloads use, whose release and groups the card shows (default, and
+            when it is not built: the most recently built manifest of the dataset's source).
         retrieved_utc: when the last object was placed, set by a verification that passed.
         verification: the latest verification summary to record.
         confirmation: (what, {terms, confirmed_utc}): a user's confirmation of restrictive or unclear terms,
@@ -97,16 +104,15 @@ def write(
     if confirmation is not None:
         confirmations[confirmation[0]] = confirmation[1]
     found: list[dict[str, Any]] = []
-    groups: dict[str, dict[str, Any]] = {}
+    own: dict[Path, dict[str, Any]] = {}  # the manifests of the dataset's own source
     for mdir in _manifests(ds, paths):
         summary = manifests.read_summary(mdir)
         source = "idc" if manifests.is_idc(summary) else summary["source"]
-        release = summary["idc_data_version"] if manifests.is_idc(summary) else summary["release"]
         base = paths.dataset_dir or paths.manifests
         found.append(
             {
                 "source": source,
-                "release": release,
+                "release": _release(summary),
                 "path": str(mdir.relative_to(base)) if mdir.is_relative_to(base) else str(mdir),
                 "summary_sha256": sha256(mdir / "summary.json"),
                 "created_utc": summary["created_utc"],
@@ -114,14 +120,15 @@ def write(
             }
         )
         if source == ds.source:
-            groups = _groups(summary)
+            own[mdir] = summary
+    used = images if images in own else max(own, key=lambda m: (own[m]["created_utc"], m), default=None)
     card = {
         "schema": SCHEMA,
         "dataset_id": ds.dataset_id,
         "title": ds.title,
         "source": ds.source,
         "accession": ds.accession,
-        "release": next((m["release"] for m in found if m["source"] == ds.source), ds.release or None),
+        "release": _release(own[used]) if used is not None else ds.release or None,
         "layout": ds.layout,
         "retrieved_utc": retrieved_utc or old.get("retrieved_utc"),
         "licence": ds.licence,
@@ -131,7 +138,7 @@ def write(
         "dois": list(ds.dois),
         "pubmed": list(ds.papers),
         "not_fetched": list(ds.not_fetched),
-        "groups": groups,
+        "groups": _groups(own[used]) if used is not None else {},
         "manifests": found,
         "companions": [
             {

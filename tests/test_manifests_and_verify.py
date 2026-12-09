@@ -2,8 +2,13 @@
 
 import hashlib
 import json
+import os
+import shutil
 import stat
+import subprocess
+import sys
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -11,7 +16,7 @@ from radget import manifests, provenance, transfer
 from radget.errors import IntegrityError, RadgetError
 from radget.transfer import Placed, TransferFailed
 from radget.verify import verify_manifest
-from tests import fake_index
+from tests import fake_index, registry_helpers
 
 
 def row(k, payload, group="files", md5=True, sha=False):
@@ -93,12 +98,72 @@ def test_build_writes_private_shards_and_counts(built):
     assert (summary["objects"], summary["files"], summary["bytes"]) == (3, 3, sum(map(len, PAYLOADS)))
     assert summary["by_group"] == {"files": {"objects": 3, "files": 3, "bytes": sum(map(len, PAYLOADS))}}
     assert len(list(manifests.rows(mdir, summary))) == 3
-    with pytest.raises(RadgetError, match="--force"):
-        manifests.build(mdir, rows, shards=1, summary={})
     with pytest.raises(RadgetError, match="duplicate"):
         manifests.build(tmp / "n", rows + rows[:1], shards=1, summary={})
     with pytest.raises(RadgetError, match="shards"):
         manifests.build(tmp / "n", rows, shards=4, summary={})
+
+
+def test_private_files_are_private_from_the_start(tmp_path, monkeypatch):
+    """Whoever opens a file while it is written keeps it open; and some mounts ignore chmod, as here."""
+    monkeypatch.setattr(os, "chmod", lambda *args, **kwargs: None)
+    before = os.umask(0o022)
+    try:
+        mdir = tmp_path / "manifests" / "geo" / "r1"
+        cases = [{"accession": "acc", "patient_key": "P1", "case_id": "c1", "sample_ids": "s1"}]
+        manifests.build(
+            mdir,
+            [row(k, p) for k, p in enumerate(PAYLOADS)],
+            shards=2,
+            summary=dict.fromkeys(("dataset", "release", "created_utc", "repo_commit"), "x") | {"source": "geo"},
+            private_tables={"cases.csv": cases},
+        )
+        verify_manifest(mdir, tmp_path / "area", dataset="toy", log=lambda line: None)
+        idc_dir = tmp_path / "manifests" / "idc" / "v25"
+        fake = fake_index.FakeClient(fake_index.standard())
+        config = registry_helpers.write(tmp_path / "datasets.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE)
+        fake_index.build("lungfake", fake, config=config, manifest_root=tmp_path / "manifests")
+    finally:
+        os.umask(before)
+    private = [*mdir.glob("*.csv"), *idc_dir.glob("*.csv")]
+    assert {p.name for p in private} == {"cases.csv", "incomplete.csv", "shard_000.csv", "shard_001.csv"}
+    assert {stat.S_IMODE(p.stat().st_mode) for p in private} == {0o600}
+    # The folder stays open: it also holds summary.json and the verification reports, which are counts to share.
+    assert stat.S_IMODE(mdir.stat().st_mode) == stat.S_IMODE(idc_dir.stat().st_mode) == 0o755
+    assert stat.S_IMODE((mdir / "summary.json").stat().st_mode) == 0o644
+
+
+def test_a_file_is_written_whole_or_not_at_all_and_through_no_planted_link(tmp_path, monkeypatch):
+    path, theirs = tmp_path / "record.json", tmp_path / "theirs"
+    path.write_text("old")
+    theirs.write_text("theirs")
+    for name in ("temporary", str(os.getpid())):  # the name of the temporary file, guessed
+        (tmp_path / f"record.json.{name}.tmp").symlink_to(theirs)
+    monkeypatch.setattr("secrets.token_hex", lambda n: "temporary")
+    with pytest.raises(FileExistsError):
+        provenance.write_text(path, "new")
+    monkeypatch.undo()
+    monkeypatch.setattr(os, "replace", mock.Mock(side_effect=OSError("full")))
+    with pytest.raises(OSError, match="full"):
+        provenance.write_text(path, "new")
+    assert path.read_text() == "old" and theirs.read_text() == "theirs" and len(list(tmp_path.iterdir())) == 4
+
+
+@pytest.mark.parametrize(
+    ("source", "fetches", "replaces"),
+    [
+        ("tcia", "`radget download toy` fetches", "with one of only the groups now asked for"),
+        ("geo", "`radget download toy --companions` fetches", "with a new one"),
+    ],
+)
+def test_an_existing_manifest_is_kept_and_its_refusal_says_what_fetches_it(built, source, fetches, replaces):
+    tmp, rows, _ = built
+    before = (tmp / "m" / "summary.json").read_bytes()
+    with pytest.raises(RadgetError) as refused:
+        manifests.build(tmp / "m", rows, shards=1, summary={"dataset": "toy", "source": source})
+    text = str(refused.value)
+    assert fetches in text and "--force REPLACES it" in text and replaces in text
+    assert (tmp / "m" / "summary.json").read_bytes() == before
 
 
 def test_changed_or_extra_shards_are_refused(built):
@@ -190,3 +255,29 @@ def test_partial_folder_is_reported(built):
     (area / (rows[0]["relpath"] + ".partial")).mkdir(parents=True)
     verify_manifest(tmp / "m", area, dataset="toy", log=lambda _: None)
     assert "partial folder left over" in (tmp / "m" / "incomplete.csv").read_text()
+
+
+@pytest.mark.skipif(not shutil.which("git"), reason="git not found")
+def test_the_commit_recorded_is_radgets_own_never_that_of_a_project_it_is_installed_in(tmp_path):
+    """git finds the repository a folder is in, which for an installed radget is whatever project holds its venv."""
+    project, code = tmp_path / "project", Path(provenance.__file__).parent
+
+    def git(*args):
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
+        out = ["git", "-C", str(project), "-c", "user.name=x", "-c", "user.email=x@example.invalid", *args]
+        return subprocess.run(out, check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+    def recorded(where):
+        ask = "from radget import provenance; print(provenance.repo_commit())"
+        env = {**os.environ, "PYTHONPATH": str(where), "PYTHONDONTWRITEBYTECODE": "1"}
+        run = subprocess.run([sys.executable, "-c", ask], check=True, capture_output=True, text=True, env=env)
+        return run.stdout.strip()
+
+    for where in (project / ".venv" / "site-packages", project / "src"):
+        shutil.copytree(code, where / "radget", ignore=shutil.ignore_patterns("__pycache__"))
+    assert recorded(project / "src") == "unknown (installed package)"  # no repository at all
+    git("init", "-q")
+    git("add", "src")
+    git("commit", "-q", "-m", "x")
+    assert recorded(project / ".venv" / "site-packages") == "unknown (installed package)"
+    assert recorded(project / "src") == git("rev-parse", "HEAD") + "-dirty"  # .venv is not committed

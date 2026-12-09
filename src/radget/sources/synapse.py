@@ -23,12 +23,14 @@ from radget import http, manifests, provenance
 from radget.errors import AccessRefused, RadgetError, SourceError
 from radget.layout import object_relpath
 from radget.registry import Dataset
-from radget.transfer import Placed, TransferFailed
+from radget.sources.common import safe_ext
+from radget.transfer import Placed, TransferFailed, stored_path
 
 REPO = "https://repo-prod.prod.sagebase.org/repo/v1"
 FILE = "https://repo-prod.prod.sagebase.org/file/v1"
 TOKEN_VAR = "SYNAPSE_AUTH_TOKEN"
 COLUMNS = [*manifests.COLUMNS, "file_handle_id", "parent_id", "file_name"]
+PUBLIC_NAMES = False  # published file names: they can carry DICOM UIDs and dates
 STORAGE_ATTEMPTS = 3  # fresh pre-signed URLs tried when the storage host refuses one
 
 
@@ -113,6 +115,17 @@ def matching_extension(name: str, extensions: tuple[str, ...]) -> str:
     return max(hits, key=len) if hits else ""
 
 
+def file_type(name: str) -> str:
+    """The suffix of a file name that looks like a file type (".mha", ".nii.gz"), else "(none)".
+
+    It is all that a message or a listing shows of a name: the rest can carry identifiers.
+    """
+    ext = safe_ext(name).lower()
+    if not ext:
+        return "(none)"
+    return ext if ext.endswith(".gz") else "." + ext.rsplit(".", 1)[-1]
+
+
 def pinned_release(ds: Dataset) -> str | None:
     """None: a Synapse project has no release, so a manifest is named by the date it was built."""
     return None
@@ -123,23 +136,27 @@ def build_manifest(
 ) -> dict[str, Any]:
     """List every file under the dataset's group folders, with its size and MD5, filed by extension.
 
-    A file that fits no group stops the build (its extension is named, not its name).
+    A group without extensions takes the files its folder's other groups do not. A file that fits no group
+    stops the build (its extension is named, not its name); those of groups that are not asked for are
+    counted in summary.json (files_left_out).
     """
     tok = token()
     rows: list[dict[str, Any]] = []
     unfit: dict[str, int] = {}
+    left_out = 0
     for parent in sorted({g.parent for g in ds.groups if g.parent}):
         candidates = [g for g in ds.groups if g.parent == parent]
         for h in files_under(parent, tok):
             name = str(h.get("name", ""))
             found = [(matching_extension(name, g.extensions), g) for g in candidates]
-            found = [(ext, g) for ext, g in found if ext]
+            found = [(ext, g) for ext, g in found if ext or not g.extensions]
             if not found:
-                ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else "(none)"
+                ext = file_type(name)
                 unfit[ext] = unfit.get(ext, 0) + 1
                 continue
             ext, group = max(found, key=lambda x: len(x[0]))
             if group.name not in groups:
+                left_out += 1
                 continue
             if not re.fullmatch(r"syn[0-9]+", str(h["id"])):
                 raise SourceError("Synapse returned a malformed entity id")
@@ -177,6 +194,8 @@ def build_manifest(
         "repo_commit": provenance.repo_commit(),
         "created_utc": provenance.utc_now(),
         "groups": groups,
+        "selection": ds.selection(groups),
+        "files_left_out": left_out,
         "parents": sorted({g.parent for g in ds.groups if g.parent}),
     }
     return manifests.build(
@@ -197,6 +216,7 @@ class Fetcher:
 
     def fetch(self, row: dict[str, str], part: Path) -> Placed:
         """Download the file into part and check it."""
+        dest = stored_path(row, part)
         refused: AccessRefused | None = None
         for attempt in range(1, STORAGE_ATTEMPTS + 1):
             try:
@@ -206,7 +226,7 @@ class Fetcher:
             except SourceError as e:
                 raise TransferFailed.of(e) from e
             try:
-                got = http.download(url, part / row["stored_name"], retries=1)
+                got = http.download(url, dest, retries=1, signed=True)
                 break
             except AccessRefused as e:
                 # The storage host refused the pre-signed URL, typically because it expired before
@@ -241,11 +261,7 @@ def listing(entity_id: str) -> list[dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for h in files_under(entity_id, tok):
         name = str(h.get("name", ""))
-        ext = (
-            "." + ".".join(name.lower().split(".")[-2:])
-            if name.lower().endswith(".gz")
-            else ("." + name.rsplit(".", 1)[-1].lower() if "." in name else "(none)")
-        )
+        ext = file_type(name)
         e = out.setdefault(ext, {"entity": entity_id, "extension": ext, "files": 0})
         e["files"] += 1
     return sorted(out.values(), key=lambda e: e["extension"])

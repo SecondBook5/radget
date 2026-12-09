@@ -18,7 +18,7 @@ from radget import http, manifests
 from radget.errors import AccessRefused, RadgetError
 from radget.layout import companion_relpath
 from radget.registry import Companion, Dataset
-from radget.sources.common import FileFetcher, safe_ext, slug, summary, unique
+from radget.sources.common import FileFetcher, by_accession, safe_ext, slug, summary, unique
 
 API = "https://api.gdc.cancer.gov"
 FIELDS = (
@@ -30,6 +30,7 @@ PAGE = 500
 
 FETCHED = True  # radget lists and downloads this source's files
 LINKS = True  # its manifests carry cases.csv, the patient-to-case table behind the link tables
+PUBLIC_NAMES = False  # published file names: they carry case barcodes
 
 
 def current_release() -> str:
@@ -67,6 +68,11 @@ def count(flt: dict[str, Any]) -> int:
     """Number of /files hits for a filter."""
     answer = http.post_json(f"{API}/files", {"filters": flt, "fields": "file_id", "size": "0"})
     return int(answer["data"]["pagination"]["total"])
+
+
+def selection(comps: list[Companion]) -> dict[str, list[str]]:
+    """What each companion selects: its data types and case filters."""
+    return by_accession(comps, lambda c: (*c.data_types, *(f"{k}={'|'.join(v)}" for k, v in c.filters)))
 
 
 def build_manifest(
@@ -121,6 +127,7 @@ def build_manifest(
         API,
         data_types=sorted({t for c in comps for t in c.data_types}),
         controlled_access_files_left_out=skipped,
+        selection=selection(comps),
     )
     return manifests.build(
         out, rows, shards=1, summary=info, columns=COLUMNS, force=force, private_tables={"cases.csv": cases}

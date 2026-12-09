@@ -13,7 +13,7 @@ radget's design follows [gget](https://github.com/scverse/gget), by Laura Luebbe
 If you use `radget` in a publication, please cite it, and the datasets you download (`radget cite <dataset>`):
 
 ```
-Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. https://github.com/SecondBook5/radget
+Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
 ```
 
 Public imaging collections change: series are revised, annotation sets are added, and counts drift between archives. For an analysis to be reproducible, its input has to be named exactly. Every `radget` download is pinned to one data release, lands in the same folder layout whatever the source, is checked file by file (exact bytes, or the provider's checksum), and leaves a manifest, a ledger and a dataset card that say what was fetched, from where, under which licence and when. Molecular data that belongs to the same patients (GEO, the NCI Genomic Data Commons, the Proteomic Data Commons) comes along on request, with a table that links each imaging patient to their molecular case. It is fast where it matters: NLST (209,147 series, 12.0 TB) downloaded on a Slurm cluster (MSK's IRIS) in about 50 minutes ([design](docs/design.md)).
@@ -80,10 +80,9 @@ flowchart LR
 ## Installation
 
 ```bash
-# From GitHub (version 0.1.0 is not tagged yet, so this installs the current code)
-python -m pip install "git+https://github.com/SecondBook5/radget"
+python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
 
-# Or a clone, with the exact tested versions (Python 3.13)
+# Or a clone, with the exact tested versions (Python 3.13); requirements.lock also installs the development tools
 git clone https://github.com/SecondBook5/radget.git
 cd radget
 python -m pip install --require-hashes -r requirements.lock && python -m pip install --no-deps -e .
@@ -208,9 +207,9 @@ Every dataset, from every source, lands in the same structure under one root (`-
 
 Details: [docs/verify.md](docs/verify.md).
 
-## Datasets
+## Selected datasets
 
-Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover the default groups.
+Every registered dataset, with its licence, is in [docs/datasets.md](docs/datasets.md). Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover the default groups.
 
 | Dataset (`id`) | Source | Default download | Series | Size | Licence | Companions |
 |---|---|---|---|---|---|---|
@@ -222,8 +221,8 @@ Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover t
 | LIDC-IDRI (`lidc_idri`) | IDC | CT, CR, DX | 1,308 | 133.1 GB | CC BY 3.0 | |
 | RIDER Lung CT (`rider_lung_ct`) | IDC | CT, SEG | 936 | 43.0 GB | CC BY 4.0 | |
 | 4D-Lung (`4d_lung`) | IDC | CT, RTSTRUCT | 6,690 | 183.0 GB | CC BY 3.0 | |
-| CT Lymph Nodes (`ct_lymph_nodes`) | IDC | CT, SEG | 352 | 57.0 GB | CC BY 3.0 | refined masks and stations (manual import) |
-| Mediastinal Lymph Node SEG (`mediastinal_lymph_node_seg`) | IDC | CT, SEG | 1,026 | 34.4 GB | CC BY 4.0 | |
+| CT Lymph Nodes (`ct_lymph_nodes`) | IDC | CT, SEG | 352 | 58.4 GB | CC BY 3.0 | refined masks and stations (manual import) |
+| Mediastinal Lymph Node SEG (`mediastinal_lymph_node_seg`) | IDC | CT, SEG | 1,026 | 35.3 GB | CC BY 4.0 | |
 | Coltea-Lung-CT-100W (`coltea`) | Google Drive (pinned) | archive | 300 | 10.5 GB | CC BY-SA 4.0 | |
 | MSK-MIND radiology (`msk_mind`) | Synapse | volumes, segmentations | | | Synapse conditions for use | |
 | SynthRAD2025 training (`synthrad2025_train`) | Zenodo 15373853 | Task 1 zip: CT with MR, head and neck, thorax, abdomen (Task 2, CT with CBCT, on request) | 1 file | 14.8 GB | **CC BY-NC 4.0**, confirmed on download | |
@@ -233,7 +232,7 @@ Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover t
 | WAW-TACE, hepatocellular carcinoma (`waw_tace`) | Zenodo 12741586 | multiphase abdominal CT (4 zips), tumour and organ masks, radiomics and clinical tables | 10 files | 48.2 GB | CC BY 4.0 | |
 | CHAOS, healthy abdominal organs (`chaos`) | Zenodo 3431873 | training zip (DICOM CT and MR with organ masks), testing zip (images only) | 2 files | 2.0 GB | **CC BY-NC-SA 4.0**, confirmed on download | |
 
-- **Non-commercial:** NSCLC-Radiomics and NSCLC-Radiomics-Genomics are CC BY-NC 3.0, SynthRAD2025 is CC BY-NC 4.0 and CHAOS is CC BY-NC-SA 4.0, for non-commercial use only; downloading any of them asks for a confirmation (`--accept-licence`).
+- **Non-commercial:** `nsclc_radiomics` and `nsclc_radiomics_genomics` (CC BY-NC 3.0), `midrc_ricord_1a`, `midrc_ricord_1b`, `duke_breast_cancer_mri` and `synthrad2025_train` (CC BY-NC 4.0) and `chaos` (CC BY-NC-SA 4.0) are for non-commercial use only, and `rad_chestct` is granted by Duke University on request; each asks for a confirmation (`--accept-licence`).
 - **Zenodo:** each entry pins one version of the record. RAD-ChestCT's files are restricted (granted by Duke University on request), so radget registers it but does not fetch it. SynthRAD2025's main record (doi:10.5281/zenodo.14918089) puts MR-to-CT in Task 1 and CBCT-to-CT in Task 2, each with head and neck, thorax and abdomen cases; only Task 1 is fetched by default (`--groups all` adds Task 2), and centre D's cases are published separately, under a challenge-only licence. TotalSegmentator MRI does not list its 50 structures.
 - **Manual companion:** `ct_lymph_nodes` carries the refined lymph node masks and stations of Bouget et al. for its 89 mediastinal patients (`CT_NIH_Annotations.zip`, published on Google Drive; the registry pins its sha256 and size, so any other file is refused). You download the file and run `radget import ct_lymph_nodes <file> --accept-licence`; no licence is stated for it, so ask the authors before redistributing it ([import](docs/import.md)).
 - **Analysis results** (IDC's expert and AI-made annotation sets) are listed in every IDC entry so that a new one stops the build, and fetched only on request (`--groups all` or by name).
@@ -259,7 +258,7 @@ Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transpa
 
 ## License
 
-radget is released under the [BSD 2-Clause License](LICENSE). It bundles and adapts BSD 2-Clause code and data from the Pachter Lab, and `radget find`'s term table is derived from the NCI Thesaurus (CC BY 4.0) with IDC's annotation names from idc-index-data (MIT); see [NOTICE](NOTICE). Each dataset keeps its own licence (table above, `radget cite`).
+radget is released under the [BSD 2-Clause License](LICENSE). It bundles and adapts BSD 2-Clause code and data from the Pachter Lab, and `radget find`'s term table is derived from the NCI Thesaurus (CC BY 4.0) with IDC's annotation names from idc-index-data (MIT); see [NOTICE](NOTICE). Each dataset keeps its own licence ([docs/datasets.md](docs/datasets.md), `radget cite`).
 
 ## Documentation
 

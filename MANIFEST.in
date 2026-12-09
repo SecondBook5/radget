@@ -1,0 +1,9 @@
+# What the source distribution holds besides the package: all that its tests read, and the documentation.
+include CHANGELOG.md CITATION.cff CONTRIBUTING.md config.sh mkdocs.yml requirements.txt requirements.lock
+global-include marketplace.json
+graft docs
+graft examples
+graft skills
+graft slurm
+graft tests
+global-exclude __pycache__/* *.py[cod]

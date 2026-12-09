@@ -1,4 +1,4 @@
-"""Manual companions: `radget import` of a file the owner downloaded himself, and the registry entry for it."""
+"""Manual companions: `radget import` of a file the user downloaded, and the registry entry for it."""
 
 import hashlib
 import json

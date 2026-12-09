@@ -21,10 +21,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from radget import card, extract, manifests, transfer
+from radget import extract, manifests, transfer
 from radget.errors import IntegrityError, RadgetError
 from radget.layout import Paths
-from radget.pipeline import built_images_manifest, confirm, source_module
+from radget.pipeline import built_images_manifest, confirm, identity, label, source_module, write_card
 from radget.registry import Companion, Dataset
 from radget.verify import check, expect, ledger_checksums, verify_manifest
 
@@ -97,7 +97,7 @@ def import_file(
                     f"{ds.dataset_id} has no manual companion, and its images manifest is not built: run "
                     f"radget manifest {ds.dataset_id}, then import a file of it"
                 )
-            raise RadgetError(f"{path.name} is none of {ds.dataset_id}'s files: no file of {mdir} has its size")
+            raise RadgetError(f"{_own(ds, path)} is none of {ds.dataset_id}'s files: no file of {mdir} has its size")
     comp = manual_companion(ds, companion)
     confirmation = confirm(f"{ds.dataset_id} manual:{comp.accession}", comp.confirm, accept_licence)
     local = manual.inspect(path)
@@ -121,7 +121,7 @@ def import_file(
         mdir / manifests.shard_name(0), area, manual.Fetcher(release_, local), workers=1, retries=1, log=log
     )
     report = verify_manifest(mdir, area, dataset=ds.dataset_id, deep=True, log=log)
-    card.write(ds, paths, confirmation=confirmation)
+    write_card(ds, paths, confirmation=confirmation)
     return {
         "dataset": ds.dataset_id,
         "companion": f"manual:{comp.accession}",
@@ -134,6 +134,11 @@ def import_file(
         "import": shard,
         "verify": {k: report[k] for k in ("passed", "check", "complete", "objects_expected")},
     }
+
+
+def _own(ds: Dataset, path: Path) -> str:
+    """What messages call the user's file: its name, unless the source's names can carry identifiers."""
+    return path.name if source_module(ds.source).PUBLIC_NAMES else "the file"
 
 
 def adopt(
@@ -157,22 +162,21 @@ def adopt(
     confirmation = confirm(ds.dataset_id, ds.confirm, accept)
     local = manual.inspect(path)
     if expect_sha256 and local.sha256 != expect_sha256.strip().lower():
-        raise IntegrityError(f"{path.name}: sha256 {local.sha256} differs from the expected {expect_sha256}")
+        raise IntegrityError(f"{_own(ds, path)}: sha256 {local.sha256} differs from the expected {expect_sha256}")
     match = [
         r
         for r in rows
         if (r.get("md5") or local.md5) == local.md5 and (r.get("sha256") or local.sha256) == local.sha256
     ]
     if not match:
-        names = sorted(r.get("file_name") or r["stored_name"] for r in rows)
+        labels = sorted(label(ds.source, r) for r in rows)
         raise IntegrityError(
-            f"{path.name} has the size of {names} but not its checksum: it is not the published file "
+            f"{_own(ds, path)} has the size of {labels} but not its checksum: it is not the published file "
             "(an incomplete or altered copy); download it again"
         )
     row = match[0]
     summary = manifests.read_summary(mdir)
-    published = row.get("file_name") or row["stored_name"]
-    log(f"{published}: size and checksum match the manifest; placing it as object {row['object_id']}")
+    log(f"{_own(ds, path)}: size and checksum match the manifest; placing it as object {row['object_id']}")
     copier = manual.Fetcher(summary["release"], local)  # the ledger line of any single-file download
     transfer.clear_mismatched(mdir, paths.images, {row["object_id"]}, log=log)  # a damaged copy placed earlier
     run = transfer.run_shard(
@@ -185,10 +189,10 @@ def adopt(
         only={row["object_id"]},
     )
     status, note = check(paths.images / row["relpath"], expect(row, False, ledger_checksums(mdir)), deep=True)
-    card.write(ds, paths, confirmation=confirmation)
+    write_card(ds, paths, confirmation=confirmation)
     return {
         "dataset": ds.dataset_id,
-        "file_name": published,
+        **identity(ds.source, row),
         "group": row["group"],
         "release": summary["release"],
         "sha256": local.sha256,

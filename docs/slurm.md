@@ -23,7 +23,7 @@ Nothing in radget names a cluster's folders. A cluster keeps its own in `local/`
 | Script | What it runs | Resources |
 |---|---|---|
 | `slurm/check_env.sh` | Can this node reach PyPI, conda-forge, GitHub, IDC's three buckets and Zenodo; free space where the dataset goes | `srun -p cpushort --time=00:10:00 --mem=4G` |
-| `slurm/setup_env.sh` | Creates the pinned conda env (`IDC_ENV`, set in `local/site.sh`), installs `requirements.txt`, fetches IDC's `seg_index` once | `srun -p cpushort --time=01:00:00 --cpus-per-task=4 --mem=16G` |
+| `slurm/setup_env.sh` | Creates the pinned conda env (`IDC_ENV`, set in `local/site.sh`), installs `requirements.lock` (exact versions, checked against their hashes) and this checkout, fetches IDC's `seg_index` once | `srun -p cpushort --time=01:00:00 --cpus-per-task=4 --mem=16G` |
 | `slurm/submit.sh <dataset> manifest` | `radget manifest` | cpushort, 4 CPUs, 16 GB, 1 h (NLST peaks at about 1.5 GB) |
 | `slurm/submit.sh <dataset> download` | `radget download --shard $SLURM_ARRAY_TASK_ID`, one array task per shard | cpu, 16 CPUs, 32 GB, 7 days; 20 tasks at once |
 | `slurm/submit.sh <dataset> companions` | `radget manifest --companions --no-images` (if needed) and `radget download --companions --no-images` | cpu, 8 CPUs, 16 GB, 1 day |
@@ -65,7 +65,7 @@ bash slurm/submit.sh <dataset> download --array=3,17             # rerun only sh
 scontrol update JobId=<jobid> ArrayTaskThrottle=40
 ```
 
-- **Failed objects** are listed in `ledger/shard_NNN.failed.tsv`. Rerunning the shard retries them; finished objects are never downloaded again.
+- **Failed objects** are listed in `ledger/shard_NNN.failed.tsv`. Rerunning the shard retries them; finished objects are never downloaded again. A pilot (`--limit`), an import or a run that was stopped leaves the objects it did not try in the list.
 - **Damaged objects:** `IDC_DEEP=1 bash slurm/submit.sh <dataset> verify` lists them in `incomplete.csv` as `mismatch` (a plain verify checks sizes only); `IDC_REFETCH_MISMATCHED=1 bash slurm/submit.sh <dataset> download` replaces them, then verify deep again.
 - **Access refused (HTTP 401 or 403):** the shard stops at once, since every other object would be refused too. Check the token or the project's conditions for use, then rerun.
 - **Time limit or `scancel`:** objects in flight finish, no new one starts, and the job ends; rerun to continue.
@@ -97,7 +97,7 @@ IDC_ACCEPT_LICENCE=1 bash slurm/submit.sh synthrad2025_train download     # CC B
 IDC_DEEP=1 bash slurm/submit.sh synthrad2025_train verify                 # Zenodo's MD5 for each file
 ```
 
-A copy you already have of a Zenodo file (for example SynthRAD2025's Task 1 zip, uploaded to the cluster) is imported instead of fetched again: build the manifest, then import the copy as a short job. It is placed only if its size and MD5 equal Zenodo's, and the download then skips it. A file the owner downloads himself (a manual companion, such as `ct_lymph_nodes`' `CT_NIH_Annotations.zip`) is copied to the cluster and imported the same way. An import reads the file three times (hash, copy, check), so give a large file time:
+A copy you already have of a Zenodo file (for example SynthRAD2025's Task 1 zip, uploaded to the cluster) is imported instead of fetched again: build the manifest, then import the copy as a short job. It is placed only if its size and MD5 equal Zenodo's, and the download then skips it. A file you download yourself (a manual companion, such as `ct_lymph_nodes`' `CT_NIH_Annotations.zip`) is copied to the cluster and imported the same way. An import reads the file three times (hash, copy, check), so give a large file time:
 
 ```bash
 REPO="$PWD"; source config.sh      # from the checkout: RADGET runs this checkout's radget with the env's Python

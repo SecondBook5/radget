@@ -18,7 +18,7 @@ A new folder, or an empty one, outside the dataset's folders.
 
 **Optional arguments**\
 `--file-name`\
-Which archive, by its published name, when the dataset holds several (e.g. `synthRAD2025_Task1_Train.zip`). The error lists them.
+Which archive, by its published name or its object id, when the dataset holds several (e.g. `synthRAD2025_Task1_Train.zip`). The error lists them: by object id where published names can carry identifiers (Synapse, MIDRC, GDC, PDC and GEO files).
 
 `--release`\
 The images manifest that lists the archive. Default: the registry's (a Zenodo record version, an archive's sha256), else the most recently built.
@@ -66,7 +66,7 @@ import radget
 radget.unpack("ct_lymph_nodes", "~/work/ct_nih_annotations")
 radget.unpack("synthrad2025_train", "~/work/synthrad_task1", file_name="synthRAD2025_Task1_Train.zip")
 ```
-&rarr; Returns `dataset`, `file_name`, `members`, `files`, `folders`, `bytes`, `dest` and `listing` (the path of `UNPACKED.json`).
+&rarr; Returns `dataset`, `object_id`, `file_name` (only where published names cannot carry identifiers), `members`, `files`, `folders`, `bytes`, `dest` and `listing` (the path of `UNPACKED.json`).
 
 # References
 

@@ -15,6 +15,23 @@
     "rtstruct",
     "seg"
   ],
+  "selection": {
+    "ct": [
+      "CT"
+    ],
+    "pt": [
+      "PT"
+    ],
+    "mr": [
+      "MR"
+    ],
+    "rtstruct": [
+      "RTSTRUCT"
+    ],
+    "seg": [
+      "SEG"
+    ]
+  },
   "shards": 2,
   "series": 10,
   "files": 1424,

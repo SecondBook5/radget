@@ -53,6 +53,7 @@ MD5 = re.compile(r"^[0-9a-f]{32}$")
 OPEN_PROGRAMS = ("/programs/Open/", "/programs/TCIA/")
 BATCH = 500  # object ids per index query
 COLUMNS = [*manifests.COLUMNS, "midrc_object_id", "project_id", "file_name", "case_ids", "study_uid", "series_uid"]
+PUBLIC_NAMES = False  # published file names: they hold patient, study and series ids
 FIELDS = (
     "object_id file_name file_size md5sum modality series_description slice_thickness project_id license "
     "data_format case_ids study_uid series_uid auth_resource_path"

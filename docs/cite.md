@@ -39,7 +39,7 @@ import radget
 radget.cite(["tcga_luad", "nsclc_radiogenomics"], format="bibtex", out="refs.bib")
 radget.cite()
 ```
-&rarr; Returns for each dataset: its licence, citation, DOIs, papers, archives, and each companion's origin (manual companions), licence, citation and DOIs, then radget's citation (text); or BibTeX `@misc` entries for dataset DOIs, `@article` entries for papers and a `@software` entry for radget.
+&rarr; Returns for each dataset: its licence, citation, DOIs, papers, archives, and each companion's origin (manual companions), licence, citation and DOIs, then radget's citation (text); or BibTeX `@misc` entries for dataset DOIs, `@article` entries for papers and a `@software` entry for radget, each entry once however many of the datasets share it.
 
 # References
 

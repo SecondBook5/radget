@@ -10,4 +10,7 @@ pipeline needs to know about it, so the pipeline never compares source names:
     companion sources   FETCHED (False for manual: the owner imports the file, and imported(folder, accession)
                         lists a companion's manifests), current_release() when FETCHED, and LINKS (whether
                         its manifests carry cases.csv for the link tables)
+    every source        PUBLIC_NAMES: whether the names its files are published under may be shown. Where they
+                        can carry identifiers, messages, logs and results give an object's id instead (see
+                        pipeline.identity), and the names stay in the private files (shards, UNPACKED.json)
 """

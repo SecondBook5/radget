@@ -49,7 +49,7 @@ Python: `out="path"`.
 
 **Flags**\
 `--companions`\
-Also download the companions, then write the link tables in `links/`.\
+Also download the companions, then write the link tables in `links/` (once the images manifest is built).\
 Python: `companions=True`.
 
 `--no-images`\

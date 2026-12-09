@@ -13,6 +13,19 @@
     "pathology",
     "expert"
   ],
+  "selection": {
+    "ct": [
+      "CT"
+    ],
+    "pathology": [
+      "SM"
+    ],
+    "expert": [
+      "lidc_annot_nlst501",
+      "nlstseg",
+      "nlst_sybil"
+    ]
+  },
   "shards": 3,
   "series": 24,
   "files": 2022,

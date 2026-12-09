@@ -47,7 +47,7 @@ The wrappers' settings are environment variables:
 The environment must sit on storage that compute nodes see, and every job activates it. It needs Python 3.12 or later (`module load` one if the cluster's default is older); installing radget brings idc-index and s5cmd.
 
 ```bash
-python3 -m venv <env> && <env>/bin/python -m pip install "git+https://github.com/SecondBook5/radget"
+python3 -m venv <env> && <env>/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
 source <env>/bin/activate                 # in this shell and in every job script
 export RADGET_ROOT=<cohort root with room>
 ID=<dataset id>
@@ -62,7 +62,8 @@ srun -p <short partition> --cpus-per-task=4 --mem=16G --time=01:00:00 radget man
 
 # 2. The array size is the BUILT manifest's shard count, not `radget info`'s `shards` (the registry default)
 MDIR=$(radget info "$ID" -q | python -c 'import json,sys; print(json.load(sys.stdin)[0]["paths"]["manifest_dir"])')
-N=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["shards"])' "$MDIR/summary.json")
+N=$(python -c 'import json,sys; n=json.load(open(sys.argv[1])).get("shards"); print(n if type(n) is int and n>0 else "")' "$MDIR/summary.json")
+[[ $N =~ ^[1-9][0-9]*$ ]] || { echo "$MDIR/summary.json gives no shard count: stop here" >&2; unset N; }
 mkdir -p "$RADGET_ROOT/$ID/logs"         # sbatch does not create the --output folder
 ```
 

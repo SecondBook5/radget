@@ -483,6 +483,7 @@ def test_tcia_files_companions_pin_their_files(write):
     [
         (f'files = [{{ name = "features.xlsx", bytes = 12, sha256 = "{SHA}" }}]\n', "", "lists files"),
         ('name = "features.xlsx"', 'name = "a/b.xlsx"', "plain file name"),
+        ('name = "features.xlsx"', 'name = "a\\\\b.xlsx"', "plain file name"),
         ("bytes = 12", "bytes = 0", "bytes"),
         (f'sha256 = "{SHA}"', 'sha256 = "abc"', "64 lower-case hex"),
         (

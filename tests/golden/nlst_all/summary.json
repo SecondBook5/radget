@@ -14,6 +14,24 @@
     "expert",
     "ai"
   ],
+  "selection": {
+    "ct": [
+      "CT"
+    ],
+    "pathology": [
+      "SM"
+    ],
+    "expert": [
+      "lidc_annot_nlst501",
+      "nlstseg",
+      "nlst_sybil"
+    ],
+    "ai": [
+      "totalsegmentator_ct_segmentations",
+      "nnu_net_bpr_annotations",
+      "bamf_aimi_annotations"
+    ]
+  },
   "shards": 2,
   "series": 30,
   "files": 2028,

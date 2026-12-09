@@ -7,6 +7,7 @@ stand-in `sbatch` prints its arguments. Nothing is downloaded or submitted.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -257,6 +258,21 @@ def test_submit_sizes_the_array_from_the_manifest(sh):
     ) in out
 
 
+@pytest.mark.parametrize("shards", ["IDC_THROTTLE[$(touch marker)]", "40", 0, -1, 2.0, True, None])
+def test_a_shard_count_that_is_not_one_is_refused_and_never_evaluated(sh, shards):
+    """Bash runs a $(command) in the subscript of a name it evaluates as arithmetic."""
+    ws = sh.nlst_workspace(shards=1)
+    summary = sh.tmp / "ws" / "manifest" / "idc_v25" / "summary.json"
+    summary.write_text(json.dumps({"shards": shards}))
+    r = sh.bash(f'bash "{REPO}/slurm/submit.sh" nlst download', check=False, NLST_WORKSPACE=ws)
+    assert r.returncode == 1 and "gives no shard count" in r.stderr and "SBATCH" not in r.stdout
+    page = (REPO / "skills" / "radget" / "references" / "slurm.md").read_text()
+    (lines,) = re.findall(r"^N=.*\n\[\[.*\n", page, re.M)
+    mine = f'MDIR="{summary.parent}"; python() {{ "{sys.executable}" "$@"; }}; {lines}echo "0-$((N-1))"'
+    assert sh.bash(mine).stdout.strip() == "0--1"  # an array sbatch refuses
+    assert not list(sh.tmp.rglob("marker"))
+
+
 def test_submit_a_one_shard_dataset(sh):
     root = sh.one_shard_manifest()
     logs = sh.tmp / "logs"
@@ -282,6 +298,24 @@ def test_submit_manifest_verify_and_companions(sh):
     logs = sh.tmp / "l"
     out = sh.bash(f'bash "{REPO}/slurm/submit.sh" tcga_luad companions', IDC_LOGS=str(logs)).stdout
     assert f"SBATCH --job-name=tcga_luad_companions --output={logs}/%x_%j.out {REPO}/slurm/companions.sbatch" in out
+
+
+def test_the_env_holds_the_hashed_versions_and_this_checkout(sh):
+    python = sh.tmp / "env" / "bin" / "python"
+    radget_itself = python.read_text()
+    python.write_text(  # pip is not run; idc-index, whose release and seg_index the script asks for, is stood in for
+        radget_itself.replace(
+            "exec ",
+            'if [ "${1:-}" = -m ]; then echo "PIP $*"; exit 0; fi\n'
+            'case "$*" in *idc_index*) echo v25; exit 0;; "-I -") exit 0;; esac\nexec ',
+        )
+    )
+    out = sh.bash(f'bash "{REPO}/slurm/setup_env.sh"', COLLECTION="tcga_luad", RADGET_ROOT=sh.root).stdout
+    assert [line for line in out.splitlines() if line.startswith("PIP")] == [
+        f"PIP -m pip install --no-cache-dir --require-hashes -r {REPO}/requirements.lock",
+        f"PIP -m pip install --no-deps -e {REPO}",
+    ]
+    assert "ready: env" in out
 
 
 def test_companions_job_builds_then_downloads(sh):

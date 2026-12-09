@@ -4,8 +4,10 @@ Every request names radget and its version as the user agent and nothing about t
 Authorization header is sent to the URL it was given for and never forwarded to a redirect target.
 A server that asks radget to slow down (HTTP 429, or 503) is waited for as long as its Retry-After says
 (at most RETRY_AFTER_CAP seconds). A download from a server that serves byte ranges can resume a file
-cut off mid-transfer (download(..., resume=True)). status(..., public_only=True) asks only a host whose every
-address is public (never this machine or a private network), and follows a redirect only to such a host.
+cut off mid-transfer (download(..., resume=True)), if the server still has the version it began.
+status(..., public_only=True) asks only a host whose every address is public (never this machine or a
+private network), and follows a redirect only to such a host.
+A redirect from https to another scheme is never followed: anyone on the way could then change the answer.
 content_length and download take hosts: the URL must then be on one of those hosts, and a redirect is
 followed only to one of them, with the scheme of the request (HostNotAllowed otherwise, never retried).
 """
@@ -16,6 +18,7 @@ import hashlib
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
 import time
@@ -32,6 +35,8 @@ from radget.errors import AccessRefused, HostNotAllowed, RateLimited, SourceErro
 BLOCK = 1 << 20
 SLOW_DOWN = (429, 503)  # Too Many Requests; Service Unavailable (often with Retry-After)
 RETRY_AFTER_CAP = 300.0
+# IPv6 addresses that stand for the IPv4 address in their last 32 bits: NAT64 (RFC 6052), IPv4-compatible (RFC 4291)
+EMBEDDING = (ipaddress.IPv6Network("64:ff9b::/96"), ipaddress.IPv6Network("::/96"))
 RANGE = re.compile(r"^bytes (\d+)-(\d+)/(\d+|\*)$")
 
 
@@ -68,16 +73,19 @@ def retry_after(e: urllib.error.HTTPError) -> float | None:
 
 
 def _check_host(url: str, hosts: tuple[str, ...], scheme: str | None = None) -> None:
-    """Raise HostNotAllowed unless url is on one of hosts (and, for a redirect, keeps the request's scheme)."""
+    """Raise HostNotAllowed unless url is on one of hosts, if any are named.
+
+    A redirect from a request with the given scheme must keep it or, when no hosts are named, go from http to https.
+    """
     parts = urllib.parse.urlsplit(url)
-    if parts.hostname not in hosts:
-        raise HostNotAllowed(f"{url.split('?')[0]}: host {parts.hostname!r} is not allowed (only {', '.join(hosts)})")
-    if scheme is not None and parts.scheme != scheme:
-        raise HostNotAllowed(f"{url.split('?')[0]}: a redirect from {scheme} to {parts.scheme} is not followed")
+    if hosts and parts.hostname not in hosts:
+        raise HostNotAllowed(f"host {parts.hostname!r} is not allowed (only {', '.join(hosts)})")
+    if scheme is not None and parts.scheme != scheme and (hosts or scheme == "https"):
+        raise HostNotAllowed(f"host {parts.hostname!r}: a redirect from {scheme} to {parts.scheme} is not followed")
 
 
-class _OnlyHosts(urllib.request.HTTPRedirectHandler):
-    """Follows a redirect only to one of the named hosts, and only with the scheme of the request."""
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only as _check_host allows."""
 
     def __init__(self, hosts: tuple[str, ...]) -> None:
         self.hosts = hosts
@@ -93,12 +101,21 @@ class _OnlyHosts(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _open(req: urllib.request.Request, timeout: float, retries: int, hosts: tuple[str, ...] = ()) -> Any:
-    where = req.full_url.split("?")[0]
-    ask: Callable[..., Any] = urllib.request.urlopen
-    if hosts:  # HostNotAllowed is raised at once: another attempt would be redirected the same way
-        _check_host(req.full_url, hosts)
-        ask = urllib.request.build_opener(_OnlyHosts(hosts)).open
+def shown(url: str, signed: bool = False) -> str:
+    """What messages call a URL: the URL without its query or, for a signed one, its host alone.
+
+    A signed URL's query is a credential, and its path can end in the file's published name, which can carry
+    identifiers.
+    """
+    return f"https://{urllib.parse.urlsplit(url).hostname} (a signed URL)" if signed else url.split("?")[0]
+
+
+def _open(
+    req: urllib.request.Request, timeout: float, retries: int, hosts: tuple[str, ...] = (), signed: bool = False
+) -> Any:
+    where = shown(req.full_url, signed)
+    _check_host(req.full_url, hosts)  # HostNotAllowed is raised at once: another attempt would lead there again
+    ask = urllib.request.build_opener(_Redirects(hosts)).open
     for attempt in range(1, retries + 1):
         wait = backoff(attempt)
         try:
@@ -116,7 +133,7 @@ def _open(req: urllib.request.Request, timeout: float, retries: int, hosts: tupl
             if attempt == retries:
                 raise SourceError(f"{where}: {e}") from e
         time.sleep(wait)
-    raise SourceError(f"{req.full_url}: no response")  # pragma: no cover
+    raise SourceError(f"{where}: no response")  # pragma: no cover
 
 
 def get_json(
@@ -162,12 +179,23 @@ def get_text(url: str, params: dict[str, str] | None = None, timeout: float = 12
         return str(r.read().decode(errors="replace"))
 
 
+def public_address(address: str) -> bool:
+    """Whether an IP address is public; one that stands for an IPv4 address is only if that one is too."""
+    ip = ipaddress.ip_address(address.split("%", 1)[0])  # drop an IPv6 zone
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped:
+            return ip.ipv4_mapped.is_global
+        if any(ip in network for network in EMBEDDING):
+            return ip.is_global and ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF).is_global
+    return ip.is_global
+
+
 def public(url: str) -> bool:
     """Whether a URL is http(s) to a host whose every address is public, as the host resolves now.
 
     Loopback, private, link-local, reserved and documentation addresses are not public, whatever form the host
-    takes (127.1, 0x7f000001, a name that resolves to 127.0.0.1, an IPv4-mapped IPv6 address). A host that
-    does not resolve is not public either.
+    takes (127.1, 0x7f000001, a name that resolves to 127.0.0.1, an IPv6 address that stands for an IPv4 one). A
+    host that does not resolve is not public either.
     """
     parts = urllib.parse.urlsplit(url)
     try:
@@ -180,13 +208,41 @@ def public(url: str) -> bool:
         found = socket.getaddrinfo(host, port or (443 if parts.scheme == "https" else 80), type=socket.SOCK_STREAM)
     except (OSError, UnicodeError):  # the name does not resolve, or is not one
         return False
-    addresses = set()
-    for *_, sockaddr in found:
-        address = ipaddress.ip_address(str(sockaddr[0]).split("%", 1)[0])  # drop an IPv6 zone
-        if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
-            address = address.ipv4_mapped
-        addresses.add(address)
-    return bool(addresses) and all(a.is_global for a in addresses)
+    return bool(found) and all(public_address(str(sockaddr[0])) for *_, sockaddr in found)
+
+
+class _PublicPeer(http.client.HTTPConnection):
+    """A connection that is closed, before anything is sent, if the address it reached is not public.
+
+    public() judges the addresses a name resolves to; by the time of the connection it may resolve to another.
+    """
+
+    def connect(self) -> None:
+        super().connect()
+        peer = str(self.sock.getpeername()[0])
+        if not public_address(peer):
+            self.close()
+            raise OSError(f"{self.host}: {peer} is not a public address")
+
+
+class _PublicPeerTLS(http.client.HTTPSConnection, _PublicPeer):
+    """The same over TLS: HTTPSConnection.connect connects as _PublicPeer does, then starts TLS."""
+
+
+class _PublicHTTP(urllib.request.HTTPHandler):
+    """Opens http URLs over _PublicPeer, unless a proxy is set: the address reached is then the proxy's."""
+
+    def http_open(self, req: urllib.request.Request) -> Any:
+        proxied = "http" in urllib.request.getproxies()
+        return self.do_open(http.client.HTTPConnection if proxied else _PublicPeer, req)
+
+
+class _PublicHTTPS(urllib.request.HTTPSHandler):
+    """Opens https URLs over _PublicPeerTLS, unless a proxy is set: the address reached is then the proxy's."""
+
+    def https_open(self, req: urllib.request.Request) -> Any:
+        proxied = "https" in urllib.request.getproxies()
+        return self.do_open(http.client.HTTPSConnection if proxied else _PublicPeerTLS, req)
 
 
 class _PublicRedirects(urllib.request.HTTPRedirectHandler):
@@ -204,8 +260,8 @@ class _PublicRedirects(urllib.request.HTTPRedirectHandler):
 def status(url: str, method: str = "HEAD", timeout: float = 30, public_only: bool = False) -> int:
     """The HTTP status of one request to a URL, redirects followed, without reading the body.
 
-    With public_only, nothing is asked unless the URL is http(s) to a public host (see public), and a redirect
-    is followed only to such a host.
+    With public_only, nothing is asked unless the URL is http(s) to a public host (see public) and the address
+    reached is public, and a redirect is followed only to such a host.
 
     Raises:
         SourceError: no answer came (the name does not resolve, the connection fails or times out), or with
@@ -213,7 +269,9 @@ def status(url: str, method: str = "HEAD", timeout: float = 30, public_only: boo
     """
     if public_only and not public(url):
         raise SourceError(f"{urllib.parse.urlsplit(url).hostname!r} is not a public host: not asked")
-    ask = urllib.request.build_opener(_PublicRedirects).open if public_only else urllib.request.urlopen
+    ask: Callable[..., Any] = urllib.request.urlopen
+    if public_only:
+        ask = urllib.request.build_opener(_PublicRedirects, _PublicHTTP, _PublicHTTPS).open
     try:
         with ask(_request(url, None, None, method), timeout=timeout) as r:
             return int(r.status)
@@ -260,6 +318,27 @@ def continues(answer: Any, start: int) -> bool:
     return getattr(answer, "status", 200) == 206 and match is not None and int(match.group(1)) == start
 
 
+def version_file(dest: Path) -> Path:
+    """Where a resumable download notes which version of the file dest holds a part of, until dest is whole."""
+    return dest.with_name(dest.name + ".version")
+
+
+def version(answer: Any) -> str:
+    """What names the version of the file an answer carries: a strong ETag, else Last-Modified ("" for neither)."""
+    etag = str(answer.headers.get("ETag") or "")
+    name = etag if etag and not etag.startswith("W/") else str(answer.headers.get("Last-Modified") or "")
+    return name if name.isascii() and name.isprintable() else ""  # it must fit in a request header
+
+
+def _readable(note: Path) -> bool:
+    """Whether a version_file holds what version can give, or is not there."""
+    try:
+        text = note.read_bytes()
+    except FileNotFoundError:
+        return True
+    return text.isascii() and text.decode("ascii").isprintable()
+
+
 def download(
     url: str,
     dest: Path,
@@ -269,6 +348,7 @@ def download(
     resume: bool = False,
     hosts: tuple[str, ...] = (),
     connections: int = 1,
+    signed: bool = False,
 ) -> Fetched:
     """Stream a URL to dest, hashing as it goes (md5 and sha256).
 
@@ -276,13 +356,16 @@ def download(
     tries makes up to connections connections: one that fails before the server answers, or is answered
     with a 5xx error, is made again 5 and 10 s later; an HTTP 4xx answer never is.
 
-    With hosts, the URL and every redirect must be on one of them: HostNotAllowed otherwise, at once.
+    With hosts, the URL and every redirect must be on one of them: HostNotAllowed otherwise, at once. With
+    signed, the URL is a signed one, and no message shows more of it than its host (see shown).
 
-    Without resume, dest is overwritten, and removed when the transfer fails. With resume, what dest
-    already holds is kept: it is hashed again and only the rest is asked for ("Range: bytes=<size>-"). The
-    answer must be 206 with a Content-Range that starts there; a full answer (200) starts the file over,
-    and so does 416 (the file is already as long as the resource, or longer). A failed transfer leaves
-    dest for the next attempt. The checksums returned cover the whole file either way.
+    Without resume, dest is overwritten; when the transfer fails, it is removed if this call created it. With
+    resume, what dest already holds is kept: it is hashed again and only the rest is asked for ("Range:
+    bytes=<size>-"). The answer must be 206 with a Content-Range that starts there; a full answer (200) starts
+    the file over, and so does 416 (the file is already as long as the resource, or longer). A failed transfer
+    leaves dest for the next attempt, and beside it the version the server sent (see version, version_file): the
+    rest is asked for with If-Range, so a server whose file has changed since sends all of the new one. The
+    checksums returned cover the whole file either way.
 
     Raises:
         AccessRefused: the server refused access (HTTP 401 or 403).
@@ -290,18 +373,27 @@ def download(
         RateLimited: the server kept asking radget to wait (HTTP 429 or 503).
         SourceError: the transfer failed after all retries.
     """
+    created, noted = False, version_file(dest)
+    if resume and not _readable(noted):  # a crash damaged the note, and perhaps dest too: start over
+        dest.unlink(missing_ok=True)
+        noted.unlink()
     for attempt in range(1, retries + 1):
         m, s, n = _prefix(dest) if resume else (hashlib.md5(usedforsecurity=False), hashlib.sha256(), 0)
         start = n
         hdrs = {**(headers or {}), **({"Range": f"bytes={start}-"} if start else {})}
+        if start and noted.is_file() and (began := noted.read_text()):
+            hdrs["If-Range"] = began
         wait = backoff(attempt)
         try:
-            with _open(_request(url, None, hdrs, "GET"), timeout, connections, hosts) as r:
+            with _open(_request(url, None, hdrs, "GET"), timeout, connections, hosts, signed) as r:
                 mode = "ab" if start and continues(r, start) else "wb"
                 if mode == "wb" and start:  # the server sent the whole file: start over
                     m, s, n = hashlib.md5(usedforsecurity=False), hashlib.sha256(), 0
                 length, got = r.headers.get("Content-Length"), 0
+                created = created or not os.path.lexists(dest)
                 with open(dest, mode) as fh:
+                    if resume and mode == "wb":  # now that dest is empty: the note is never of another version
+                        noted.write_text(version(r))
                     for block in iter(lambda: r.read(BLOCK), b""):
                         fh.write(block)
                         m.update(block)
@@ -310,18 +402,21 @@ def download(
                 n += got
                 if length is not None and got != int(length):  # the connection closed early, without an error
                     raise SourceError(f"cut off after {got} of {length} bytes")
+            if resume:
+                noted.unlink(missing_ok=True)
             return Fetched(n, m.hexdigest(), s.hexdigest())
         except (AccessRefused, HostNotAllowed):
             raise
         except (SourceError, OSError, http.client.HTTPException) as e:
             if isinstance(e, RateLimited):
                 wait = max(wait, e.retry_after)
-            if not resume or (isinstance(e, SourceError) and e.code == 416):
+            if (created and not resume) or (resume and isinstance(e, SourceError) and e.code == 416):
                 dest.unlink(missing_ok=True)
             if attempt == retries:
                 if isinstance(e, RateLimited):
                     raise
                 tries = f" after {retries} attempts" if retries > 1 else ""
-                raise SourceError(f"download failed{tries}: {url.split('?')[0]}: {e}") from e
+                why = type(e).__name__ if signed and not isinstance(e, SourceError) else e  # it may quote the URL
+                raise SourceError(f"download failed{tries}: {shown(url, signed)}: {why}") from e
             time.sleep(wait)
-    raise SourceError(f"{url}: no response")  # pragma: no cover
+    raise SourceError(f"{shown(url, signed)}: no response")  # pragma: no cover

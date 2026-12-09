@@ -32,7 +32,6 @@ its reason, in summary.json (left_out); file names are kept in the private shard
 from __future__ import annotations
 
 import difflib
-import re
 import urllib.parse
 import uuid
 from collections import Counter
@@ -45,7 +44,7 @@ from radget import http, manifests, provenance
 from radget.errors import AccessRefused, ConfigError, HostNotAllowed, RadgetError, RateLimited, SourceError
 from radget.layout import companion_relpath
 from radget.registry import Companion, Dataset
-from radget.sources.common import FileFetcher, safe_ext, summary, unique
+from radget.sources.common import FileFetcher, licence_terms, safe_ext, summary, unique
 from radget.sources.common import slug as group_name
 
 SITE = "https://www.cancerimagingarchive.net"
@@ -72,10 +71,10 @@ DOWNLOAD_FIELDS = (
     "download_size,download_size_unit,download_requirements,date_updated"
 )
 COLUMNS = [*manifests.COLUMNS, "accession", "file_name", "title"]
-OPEN_LICENCE = re.compile(r"^CC BY \d\.\d$")  # asks for no confirmation; any other licence, or none, does
 
 FETCHED = True  # radget lists and downloads this source's files
 LINKS = False  # its manifests carry no cases.csv: these files are not keyed by patient
+PUBLIC_NAMES = True  # published file names: a page of TCIA's site lists them
 
 
 @dataclass(frozen=True)
@@ -273,15 +272,8 @@ def current_release() -> str:
 
 
 def terms(found: list[Download]) -> str:
-    """The terms of some downloads that need an explicit confirmation before a download, or "" for none.
-
-    Every licence other than CC BY, and a file TCIA states no licence for, needs one.
-    """
-    named = sorted({d.licence for d in found if d.licence and not OPEN_LICENCE.match(d.licence)})
-    unstated = sum(not d.licence for d in found)
-    asks = [f"TCIA states licence {', '.join(named)}"] if named else []
-    asks += [f"TCIA states no licence for {unstated} file(s)"] if unstated else []
-    return "; ".join(asks)
+    """The terms of some downloads that need an explicit confirmation before a download, or "" for none."""
+    return licence_terms("TCIA", Counter(d.licence for d in found), "file(s)")
 
 
 def nothing_to_fetch(page: Page, fetched: int, left: list[Download], patterns: tuple[str, ...]) -> RadgetError:

@@ -20,7 +20,7 @@ Pilot: only the first N series.
 Series in parallel (default 8).
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)), and so is a folder that already holds another collection.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).
@@ -31,7 +31,11 @@ Python: `out="path"`.
 
 **Flags**\
 `-d` `--download`\
-Fetch into the standard layout instead of only listing: builds a manifest (or reuses an existing one), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
+Fetch into the standard layout instead of only listing: builds a manifest (or reuses the existing one, unless it was built for another selection: it is then rebuilt, and what is already downloaded stays), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
+
+`--accept-licence`\
+With `--download`: confirm the terms of series that IDC lists under anything other than CC BY (a non-commercial licence, or none stated). On a terminal radget asks instead; in a script or Slurm job the download stops without it and names the licences. Only the groups being fetched count. The confirmation is recorded in `DATASET.json`.\
+Python: `accept_licence=True`.
 
 `--describe`\
 Count the original series by modality, body region, contrast phase and usability, read from series descriptions (filters adapted from the Pachter Lab's tcia-radiology-processing). For `tcga_brca`, `tcga_kirc`, `tcga_ov` and `tcga_blca` that code's per-project region rules apply too (for example, a `tcga_brca` chest series is labelled `chest_breast`). Counts only.\
@@ -52,6 +56,7 @@ radget idc rider_lung_ct
 radget idc nsclc_radiomics_genomics --describe --csv
 radget idc rider_lung_ct --download --groups ct --limit 5 --root ~/cohorts
 radget idc rider_lung_ct --download --dataset-id rider_ct --workers 16 --limit 5
+radget idc nsclc_radiomics_genomics --download --limit 2 --accept-licence   # CC BY-NC 3.0: non-commercial use only
 ```
 ```python
 # Python
@@ -61,6 +66,7 @@ radget.idc("rider_lung_ct")
 radget.idc("nsclc_radiomics_genomics", describe=True)
 radget.idc("rider_lung_ct", download=True, groups="ct", limit=5, root="~/cohorts")
 radget.idc("rider_lung_ct", download=True, dataset_id="rider_ct", workers=16, limit=5)
+radget.idc("nsclc_radiomics_genomics", download=True, limit=2, accept_licence=True)
 ```
 &rarr; Returns one row per modality or analysis result: `collection_id`, `idc_release`, `modality`, `analysis_result_id`, `series`, `files`, `bytes`, `licence`, `doi`. With `--describe`: one row per modality, `region`, `phase` and `viable`, with `series`, `files`, `bytes`. With `--download`: the manifest, download and verification results.
 

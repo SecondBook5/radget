@@ -45,7 +45,7 @@ Skip the images manifest (with `--companions`).\
 Python: `images=False`.
 
 `--force`\
-Rebuild an existing manifest of the same release. Downloaded objects are kept either way.\
+Replace an existing manifest of the same release, with one of only the groups now asked for. Downloaded objects are kept either way. Without it, a manifest that exists is refused: `radget download <dataset>` fetches what it lists.\
 Python: `force=True`.
 
 `-q` `--quiet`\

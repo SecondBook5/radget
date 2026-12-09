@@ -647,19 +647,31 @@ def text(ds: Dataset) -> str:
     return "\n".join(lines)
 
 
-def bibtex(ds: Dataset) -> str:
-    """BibTeX entries for one dataset: its DOIs as @misc, then every verified paper and archive."""
+def bibtex(ds: Dataset) -> list[str]:
+    """BibTeX entries of one dataset: its DOIs as @misc, then every verified paper and archive."""
     entries = []
     for k, d in enumerate(d for d in ds.dois if d not in {r.doi for r in REFERENCES.values()}):
         key = ds.dataset_id + ("" if k == 0 else str(k + 1))
         entries.append(bibtex_entry("misc", key, {"title": ds.title, "doi": d, "note": f"Licence: {ds.licence}"}))
     refs = papers((*ds.papers, *ds.dois)) + archives(ds) + [r for c in ds.companions for r in companion_refs(c)]
-    seen: set[str] = set()
-    for r in refs:
-        if r.key not in seen:
-            seen.add(r.key)
-            entries.append(r.bibtex())
-    return "\n\n".join(entries)
+    return entries + [r.bibtex() for r in refs]
+
+
+def unique(entries: list[str]) -> list[str]:
+    """BibTeX entries with one entry per key, which BibTeX insists on.
+
+    An entry that several datasets share is kept once. One that differs from an earlier entry of the same
+    key (a dataset's second DOI is keyed <id>2, which may be another dataset's id) gets a key of its own.
+    """
+    by_key: dict[str, str] = {}
+    for entry in dict.fromkeys(entries):
+        kind, rest = entry.split("{", 1)
+        first, fields = rest.split(",", 1)
+        key, n = first, 2
+        while key in by_key:
+            key, n = f"{first}_{n}", n + 1
+        by_key[key] = f"{kind}{{{key},{fields}"
+    return list(by_key.values())
 
 
 # radget itself, as in CITATION.cff (a test checks that the two agree).
@@ -667,13 +679,14 @@ AUTHOR = ("Book", "Abraham J.", "Book AJ.")
 TITLE = "radget: efficient retrieval of public medical imaging datasets"
 AFFILIATION = "Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab"
 URL = "https://github.com/SecondBook5/radget"
+YEAR = "2026"  # of the version's release
 
 
 def software_text() -> str:
     """Radget's own citation, in the style of the others."""
     from radget import __version__
 
-    return f"{AUTHOR[2]} {TITLE} (version {__version__}). {AFFILIATION}. {URL}"
+    return f"{AUTHOR[2]} {TITLE} (version {__version__}). {AFFILIATION}. {YEAR}. {URL}"
 
 
 def software(fmt: str = "text", acknowledge: bool = False) -> str:
@@ -688,6 +701,7 @@ def software(fmt: str = "text", acknowledge: bool = False) -> str:
             {
                 "author": f"{AUTHOR[0]}, {AUTHOR[1]}",
                 "title": TITLE,
+                "year": YEAR,
                 "version": __version__,
                 "organization": AFFILIATION,
                 "url": URL,
@@ -707,5 +721,8 @@ def cite(datasets: list[Dataset], fmt: str = "text") -> str:
     """
     if fmt not in ("text", "bibtex"):
         raise ConfigError("format must be text or bibtex")
-    blocks = [(text if fmt == "text" else bibtex)(ds) for ds in datasets]
+    if fmt == "text":
+        blocks = [text(ds) for ds in datasets]
+    else:
+        blocks = unique([entry for ds in datasets for entry in bibtex(ds)])
     return "\n\n".join([*blocks, software(fmt, acknowledge=not datasets)]) + "\n"

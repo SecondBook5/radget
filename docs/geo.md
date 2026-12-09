@@ -2,7 +2,7 @@
 
 # radget geo
 
-A GEO series: title, type, platforms, sample count, and its series matrix and supplementary files with sizes, from GEO's accession display (text form) and its HTTPS download site. With `--download`, the files are fetched into `companions/geo/<GSE>/` and their sha256 recorded (GEO publishes no checksums). Each sample's imaging PatientID is read from a sample field (`--link-field`, optionally through `--link-pattern`) into `cases.csv` for the link table. Registered companions (GSE103584, GSE58661) carry these settings in the registry.\
+A GEO series: title, type, platforms, sample count, and its series matrix and supplementary files with sizes, from GEO's accession display (text form) and its HTTPS download site. With `--download`, the files are fetched into `companions/geo/<GSE>/` from NCBI's download host only, redirects included, and their sha256 recorded (GEO publishes no checksums). Each sample's imaging PatientID is read from a sample field (`--link-field`, optionally through `--link-pattern`) into `cases.csv` for the link table. Registered companions (GSE103584, GSE58661) carry these settings in the registry.\
 Return format: JSON (command line) or data frame/CSV (Python).
 
 **Positional argument**\
@@ -17,7 +17,7 @@ Sample field holding the imaging PatientID (default `title`); `supplementary_fil
 A regex with one group that extracts the PatientID from that field, e.g. `_([A-Za-z0-9-]+)\.CEL\.gz$`.
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)), and so is a folder that already holds another series.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).
@@ -28,7 +28,7 @@ Python: `out="path"`.
 
 **Flags**\
 `-d` `--download`\
-Fetch into the standard layout instead of only listing: builds a manifest (or reuses an existing one), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
+Fetch into the standard layout instead of only listing: builds a manifest (or reuses the existing one, unless it was built for another selection: it is then rebuilt, and what is already downloaded stays), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
 
 `-csv` `--csv`\
 Command line only. Returns results in CSV format.\

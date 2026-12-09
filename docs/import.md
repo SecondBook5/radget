@@ -88,7 +88,7 @@ radget.import_(
 radget.manifest("synthrad2025_train")
 radget.import_("synthrad2025_train", "~/incoming/synthRAD2025_Task1_Train.zip", accept_licence=True)
 ```
-&rarr; A manual companion's file returns `dataset`, `companion`, `origin`, `licence`, `sha256`, `bytes`, `zip_members` (for a ZIP archive), `manifest_dir`, `import` (`ok`, `skipped`, `failed`, ...) and `verify` (`passed`, `check`, `complete`, `objects_expected`). A file of the download returns `dataset`, `file_name`, `group`, `release`, `sha256`, `md5`, `bytes`, `manifest_dir`, `import` and `verify` (`passed`, `check`, `status`, `note`). Exit status 1 if the copy or its check failed.
+&rarr; A manual companion's file returns `dataset`, `companion`, `origin`, `licence`, `sha256`, `bytes`, `zip_members` (for a ZIP archive), `manifest_dir`, `import` (`ok`, `skipped`, `failed`, ...) and `verify` (`passed`, `check`, `complete`, `objects_expected`). A file of the download returns `dataset`, `object_id`, `file_name` (only where published names cannot carry identifiers), `group`, `release`, `sha256`, `md5`, `bytes`, `manifest_dir`, `import` and `verify` (`passed`, `check`, `status`, `note`). Exit status 1 if the copy or its check failed.
 
 # References
 

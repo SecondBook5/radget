@@ -20,7 +20,7 @@ from radget import http, manifests, provenance
 from radget.errors import AccessRefused, ConfigError, RadgetError, SourceError
 from radget.layout import companion_relpath
 from radget.registry import Companion, Dataset
-from radget.sources.common import FileFetcher, safe_ext, slug, summary, unique
+from radget.sources.common import FileFetcher, by_accession, safe_ext, slug, summary, unique
 
 API = "https://pdc.cancer.gov/graphql"
 STUDY = re.compile(r"^PDC[0-9]{6}$")
@@ -29,6 +29,7 @@ PAGE = 100
 
 FETCHED = True  # radget lists and downloads this source's files
 LINKS = True  # its manifests carry cases.csv, the patient-to-case table behind the link tables
+PUBLIC_NAMES = False  # published file names: they can carry case and sample ids
 
 
 def current_release() -> str:
@@ -98,6 +99,11 @@ def study(study_id: str) -> dict[str, Any]:
     return dict(found[0])
 
 
+def selection(comps: list[Companion]) -> dict[str, list[str]]:
+    """What each companion selects: its data categories."""
+    return by_accession(comps, lambda c: c.data_categories)
+
+
 def build_manifest(
     ds: Dataset, comps: list[Companion], out: Path, *, release: str, force: bool = False
 ) -> dict[str, Any]:
@@ -140,7 +146,15 @@ def build_manifest(
             )
     if not rows:
         raise RadgetError(f"the PDC lists no files for {[c.accession for c in comps]} in these data categories")
-    info = summary(ds.dataset_id, "pdc", [c.accession for c in comps], release, API, studies=studies)
+    info = summary(
+        ds.dataset_id,
+        "pdc",
+        [c.accession for c in comps],
+        release,
+        API,
+        studies=studies,
+        selection=selection(comps),
+    )
     return manifests.build(
         out, unique(rows), shards=1, summary=info, columns=COLUMNS, force=force, private_tables={"cases.csv": table}
     )

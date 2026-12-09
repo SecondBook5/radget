@@ -479,12 +479,19 @@ def test_a_companion_source_without_a_manifest_is_named_and_the_run_does_not_pas
     got = download(config)
     assert list(got["companions"]["companions"]) == ["geo"] and got["companions"]["not_built"] == ["tcia_files"]
     wanted = "lungfake: no tcia_files manifest, so its files are NOT fetched"
-    assert [line for line in said if wanted in line and "radget manifest lungfake --companions --force" in line]
+    again = "radget manifest lungfake --companions --no-images --force"
+    assert [line for line in said if wanted in line and again in line]
     assert cli._status(got) == 1  # the run did not complete
     said.clear()
     with fake_index.fixed_provenance():
         checked = api.verify("lungfake", config=config, verbose=False)
     assert checked["not_built"] == ["tcia_files"] and [line for line in said if "no tcia_files manifest" in line]
+    assert checked["passed"] is False and cli._status(checked) == 1  # as the download did not
+    (report,) = checked["reports"]
+    assert report["source"] == "geo" and report["passed"]  # what was fetched is whole; the rest is missing
+    card = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    assert card["last_verification"]["passed"] is False and card["last_verification"]["not_built"] == ["tcia_files"]
+    assert card["retrieved_utc"] is None
 
 
 def test_every_set_of_terms_is_named_before_anything_is_fetched(tmp_path, site):

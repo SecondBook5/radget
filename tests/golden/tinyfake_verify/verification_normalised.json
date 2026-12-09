@@ -10,7 +10,7 @@
   "data_root": "<data_root>",
   "manifest_created_utc": "2026-01-02T03:04:05Z",
   "manifest_repo_commit": "0000000000000000000000000000000000000000",
-  "summary_sha256": "8f2b6bafd1f3fc2d1d47fb2f0a6bc606fd73f3c80ae6492865d7d29a8b609047",
+  "summary_sha256": "77fe43f9d60cf40894f44e635ae0582a1537c64eafed81dc2c99400e06cae7e7",
   "objects_in_manifest": 5,
   "objects_expected": 5,
   "complete": 5,

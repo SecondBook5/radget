@@ -31,7 +31,7 @@ def test_a_refused_presigned_url_is_retried_with_a_fresh_one(fetcher, monkeypatc
     monkeypatch.setattr(synapse, "presigned_url", lambda *a: next(urls))
     calls = []
 
-    def download(url, dest, retries):
+    def download(url, dest, retries, signed):
         calls.append(url)
         if url == "u1":
             raise AccessRefused("storage refused access (HTTP 403)")
@@ -45,7 +45,7 @@ def test_a_refused_presigned_url_is_retried_with_a_fresh_one(fetcher, monkeypatc
 def test_repeated_storage_refusals_fail_the_object_not_the_shard(fetcher, monkeypatch, tmp_path: Path):
     monkeypatch.setattr(synapse, "presigned_url", lambda *a: "u")
 
-    def download(url, dest, retries):
+    def download(url, dest, retries, signed):
         raise AccessRefused("storage refused access (HTTP 403)")
 
     monkeypatch.setattr(synapse.http, "download", download)

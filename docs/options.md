@@ -6,11 +6,11 @@ These options mean the same thing in every module that takes them, whatever the 
 
 **Results**\
 `-o` `--out`\
-Write the result to this file instead of standard out (JSON, or CSV with `--csv`; in Python a `.csv` name gives CSV). Every module takes it.\
+Write the result to this file instead of standard out (JSON, or CSV with `--csv`; in Python a `.csv` name gives CSV). A file of that name is replaced, whole or (when the write fails) not at all. Every module takes it.\
 Python: `out="path"`.
 
 `-csv` `--csv`\
-Command line only. Print tables as CSV instead of JSON (search, info, list and the source modules).\
+Command line only. Print tables as CSV instead of JSON (search, info, list and the source modules). The CSV holds the values as the source gives them: open it as text, as a spreadsheet may run a cell that starts with `=`, `+`, `-` or `@` as a formula.\
 Python: tables come back as DataFrames; `json=True` gives a list of dicts.
 
 `-q` `--quiet`\

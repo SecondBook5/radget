@@ -22,7 +22,7 @@
 #   layout                  "standard" (default); "legacy_nlst" is set only by the site file of a site that
 #                           holds NLST in its older folders, together with [datasets.nlst.legacy]
 #   companions              molecular data fetched with `radget download --companions`, or files the
-#                           owner downloads himself (source = "manual": origin, file_name, optional sha256
+#                           user downloads (source = "manual": origin, file_name, optional sha256
 #                           and bytes, confirm) and copies in with `radget import <id> <file>`. A
 #                           tcia_files companion is the plain files of one TCIA page (accession = the
 #                           page's slug), each pinned: files = [{ name = "...", bytes = N, sha256 = "..." }];
@@ -2036,7 +2036,7 @@ body_regions = ["chest", "abdomen"]
 licence = "CC BY 3.0"
 citation = "CT Lymph Nodes [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/k9/tcia.2015.aqiidcnm"]
-download = ["ct", "seg"]  # 352 series (176 CT, 176 SEG), 57.0 GB (IDC v25)
+download = ["ct", "seg"]  # 352 series (176 CT, 176 SEG), 58.4 GB (IDC v25)
 
 [datasets.ct_lymph_nodes.groups]
 ct = { modalities = ["CT"] }
@@ -2074,7 +2074,7 @@ body_regions = ["chest"]
 licence = "CC BY 4.0"
 citation = "Mediastinal-Lymph-Node-SEG [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/qvaz-ja09"]
-download = ["ct", "seg"]  # 1,026 series (513 CT, 513 SEG), 34.4 GB (IDC v25)
+download = ["ct", "seg"]  # 1,026 series (513 CT, 513 SEG), 35.3 GB (IDC v25)
 
 [datasets.mediastinal_lymph_node_seg.groups]
 ct = { modalities = ["CT"] }

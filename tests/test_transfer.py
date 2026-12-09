@@ -137,6 +137,37 @@ def test_a_failure_that_would_repeat_is_not_retried(shards):
     assert fetcher.calls[k] == 1
 
 
+def test_a_run_over_part_of_a_shard_keeps_the_rest_of_its_failed_list(shards):
+    """A pilot, an import or a run that was stopped says nothing about the objects it did not try."""
+    mdir, rows, area = shards
+    mine = [r["object_id"] for r in shard_rows(mdir, 0)]
+    index = {r["object_id"]: k for k, r in enumerate(rows)}
+    path = mdir / "ledger" / "shard_000.failed.tsv"
+
+    def failing(*which):
+        return Fetcher(rows, {index[mine[k]]: OSError(f"try {k}") for k in which})
+
+    def listed():
+        return [line.split("\t")[0] for line in path.read_text().splitlines()[1:]] if path.exists() else []
+
+    assert run(mdir, area, failing(0, 2), workers=1, retries=1)["failed"] == 2
+    assert listed() == [mine[0], mine[2]]
+    result = run(mdir, area, failing(1, 2), workers=1, retries=1, limit=1)  # a pilot of the first object, which works
+    assert result["ok"] == 1 and listed() == [mine[2]] and result["failed_list"] == str(path)
+    run(mdir, area, failing(), workers=1, retries=1, limit=2)  # nothing new to say about the third
+    assert listed() == [mine[2]]
+    stop = threading.Event()
+    stop.set()
+    run(mdir, area, failing(), workers=1, retries=1, stop=stop)  # stopped before it tried the third
+    assert listed() == [mine[2]]
+    (again,) = [r for r in shard_rows(mdir, 0) if r["object_id"] == mine[2]]
+    run(mdir, area, failing(2), workers=1, retries=1, only={again["object_id"]})  # as an import places one file
+    assert listed() == [mine[2]]  # once, with this run's error
+    path.write_text(path.read_text() + "not-in-this-shard\tfiles\told\n")  # as after a rebuild of the manifest
+    run(mdir, area, failing(), workers=1, retries=1, only={mine[2]})
+    assert not path.exists()
+
+
 def test_sigterm_finishes_running_objects_starts_no_new_one_and_a_rerun_resumes(shards):
     mdir, rows, area = shards
     mine = shard_rows(mdir, 0)

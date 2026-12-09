@@ -4,7 +4,7 @@
 
 Keep the term table behind [`radget find`](find.md) current, at each IDC release. The table says what each term of IDC's annotation tables denotes (a SEG segment type, a SEG anatomic region or an RTSTRUCT ROI name, verbatim): the standard structure, its organ, its kind (organ or part of one, lesion, target volume, point, phantom, other), its NCI Thesaurus code, how the mapping was drafted, and who accepted it. `draft` proposes a mapping for every term not yet accepted and writes the proposals to a new review file for a person; it changes nothing in radget. `promote` checks the reviewed file and, with `--execute`, writes the table, its synonyms and its lock.
 
-These commands are for radget's maintainers. They need the `terms` extra, which adds RapidFuzz: `pip install radget[terms]`. `--semantic` needs the `semantic` extra instead, which adds transformers and PyTorch to RapidFuzz: `pip install radget[semantic]`.
+These commands are for radget's maintainers. They need the `terms` extra, which adds RapidFuzz: `pip install -e ".[terms]"` in a clone of radget. `--semantic` needs the `semantic` extra instead, which adds transformers and PyTorch to RapidFuzz: `pip install -e ".[semantic]"`.
 
 In Python, `radget terms <action>` is `radget.terms_<action>`.\
 Return format: JSON (command line) or a dict (Python).
@@ -30,7 +30,7 @@ Otherwise `drafted_by` is empty. Concepts of the NCI Thesaurus's experimental or
 
 **Accepted automatically.** A row drafted by `ncit_exact` is accepted without a person, and its `accept` cell says `auto`, when it names one concept, the concept's kind is known, and its organ is sure: a structure of kind organ whose name holds no other organ name (`Liver`, but not `Left adrenal gland`, a part, whose organ the reviewer checks), or a lesion whose name holds at most one (`Hemangioma of liver`). Every other row leaves `accept` empty for the reviewer.
 
-**The review file.** Tab-separated, UTF-8 with a byte-order mark (by which spreadsheets know it is UTF-8). It starts with one row per pattern (`source` is `pattern`, `term` the pattern's name, `structure`, `kind` and `ncit` what it gives, `organ` the regex group of its site), on which a reviewer accepts the pattern once for every row it drafted; then one row per term, sorted by kind (organ, lesion, target, point, phantom, other, none), organ and term. The columns:
+**The review file.** Tab-separated, UTF-8 with a byte-order mark (by which spreadsheets know it is UTF-8); a cell that a spreadsheet would run as a formula (one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return) is written with a `'` before it, which `promote` takes off again. It starts with one row per pattern (`source` is `pattern`, `term` the pattern's name, `structure`, `kind` and `ncit` what it gives, `organ` the regex group of its site), on which a reviewer accepts the pattern once for every row it drafted; then one row per term, sorted by kind (organ, lesion, target, point, phantom, other, none), organ and term. The columns:
 
 | Column | |
 |---|---|
@@ -64,7 +64,7 @@ Python: `out="path"`.
 
 **Flags**\
 `--semantic`\
-Also draft with SapBERT the terms that no exact name, pattern or close name matched (needs `pip install radget[semantic]`).\
+Also draft with SapBERT the terms that no exact name, pattern or close name matched (needs `pip install -e ".[semantic]"`).\
 Python: `semantic=True`.
 
 `-q` `--quiet`\

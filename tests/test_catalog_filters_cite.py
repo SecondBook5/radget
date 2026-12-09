@@ -1,5 +1,6 @@
 """The bundled catalog and search, the series filters, and citations."""
 
+import dataclasses
 import re
 from pathlib import Path
 
@@ -168,6 +169,29 @@ def test_cite_bibtex():
     assert "@article{ristea2023cytran," in bib and "doi = {10.1016/j.neucom.2023.03.072}" in bib
     with pytest.raises(ConfigError):
         cite([DATASETS["tcga_luad"]], "ris")
+
+
+def test_the_bibtex_of_several_datasets_has_each_entry_once():
+    """BibTeX stops at a repeated key, as two cohorts of one archive and the papers they share would make."""
+    every = [*DATASETS.values(), DATASETS["tcga_luad"]]
+    bib = cite(every, "bibtex")
+    keys = re.findall(r"^@\w+\{(.+),$", bib, re.M)
+    assert sorted(keys) == sorted(set(keys)) and "fedorov2023idc" in keys
+    for ds in DATASETS.values():  # nothing is lost: each entry of each dataset alone, as it is there
+        alone = re.split(r"\n\n(?=@)", cite([ds], "bibtex").strip())
+        assert all(entry in bib for entry in alone)
+    assert "\n\n\n" not in bib
+    two = cite([DATASETS["tcga_luad"], DATASETS["nsclc_radiogenomics"]], "bibtex")
+    assert two.count("@article{fedorov2023idc,") == two.count("@article{clark2013tcia,") == 1
+
+
+def test_two_bibtex_entries_that_differ_never_share_a_key():
+    """A dataset's second DOI is keyed <id>2, which may be another dataset's id."""
+    one = dataclasses.replace(DATASETS["coltea"], dataset_id="toy", dois=("10.1/a", "10.1/b"), papers=())
+    other = dataclasses.replace(one, dataset_id="toy2", dois=("10.1/c",))
+    bib = cite([one, other], "bibtex")
+    assert re.findall(r"@misc\{(.+),", bib) == ["toy", "toy2", "toy2_2"]
+    assert all(f"doi = {{10.1/{d}}}" in bib for d in "abc")
 
 
 @pytest.mark.parametrize(

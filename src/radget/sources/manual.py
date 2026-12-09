@@ -1,9 +1,9 @@
-"""Manual companions: files the owner downloads himself and copies in with `radget import`, never fetched.
+"""Manual companions: files the user downloads and copies in with `radget import`, never fetched.
 
 Some files are only published where radget should not fetch them unattended (a personal Google Drive
 share, a page behind a form). The registry names such a file as a companion with source = "manual": where
 it comes from (origin), its published name, its licence and citation, and, once known, its sha256 and size.
-The owner downloads it, and `radget import <dataset> <file>` copies it into the standard layout:
+The user downloads it, and `radget import <dataset> <file>` copies it into the standard layout:
 
     companions/manual/<accession>/files/<uu>/<object id>/<object id><suffix>
 
@@ -30,7 +30,7 @@ from radget.hashing import BLOCK, md5_and_sha256
 from radget.layout import companion_relpath
 from radget.registry import Companion, Dataset
 from radget.sources.common import FileFetcher, safe_ext, summary
-from radget.transfer import Placed, TransferFailed
+from radget.transfer import Placed, TransferFailed, stored_path
 
 GROUP = "files"
 COLUMNS = [*manifests.COLUMNS, "accession", "file_name"]
@@ -38,6 +38,7 @@ RELEASE = re.compile(r"^sha256-[0-9a-f]{12}$")  # after "<accession>-"
 
 FETCHED = False  # never fetched: the owner downloads the file and runs radget import
 LINKS = False  # an imported file carries no patient-to-case table
+PUBLIC_NAMES = True  # published file names: the name is the registry's or the user's own
 
 
 @dataclass(frozen=True)
@@ -166,8 +167,9 @@ class Fetcher(FileFetcher):
             raise TransferFailed(
                 "manual files are not downloaded: import the file again with radget import", retry=False
             )
+        stored = stored_path(row, part)
         md5, sha, n = hashlib.md5(usedforsecurity=False), hashlib.sha256(), 0
-        with open(self.source.path, "rb") as src, open(part / row["stored_name"], "xb") as dest:
+        with open(self.source.path, "rb") as src, open(stored, "xb") as dest:
             for block in iter(lambda: src.read(BLOCK), b""):
                 dest.write(block)
                 md5.update(block)

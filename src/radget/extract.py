@@ -120,20 +120,21 @@ def checked_members(zf: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
     return infos
 
 
-def extract(archive: Path, dest: Path, record: dict[str, Any]) -> dict[str, Any]:
+def extract(archive: Path, dest: Path, record: dict[str, Any], label: str = "") -> dict[str, Any]:
     """Extract archive into dest (new, or an empty folder); returns counts and writes the listing.
 
     Args:
         archive: the ZIP file.
         dest: the destination folder.
-        record: what to say about the archive in UNPACKED.json (dataset, object id, published file_name,
-            checksum, ...); messages call the archive by its file_name.
+        record: what to say about the archive in UNPACKED.json, which is private (dataset, object id, published
+            file_name, checksum, ...).
+        label: what messages call the archive (default: the file's own name).
 
     Raises:
         RadgetError: dest is not empty, the file is not a ZIP archive, the space is short, or writing failed.
         IntegrityError: an unsafe member, or a member that does not read back (its CRC, a damaged archive).
     """
-    name = str(record.get("file_name") or archive.name)
+    name = label or archive.name
     dest = Path(dest).expanduser()
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         raise RadgetError(f"{dest} exists and is not an empty folder: unpack into a new, empty folder")

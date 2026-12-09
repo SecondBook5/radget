@@ -23,7 +23,7 @@ Pilot: only the first N files.
 Files in parallel (default 8).
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`). Default: `midrc_<first 12 hex of the sha256 of the sorted object ids>`, so the same selection lands in the same folder whatever the order of its rows.
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)). Default: `midrc_<first 12 hex of the sha256 of the sorted object ids>`, so the same selection lands in the same folder whatever the order of its rows.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).

@@ -14,7 +14,7 @@ A PDC study id, e.g. `PDC000153` (CPTAC LUAD Discovery Study - Proteome).
 With `--download`: comma-separated data categories (default `Protein Assembly`).
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)), and so is a folder that already holds another study.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).
@@ -25,7 +25,7 @@ Python: `out="path"`.
 
 **Flags**\
 `-d` `--download`\
-Fetch into the standard layout instead of only listing: builds a manifest (or reuses an existing one), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
+Fetch into the standard layout instead of only listing: builds a manifest (or reuses the existing one, unless it was built for another selection: it is then rebuilt, and what is already downloaded stays), downloads, and verifies. The dataset folder is `<root>/<source>_<accession>/` unless `--dataset-id` names another.
 
 `-csv` `--csv`\
 Command line only. Returns results in CSV format.\

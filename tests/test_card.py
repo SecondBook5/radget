@@ -3,9 +3,11 @@
 import json
 import re
 
-from radget import api, card, registry
+import pytest
+
+from radget import api, card, pipeline, registry
 from radget.layout import paths_for
-from tests import registry_helpers
+from tests import fake_index, registry_helpers
 
 SHA = re.compile(r"^[0-9a-f]{64}$")
 
@@ -84,3 +86,32 @@ def test_info_shows_the_terms_of_a_tcia_files_companion(tmp_path):
             "terms_to_confirm": "non-commercial use only",
         }
     ]
+
+
+@pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+def test_release_and_groups_are_those_of_the_manifest_downloads_use(tmp_path):
+    """After the registry moves from IDC v25 to v26, and back: both manifests are on disk."""
+    fx = fake_index.FakeIndex()
+    fx.add("tinyfake", "CT", files=2, size_mb=0.0002)
+    fx.add("tinyfake", "SEG", files=1, size_mb=0.0001)
+    v25 = registry_helpers.write(tmp_path / "v25.toml", tmp_path / "cohorts", registry_helpers.TINYFAKE)
+    v26 = tmp_path / "v26.toml"
+    v26.write_text(v25.read_text().replace('idc = "v25"', 'idc = "v26"'))
+
+    def shown():
+        written = json.loads((tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text())
+        assert len(written["manifests"]) == len(list((tmp_path / "cohorts").glob("tinyfake/manifests/idc/*")))
+        return written["release"], sorted(written["groups"])
+
+    def build(release, config, **kw):
+        fake_index.build("tinyfake", fake_index.FakeClient(fx, release), config=config, shards=1, **kw)
+
+    build("v25", v25)
+    assert shown() == ("v25", ["ct", "seg"])
+    ds = registry.get("tinyfake", v26)
+    pipeline.write_card(ds, paths_for(ds))
+    assert shown() == ("v25", ["ct", "seg"])  # the registry moved on, but v25 is all there is
+    build("v26", v26, groups="ct")
+    assert shown() == ("v26", ["ct"])
+    build("v25", v25, force=True)  # the registry pins v25 again: downloads use it, newest or not
+    assert shown() == ("v25", ["ct", "seg"])

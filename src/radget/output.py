@@ -8,12 +8,17 @@ its counts), goes to stderr too but survives -q: a caller who parses stdout stil
 from __future__ import annotations
 
 import csv
+import errno
 import io
 import json
 import logging
+import os
+import stat
 import sys
 from pathlib import Path
 from typing import Any
+
+from radget import provenance
 
 logger = logging.getLogger("radget")
 
@@ -60,12 +65,35 @@ def render(result: Any, as_csv: bool = False) -> str:
     return json.dumps(result, indent=2, default=str) + "\n"
 
 
+def save(text: str, out: str | Path) -> None:
+    """Write text to the file the user names, replacing what it holds: whole, or not at all if the write fails.
+
+    A link is followed, a file that is there keeps its mode, and a pipe or a device (/dev/stdout) is written to
+    as it is. A file that cannot be written to, as everything radget downloads, is refused: PermissionError.
+    """
+    path = Path(out)
+    if path.exists() and not path.is_file():
+        path.write_text(text, encoding="utf-8")
+        return
+    path = Path(os.path.realpath(path))
+    if not path.exists():
+        provenance.write_text(path, text)
+        return
+    if not os.access(path, os.W_OK):  # a rename over it would succeed all the same
+        raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
+    if not os.access(path.parent, os.W_OK):  # no room for a temporary file beside it
+        path.write_text(text, encoding="utf-8")
+        return
+    mode = stat.S_IMODE(path.stat().st_mode)
+    provenance.write_text(path, text, private=not mode & stat.S_IROTH)
+    path.chmod(mode)
+
+
 def emit(result: Any, out: str | Path | None = None, as_csv: bool = False) -> None:
     """Print a result to stdout, or write it to out."""
     text = render(result, as_csv)
     if out:
-        Path(out).parent.mkdir(parents=True, exist_ok=True)
-        Path(out).write_text(text)
+        save(text, out)
         log(f"written to {out}")
     else:
         sys.stdout.write(text)

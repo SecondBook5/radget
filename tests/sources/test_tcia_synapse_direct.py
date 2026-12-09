@@ -14,7 +14,8 @@ import pytest
 from radget import layout, source_api
 from radget.errors import AccessRefused, RadgetError
 from radget.registry import Archive, Dataset, Group
-from radget.sources import direct, synapse, tcia
+from radget.sources import direct, manual, synapse, tcia
+from radget.sources.common import FileFetcher
 from radget.transfer import TransferFailed
 from tests import fake_index
 from tests.http_fakes import FakeHTTP
@@ -121,6 +122,19 @@ def test_tcia_fetcher_checks_count_and_bytes(tmp_path, tcia_http):
     part2.mkdir()
     with pytest.raises(TransferFailed, match="zip has 2 files / 10 B"):
         tcia.Fetcher("r").fetch({**row, "bytes": "11"}, part2)
+
+
+@pytest.mark.parametrize("second", [b"67890", b"678901234567890"])
+def test_a_series_zip_with_two_members_of_one_name_fails(tmp_path, tcia_http, second):
+    """Unpacked flat, the second would overwrite the first: the ZIP's count is right, the folder's is not."""
+    url = f"{tcia.BASE}/getImage?SeriesInstanceUID=1.2.3.4.10"
+    tcia_http.files[url] = zip_of({"a/1-1.dcm": b"12345", "b/1-1.dcm": second})
+    row = {"object_id": "o", "url": url, "files": "2", "bytes": str(5 + len(second)), "group": "ct"}
+    part = tmp_path / "o.partial"
+    part.mkdir()
+    with pytest.raises(TransferFailed, match=rf"1 files / {len(second)} B on disk") as e:
+        tcia.Fetcher("r").fetch(row, part)
+    assert not e.value.retry and "1-1" not in str(e.value)  # the same ZIP again would not help
 
 
 def test_a_name_without_public_series_points_to_the_files_of_its_page(tcia_http):
@@ -248,6 +262,19 @@ def test_synapse_unknown_extension_is_named_but_not_the_file(tmp_path, syn):
     assert ".yml" in str(e.value) and "seg.yml" not in str(e.value)
 
 
+def test_synapse_extensions_choose_files_from_a_folder_that_holds_others(tmp_path, syn, monkeypatch):
+    said: list[str] = []
+    monkeypatch.setattr(source_api, "log", said.append)
+    got = source_api.synapse("syn1", download=True, extensions=".NII.gz, .mha", root=tmp_path, verbose=False)
+    assert got["download"]["shards"][0]["ok"] == 2 and got["verify"]["passed"]
+    assert got["manifest"]["objects"] == 2 and got["manifest"]["files_left_out"] == 1
+    assert "1 file(s) under syn1 have another extension and are left out" in said
+    assert "seg.yml" not in json.dumps(got) and not any("seg.yml" in line for line in said)
+    with fake_index.fixed_provenance():  # a registered dataset's groups not asked for are counted too
+        s = synapse.build_manifest(syn_dataset(), tmp_path / "m", groups=["segs"], shards=1, release="r")
+    assert (s["objects"], s["files_left_out"]) == (1, 2)
+
+
 def test_synapse_fetch_checks_md5_and_refusal(tmp_path, syn):
     f = synapse.Fetcher("r")
     data = FILES["syn101"][1]
@@ -287,6 +314,41 @@ def test_direct_manifest_and_fetch_against_the_pin(tmp_path, monkeypatch):
     fake.files[a.url] = b"archive bytez"
     with pytest.raises(TransferFailed, match="sha256 differs"):
         direct.Fetcher("x").fetch(r, part)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["../../outside.txt", "/nowhere/outside.txt", "a/b.zip", "a\\b.zip", ".bashrc", ".", "..", "a\0b.zip", "a\nb.zip"],
+)
+def test_a_direct_download_takes_one_plain_file_name(tmp_path, name):
+    """A name that is a path would have written the file there, and removed what is there when the transfer failed."""
+    payload = tmp_path / "toy.zip"
+    payload.write_bytes(b"bytes")
+    for url in (payload.as_uri(), (tmp_path / "missing.zip").as_uri()):
+        with pytest.raises(RadgetError, match="plain file name"):
+            source_api.direct(url, True, "0" * 64, 5, name, dataset_id="toy", root=tmp_path / "c", verbose=False)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["toy.zip"]  # no folder, no file
+
+
+@pytest.mark.parametrize("name", ["../victim.txt", "{absolute}", "..", ""])
+def test_a_fetcher_writes_only_in_its_part_folder(tmp_path, monkeypatch, name):
+    """Whatever a manifest's stored_name says: the registry and the sources refuse such names before."""
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep me")
+    fake = FakeHTTP().install(monkeypatch)
+    fake.files["https://example.invalid/f"] = b"other"
+    monkeypatch.setattr(synapse, "token", lambda: "not-a-real-token")
+    monkeypatch.setattr(synapse, "presigned_url", lambda *_: "https://example.invalid/f")
+    part = tmp_path / "part"
+    part.mkdir()
+    local = manual.inspect(victim)
+    row = {"object_id": "o", "url": "https://example.invalid/f", "stored_name": name.format(absolute=victim)}
+    row |= {"bytes": "5", "md5": "", "sha256": "", "group": "g", "file_handle_id": "h"}
+    for fetcher in (FileFetcher("r"), direct.Fetcher("r"), synapse.Fetcher("r"), manual.Fetcher("r", local)):
+        with pytest.raises(TransferFailed, match="not a plain file name") as e:
+            fetcher.fetch(row, part)
+        assert not e.value.retry
+    assert victim.read_text() == "keep me" and not list(part.iterdir())
 
 
 def test_direct_google_drive_uses_gdown(tmp_path, monkeypatch):

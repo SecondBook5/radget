@@ -262,7 +262,7 @@ def _rapidfuzz() -> Any:
     try:
         from rapidfuzz import fuzz, process, utils
     except ImportError as e:
-        raise RadgetError("radget terms draft needs RapidFuzz: pip install radget[terms]") from e
+        raise RadgetError("radget terms draft needs RapidFuzz: in a clone of radget, pip install -e '.[terms]'") from e
     return SimpleNamespace(fuzz=fuzz, process=process, utils=utils)
 
 
@@ -275,7 +275,9 @@ def _embedder() -> Callable[[list[str]], Any]:
         import torch
         from transformers import AutoModel, AutoTokenizer
     except ImportError as e:
-        raise RadgetError("--semantic needs SapBERT's libraries: pip install radget[semantic]") from e
+        raise RadgetError(
+            "--semantic needs SapBERT's libraries: in a clone of radget, pip install -e '.[semantic]'"
+        ) from e
     loaded: list[Any] = []
 
     def embed(names: list[str]) -> Any:
@@ -335,7 +337,7 @@ def draft(review: Path, ncit_version: str = "latest", semantic: bool = False, lo
     Args:
         review: the review file to write (.tsv); it, and the provenance record next to it (.json), must not exist.
         ncit_version: the NCI Thesaurus release to draft from, such as 26.11e, or "latest".
-        semantic: also draft with SapBERT what the other methods leave unmatched (radget[semantic]).
+        semantic: also draft with SapBERT what the other methods leave unmatched (the semantic extra).
         log: progress lines.
 
     Returns:
@@ -395,7 +397,7 @@ def draft(review: Path, ncit_version: str = "latest", semantic: bool = False, lo
         "repo_commit": provenance.repo_commit(),
         "created_utc": provenance.utc_now(),
     }
-    catalog.write_rows(review, [*head, *rows], REVIEW_COLUMNS, bom=True, delimiter="\t")  # BOM: for spreadsheets
+    catalog.write_rows(review, [*head, *rows], REVIEW_COLUMNS, spreadsheet=True, delimiter="\t")
     provenance.write_json(record_path, result)
     log(f"{len(rows)} terms written to {review}: review the drafts and the patterns, then radget terms promote")
     return result

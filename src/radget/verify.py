@@ -14,7 +14,7 @@ Writes, in the manifest folder:
 from __future__ import annotations
 
 import csv
-import os
+import io
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -144,11 +144,11 @@ def verify_manifest(
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(one, rows, chunksize=256))
     bad = [(r, st, note) for r, (st, note) in zip(rows, results, strict=True) if st != "ok"]
-    with open(mdir / "incomplete.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow([id_col, "relpath", "status", "note"])
-        w.writerows((r[id_col], r["relpath"], st, note) for r, st, note in bad)
-    os.chmod(mdir / "incomplete.csv", provenance.PRIVATE_FILE)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow([id_col, "relpath", "status", "note"])
+    w.writerows((r[id_col], r["relpath"], st, note) for r, st, note in bad)
+    provenance.write_text(mdir / "incomplete.csv", buf.getvalue(), private=True)
 
     single = any(r.get("stored_name") for r in rows)
     if single:

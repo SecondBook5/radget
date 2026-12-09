@@ -133,7 +133,7 @@ def test_a_damaged_member_leaves_nothing_behind(tmp_path):
     raw[raw.index(b"A" * 64)] = ord("B")  # the stored bytes no longer match their CRC
     archive.write_bytes(bytes(raw))
     with pytest.raises(IntegrityError, match=r"published\.zip is damaged: member 1 of 1 does not read back") as e:
-        extract.extract(archive, tmp_path / "out", {"file_name": "published.zip"})
+        extract.extract(archive, tmp_path / "out", {}, "published.zip")
     assert "data.bin" not in str(e.value) and e.value.__cause__ is None  # member names stay out of messages
     assert not (tmp_path / "out").exists() and not (tmp_path / "out.unpacking").exists()
 
@@ -142,7 +142,7 @@ def test_only_zip_archives_are_unpacked(tmp_path):
     plain = tmp_path / "0379bb33.zip"  # stored under its object id
     plain.write_text("not an archive")
     with pytest.raises(RadgetError, match=r"^CT_NIH_Annotations\.zip is not a ZIP archive"):
-        extract.extract(plain, tmp_path / "out", {"file_name": "CT_NIH_Annotations.zip"})
+        extract.extract(plain, tmp_path / "out", {}, "CT_NIH_Annotations.zip")
 
 
 def patched(path, member_offsets, field, value):
@@ -208,7 +208,7 @@ def test_failures_while_writing_name_no_member_and_leave_nothing(tmp_path, monke
 
     monkeypatch.setattr(extract.shutil, "copyfileobj", fail)
     with pytest.raises(kind, match=fragment) as e:
-        extract.extract(archive, tmp_path / "out", {"file_name": "x.zip"})
+        extract.extract(archive, tmp_path / "out", {})
     assert "FAKE-001" not in str(e.value) and "member 1 of 1" in str(e.value)
     assert not (tmp_path / "out").exists() and not (tmp_path / "out.unpacking").exists()
 

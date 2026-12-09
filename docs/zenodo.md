@@ -22,7 +22,7 @@ Pilot: only the first N files.
 Files in parallel (default 8).
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)), and so is a folder that already holds another record.
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).
@@ -33,7 +33,7 @@ Python: `out="path"`.
 
 **Flags**\
 `-d` `--download`\
-Fetch into the standard layout instead of only listing: builds a manifest (or reuses an existing one), downloads, and verifies. The dataset folder is `<root>/zenodo_<record id>/` unless `--dataset-id` names another. A rerun with the same `--files` resumes and checks the files again (an ad-hoc download is not in the registry, so `radget verify` does not know it: rerun `radget zenodo <record> --download` with the same `--dataset-id` and `--files` instead). A rerun with other `--files` rebuilds the manifest for them; the files already downloaded stay.
+Fetch into the standard layout instead of only listing: builds a manifest (or reuses the existing one, unless it was built for another selection: it is then rebuilt, and what is already downloaded stays), downloads, and verifies. The dataset folder is `<root>/zenodo_<record id>/` unless `--dataset-id` names another. A rerun with the same `--files` resumes and checks the files again (an ad-hoc download is not in the registry, so `radget verify` does not know it: rerun `radget zenodo <record> --download` with the same `--dataset-id` and `--files` instead). A rerun with other `--files` rebuilds the manifest for them; the files already downloaded stay.
 
 `--accept-licence`\
 Confirm terms that need it (non-commercial, no derivatives, no licence stated). On a terminal radget asks instead; in a script or Slurm job the download stops without it.\

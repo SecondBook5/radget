@@ -87,7 +87,7 @@ def _review(review: Path) -> list[tuple[int, dict[str, str]]]:
         raise RadgetError(f"cannot read {review}: {e}") from None
     if missing := [c for c in REVIEW_COLUMNS if c not in fields]:
         raise RadgetError(f"{review} lacks the review columns {', '.join(missing)}: is it a radget terms draft file?")
-    return [(n, {c: row.get(c) or "" for c in REVIEW_COLUMNS}) for n, row in rows]
+    return [(n, {c: catalog.as_written(row.get(c) or "") for c in REVIEW_COLUMNS}) for n, row in rows]
 
 
 def _record(review: Path) -> dict[str, Any]:

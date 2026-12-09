@@ -106,6 +106,32 @@ def test_the_tcga_and_cptac_guide_lists_every_cohort_and_what_it_leaves_out():
             assert sentence in page, d.dataset_id
 
 
+def dataset_row(d):
+    """A registered dataset's row of docs/datasets.md."""
+    source = d.source if d.accession == d.dataset_id else f"{d.source} {d.accession}"
+    asks = (["yes"] if d.confirm else []) + [f"its {c.source} companion" for c in d.companions if c.confirm]
+    return f"| `{d.dataset_id}` | {d.title} | {source} | {d.licence} | {', and '.join(asks) or 'no'} |"
+
+
+def test_the_list_of_datasets_is_the_registrys():
+    from radget import registry
+
+    datasets = registry.load().values()
+    page = (DOCS / "datasets.md").read_text()
+    assert [line for line in page.splitlines() if line.startswith("| `")] == [dataset_row(d) for d in datasets]
+    assert f"The {len(datasets)} datasets" in page
+    readme = (REPO / "README.md").read_text()
+    assert "(docs/datasets.md)" in readme and f"{len(datasets)} datasets" in readme
+
+
+def test_the_readme_names_every_dataset_that_asks_for_a_confirmation():
+    from radget import registry
+
+    (bullet,) = re.findall(r"^- \*\*Non-commercial:\*\*.*$", (REPO / "README.md").read_text(), re.M)
+    asking = {d.dataset_id for d in registry.load().values() if d.confirm}
+    assert set(re.findall(r"`([a-z0-9_]+)`", bullet)) == asking
+
+
 # What words.read takes of radget find's options; the others (limit, out, collection...) do not change the reading.
 READ_OPTIONS = ("exact", "andor", "modality", "method", "age_min", "age_max", "sex", "contrast", "registered")
 

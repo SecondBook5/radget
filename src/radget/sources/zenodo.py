@@ -30,6 +30,7 @@ from radget.sources.common import FileFetcher, safe_ext, summary
 
 API = "https://zenodo.org/api/records"
 COLUMNS = [*manifests.COLUMNS, "file_name"]
+PUBLIC_NAMES = True  # published file names: a record's page lists them
 MD5 = re.compile(r"^[0-9a-f]{32}$")
 LIMITS = (("nc", "non-commercial use only"), ("nd", "no derivatives"))
 

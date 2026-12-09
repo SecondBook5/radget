@@ -413,6 +413,7 @@ def promote(review: Path, execute: bool = False, log: Log = print) -> dict[str, 
     if not review.is_file():
         raise RadgetError(f"{review}: no such review file")
     fields, rows = _read_rows(review)
+    rows = [{c: catalog.as_written(v) if isinstance(v, str) else v for c, v in row.items()} for row in rows]
     if missing := [c for c in COLUMNS if c not in fields]:
         raise RadgetError(f"{review} lacks catalog columns ({', '.join(missing)}): is it a radget catalog mine file?")
     df = catalog.load()

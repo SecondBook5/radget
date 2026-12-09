@@ -32,7 +32,7 @@ from radget.find import notes as find_notes
 from radget.find import search as find_search
 from radget.layout import Paths
 from radget.migrate import migrate as run_migration
-from radget.output import configure, emit, log, note, table
+from radget.output import configure, emit, log, note, save, table
 from radget.registry import Dataset
 from radget.words import read as read_words
 
@@ -81,6 +81,7 @@ def search(
     """
     configure(verbose)
     words = [keywords] if isinstance(keywords, str) else keywords
+    pipeline.at_least(1, limit=limit)
     rows = catalog.search(registry.load(config), words, modality, region, source, verified, andor, limit)
     log(f"{len(rows)} matches" + (f": {catalog.credit(rows)}" if rows else ""))
     return table(rows, json, out)
@@ -131,6 +132,7 @@ def find(
         verbose: print the count of matches (how the words were read and the caveats always print).
     """
     configure(verbose)
+    pipeline.at_least(1, limit=limit)
     query = read_words(
         [words] if isinstance(words, str) else list(words or []),
         exact=exact,
@@ -297,6 +299,7 @@ def manifest(
     With companions, also the manifests of its molecular companions; images=False builds only those.
     """
     configure(verbose)
+    pipeline.at_least(1, shards=shards)
     ds, paths = pipeline.resolve(dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root)
     result: dict[str, Any] = {"dataset": ds.dataset_id}
     if images and ds.source in registry.IMAGE_SOURCES:
@@ -344,6 +347,7 @@ def download(
     ds, paths = pipeline.resolve(dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root)
     if shard is not None and (companions or extras):
         raise RadgetError("--shard is for the images of one array task; fetch companions and extras in their own run")
+    pipeline.at_least(0, shard=shard)
     opts = pipeline.Options(
         workers=workers,
         retries=retries,
@@ -397,10 +401,12 @@ def verify(
 ) -> dict[str, Any]:
     """Check a download against its manifests; reports counts (never identifiers) and link counts.
 
-    companions=False checks only the images; images=False only the companions.
+    companions=False checks only the images; images=False only the companions. Once any companion has been
+    built, one whose manifest is missing fails the verification (not_built).
     """
     configure(verbose)
     ds, paths = pipeline.resolve(dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root)
+    pipeline.at_least(1, workers=workers)
     result = pipeline.verify(
         ds, paths, deep=deep, workers=workers, release=release, companions=companions, images=images, log=log
     )
@@ -475,12 +481,13 @@ def unpack(
 
     The whole archive is refused, before anything is written, if a member has an absolute path, a ".."
     component, a backslash, is a symbolic link, a duplicate, encrypted, or packed with a method Python cannot
-    read. The member listing goes to <dest>/UNPACKED.json (mode 600); the result has counts only.
+    read. The member listing, and the archive's published name, go to <dest>/UNPACKED.json (mode 600). The result
+    has counts and the archive's object id, and its published name only where the source's names are public.
 
     Args:
         dataset: the registered dataset.
         dest: a new or empty folder outside the dataset's folders.
-        file_name: which archive, by its published name, when the dataset holds several.
+        file_name: which archive, by its published name or its object id, when the dataset holds several.
         release: the images manifest the archive is listed in (default: the registry's, or the latest).
         root: cohort root.
         data_root: images folder instead of the layout's.
@@ -504,7 +511,7 @@ def cite(
     names = [datasets] if isinstance(datasets, str) else list(datasets or [])
     text = cite_text(_datasets([n for n in names if n != "radget"], config), format)
     if out:
-        Path(out).write_text(text)
+        save(text, out)
     return text
 
 
@@ -531,6 +538,7 @@ def migrate(
     The older layouts: NLST's legacy folders, and the folders nlst_download used for other IDC collections.
     """
     configure(verbose)
+    pipeline.at_least(1, workers=workers)
     result = run_migration(registry.get(dataset, config), root=root, execute=execute, deep=deep, workers=workers)
     return _saved(result, out)
 
@@ -621,12 +629,12 @@ def terms_draft(
 ) -> dict[str, Any]:
     """What each IDC term not yet accepted denotes, drafted from the NCI Thesaurus into a new review file.
 
-    `radget terms draft`, for maintainers (pip install radget[terms]). Nothing in radget's term table changes.
+    `radget terms draft`, for maintainers (pip install -e ".[terms]" in a clone). radget's term table does not change.
 
     Args:
         review: the review file to write (.tsv); it, and its provenance record (.json), must not exist.
         ncit: the NCI Thesaurus release to draft from, such as 26.11e, or "latest".
-        semantic: also draft with SapBERT the terms nothing else matched (pip install radget[semantic]).
+        semantic: also draft with SapBERT the terms nothing else matched (the semantic extra).
         out: also save the result (JSON).
         verbose: print progress information.
     """

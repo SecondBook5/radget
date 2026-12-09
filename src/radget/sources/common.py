@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from radget import http, provenance
 from radget.errors import HostNotAllowed, SourceError
-from radget.transfer import Placed, TransferFailed
+from radget.registry import Companion
+from radget.transfer import Placed, TransferFailed, stored_path
 
+# CC BY, which asks for no confirmation; any other licence, or none, does. By its short name (IDC, TCIA's site API)
+# or its full one (TCIA's series API).
+OPEN_LICENCE = re.compile(r"^(CC BY|Creative Commons Attribution) \d\.\d( (International|Unported))?( License)?$")
 EXT = re.compile(r"^\.[A-Za-z0-9]{1,10}(\.gz|\.bz2|\.xz|\.zip)?$")
 
 
@@ -61,6 +65,33 @@ def summary(ds_id: str, source: str, accessions: list[str], release: str, api: s
     }
 
 
+def licence_terms(source: str, stated: Mapping[str, int], things: str) -> str:
+    """The terms that need an explicit confirmation before a download, or "" for none.
+
+    Every licence other than CC BY, and an object the source states no licence for, needs one.
+
+    Args:
+        source: the name of the source, such as TCIA.
+        stated: how many of the objects to download are under each licence ("" when none is stated).
+        things: what the objects are called: "file(s)", "series".
+    """
+    named = sorted(x for x in stated if x and not OPEN_LICENCE.match(x))
+    asks = [f"{source} states licence {', '.join(named)}"] if named else []
+    asks += [f"{source} states no licence for {stated['']} {things}"] if stated.get("") else []
+    return "; ".join(asks)
+
+
+def by_accession(comps: list[Companion], selects: Callable[[Companion], Iterable[str]]) -> dict[str, list[str]]:
+    """The selection of a source's companions, as its summary.json records it: what each accession selects.
+
+    A rerun of a source module compares it with what it is asked for, to know whether to rebuild the manifest.
+    """
+    found: dict[str, set[str]] = {}
+    for c in comps:
+        found.setdefault(c.accession, set()).update(selects(c))
+    return {accession: sorted(values) for accession, values in found.items()}
+
+
 # Seconds a file transfer may wait for an answer or a block before the attempt is given up (and resumed,
 # where the source serves ranges). File hosts answer at once; a GDC connection that stalls stays silent for good.
 STALL = 120
@@ -98,7 +129,7 @@ class FileFetcher:
 
     def fetch(self, row: dict[str, str], part: Path) -> Placed:
         """Download into part/<stored_name> and check it."""
-        dest = part / row["stored_name"]
+        dest = stored_path(row, part)
         try:
             url = self.resolve(row) if self.resolve else row["url"]
             got = http.download(
@@ -109,6 +140,7 @@ class FileFetcher:
                 resume=self.resumable,
                 hosts=self.hosts,
                 connections=1 if self.resolve else CONNECTIONS,
+                signed=self.resolve is not None,
             )
         except HostNotAllowed as e:  # another attempt would be redirected the same way
             raise TransferFailed(str(e), retry=False) from e

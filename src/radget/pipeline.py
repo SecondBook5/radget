@@ -26,6 +26,13 @@ from radget.verify import last_completed, verify_manifest
 Log = Callable[[str], None]
 
 
+def at_least(least: int, **counts: int | None) -> None:
+    """Refuse a count that is too small to mean anything, as the command line does; None is the default."""
+    for name, value in counts.items():
+        if value is not None and value < least:
+            raise RadgetError(f"{name} must be {least} or more, not {value}")
+
+
 @dataclass(frozen=True)
 class Options:
     """Transfer settings, the same for every source (s5_workers applies to IDC only).
@@ -41,6 +48,16 @@ class Options:
     limit: int | None = None
     refetch_mismatched: bool = False
 
+    def __post_init__(self) -> None:
+        at_least(
+            1,
+            workers=self.workers,
+            retries=self.retries,
+            s5_workers=self.s5_workers,
+            timeout=self.timeout,
+            limit=self.limit,
+        )
+
 
 def source_module(name: str) -> ModuleType:
     """The module of one source (imported on first use, so unused sources cost nothing)."""
@@ -51,6 +68,18 @@ def source_module(name: str) -> ModuleType:
     if name not in IMAGE_SOURCES + COMPANION_SOURCES:
         raise RadgetError(f"unknown source {name!r}")
     return importlib.import_module(f"radget.sources.{name}")
+
+
+def identity(source: str, row: dict[str, str]) -> dict[str, str]:
+    """What results say a manifest row's file is: its object id and, where the source's names are public, its name."""
+    name = row.get("file_name") or row["stored_name"]
+    return {"object_id": row["object_id"], **({"file_name": name} if source_module(source).PUBLIC_NAMES else {})}
+
+
+def label(source: str, row: dict[str, str]) -> str:
+    """What messages and logs call a manifest row's file: its name where the source's names are public, else its id."""
+    said = identity(source, row)
+    return said.get("file_name", said["object_id"])
 
 
 def resolve(
@@ -97,6 +126,11 @@ def find_manifest(ds: Dataset, paths: Paths, source: str, release: str | None = 
     return found
 
 
+def write_card(ds: Dataset, paths: Paths, **recorded: Any) -> dict[str, Any]:
+    """Rewrite the dataset's card, with the release and groups of the images manifest downloads use (see card.write)."""
+    return card.write(ds, paths, images=built_images_manifest(ds, paths), **recorded)
+
+
 def build_images(
     ds: Dataset,
     paths: Paths,
@@ -117,7 +151,7 @@ def build_images(
     summary: dict[str, Any] = mod.build_manifest(
         ds, out, groups=groups, shards=ds.shards if shards is None else shards, release=rel, force=force, **source_args
     )
-    card.write(ds, paths)
+    write_card(ds, paths)
     return {"manifest_dir": str(out), **{k: v for k, v in summary.items() if k not in ("shard_sha256", "query")}}
 
 
@@ -148,7 +182,7 @@ def build_companions(
         mdir = paths.manifest_dir(source, rel)
         summary = mod.build_manifest(ds, comps, mdir, release=rel, force=force)
         out.append({"manifest_dir": str(mdir), **{k: v for k, v in summary.items() if k != "shard_sha256"}})
-    card.write(ds, paths)
+    write_card(ds, paths)
     return out
 
 
@@ -245,9 +279,9 @@ def download_images(
     rel = summary["idc_data_version"] if manifests.is_idc(summary) else summary["release"]
     fetcher = source_module(ds.source).fetcher(rel, opts)
     if confirmation is not None:
-        card.write(ds, paths, confirmation=confirmation)
+        write_card(ds, paths, confirmation=confirmation)
     results = _run(mdir, paths.images, fetcher, opts, shard, log)
-    card.write(ds, paths)
+    write_card(ds, paths)
     return {"dataset": ds.dataset_id, "manifest_dir": str(mdir), "data_root": str(paths.images), "shards": results}
 
 
@@ -291,7 +325,7 @@ def download_companions(
     log: Log = print,
     accept_licence: bool = False,
 ) -> dict[str, Any]:
-    """Download every companion manifest, then (re)write the link tables.
+    """Download every companion manifest, then (re)write the link tables (once the images manifest is built).
 
     A fetched companion under terms that need a confirmation (its confirm) is downloaded only with
     accept_licence; a missing confirmation stops the run before any companion is fetched and names every set
@@ -308,17 +342,17 @@ def download_companions(
                 f"then radget import {ds.dataset_id} <file>"
             )
         raise RadgetError(
-            f"no companion manifests for {ds.dataset_id}: run radget manifest {ds.dataset_id} --companions"
+            f"no companion manifests for {ds.dataset_id}: run radget manifest {ds.dataset_id} --companions --no-images"
         )
     fetched = {source for source, _ in mdirs if source_module(source).FETCHED}
     for subject, record in confirm_all(ds.dataset_id, companion_terms(ds, fetched), accept_licence):
-        card.write(ds, paths, confirmation=(subject, record))
+        write_card(ds, paths, confirmation=(subject, record))
         log(f"{subject}: terms confirmed ({record['terms']})")
     missing = not_built(ds, mdirs)
     for source in missing:
         log(
             f"{ds.dataset_id}: no {source} manifest, so its files are NOT fetched: run radget manifest "
-            f"{ds.dataset_id} --companions --force, then download again"
+            f"{ds.dataset_id} --companions --no-images --force, then download again"
         )
     results = {}
     for source, mdir in mdirs:
@@ -328,10 +362,10 @@ def download_companions(
         own = opts if mod.FETCHED else replace(opts, refetch_mismatched=False)  # an import cannot be fetched again
         results[companion_label(source, mdir)] = _run(mdir, paths.companion_root(source), fetcher, own, None, log)
     link_counts = {}
-    images = find_manifest(ds, paths, ds.source) if ds.source in IMAGE_SOURCES else None
-    if images is not None and (images / "summary.json").exists():
+    images = built_images_manifest(ds, paths)
+    if images is not None:
         link_counts = link_counts_for(ds, paths, images, mdirs, write=True)
-    card.write(ds, paths)
+    write_card(ds, paths)
     left = {"not_built": missing} if missing else {}
     return {"dataset": ds.dataset_id, "companions": results, "links": link_counts, **left}
 
@@ -360,11 +394,16 @@ def verify(
 ) -> dict[str, Any]:
     """Verify the images manifest and every companion manifest; report link counts; update the card.
 
-    Without an images manifest, the companions are verified alone. The first verification that passes
-    sets the card's retrieval time: the time the last object was placed, read from the ledgers.
+    Without an images manifest, the companions are verified alone. Once the manifest of a companion source
+    radget fetches is built, the companions have been asked for: a source without one (its build stopped)
+    then fails the verification, as it does the download, and is named under "not_built". The first
+    verification that passes sets the card's retrieval time: the time the last object was placed, read from
+    the ledgers.
     """
     mdirs = companion_manifests(ds, paths) if companions else []
-    missing = not_built(ds, mdirs) if mdirs else []  # some companions are built and these are not
+    asked_for = any(source_module(source).FETCHED for source, _ in mdirs)
+    missing = not_built(ds, mdirs) if asked_for else []
+    left = {"not_built": missing} if missing else {}
     for source in missing:
         log(f"{ds.dataset_id}: no {source} manifest: its files are neither fetched nor verified")
     reports, link_counts, checked = [], {}, []
@@ -391,14 +430,14 @@ def verify(
         checked.append(mdir)
     if not reports:
         raise RadgetError(f"nothing to verify for {ds.dataset_id}: build and download a manifest first")
-    passed = all(r["passed"] for r in reports)
+    passed = all(r["passed"] for r in reports) and not missing
     last = {
         "checked_utc": reports[0]["checked_utc"],
         "deep": deep,
         "passed": passed,
         "objects": {f"{r['source']}:{r['release']}": f"{r['complete']}/{r['objects_expected']}" for r in reports},
+        **left,
     }
     retrieved = max((t for t in map(last_completed, checked) if t), default=None) if passed else None
-    card.write(ds, paths, retrieved_utc=retrieved, verification=last)
-    left = {"not_built": missing} if missing else {}
+    write_card(ds, paths, retrieved_utc=retrieved, verification=last)
     return {"dataset": ds.dataset_id, "passed": passed, "reports": reports, "links": link_counts, **left}

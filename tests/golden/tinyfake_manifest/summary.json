@@ -12,6 +12,14 @@
     "ct",
     "seg"
   ],
+  "selection": {
+    "ct": [
+      "CT"
+    ],
+    "seg": [
+      "SEG"
+    ]
+  },
   "shards": 2,
   "series": 4,
   "files": 10,

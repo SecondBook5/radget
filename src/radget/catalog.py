@@ -34,6 +34,8 @@ CATALOG = DATA / "radiology_db.csv"
 LOCK = DATA / "radiology_db.lock.json"
 ADDITIONS = DATA / "radiology_db_additions.csv"
 REJECTED = DATA / "radiology_db_rejected.csv"
+# What a spreadsheet runs as a formula, after any ' that as_text put before it
+FORMULA = re.compile(r"'*[=+\-@\t\r]")
 REJECTED_COLUMNS = ("pmid", "paper_title", "reason", "date_rejected")
 ATTRIBUTION = "radiology_dataset_db (Pachter Lab, BSD 2-Clause)"
 # The upstream file's columns, in its order; promoted rows use the same ones.
@@ -179,21 +181,34 @@ def _tokens(cell: object) -> set[str]:
     return {t.upper() for t in items(cell)}
 
 
+def as_text(cell: str) -> str:
+    """A cell for a file a person opens in a spreadsheet: one that would run as a formula gets a leading '."""
+    return f"'{cell}" if FORMULA.match(cell) else cell
+
+
+def as_written(cell: str) -> str:
+    """The cell that as_text was given, from what it returned."""
+    return cell[1:] if cell.startswith("'") and FORMULA.match(cell) else cell
+
+
 def write_rows(
-    path: Path, rows: Iterable[dict[str, Any]], columns: Sequence[str], bom: bool = False, delimiter: str = ","
+    path: Path, rows: Iterable[dict[str, Any]], columns: Sequence[str], spreadsheet: bool = False, delimiter: str = ","
 ) -> None:
     """Write rows as a CSV file in the given columns (UTF-8, LF line ends); other keys are left out.
 
-    With bom, the file starts with a UTF-8 byte-order mark, by which spreadsheets know it is UTF-8; a tab delimiter
-    writes a tab-separated file.
+    With spreadsheet, the file is one a person opens there: it starts with a UTF-8 byte-order mark, by which
+    spreadsheets know it is UTF-8, and no cell runs as a formula (as_text; read it back with as_written). A tab
+    delimiter writes a tab-separated file.
     """
+    if spreadsheet:
+        rows = [{c: as_text(v) if isinstance(v, str) else v for c, v in row.items()} for row in rows]
     buf = io.StringIO()
     writer = csv.DictWriter(
         buf, fieldnames=list(columns), delimiter=delimiter, lineterminator="\n", extrasaction="ignore"
     )
     writer.writeheader()
     writer.writerows(rows)
-    provenance.write_bytes(path, buf.getvalue().encode("utf-8-sig" if bom else "utf-8"))
+    provenance.write_bytes(path, buf.getvalue().encode("utf-8-sig" if spreadsheet else "utf-8"))
 
 
 def _hits(text: str, keywords: list[str], andor: str) -> int:

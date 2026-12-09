@@ -9,8 +9,8 @@ import types
 
 import pytest
 
-from radget import api, links, source_api
-from radget.errors import AccessRefused, ConfigError, RadgetError, SourceError
+from radget import api, cli, links, manifests, source_api
+from radget.errors import AccessRefused, ConfigError, HostNotAllowed, RadgetError, SourceError
 from radget.registry import Companion
 from radget.sources import common, gdc, geo, pdc
 from radget.transfer import TransferFailed
@@ -107,9 +107,20 @@ def test_geo_links_samples_through_a_pattern(geo_http):
 def test_geo_manifest_refuses_a_file_of_unknown_size(geo_http, tmp_path):
     comp = Companion("geo", "GSE1234", "t", "l", "c", folders=("matrix", "suppl"), link_field="title")
     del geo_http.files[RAW]  # HEAD gives no Content-Length
-    with pytest.raises(SourceError, match=r"no size for GSE1234 suppl/GSE1234_RAW\.tar"):
+    with pytest.raises(SourceError, match=r"no size for GSE1234 suppl/[0-9a-f-]{36};"):
         geo.build_manifest(types.SimpleNamespace(dataset_id="toy"), [comp], tmp_path / "m", release="r")
     assert not (tmp_path / "m").exists()
+
+
+def test_geo_files_come_from_ncbi_only(geo_http, tmp_path):
+    comp = Companion("geo", "GSE1234", "t", "l", "c", folders=("matrix", "suppl"), link_field="title")
+    row = {"object_id": "x", "stored_name": "x.gz", "bytes": "6", "md5": "", "sha256": "", "url": MATRIX}
+    geo.fetcher("r", None).fetch(row, tmp_path)
+    geo_http.off_host = {MATRIX}  # the file now redirects to another host
+    with pytest.raises(TransferFailed, match="not allowed"):
+        geo.fetcher("r", None).fetch(row, tmp_path)
+    with pytest.raises(HostNotAllowed):
+        geo.build_manifest(types.SimpleNamespace(dataset_id="toy"), [comp], tmp_path / "m", release="r")
 
 
 GEO_COMPANION = """
@@ -180,6 +191,57 @@ def test_companions_verify_without_an_images_manifest_and_the_card_records_retri
         api.verify("lungfake", companions=False, config=config, verbose=False)
     with pytest.raises(RadgetError, match="nothing to verify"):
         api.verify("lungfake", images=False, companions=False, config=config, verbose=False)
+
+
+@pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+def test_companions_nobody_asked_for_do_not_fail_a_verification(tmp_path):
+    """No companion manifest was ever built: a plain verify is about the images."""
+    config = registry_helpers.write(
+        tmp_path / "d.toml",
+        tmp_path / "cohorts",
+        registry_helpers.LUNGFAKE.replace(
+            "[datasets.noncommercial]", textwrap.dedent(GEO_COMPANION) + "\n[datasets.noncommercial]"
+        ),
+    )
+    fake_index.build("lungfake", fake_index.FakeClient(fake_index.standard()), config=config, shards=1)
+    images = tmp_path / "cohorts" / "lungfake"
+    for row in manifests.read_csv(images / "manifests" / "idc" / "v25" / "shard_000.csv"):
+        (images / "images" / row["relpath"]).mkdir(parents=True)
+    for companions in (True, False):
+        result = api.verify("lungfake", companions=companions, config=config, verbose=False)
+        assert result["passed"] is True and "not_built" not in result
+    last = json.loads((images / "DATASET.json").read_text())["last_verification"]
+    assert last["passed"] is True and "not_built" not in last
+
+
+def test_companions_of_a_dataset_whose_images_have_no_release_yet(tmp_path, geo_http, monkeypatch):
+    """TCIA images are named by the date they were listed, so before that there is no manifest to look in."""
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    config = registry_helpers.write(
+        tmp_path / "d.toml",
+        tmp_path / "cohorts",
+        textwrap.dedent("""
+            [datasets.lungfake]
+            title = "Lung fake"
+            summary = "A made-up collection."
+            source = "tcia"
+            accession = "Lung-Fake"
+            modalities = ["CT"]
+            body_regions = ["chest"]
+            licence = "CC BY 3.0"
+            citation = "Made up."
+            download = ["ct"]
+            [datasets.lungfake.groups]
+            ct = { modalities = ["CT"] }
+            """)
+        + textwrap.dedent(GEO_COMPANION),
+    )
+    api.manifest("lungfake", companions=True, images=False, config=config, verbose=False)
+    result = api.download("lungfake", companions=True, images=False, config=config, verbose=False)
+    assert result["companions"]["links"] == {} and cli._status(result) == 0
+    (run,) = result["companions"]["companions"].values()
+    assert [shard["ok"] for shard in run] == [2]
+    assert api.verify("lungfake", deep=True, config=config, verbose=False)["passed"]
 
 
 # --- GDC ----------------------------------------------------------------------------------------------

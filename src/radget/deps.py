@@ -80,8 +80,9 @@ def setup(source: str, check: bool = False, reach: bool = False) -> dict[str, An
         raise ConfigError(f"unknown source {source!r}; choose from {', '.join(PACKAGES)}")
     before = status(source)
     if not check and before["missing_modules"]:
-        cmd = [sys.executable, "-m", "pip", "install", *PACKAGES[source]]
-        if subprocess.run(cmd, check=False).returncode != 0:
+        # -P, and the interpreter's own folder: a pip.py in the folder radget runs in is not pip
+        cmd = [sys.executable, "-P", "-m", "pip", "install", *PACKAGES[source]]
+        if subprocess.run(cmd, check=False, cwd=sys.prefix).returncode != 0:
             raise RadgetError(f"installing {' '.join(PACKAGES[source])} failed; see the pip output above")
     out = status(source)
     if reach:

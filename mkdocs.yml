@@ -25,4 +25,4 @@ nav:
   - Find and describe: [search.md, find.md, catalog.md, terms.md, info.md, list.md, cite.md, setup.md, options.md]
   - Fetch and check: [manifest.md, download.md, verify.md, import.md, unpack.md, migrate.md]
   - Sources: [idc.md, tcia.md, synapse.md, direct.md, zenodo.md, midrc.md, geo.md, gdc.md, pdc.md]
-  - Guides: [layout.md, slurm.md, nlst.md, tcga_cptac.md, design.md]
+  - Guides: [datasets.md, layout.md, slurm.md, nlst.md, tcga_cptac.md, design.md]

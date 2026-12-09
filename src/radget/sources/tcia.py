@@ -33,6 +33,7 @@ BASE = "https://services.cancerimagingarchive.net/nbia-api/services/v1"
 NLST_BASE = "https://nlst.cancerimagingarchive.net/nbia-api/services/v1"
 DATA = Path(__file__).resolve().parents[1] / "data"
 COLUMNS = [*manifests.COLUMNS, "Modality", "BodyPartExamined", "PatientID", "StudyInstanceUID", "SeriesInstanceUID"]
+PUBLIC_NAMES = False  # published file names: those in a series' ZIP can carry DICOM UIDs
 
 
 def object_id(series_uid: str) -> str:
@@ -56,11 +57,21 @@ def no_series(collection: str) -> str:
     )
 
 
+def public_series(collection: str) -> list[dict[str, Any]]:
+    """The series of a collection that has some (identifiers included: keep them private)."""
+    found = series(collection)
+    if not found:
+        raise RadgetError(no_series(collection))
+    return found
+
+
 def listing(collection: str) -> list[dict[str, Any]]:
     """What TCIA holds for a collection, by modality (counts only, no identifiers)."""
-    rows = series(collection)
-    if not rows:
-        raise RadgetError(no_series(collection))
+    return counts(collection, public_series(collection))
+
+
+def counts(collection: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The series of a collection counted by modality (no identifiers)."""
     out: dict[str, dict[str, Any]] = {}
     for r in rows:
         m = out.setdefault(
@@ -94,9 +105,7 @@ def build_manifest(
 
     Every series must fit one of the dataset's modality groups, as for IDC.
     """
-    found = series(ds.accession)
-    if not found:
-        raise RadgetError(no_series(ds.accession))
+    found = public_series(ds.accession)
     by_modality = {m: g.name for g in ds.groups for m in g.modalities}
     unfit = sorted({str(r.get("Modality")) for r in found} - set(by_modality))
     if unfit:
@@ -139,6 +148,7 @@ def build_manifest(
         "repo_commit": provenance.repo_commit(),
         "created_utc": provenance.utc_now(),
         "groups": groups,
+        "selection": ds.selection(groups),
     }
     return manifests.build(
         out, rows, shards=min(shards, max(len(rows), 1)), summary=summary, columns=COLUMNS, force=force
@@ -146,7 +156,10 @@ def build_manifest(
 
 
 def extract_series(zpath: Path, part: Path, want_n: int, want_b: int) -> tuple[int, int]:
-    """Unpack the DICOM files of a TCIA series ZIP into part (flat), after checking count and bytes."""
+    """Unpack the DICOM files of a TCIA series ZIP into part (flat), checking count and bytes before and after.
+
+    Returns the files and bytes on disk: two members of the same name, in two folders of the ZIP, leave one.
+    """
     with zipfile.ZipFile(zpath) as z:
         dcm = [m for m in z.infolist() if not m.is_dir() and m.filename.lower().endswith(".dcm")]
         total = sum(m.file_size for m in dcm)
@@ -158,7 +171,14 @@ def extract_series(zpath: Path, part: Path, want_n: int, want_b: int) -> tuple[i
                 raise TransferFailed(f"unexpected zip member name in series ZIP ({len(name)} characters)")
             with z.open(m) as src, open(part / name, "wb") as out:
                 shutil.copyfileobj(src, out, 1 << 20)
-    return want_n, want_b
+    sizes = [f.stat().st_size for f in part.iterdir() if f != zpath]
+    if len(sizes) != want_n or sum(sizes) != want_b:  # another attempt would unpack the same ZIP
+        raise TransferFailed(
+            f"unpacking left {len(sizes)} files / {sum(sizes)} B on disk, TCIA says {want_n} / {want_b} "
+            "(members of the same name?)",
+            retry=False,
+        )
+    return len(sizes), sum(sizes)
 
 
 class Fetcher:
@@ -182,6 +202,9 @@ class Fetcher:
             n, b = extract_series(zpath, part, int(row["files"]), int(row["bytes"]))
         except zipfile.BadZipFile as e:
             raise TransferFailed("not a ZIP file") from e
+        except (OSError, RuntimeError) as e:  # the text of either can name a member
+            why = (isinstance(e, OSError) and e.strerror) or type(e).__name__
+            raise TransferFailed(f"the series ZIP could not be unpacked ({why})") from e
         finally:
             zpath.unlink(missing_ok=True)
         return Placed(n, b)

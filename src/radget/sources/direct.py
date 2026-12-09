@@ -17,9 +17,10 @@ from radget.errors import RadgetError, SourceError
 from radget.hashing import md5_and_sha256
 from radget.layout import object_relpath
 from radget.registry import Archive, Dataset
-from radget.transfer import Placed, TransferFailed
+from radget.transfer import Placed, TransferFailed, stored_path
 
 DRIVE_URL = "https://drive.google.com/uc?id={id}"
+PUBLIC_NAMES = True  # published file names: the name is the registry's or the user's own
 
 
 def source_url(a: Archive) -> str:
@@ -68,6 +69,7 @@ def build_manifest(
         "repo_commit": provenance.repo_commit(),
         "created_utc": provenance.utc_now(),
         "groups": [group],
+        "selection": ds.selection([group]),
     }
     return manifests.build(out, [row], shards=1, summary=summary, force=force)
 
@@ -104,7 +106,7 @@ class Fetcher:
 
     def fetch(self, row: dict[str, str], part: Path) -> Placed:
         """Download into part and check sha256 and size."""
-        dest = part / row["stored_name"]
+        dest = stored_path(row, part)
         url = row["url"]
         try:
             if url.startswith("https://drive.google.com/uc?id="):

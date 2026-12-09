@@ -144,7 +144,7 @@ def mine(
     rows.sort(key=lambda r: (-int(r["paper_citation_count"] or -1), r["pmid"]))
     if check_links:
         _check_links(rows, workers, log)
-    catalog.write_rows(review, rows, (*catalog.COLUMNS, *REVIEW_COLUMNS), bom=True)  # for spreadsheets
+    catalog.write_rows(review, rows, (*catalog.COLUMNS, *REVIEW_COLUMNS), spreadsheet=True)
     result = {
         "review": str(review),
         "provenance": str(record_path),

@@ -19,7 +19,7 @@ Layout: <group>/<uu>/<uuid>/ (original-collection groups such as ct, pathology) 
 segmented_relpath gives the folder of the image series the mask was drawn on.
 
 The shard format is exactly the one NLST was downloaded and verified with on IRIS; tests/golden pins it.
-summary.json has since gained the exact bytes of the download and of each group, and gives size_TB in
+summary.json has since gained what each group selects and its exact bytes, and the download's, and gives size_TB in
 TB of 10^12 bytes.
 """
 
@@ -37,6 +37,7 @@ from typing import Any
 from radget import http, provenance
 from radget.errors import ConfigError, RadgetError, SourceError
 from radget.hashing import folder_stats, sha256
+from radget.manifests import already_built, write_summary
 from radget.registry import Dataset
 from radget.transfer import Placed, TransferFailed
 
@@ -64,6 +65,7 @@ COLUMNS = [
     "segmented_relpath",
 ]
 PACKAGES = ("idc-index", "idc-index-data", "s5cmd")
+PUBLIC_NAMES = False  # published file names: IDC's files have no published names
 # IDC's tables about what annotates a series (segmentations, structure sets) and what is known of its contrast
 ANNOTATION_TABLES = ("seg_index", "rtstruct_index", "contrast_index")
 # a GitHub release asset, and where GitHub sends the download
@@ -280,7 +282,7 @@ def build_manifest(
     c = client()
     idc_version = check_release(c, release)
     if (out / "summary.json").exists() and not force:
-        raise RadgetError(f"{out}/summary.json exists; pass --force to rebuild (downloaded series are kept either way)")
+        raise already_built(out, ds.dataset_id)
     query = series_query(ds)
     df = c.sql_query(query)
     if not len(df):
@@ -345,8 +347,7 @@ def build_manifest(
     shard_hashes = {}
     for k, part in df.groupby("shard"):
         path = out / f"shard_{k:03d}.csv"
-        part[COLUMNS].to_csv(path, index=False)
-        os.chmod(path, provenance.PRIVATE_FILE)
+        provenance.write_text(path, part[COLUMNS].to_csv(index=False), private=True)
         shard_hashes[path.name] = sha256(path)
 
     df["bytes"] = df["series_size_MB"].map(mb_bytes)
@@ -364,6 +365,7 @@ def build_manifest(
         "repo_commit": provenance.repo_commit(),
         "created_utc": provenance.utc_now(),
         "groups": groups,
+        "selection": ds.selection(groups),
         "shards": shards,
         "series": len(df),
         "files": int(df["instanceCount"].sum()),
@@ -396,8 +398,6 @@ def build_manifest(
         "query": " ".join(query.split()),
         "shard_sha256": shard_hashes,
     }
-    from radget.manifests import write_summary
-
     write_summary(out, summary)
     return summary
 
@@ -525,7 +525,7 @@ def listing(collection_id: str) -> list[dict[str, Any]]:
             "series": int(r.series),
             "files": int(r.files),
             "bytes": mb_bytes(r.mb),
-            "licence": r.license_short_name,
+            "licence": r.license_short_name if isinstance(r.license_short_name, str) else None,
             "doi": r.source_DOI,
         }
         for r in df.itertuples()

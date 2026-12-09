@@ -4,15 +4,17 @@ import importlib
 import inspect
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
 
 import radget
-from radget import api, cli, deps, output
+from radget import api, cli, deps, output, pipeline
 from radget.errors import RadgetError
 from radget.find import METHOD_NOTE, RTSTRUCT_NOTE
 from tests import fake_index, registry_helpers, site_helpers
@@ -151,9 +153,40 @@ def test_radgets_citation_matches_citation_cff():
 
     assert field("title:") == cite.TITLE
     assert field("version:") == radget.__version__
+    assert field("date-released:")[:4] == cite.YEAR
     assert (field("- family-names:"), field("given-names:")) == cite.AUTHOR[:2]
     assert field("affiliation:") == cite.AFFILIATION
     assert field("repository-code:") == cite.URL
+    assert f"year = {{{cite.YEAR}}}" in cite.software("bibtex")
+    for page in ("README.md", "docs/index.md"):
+        assert f"\n{cite.software_text()}\n" in (REPO / page).read_text(), page
+
+
+def test_the_changelog_opens_with_the_release_citation_cff_dates():
+    text = (REPO / "CHANGELOG.md").read_text()
+    released = re.search(r"^date-released: (\S+)$", (REPO / "CITATION.cff").read_text(), re.M).group(1)
+    assert re.findall(r"^## (.*)$", text, re.M)[:2] == ["[Unreleased]", f"[{radget.__version__}] - {released}"]
+    for link in re.findall(r"^## \[(.*?)\]", text, re.M):
+        assert f"\n[{link}]: https://github.com/SecondBook5/radget/" in text, link
+
+
+def test_the_version_is_pyprojects():
+    project = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]
+    assert project["name"] == "radget" and project["version"] == radget.__version__
+
+
+def test_install_lines_name_the_release_and_only_github():
+    """radget is not on PyPI, where its name is free: anyone could publish something there under it."""
+    installs = 0
+    for path in [*REPO.glob("*.md"), *REPO.glob("docs/*.md"), *REPO.glob("skills/**/*.md"), *REPO.glob("src/**/*.py")]:
+        text = path.read_text()
+        if path.name == "CHANGELOG.md":
+            continue
+        assert not re.search(r"pip install (-U )?\"?radget", text), path
+        for ref in re.findall(r"git\+https://github\.com/SecondBook5/radget(\S*?)\"", text):
+            assert ref == f"@v{radget.__version__}", path
+            installs += 1
+    assert installs >= 3
 
 
 def test_a_folder_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
@@ -187,6 +220,67 @@ def test_search_writes_csv_to_a_file(tmp_path):
     assert out.read_text().splitlines()[0].startswith("name,radget_dataset,radget_source")
 
 
+@pytest.mark.parametrize("write", [lambda out: api.cite(["nlst"], out=out), lambda out: api.info("nlst", out=out)])
+def test_out_replaces_a_file_whole_or_not_at_all(tmp_path, monkeypatch, write):
+    out, link = tmp_path / "r.json", tmp_path / "link.json"
+    out.write_text("old")
+    out.chmod(0o600)
+    link.symlink_to(out)
+    with monkeypatch.context() as m:
+        m.setattr(Path, "write_text", lambda *args, **kwargs: pytest.fail("written in place"))
+        m.setattr(os, "replace", lambda *args: (_ for _ in ()).throw(OSError("full")))
+        with pytest.raises(OSError, match="full"):
+            write(out)
+    assert out.read_text() == "old"
+    write(link)
+    assert "nlst" in out.read_text().lower() and link.is_symlink()
+    assert out.stat().st_mode & 0o777 == 0o600 and len(list(tmp_path.iterdir())) == 2  # a private file stays so
+
+
+def test_out_never_replaces_a_read_only_file(tmp_path):
+    """radget makes what it downloads read-only: a mistyped -o must not replace a scan."""
+    scan = tmp_path / "scan.dcm"
+    scan.write_text("pixels")
+    scan.chmod(0o444)
+    r = run("cite", "nlst", "-q", "-o", str(scan))
+    assert r.returncode == 2 and r.stderr.startswith(f"radget cite: cannot write {scan}: ")
+    assert scan.read_text() == "pixels" and scan.stat().st_mode & 0o777 == 0o444
+
+
+def test_out_keeps_the_mode_of_the_file_it_replaces(tmp_path):
+    out = tmp_path / "shared.json"
+    out.write_text("old")
+    out.chmod(0o664)
+    output.save("new", out)
+    assert out.read_text() == "new" and out.stat().st_mode & 0o777 == 0o664
+
+
+def test_out_replaces_a_file_in_a_folder_it_cannot_write_to(tmp_path):
+    out = tmp_path / "shared.json"
+    out.write_text("old")
+    tmp_path.chmod(0o555)
+    try:
+        output.save("new", out)
+    finally:
+        tmp_path.chmod(0o755)
+    assert out.read_text() == "new"
+
+
+def test_an_out_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
+    (tmp_path / "file").write_text("")
+    r = run("cite", "nlst", "-q", "-o", str(tmp_path / "file" / "r.txt"))
+    assert r.returncode == 2 and r.stderr.startswith(f"radget cite: cannot write {tmp_path}/file/r.txt: ")
+    assert len(r.stderr.splitlines()) == 1
+
+
+def test_out_may_be_a_pipe(tmp_path):
+    r = run("cite", "nlst", "-q", "-o", "/dev/stdout")
+    assert r.returncode == 0 and "NLST" in r.stdout
+    with open(tmp_path / "r.txt", "w") as fh:
+        subprocess.run([sys.executable, "-m", "radget", "cite", "nlst", "-q", "-o", "/dev/stdout"], stdout=fh)
+    assert "NLST" in (tmp_path / "r.txt").read_text()
+
+
 def test_python_api_returns_dataframes_or_records():
     df = radget.list()
     assert "dataset_id" in df.columns and len(df) == len(radget.list(json=True))
@@ -207,7 +301,7 @@ def test_setup_check_reports_without_installing(monkeypatch):
     out = deps.setup("direct", check=True)
     assert out["missing_modules"] == ["gdown"] and out["ready"] is False and not called
     monkeypatch.setattr(
-        deps.subprocess, "run", lambda cmd, check: called.append(cmd) or type("R", (), {"returncode": 0})
+        deps.subprocess, "run", lambda cmd, **kw: called.append(cmd) or type("R", (), {"returncode": 0})
     )
     deps.setup("direct")
     assert called[0][-1] == "gdown==6.5.1"
@@ -216,6 +310,21 @@ def test_setup_check_reports_without_installing(monkeypatch):
     assert syn["token_set"] is True and "secret-value" not in json.dumps(syn)
     with pytest.raises(RadgetError):
         deps.setup("ftp")
+
+
+def test_setup_runs_no_pip_py_planted_in_the_current_folder(tmp_path, monkeypatch):
+    (tmp_path / "pip.py").write_text("print('planted')")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(deps.importlib.util, "find_spec", lambda name: None)
+    real, ran = subprocess.run, []
+
+    def run(cmd, **kw):  # the interpreter as radget starts it, with --version in place of what it would install
+        ran.append(real([*cmd[: cmd.index("install")], "--version"], capture_output=True, text=True, **kw))
+        return ran[-1]
+
+    monkeypatch.setattr(deps.subprocess, "run", run)
+    deps.setup("direct")
+    assert ran and "planted" not in ran[0].stdout
 
 
 def test_setup_pins_match_requirements():
@@ -273,13 +382,73 @@ def test_migrate_plans_then_moves_with_verification(tmp_path, monkeypatch):
     assert plan["moves"][0]["to"] == str(tmp_path / "cohorts" / "oldtoy" / "images")
     with fake_index.fixed_provenance():
         done = api.migrate("oldtoy", execute=True, verbose=False)
-    assert done["verified_before"] and done["verified_after"]
+    assert done["verified_before"] and done["verified_after"] and done["passed"]
     new = tmp_path / "cohorts" / "oldtoy"
     assert (new / "manifests" / "idc" / "v25" / "summary.json").exists() and not mdir.exists()
     assert list((new / "manifests" / "idc" / "v25").glob("migration_*.json"))
     assert "layout = 'standard'" in done["next_step"]
     with pytest.raises(RadgetError, match="exists already"):
         api.migrate("oldtoy", execute=True, verbose=False)
+
+
+@pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+def test_a_migration_whose_files_fail_the_verification_after_it_exits_1(tmp_path, monkeypatch):
+    from tests.test_idc_golden import tiny_index
+
+    migrate = importlib.import_module("radget.migrate")  # radget.migrate is also the API function
+    base = tmp_path / "old"
+    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base))
+    fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()), config=config)
+    for shard in sorted((base / "manifest" / "idc_v25").glob("shard_*.csv")):
+        for row in __import__("csv").DictReader(shard.open()):
+            (base / "inputs" / "dicom" / row["relpath"]).mkdir(parents=True)
+    real = migrate.move
+
+    def losing_one(pairs):  # a series folder vanishes during the move
+        real(pairs)
+        next((tmp_path / "cohorts" / "oldtoy" / "images").glob("*/*/*")).rmdir()
+
+    monkeypatch.setattr(migrate, "move", losing_one)
+    out = tmp_path / "result.json"
+    assert cli.main(["migrate", "oldtoy", "--execute", "--config", str(config), "-q", "-o", str(out)]) == 1
+    done = json.loads(out.read_text())
+    assert done["passed"] is done["verified_after"] is False and done["verified_before"] is True
+    assert "did not pass" in done["next_step"] and "incomplete.csv" in done["next_step"]
+
+
+@pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+@pytest.mark.parametrize("when", ["verify_manifest", "check"])  # during the verification, or after the checks
+@pytest.mark.parametrize("target", ["images", "DATASET.json"])  # rename replaces an empty folder, or any file
+def test_a_target_that_appears_during_a_migration_is_never_replaced(tmp_path, monkeypatch, when, target):
+    from tests.test_idc_golden import tiny_index
+
+    migrate = importlib.import_module("radget.migrate")
+    base, new = tmp_path / "old", tmp_path / "cohorts" / "oldtoy"
+    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base))
+    monkeypatch.setenv("RADGET_CONFIG", str(config))
+    fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()))
+    for shard in sorted((base / "manifest" / "idc_v25").glob("shard_*.csv")):
+        for row in __import__("csv").DictReader(shard.open()):
+            (base / "inputs" / "dicom" / row["relpath"]).mkdir(parents=True)
+    card = base / "manifest" / "DATASET.json"
+    card.write_text("the dataset's card")
+    before = sorted(base.rglob("*"))
+    real, calls = getattr(migrate, when), []
+
+    def and_then(*args, **kwargs):
+        result = real(*args, **kwargs)
+        calls.append(when)
+        if len(calls) == (2 if when == "check" else 1):
+            new.mkdir(parents=True)
+            (new / target).write_text("theirs") if target == "DATASET.json" else (new / target).mkdir()
+        return result
+
+    monkeypatch.setattr(migrate, when, and_then)
+    with pytest.raises(RadgetError, match="nothing was moved"):
+        api.migrate("oldtoy", execute=True, verbose=False)
+    assert [p.name for p in new.iterdir() if p.is_file() or not list(p.iterdir())] == [target]
+    assert target == "images" or (new / target).read_text() == "theirs"
+    assert set(before) <= set(base.rglob("*")) and card.read_text() == "the dataset's card"
 
 
 def test_migrate_refuses_a_standard_dataset(tmp_path):
@@ -334,8 +503,9 @@ def test_migrate_checks_every_pair_first_and_undoes_a_failed_move(tmp_path, monk
     migrate = importlib.import_module("radget.migrate")  # radget.migrate is also the API function
 
     a1, a2, a3 = (tmp_path / "old" / n for n in ("one", "two", "three"))
-    for a in (a1, a2, a3):
+    for a in (a1, a3):
         a.mkdir(parents=True)
+    a2.symlink_to(a1)  # a folder kept elsewhere
     pairs = [(a1, tmp_path / "new" / "x" / "one"), (a2, tmp_path / "new" / "two"), (a3, tmp_path / "new" / "three")]
     migrate.check(pairs)  # targets whose parents do not exist yet are checked against their nearest parent
     devices = {a3: -1}
@@ -549,3 +719,59 @@ def test_find_unknown_word_exits_with_the_error(idc_terms, capsys):
     assert "zzzz" in printed.err and printed.err.startswith("radget find: ") and printed.out == ""
     with pytest.raises(RadgetError, match="zzzz"):
         api.find("zzzz", verbose=False)
+
+
+def numbers():
+    """Every option of every command that takes a whole number, as (the command's words, the option, its least)."""
+    least = {"--shard": 0, "--min-citations": 0, "--grace-years": 0}
+    for name, parser, _ in commands():
+        for action in parser._actions:
+            if action.type is not None and action.type is not float:
+                yield name.split(), action.option_strings[-1], least.get(action.option_strings[-1], 1)
+
+
+@pytest.mark.parametrize(("command", "option", "least"), [pytest.param(*n, id=f"{n[0]} {n[1]}") for n in numbers()])
+def test_a_count_below_its_least_is_refused_on_the_command_line(command, option, least, capsys):
+    """--limit 0 was once no limit at all (a pilot that fetched everything), and -w 0 a traceback."""
+    for value in (str(least - 1), "-5", "1.5"):
+        with pytest.raises(SystemExit) as e:
+            cli.build_parser().parse_args([*command, "x", option, value])
+        assert e.value.code == 2
+        err = capsys.readouterr().err
+        assert option in err and ("less than" in err or "not a whole number" in err)
+
+
+def test_the_options_that_take_a_number_are_found():
+    found = {option for _, option, _ in numbers()}
+    assert {"--workers", "--limit", "--shards", "--shard", "--retries", "--s5-workers", "--timeout", "--size"} <= found
+
+
+@pytest.mark.parametrize(
+    ("call", "name"),
+    [
+        (lambda: api.search("lung", limit=0), "limit"),
+        (lambda: api.find("thymus", limit=0), "limit"),
+        (lambda: api.manifest("tcga_luad", shards=0, verbose=False), "shards"),
+        (lambda: api.download("tcga_luad", limit=0, verbose=False), "limit"),
+        (lambda: api.download("tcga_luad", limit=-1, verbose=False), "limit"),
+        (lambda: api.download("tcga_luad", workers=0, verbose=False), "workers"),
+        (lambda: api.download("tcga_luad", retries=0, verbose=False), "retries"),
+        (lambda: api.download("tcga_luad", s5_workers=0, verbose=False), "s5_workers"),
+        (lambda: api.download("tcga_luad", timeout=0, verbose=False), "timeout"),
+        (lambda: api.download("tcga_luad", shard=-1, verbose=False), "shard"),
+        (lambda: api.verify("tcga_luad", workers=0, verbose=False), "workers"),
+        (lambda: api.migrate("nlst", workers=0, verbose=False), "workers"),
+        (
+            lambda: radget.direct(
+                "https://example.invalid/f", download=True, sha256="0" * 64, size=-1, file_name="f", verbose=False
+            ),
+            "size",
+        ),
+        (lambda: pipeline.Options(workers=8, limit=0), "limit"),  # what the source modules pass theirs to
+    ],
+)
+def test_a_count_below_its_least_is_refused_in_python(call, name, tmp_path, monkeypatch):
+    monkeypatch.setenv("RADGET_ROOT", str(tmp_path))
+    with pytest.raises(RadgetError, match=rf"^{name} must be \d or more"):
+        call()
+    assert not list(tmp_path.iterdir())

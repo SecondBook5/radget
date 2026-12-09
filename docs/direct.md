@@ -17,10 +17,10 @@ With `--download`: the expected sha256.
 With `--download`: the expected size in bytes.
 
 `--file-name`\
-With `--download`: the name to store it under.
+With `--download`: the name to store it under: a plain file name, without a folder or a leading dot.
 
 `--dataset-id`\
-Folder name under the root for `--download` (lower-case letters, digits and `_`).
+Folder name under the root for `--download` (lower-case letters, digits and `_`). The id of a registered dataset is refused (use [`radget download`](download.md)).
 
 `--root`\
 Cohort root (default: `RADGET_ROOT`, else the registry's).

@@ -103,7 +103,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-s", "--source", help="only what radget can fetch from this source")
     p.add_argument("--verified", action="store_true", help="only catalog rows verified by its curators")
     p.add_argument("-ao", "--andor", choices=["or", "and"], default="or", help="any keyword (or) or all (and)")
-    p.add_argument("-l", "--limit", type=int, help="at most this many rows")
+    p.add_argument("-l", "--limit", type=_at_least(1), help="at most this many rows")
     p.add_argument("--config", help="another registry file")
     _out(p, csv=True)
 
@@ -123,7 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--registered", action="store_true", help="only collections radget registers")
     p.add_argument("--exact", action="store_true", help="match the words as text inside IDC's own terms")
     p.add_argument("-ao", "--andor", choices=["or", "and"], default="or", help="any word (or) or all (and)")
-    p.add_argument("-l", "--limit", type=int, help="at most this many rows")
+    p.add_argument("-l", "--limit", type=_at_least(1), help="at most this many rows")
     p.add_argument("--config", help="another registry file")
     _out(p, csv=True)
 
@@ -193,7 +193,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("manifest", help="build a dataset's versioned manifest")
     p.add_argument("dataset", help="registered dataset id")
     p.add_argument("-g", "--groups", help="comma-separated groups, or 'all' (default: the registry's download)")
-    p.add_argument("--shards", type=int, help="number of shards (default: the registry's)")
+    p.add_argument("--shards", type=_at_least(1), help="number of shards (default: the registry's)")
     p.add_argument("--companions", action="store_true", help="also build the molecular companions' manifests")
     p.add_argument("--no-images", action="store_true", help="skip the images manifest (with --companions)")
     p.add_argument("--force", action="store_true", help="rebuild an existing manifest (downloads are kept)")
@@ -202,12 +202,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("download", help="download a dataset from its manifest (resumable)")
     p.add_argument("dataset", help="registered dataset id")
-    p.add_argument("--shard", type=int, help="only this shard (the Slurm array task id)")
-    p.add_argument("--limit", type=int, help="pilot: only the first N objects of each shard")
-    p.add_argument("-w", "--workers", type=int, default=8, help="objects in parallel (default 8)")
-    p.add_argument("--retries", type=int, default=3, help="attempts per object (default 3)")
-    p.add_argument("--s5-workers", type=int, default=32, help="IDC: s5cmd workers per series (default 32)")
-    p.add_argument("--timeout", type=int, default=600, help="IDC: seconds per series attempt (default 600)")
+    p.add_argument("--shard", type=_at_least(0), help="only this shard (the Slurm array task id)")
+    p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N objects of each shard")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=8, help="objects in parallel (default 8)")
+    p.add_argument("--retries", type=_at_least(1), default=3, help="attempts per object (default 3)")
+    p.add_argument("--s5-workers", type=_at_least(1), default=32, help="IDC: s5cmd workers per series (default 32)")
+    p.add_argument("--timeout", type=_at_least(1), default=600, help="IDC: seconds per series attempt (default 600)")
     p.add_argument("--companions", action="store_true", help="also fetch the molecular companions and link tables")
     p.add_argument("--no-images", action="store_true", help="skip the images (with --companions or --extras)")
     p.add_argument("--extras", action="store_true", help="NLST: also fetch what TCIA has and IDC lacks")
@@ -223,7 +223,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("verify", help="check a download against its manifests")
     p.add_argument("dataset", help="registered dataset id")
     p.add_argument("--deep", action="store_true", help="file counts and exact bytes, or checksums")
-    p.add_argument("-w", "--workers", type=int, default=16, help="folders checked in parallel (default 16)")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=16, help="folders checked in parallel (default 16)")
     p.add_argument("--no-companions", action="store_true", help="only the images")
     p.add_argument("--no-images", action="store_true", help="only the companions")
     _where(p)
@@ -247,7 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("unpack", help="check a downloaded ZIP archive, then extract it into a new, empty folder")
     p.add_argument("dataset", help="registered dataset id")
     p.add_argument("dest", help="a new or empty folder, outside the dataset's folders")
-    p.add_argument("--file-name", help="which archive, by its published name (when the dataset holds several)")
+    p.add_argument("--file-name", help="which archive, by its published name or object id (when there are several)")
     _where(p)
     _out(p)
 
@@ -261,7 +261,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("dataset", nargs="?", default="nlst", help="the dataset (default nlst)")
     p.add_argument("--execute", action="store_true", help="carry out the move (default: show the plan)")
     p.add_argument("--deep", action="store_true", help="deep verification before the move")
-    p.add_argument("-w", "--workers", type=int, default=16)
+    p.add_argument("-w", "--workers", type=_at_least(1), default=16)
     p.add_argument("--root", help="cohort root of the standard layout")
     p.add_argument("--config", help="another registry file")
     _out(p)
@@ -270,8 +270,9 @@ def build_parser() -> argparse.ArgumentParser:
     _adhoc(p, "collection_id", "IDC collection_id, such as tcga_luad")
     p.add_argument("-g", "--groups", help="with --download: comma-separated modality groups (default: all originals)")
     p.add_argument("--describe", action="store_true", help="count series by body region, contrast phase and usability")
-    p.add_argument("--limit", type=int, help="pilot: only the first N series")
-    p.add_argument("-w", "--workers", type=int, default=8)
+    _accept(p)
+    p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N series")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=8)
 
     p = sub.add_parser("tcia", help="The Cancer Imaging Archive: what it holds, a collection's series, a page's files")
     _adhoc(
@@ -288,14 +289,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="the page's other downloads instead of its series; optionally names or glob patterns (default: all)",
     )
     _accept(p)
-    p.add_argument("--limit", type=int, help="pilot: only the first N series or files")
-    p.add_argument("-w", "--workers", type=int, default=8)
+    p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N series or files")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=8)
 
     p = sub.add_parser("synapse", help="Synapse: files under a folder or project (SYNAPSE_AUTH_TOKEN)")
     _adhoc(p, "entity_id", "Synapse id, such as syn26722571")
     p.add_argument("--extensions", help="with --download: comma-separated file extensions, such as .nii.gz,.mha")
-    p.add_argument("--limit", type=int, help="pilot: only the first N files")
-    p.add_argument("-w", "--workers", type=int, default=8)
+    p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N files")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=8)
 
     p = sub.add_parser("geo", help="NCBI GEO: a series' matrix and supplementary files")
     _adhoc(p, "accession", "GEO series accession, such as GSE103584")
@@ -313,21 +314,21 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("direct", help="one file from a URL or Google Drive (gdrive:<id>), pinned by sha256")
     _adhoc(p, "url", "https URL, or gdrive:<file id>")
     p.add_argument("--sha256", help="with --download: the expected sha256")
-    p.add_argument("--size", type=int, help="with --download: the expected size in bytes")
+    p.add_argument("--size", type=_at_least(1), help="with --download: the expected size in bytes")
     p.add_argument("--file-name", help="with --download: the name to store it under")
 
     p = sub.add_parser("zenodo", help="Zenodo: the files of one version of a record")
     _adhoc(p, "record_id", "Zenodo record id, such as 22688334 (the digits after zenodo.org/records/)")
     p.add_argument("--files", help="with --download: comma-separated file names or glob patterns (default: all)")
     _accept(p)
-    p.add_argument("--limit", type=int, help="pilot: only the first N files")
-    p.add_argument("-w", "--workers", type=int, default=8)
+    p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N files")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=8)
 
     p = sub.add_parser("midrc", help="MIDRC data commons: data files listed by object id (MIDRC_CREDENTIALS)")
     _adhoc(p, "selection", "CSV with an object_id column of MIDRC data_file object ids (dg.MD1R/<uuid>)")
     _accept(p)
-    p.add_argument("--limit", type=int, help="pilot: only the first N files")
-    p.add_argument("-w", "--workers", type=int, default=8)
+    p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N files")
+    p.add_argument("-w", "--workers", type=_at_least(1), default=8)
     return ap
 
 
@@ -484,6 +485,7 @@ def run(a: argparse.Namespace) -> tuple[Any, bool]:
             root=a.root,
             limit=a.limit,
             workers=a.workers,
+            accept_licence=a.accept_licence,
             json=True,
             verbose=verbose,
         ),
@@ -576,7 +578,13 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130
-    emit(result, a.out, as_csv=csv)
+    try:
+        emit(result, a.out, as_csv=csv)
+    except OSError as e:
+        if not a.out:
+            raise
+        print(f"radget {a.module}: cannot write {a.out}: {e.strerror or e}", file=sys.stderr)
+        return 2
     return _status(result)
 
 

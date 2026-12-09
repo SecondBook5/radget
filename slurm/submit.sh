@@ -33,7 +33,10 @@ submit() {  # <dataset> <step> [sbatch options...]
     download)
       summary="$COLL_MANIFEST/summary.json"
       [ -f "$summary" ] || { echo "no $summary: bash slurm/submit.sh $c manifest first"; exit 1; }
-      n=$("$IDC_PY" -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["shards"])' "$summary")
+      n=$("$IDC_PY" -I -c 'import json, sys; n = json.load(open(sys.argv[1])).get("shards")
+print(n if type(n) is int and n > 0 else "")' "$summary")
+      # checked before $(( )), where bash would run a command that the value holds
+      [[ $n =~ ^[1-9][0-9]*$ ]] || { echo "$summary gives no shard count" >&2; exit 1; }
       opts+=(--output="$COLL_LOGS/%x_%A_%a.out")
       for arg in "$@"; do  # an --array on the command line replaces the one computed here
         case "$arg" in --array*|-a) n="";; esac

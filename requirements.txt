@@ -1,4 +1,4 @@
-# Exact runtime versions, tested on 2026-11-16 with Python 3.13 (setup_env.sh installs these; requirements.lock
+# Exact runtime versions, tested on 2026-11-16 with Python 3.13 (requirements.lock, which setup_env.sh installs,
 # pins them with hashes, plus the development tools). idc-index-data 25.0.5 = IDC data release v25: changing
 # it changes the data release, so also change [releases] idc in src/radget/data/datasets.toml.
 beautifulsoup4==4.15.0

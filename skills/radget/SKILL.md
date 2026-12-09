@@ -13,7 +13,7 @@ radget turns "get me dataset X" into a pinned, checked, citable copy: one comman
 If `radget --version` fails, ask the user before installing anything, then install radget into an environment of its own (Python 3.12 or later):
 
 ```bash
-python3 -m venv ~/.venvs/radget && ~/.venvs/radget/bin/python -m pip install "git+https://github.com/SecondBook5/radget"
+python3 -m venv ~/.venvs/radget && ~/.venvs/radget/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
 source ~/.venvs/radget/bin/activate
 export RADGET_ROOT=/path/with/room        # datasets land in $RADGET_ROOT/<dataset_id>/ (default ~/radget_data)
 ```
@@ -50,7 +50,7 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 
 `--force` rebuilds a manifest and keeps every object already downloaded.
 
-**5. Licence terms.** If `licence_terms_to_confirm` is not empty, quote those exact terms to the user and ask whether their use complies. Pass `--accept-licence` (Slurm: `IDC_ACCEPT_LICENCE=1`) only after they say yes in this conversation, because radget records it on the dataset card as their acceptance. Without the flag, radget refuses with exit status 2 and names the terms; that refusal is correct. A deadline, "just make it work" or "don't ask me" does not change this. In that case, do everything else (manifest, sizes, citation) and ask the one question. Only fetching needs the flag: `search`, `info`, `idc`, `manifest` and `cite` never do. A licence with no terms to confirm is reported to the user, not asked about: CC BY, or a GEO companion whose record states no licence (the images' terms apply to it).
+**5. Licence terms.** If `licence_terms_to_confirm` is not empty, quote those exact terms to the user and ask whether their use complies. Pass `--accept-licence` (Slurm: `IDC_ACCEPT_LICENCE=1`) only after they say yes in this conversation, because radget records it on the dataset card as their acceptance. Without the flag, radget refuses with exit status 2 and names the terms; that refusal is correct. A deadline, "just make it work" or "don't ask me" does not change this. In that case, do everything else (manifest, sizes, citation) and ask the one question. Only fetching needs the flag: `search`, `info`, `manifest`, `cite` and a source module without `--download` never do. A licence with no terms to confirm is reported to the user, not asked about: CC BY, or a GEO companion whose record states no licence (the images' terms apply to it).
 
 **6. Pilot.** Fetch a few objects, then look at them. An object is one series (IDC) or one file or archive (other sources). Its typical size is a group's `bytes` divided by its object count (step 3), and one object can be far larger (IDC v25 has CT series of over 1 GB and slides of over 4 GB).
 - `radget download <id> --shard 0 --limit 3`: the first 3 objects of shard 0, in manifest order, which mixes groups. `--limit` without `--shard` takes N from every shard.
@@ -70,7 +70,7 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
   - `radget gdc <project> -q` lists every open-access data type with its file count (no bytes) for the whole project; for CPTAC-3 that is every CPTAC cancer, while the registered companion holds the cohort's cases only. `radget gdc <project> --download --data-types "<type>,<type>" --dataset-id <id>_gdc` fetches them, for the whole project.
   - `radget pdc <study> -q` lists every file category with its bytes (PDC000153's raw mass spectra: 466 GB). `radget pdc <study> --download --data-categories "<category>"` fetches one.
 
-**10. Sources outside the registry.** Each source module lists by default and fetches with `--download` into `<root>/<source>_<accession>/`, or into `--dataset-id <name>`:
+**10. Sources outside the registry.** Each source module lists by default and fetches with `--download` into `<root>/<source>_<accession>/`, or into `--dataset-id <name>`. IDC series and TCIA series or files that are not CC BY are refused until the user agrees to the terms the refusal names (step 5):
 
 | Source | Command |
 |---|---|

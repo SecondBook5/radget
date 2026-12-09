@@ -367,14 +367,14 @@ def _groups(ds: Dataset, row: dict[str, str | None]) -> list[str] | None:
 
 def _group(ds: Dataset, result: str | None, modality: str | None) -> str | None:
     """The dataset's group that holds the analysis result or, without one, the original series of the modality."""
-    for g in ds.groups:
-        if (result in g.analysis_results) if result else (not g.is_analysis and modality in g.modalities):
-            return g.name
-    return None
+    return next((g.name for g in ds.groups if g.holds(modality, result)), None)
 
 
 def _fetch(row: dict[str, str | None], ds: Dataset | None, groups: list[str] | None) -> str:
-    """The commands that fetch the row's series with radget, or what to do first."""
+    """The commands that fetch the row's series with radget, or what to do first.
+
+    Never with --force: pasted for a dataset that has a manifest, it would replace it with these groups only.
+    """
     if ds is not None and groups:
         return f"radget manifest {ds.dataset_id} -g {','.join(groups)} && radget download {ds.dataset_id}"
     if row["analysis_result_id"]:

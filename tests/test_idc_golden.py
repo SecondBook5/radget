@@ -223,7 +223,7 @@ def test_verify_reports_missing_series(env):
 def test_existing_manifest_needs_force(env):
     env.build()
     first = (env.mdir / "shard_000.csv").read_bytes()
-    with pytest.raises(RadgetError, match="--force"):
+    with pytest.raises(RadgetError, match=r"`radget download \w+` fetches what it lists; --force REPLACES it"):
         env.build()
     env.build(force=True)
     assert (env.mdir / "shard_000.csv").read_bytes() == first

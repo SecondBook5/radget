@@ -100,7 +100,7 @@ radget.find("lower lobe", exact=True, out="lobes.csv")
 | `age_unknown` | With an age filter only: the row's patients with no usable age on any series that passed the other filters, who are not in `patients`. |
 | `licence` | The licence of the annotations and of the images. |
 | `radget_dataset`, `radget_groups` | The registered dataset and the groups that fetch these series, annotations first; empty when radget does not register the collection (or has no group for the series). |
-| `fetch` | The commands that fetch them: `radget manifest <dataset> -g <groups> && radget download <dataset>` for a registered dataset, otherwise `radget idc <collection> --download -g <groups>`; for an analysis result of an unregistered collection it says to register the collection first. |
+| `fetch` | The commands that fetch them: `radget manifest <dataset> -g <groups> && radget download <dataset>` for a registered dataset (if it has a manifest already, the first command stops there: `radget download <dataset>` fetches what that manifest lists, and `--force` would replace it with one of these groups only), otherwise `radget idc <collection> --download -g <groups>` (which asks for `--accept-licence` when a licence is not CC BY); for an analysis result of an unregistered collection it says to register the collection first. |
 
 Stderr says how the words were read, then the caveats that apply, then the count; stdout carries only the rows. The first two always print, whatever `-q` says, because they are part of the answer. The first example, on IDC v25, prints on stderr:
 
