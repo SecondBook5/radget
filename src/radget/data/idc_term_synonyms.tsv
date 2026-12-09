@@ -1,0 +1,688 @@
+structure	synonym	origin
+Abdomen	Abdomen	ncit:C12664
+Abdomen	Abdomen, NOS	ncit:C12664
+Abdomen	Abdomen, total	ncit:C12664
+Abdomen	ABDOMINAL CAVITY	ncit:C12664
+Abdomen	abdominopelvic region	ncit:C12664
+Abdomen	abdominopelvis	ncit:C12664
+Abdomen	BODY CAVITY, ABDOMINAL	ncit:C12664
+Abdominal Aorta	Abdominal Aorta	ncit:C32038
+Abdominal Wall	Abdominal Wall	ncit:C77608
+Abdominal Wall	abdominal wall proper	ncit:C77608
+Abdominal Wall	paries abdominalis	ncit:C77608
+Abdominal Wall	wall of abdomen	ncit:C77608
+Abdominal Wall	wall of abdomen proper	ncit:C77608
+Adnexa	Adnexa	ncit:C137974
+Adnexa	Appendage	ncit:C137974
+Adrenal Gland	Adrenal	ncit:C12666
+Adrenal Gland	Adrenal Gland	ncit:C12666
+Adrenal Gland	Adrenal gland, NOS	ncit:C12666
+Adrenal Gland	Adrenal Glands	ncit:C12666
+Adrenal Gland	Adrenal structure (body structure)	ncit:C12666
+Adrenal Gland	Adrenals	ncit:C12666
+Adrenal Gland	GLAND, ADRENAL	ncit:C12666
+Adrenal Gland	glandula adrenalis	ncit:C12666
+Adrenal Gland	glandula suprarenalis	ncit:C12666
+Adrenal Gland	suprarenal gland	ncit:C12666
+Alveolar Rhabdomyosarcoma	Alveolar Rhabdomyosarcoma	ncit:C3749
+Alveolar Rhabdomyosarcoma	ARMS	ncit:C3749
+Alveolar Rhabdomyosarcoma	Monomorphous Round Cell Rhabdomyosarcoma	ncit:C3749
+Aorta	Aorta	ncit:C12669
+Aorta	Aortic	ncit:C12669
+Aorta	Aortic structure (body structure)	ncit:C12669
+Aorta	ARTERY, AORTA	ncit:C12669
+Aorta	trunk of aortic tree	ncit:C12669
+Aorta	trunk of systemic arterial tree	ncit:C12669
+Aortocaval Lymph Node	Aortocaval Lymph Node	ncit:C118775
+Arm	Arm	ncit:C32141
+Arm	Brachium	ncit:C32141
+Arm	Upper Arm	ncit:C32141
+Axilla	arm pit	ncit:C12674
+Axilla	Armpit	ncit:C12674
+Axilla	Axilla	ncit:C12674
+Axilla	axillary region	ncit:C12674
+Axilla	regio axillaris	ncit:C12674
+Axilla	Underarm	ncit:C12674
+Axillary Lymph Node	ALN	ncit:C12904
+Axillary Lymph Node	Axillary Lymph Node	ncit:C12904
+Axillary Lymph Node	Axillary lymph node structure (body structure)	ncit:C12904
+Axillary Lymph Node	Axillary Lymph Nodes	ncit:C12904
+Axillary Lymph Node	Axillary Node	ncit:C12904
+Axillary Lymph Node	Axillary Nodes	ncit:C12904
+Axillary Lymph Node	Lymph Node(s) Axilla	ncit:C12904
+Axillary Lymph Node	LYMPH NODE, AXILLARY	ncit:C12904
+Axillary Lymph Node	Lymph nodes of axilla or arm	ncit:C12904
+Bile Duct	Bile Duct	ncit:C12376
+Bile Duct	DUCT, BILE	ncit:C12376
+Bladder	Bladder	ncit:C12414
+Bladder	Bladder, NOS	ncit:C12414
+Bladder	URINARY BLADDER	ncit:C12414
+Bladder	Urinary bladder structure (body structure)	ncit:C12414
+Bladder	Urinary System, Bladder	ncit:C12414
+Bladder	vesica urinaria	ncit:C12414
+Bladder Wall	Bladder Wall	ncit:C48941
+Bladder Wall	Structure of wall of urinary bladder (body structure)	ncit:C48941
+Bladder Wall	Urinary Bladder Wall	ncit:C48941
+Bladder Wall	wall of urinary bladder	ncit:C48941
+Bladder Wall	Wall, NOS	ncit:C48941
+Body	Body	ncit:C13041
+Body	Body structure (body structure)	ncit:C13041
+Body	Entire body as a whole (body structure)	ncit:C13041
+Body	Whole Body	ncit:C13041
+Bone	Bone	ncit:C12366
+Bone	bone element	ncit:C12366
+Bone	Bone, NOS	ncit:C12366
+Bone	Bones	ncit:C12366
+Bone	Osseous	ncit:C12366
+Brain	Brain	ncit:C12439
+Brain	Brain structure (body structure)	ncit:C12439
+Brain	Brain, NOS	ncit:C12439
+Brain	CNS-Brain	ncit:C12439
+Brain	Nervous System, Brain	ncit:C12439
+Brain Stem	Brain Stem	ncit:C12441
+Brain Stem	BRAIN, BRAIN STEM	ncit:C12441
+Brain Stem	Brainstem	ncit:C12441
+Brain Stem	Brainstem structure (body structure)	ncit:C12441
+Brain Stem	truncus encephali	ncit:C12441
+Brain Ventricle	Brain Ventricle	ncit:C12356
+Brain Ventricle	Brain, Ventricle, NOS	ncit:C12356
+Brain Ventricle	Space of ventricular system of brain (body structure)	ncit:C12356
+Brain Ventricle	Ventricle	ncit:C12356
+Brain Ventricle	Ventricle of Brain	ncit:C12356
+Brain Ventricle	Ventricle, Brain	ncit:C12356
+Brain Ventricle	Ventricle, NOS	ncit:C12356
+Brain Ventricle	Ventricles, Brain	ncit:C12356
+Breast	Breast	ncit:C12971
+Breast	Breast structure (body structure)	ncit:C12971
+Breast	Breast, NOS	ncit:C12971
+Breast	Breasts	ncit:C12971
+Breast Fibroglandular Tissue	Breast Fibroglandular Tissue	ncit:C114467
+Bronchus	Bronchi	ncit:C12683
+Bronchus	Bronchial structure (body structure)	ncit:C12683
+Bronchus	bronchial trunk	ncit:C12683
+Bronchus	Bronchus	ncit:C12683
+Buttock	Buttock	ncit:C89806
+Buttock	clunis	ncit:C89806
+Buttock	gluteal part of pelvic girdle	ncit:C89806
+Buttock	gluteal region	ncit:C89806
+Buttock	regio glutealis	ncit:C89806
+C1 Vertebra	Atlas of the Vertebra	ncit:C32239
+C1 Vertebra	Bone structure of atlas (body structure)	ncit:C32239
+C1 Vertebra	C1 Vertebra	ncit:C32239
+C2 Vertebra	Axis of the Vertebra	ncit:C32240
+C2 Vertebra	Bone structure of axis (body structure)	ncit:C32240
+C2 Vertebra	C2 Vertebra	ncit:C32240
+C3 Vertebra	C3 Vertebra	ncit:C32241
+C4 Vertebra	C4 Vertebra	ncit:C32242
+C5 Vertebra	C5 Vertebra	ncit:C32243
+C6 Vertebra	C6 Vertebra	ncit:C32244
+C7 Vertebra	C7 Vertebra	ncit:C32245
+Cardiophrenic Lymph Node	Cardiophrenic Angle Lymph Node	ncit:C121555
+Cardiophrenic Lymph Node	Cardiophrenic Lymph Node	ncit:C121555
+Carina	Carina	ncit:C25264
+Carina	carina of trachea	ncit:C25264
+Carina	carina tracheae	ncit:C25264
+Carina	Carina, Tracheal	ncit:C25264
+Carina	Structure of carina of trachea (body structure)	ncit:C25264
+Carina	tracheal carina	ncit:C25264
+Celiac Lymph Node	Celiac Axis Lymph Node	ncit:C65166
+Celiac Lymph Node	Celiac Lymph Node	ncit:C65166
+Celiac Lymph Node	Celiac Nodes	ncit:C65166
+Cervix Uteri	canalis cervicis uteri	ncit:C12311
+Cervix Uteri	caudal segment of uterus	ncit:C12311
+Cervix Uteri	cervical canal of uterus	ncit:C12311
+Cervix Uteri	CERVIX	ncit:C12311
+Cervix Uteri	Cervix Uteri	ncit:C12311
+Cervix Uteri	Cervix uteri structure (body structure)	ncit:C12311
+Cervix Uteri	Genital System, Female, Cervix	ncit:C12311
+Cervix Uteri	neck of uterus	ncit:C12311
+Cervix Uteri	Uterine Cervix	ncit:C12311
+Cervix Uteri	Uterus, Cervix	ncit:C12311
+Chest Wall	Chest Wall	ncit:C62484
+Chest Wall	Chest wall structure (body structure)	ncit:C62484
+Chest Wall	THORACIC WALL	ncit:C62484
+Clavicle	Bone structure of clavicle (body structure)	ncit:C12695
+Clavicle	BONE, CLAVICLE	ncit:C12695
+Clavicle	Clavicle	ncit:C12695
+Clavicle	clavicle bone	ncit:C12695
+Clavicle	clavicula	ncit:C12695
+Clavicle	Collar Bone	ncit:C12695
+Clavicle	collarbone	ncit:C12695
+Cochlea	Cochlea	ncit:C12395
+Cochlea	Cochlear	ncit:C12395
+Cochlea	Cochlear Organ	ncit:C12395
+Cochlea	Cochlear structure (body structure)	ncit:C12395
+Cochlea	EAR, COCHLEA	ncit:C12395
+Colon	Colon	ncit:C12382
+Colon	Colon structure (body structure)	ncit:C12382
+Colon	Colon, NOS	ncit:C12382
+Colon	LARGE INTESTINE, COLON	ncit:C12382
+Common Iliac Artery	Common Iliac Artery	ncit:C32357
+Common Iliac Artery	Common iliac artery structure (body structure)	ncit:C32357
+Common Iliac Vein	Common Iliac Vein	ncit:C32359
+Common Iliac Vein	Structure of common iliac vein (body structure)	ncit:C32359
+Connective Tissue	Connective Tissue	ncit:C12374
+Connective Tissue	portion of connective tissue	ncit:C12374
+Connective Tissue	textus connectivus	ncit:C12374
+Diaphragm	Diaphragm	ncit:C12702
+Diaphragm	diaphragm muscle	ncit:C12702
+Diaphragm	diaphragm of thorax	ncit:C12702
+Diaphragm	Diaphragm structure (body structure)	ncit:C12702
+Diaphragm	MUSCLE, DIAPHRAGM	ncit:C12702
+Diaphragm	thoracic diaphragm	ncit:C12702
+Diaphragmatic Lymph Node	Diaphragmatic Lymph Node	ncit:C132391
+Diaphragmatic Lymph Node	Structure of diaphragmatic lymph node (body structure)	ncit:C132391
+Duodenum	Duodenal structure (body structure)	ncit:C12263
+Duodenum	Duodenum	ncit:C12263
+Duodenum	SMALL INTESTINE, DUODENUM	ncit:C12263
+Embryonal Rhabdomyosarcoma	Embryonal Rhabdomyosarcoma	ncit:C8971
+Embryonal Rhabdomyosarcoma	ERMS	ncit:C8971
+Enhancing Lesion	Contrast-Enhancing Lesion	ncit:C113842
+Enhancing Lesion	Enhancing Lesion	ncit:C113842
+Esophagus	Esophageal structure (body structure)	ncit:C12389
+Esophagus	Esophagus	ncit:C12389
+Esophagus	Esophagus, NOS	ncit:C12389
+Esophagus	Gastrointestinal Tract, Esophagus	ncit:C12389
+Esophagus	gullet	ncit:C12389
+Esophagus	Oesophagus	ncit:C12389
+Extra Lumbar Vertebra	Extra Lumbar Vertebra	ncit:C120673
+Extra Lumbar Vertebra	L6 VERTEBRA	ncit:C120673
+Face	Face	ncit:C13071
+Face	Facial	ncit:C13071
+Face	Facial region	ncit:C13071
+FDG-Avid Tumor	FDG Avid	ncit:C168968
+FDG-Avid Tumor	FDG-AVID	ncit:C168968
+FDG-Avid Tumor	FDG-Avid Tumor	ncit:C168968
+FDG-Avid Tumor	FDG-PET Avid	ncit:C168968
+FDG-Avid Tumor	Fluorine 18 Fluorodeoxyglucose-Avid Tumor	ncit:C168968
+Femur	Bone structure of femur (body structure)	ncit:C12717
+Femur	Bone, Femoral	ncit:C12717
+Femur	BONE, FEMUR	ncit:C12717
+Femur	Femoral	ncit:C12717
+Femur	Femur	ncit:C12717
+Femur	thigh bone	ncit:C12717
+Fibromuscular Stroma of Prostate	Fibromuscular Stroma of Prostate	ncit:C128569
+Gall Bladder	cholecyst	ncit:C12377
+Gall Bladder	Gall Bladder	ncit:C12377
+Gall Bladder	Gallbladder	ncit:C12377
+Gall Bladder	Gallbladder / Biliar	ncit:C12377
+Gall Bladder	Gallbladder structure (body structure)	ncit:C12377
+Gall Bladder	Gastrointestinal Tract, Gall Bladder	ncit:C12377
+Gastroesophageal Junction	cardioesophageal junction	ncit:C32668
+Gastroesophageal Junction	esophagogastric junction	ncit:C32668
+Gastroesophageal Junction	Gastroesophageal Junction	ncit:C32668
+Glioma	Glial Neoplasm	ncit:C3059
+Glioma	Glial Tumor	ncit:C3059
+Glioma	Glioma	ncit:C3059
+Glioma	Glioma, NOS	ncit:C3059
+Glioma	Neoplasm of Neuroglia	ncit:C3059
+Glioma	Neoplasm of the Neuroglia	ncit:C3059
+Glioma	Neuroglial Neoplasm	ncit:C3059
+Glioma	Neuroglial Tumor	ncit:C3059
+Glioma	Tumor of Neuroglia	ncit:C3059
+Glioma	Tumor of the Neuroglia	ncit:C3059
+Gluteal Muscle	Gluteal Muscle	ncit:C78205
+Gluteal Muscle	MUSCLE, GLUTEUS	ncit:C78205
+Gluteus Maximus	Gluteus Maximus	ncit:C52560
+Gluteus Medius	Gluteus Medius	ncit:C52933
+Gonad	Gonad	ncit:C12725
+Gonad	Gonadal	ncit:C12725
+Gonad	Gonads	ncit:C12725
+Groin	Groin	ncit:C12726
+Groin	groin area	ncit:C12726
+Groin	groin region	ncit:C12726
+Groin	iliac region	ncit:C12726
+Groin	inguen	ncit:C12726
+Groin	inguinal part of abdomen	ncit:C12726
+Groin	Inguinal Region	ncit:C12726
+Gross Target Volume	Gross Target Volume	ncit:C112913
+Gross Target Volume	GTV	ncit:C112913
+Head of the Femur	FEMORAL HEAD	ncit:C32718
+Head of the Femur	Femur Head	ncit:C32718
+Head of the Femur	Head of the Femur	ncit:C32718
+Head of the Femur	Structure of head of femur (body structure)	ncit:C32718
+Heart	Cardiac	ncit:C12727
+Heart	chambered heart	ncit:C12727
+Heart	Heart	ncit:C12727
+Heart	Heart structure (body structure)	ncit:C12727
+Heart	vertebrate heart	ncit:C12727
+Hepatic Lymph Node	Hepatic Lymph Node	ncit:C77640
+Hepatic Lymph Node	LYMPH NODE, HEPATIC	ncit:C77640
+Hilar Mass	Hilar Mass	ncit:C35495
+Hilar Mass	Pulmonary Hilum Mass	ncit:C35495
+Hilum	Hilum	ncit:C73467
+Hip	Hip	ncit:C64193
+Hip	hip region	ncit:C64193
+Hip	regio coxae	ncit:C64193
+Humerus	Bone structure of humerus (body structure)	ncit:C12731
+Humerus	Bone, Humeral	ncit:C12731
+Humerus	BONE, HUMERUS	ncit:C12731
+Humerus	humeri	ncit:C12731
+Humerus	Humerus	ncit:C12731
+Humerus	humerus bone	ncit:C12731
+Iliac Crest	Iliac Crest	ncit:C103818
+Iliac Lymph Node	Iliac Lymph Node	ncit:C32761
+Iliac Lymph Node	LYMPH NODE, ILIAC	ncit:C32761
+Iliac Lymph Node	Structure of iliac lymph node (body structure)	ncit:C32761
+Iliopsoas Muscle	Iliopsoas Muscle	ncit:C32764
+Ilium	Bone structure of ilium (body structure)	ncit:C32765
+Ilium	BONE, ILIUM	ncit:C32765
+Ilium	Iliac	ncit:C32765
+Ilium	iliac bone	ncit:C32765
+Ilium	Ilium	ncit:C32765
+Ilium	ilium bone	ncit:C32765
+Ilium	os iliacum	ncit:C32765
+Ilium	os ilii	ncit:C32765
+Ilium	os ilium	ncit:C32765
+Inferior Vena Cava	Caudal Vena Cava	ncit:C12815
+Inferior Vena Cava	Inferior Vena Cava	ncit:C12815
+Inferior Vena Cava	Posterior Vena Cava	ncit:C12815
+Infraclavicular Lymph Node	Deltopectoral Lymph Node	ncit:C63705
+Infraclavicular Lymph Node	Deltopectoral Node	ncit:C63705
+Infraclavicular Lymph Node	Infraclavicular Lymph Node	ncit:C63705
+Infraclavicular Lymph Node	Infraclavicular Node	ncit:C63705
+Infraclavicular Lymph Node	Infraclavicular Nodes	ncit:C63705
+Infraclavicular Lymph Node	Lymph Node(s) Subclavicular	ncit:C63705
+Infraclavicular Lymph Node	nodus lymphaticus infraclavicularis axillae	ncit:C63705
+Infraclavicular Lymph Node	Subclavicular Lymph Node	ncit:C63705
+Infraclavicular Lymph Node	Subclavicular Node	ncit:C63705
+Inguinal Lymph Node	Inguinal Lymph Node	ncit:C32801
+Inguinal Lymph Node	Lymph Node(s) Inguinal	ncit:C32801
+Inguinal Lymph Node	LYMPH NODE, INGUINAL	ncit:C32801
+Internal Iliac Lymph Node	Internal Iliac Lymph Node	ncit:C88142
+Internal Iliac Lymph Node	Internal iliac lymph node group (body structure)	ncit:C88142
+Internal Iliac Lymph Node	Structure of internal iliac lymph node (body structure)	ncit:C88142
+Intra-abdominal Lymph Node	Abdominal Lymph Node	ncit:C12360
+Intra-abdominal Lymph Node	Intra-abdominal Lymph Node	ncit:C12360
+Intra-abdominal Lymph Node	Intra-Abdominal Lymph Nodes	ncit:C12360
+Kidney	Kidney	ncit:C12415
+Kidney	Kidney structure (body structure)	ncit:C12415
+Kidney	Kidney, NOS	ncit:C12415
+Kidney	Kidneys	ncit:C12415
+Kidney	renal	radget
+Kidney	Urinary System, Kidney	ncit:C12415
+L1 Vertebra	L1 Vertebra	ncit:C32899
+L2 Vertebra	L2 Vertebra	ncit:C32900
+L3 Vertebra	L3 Vertebra	ncit:C32901
+L4 Vertebra	L4 Vertebra	ncit:C32902
+L5 Vertebra	L5 Vertebra	ncit:C32903
+Large Intestine	Large Intestine	ncit:C12379
+Large Intestine	Structure of large intestine (body structure)	ncit:C12379
+Left Adrenal Gland	Left Adrenal Gland	ncit:C49322
+Left Atrium	HEART, LEFT ATRIUM	ncit:C12869
+Left Atrium	Left Atrium	ncit:C12869
+Left Atrium	Left Atrium of Heart	ncit:C12869
+Left Breast	Left Breast	ncit:C47855
+Left Kidney	Left Kidney	ncit:C34006
+Left Lung	Left Lung	ncit:C32967
+Left Lung	LUNG, LEFT	ncit:C32967
+Left Main Bronchus	Left Main Bronchus	ncit:C32968
+Left Main Bronchus	MAIN BRONCHUS, LEFT	ncit:C32968
+Left Ovary	Left Ovary	ncit:C32969
+Left Ovary	Ovary, Left	ncit:C32969
+Left Ventricle	HEART, LEFT VENTRICLE	ncit:C12871
+Left Ventricle	Left Ventricle	ncit:C12871
+Lesion	GROSS LESION	ncit:C3824
+Lesion	Lesion	ncit:C3824
+Lesion	Visible Lesion	ncit:C3824
+Liver	Body System, Hepatic	ncit:C12392
+Liver	Gastrointestinal Tract, Liver	ncit:C12392
+Liver	Hepatic Body System	ncit:C12392
+Liver	Hepatic Organ System	ncit:C12392
+Liver	Liver	ncit:C12392
+Liver	Liver structure (body structure)	ncit:C12392
+Liver	Organ System, Hepatic	ncit:C12392
+Lower Lobe of the Left Lung	Inferior Lobe of the Left Lung	ncit:C33020
+Lower Lobe of the Left Lung	LLL	ncit:C33020
+Lower Lobe of the Left Lung	lower lobe of left lung	ncit:C33020
+Lower Lobe of the Left Lung	Lower Lobe of Left Lung-LLL	ncit:C33020
+Lower Lobe of the Left Lung	Lower Lobe of the Left Lung	ncit:C33020
+Lower Lobe of the Left Lung	Lower Lobe of the Left Lung-LLL	ncit:C33020
+Lower Lobe of the Left Lung	Lung Left Lower Lobe	ncit:C33020
+Lower Lobe of the Left Lung	LUNG, LEFT LOWER LOBE	ncit:C33020
+Lower Lobe of the Right Lung	Inferior Lobe of the Right Lung	ncit:C33022
+Lower Lobe of the Right Lung	Lower Lobe of Right Lung -RLL	ncit:C33022
+Lower Lobe of the Right Lung	Lower Lobe of the Right Lung	ncit:C33022
+Lower Lobe of the Right Lung	Lower Lobe of the Right Lung -RLL	ncit:C33022
+Lower Lobe of the Right Lung	Lung Right Lower Lobe	ncit:C33022
+Lower Lobe of the Right Lung	LUNG, RIGHT LOWER LOBE	ncit:C33022
+Lower Lobe of the Right Lung	RLL	ncit:C33022
+Lower Lobe, Lung	Lower Lobe	ncit:C12287
+Lower Lobe, Lung	lower lobe of lung	ncit:C12287
+Lower Lobe, Lung	Lower Lobe of the Lung	ncit:C12287
+Lower Lobe, Lung	Lower Lobe, Lung	ncit:C12287
+Lower Lobe, Lung	Lung Lower Lobe	ncit:C12287
+Lung	Lung	ncit:C12468
+Lung	Lung structure (body structure)	ncit:C12468
+Lung	Lung, NOS	ncit:C12468
+Lung	Lungs	ncit:C12468
+Lung	pulmo	ncit:C12468
+Lung	Respiratory System, Lung	ncit:C12468
+Lymph Node	Lymph Gland	ncit:C12745
+Lymph Node	Lymph Node	ncit:C12745
+Lymph Node	Lymph Node(s)	ncit:C12745
+Lymph Node	Lymph Node, NOS	ncit:C12745
+Lymph Node	Lymph Nodes	ncit:C12745
+Lymph Node	Lymphatic Gland	ncit:C12745
+Lymph Node	Reticuloendothelial System, Lymph Node	ncit:C12745
+Lymph Node	Structure of lymph node (body structure)	ncit:C12745
+Mass	Mass	ncit:C34808
+Mediastinal Lymph Node	Lymph Node(s) Mediastinal	ncit:C33073
+Mediastinal Lymph Node	LYMPH NODE, MEDIASTINAL	ncit:C33073
+Mediastinal Lymph Node	Lymph Nodes(s) Mediastinal	ncit:C33073
+Mediastinal Lymph Node	Mediastinal Lymph Node	ncit:C33073
+Mediastinal Lymph Node	Mediastinal lymph node structure (body structure)	ncit:C33073
+Mediastinal Lymph Node	Mediastinal lymph nodes	ncit:C33073
+Mediastinal Lymph Node	mediastinal node	ncit:C33073
+Mediastinum	mediastinal part of chest	ncit:C12748
+Mediastinum	Mediastinal structure (body structure)	ncit:C12748
+Mediastinum	Mediastinum	ncit:C12748
+Mediastinum	Mediastinum, NOS	ncit:C12748
+Mesenteric Lymph Node	Lymph Node(s) Mesenteric	ncit:C77641
+Mesenteric Lymph Node	LYMPH NODE, MESENTERIC	ncit:C77641
+Mesenteric Lymph Node	Mesenteric Lymph Node	ncit:C77641
+Mesenteric Lymph Node	Mesenteric lymph nodes	ncit:C77641
+Mesenteric Lymph Node	mesenteric node	ncit:C77641
+Mesenteric Lymph Node	Mesenteric Nodes	ncit:C77641
+Mesentery	generic mesentery	ncit:C33103
+Mesentery	Mesenteric Membrane	ncit:C33103
+Mesentery	Mesentery	ncit:C33103
+Mesentery	mesentery (generic)	ncit:C33103
+Modiolus	Columella	ncit:C33135
+Modiolus	Modiolus	ncit:C33135
+Myocardium	Cardiac Muscle	ncit:C12371
+Myocardium	CARDIAC MUSCLE TISSUE	ncit:C12371
+Myocardium	Heart Muscle	ncit:C12371
+Myocardium	Myocardial Tissue	ncit:C12371
+Myocardium	Myocardium	ncit:C12371
+Neck	Cervical	ncit:C13063
+Neck	Neck	ncit:C13063
+Neck	Neck, NOS	ncit:C13063
+Neoplasm	Neoplasia	ncit:C3262
+Neoplasm	Neoplasm	ncit:C3262
+Neoplasm	Neoplasm, NOS	ncit:C3262
+Neoplasm	Neoplasms, NOS	ncit:C3262
+Neoplasm	Neoplastic Disease	ncit:C3262
+Neoplasm	Neoplastic Growth	ncit:C3262
+Neoplasm	Other Neoplasm	ncit:C3262
+Neoplasm	tumor	ncit:C3262
+Neoplasm	Tumor, NOS	ncit:C3262
+Nodule	Nodule	ncit:C3280
+Omentum	Omental Fat	ncit:C33209
+Omentum	Omentum	ncit:C33209
+Orbit	BODY CAVITY, ORBITAL	ncit:C12347
+Orbit	Eye Socket	ncit:C12347
+Orbit	Ocular Orbit	ncit:C12347
+Orbit	Ocular Orbits	ncit:C12347
+Orbit	Orbit	ncit:C12347
+Orbit	Orbit, NOS	ncit:C12347
+Orbit	Orbital Cavity	ncit:C12347
+Orbit	Structure of orbit proper (body structure)	ncit:C12347
+Pancreas	Gastrointestinal Tract, Pancreas	ncit:C12393
+Pancreas	Pancreas	ncit:C12393
+Pancreas	Pancreas, NOS	ncit:C12393
+Pancreas	Pancreatic structure (body structure)	ncit:C12393
+Paraaortic Lymph Node	Aortic Lymph Node	ncit:C77643
+Paraaortic Lymph Node	lateral aortic lymph node	ncit:C77643
+Paraaortic Lymph Node	lateral aortic node	ncit:C77643
+Paraaortic Lymph Node	Lymph Node(s) Paraaortic	ncit:C77643
+Paraaortic Lymph Node	LYMPH NODE, LUMBAR	ncit:C77643
+Paraaortic Lymph Node	Lymph Node, Para-Aortic	ncit:C77643
+Paraaortic Lymph Node	PARA-AORTIC LYMPH NODE	ncit:C77643
+Paraaortic Lymph Node	Para-Aortic Nodes	ncit:C77643
+Paraaortic Lymph Node	Paraaortic Lymph Node	ncit:C77643
+Paraaortic Lymph Node	Paraaortic lymph nodes	ncit:C77643
+Paraaortic Lymph Node	Structure of aortic lymph node (body structure)	ncit:C77643
+Paraesophageal Lymph Node	Paraesophageal Lymph Node	ncit:C225645
+Paratracheal Lymph Node	Paratracheal Lymph Node	ncit:C103426
+Pelvic Lymph Node	lymph node of pelvis	ncit:C12363
+Pelvic Lymph Node	Lymph Node(s) Pelvic	ncit:C12363
+Pelvic Lymph Node	Pelvic Lymph Node	ncit:C12363
+Pelvic Lymph Node	Pelvic lymph node group (body structure)	ncit:C12363
+Pelvic Lymph Node	Pelvic Lymph Node(s)	ncit:C12363
+Pelvic Lymph Node	Pelvic Lymph Nodes	ncit:C12363
+Pelvis	BODY CAVITY, PELVIC	ncit:C12767
+Pelvis	lesser pelvis	ncit:C12767
+Pelvis	Pelvic	ncit:C12767
+Pelvis	Pelvic Cavity	ncit:C12767
+Pelvis	Pelvic Region	ncit:C12767
+Pelvis	pelvic region of trunk	ncit:C12767
+Pelvis	Pelvis	ncit:C12767
+Pelvis	pelvis region	ncit:C12767
+Pelvis	Pelvis, NOS	ncit:C12767
+Pelvis	true pelvis	ncit:C12767
+Pericardial Lymph Node	Pericardial Lymph Node	ncit:C117870
+Perihepatic Region	Perihepatic Region	ncit:C225992
+Peripheral Zone of Prostate	Peripheral Zone	ncit:C128570
+Peripheral Zone of Prostate	Peripheral Zone of Prostate	ncit:C128570
+Perirectal Lymph Node	Perirectal Lymph Node	ncit:C154774
+Peritoneal Lymph Node	Peritoneal Lymph Node	ncit:C77644
+Peritoneum	Human Peritoneal Membrane	ncit:C12770
+Peritoneum	Peritoneum	ncit:C12770
+Peritoneum	Peritoneum, NOS	ncit:C12770
+Pleura	Pleura	ncit:C12469
+Pleura	Pleura, NOS	ncit:C12469
+Pleura	Pleural	ncit:C12469
+Pleura	PLEURAL TISSUE	ncit:C12469
+Pleura	wall of pleural sac	ncit:C12469
+Porta Hepatis Lymph Node	Porta Hepatis Lymph Node	ncit:C117871
+Porta Hepatis Lymph Node	Portahepatis lymph node group (body structure)	ncit:C117871
+Portacaval Lymph Node	Portacaval Lymph Node	ncit:C117872
+Portacaval Lymph Node	Portocaval Lymph Node	ncit:C117872
+Portal Vein	Hepatic Portal Vein	ncit:C33343
+Portal Vein	Portal Vein	ncit:C33343
+Portal Vein	Portal vein structure (body structure)	ncit:C33343
+Portal Vein	VEIN, PORTAL	ncit:C33343
+Pretracheal Lymph Node	Pretracheal Lymph Node	ncit:C147455
+Primary Neoplasm	Primary	ncit:C8509
+Primary Neoplasm	Primary Neoplasm	ncit:C8509
+Primary Neoplasm	Primary Tumor	ncit:C8509
+Prostate	Genital System, Male, Prostate	ncit:C12410
+Prostate	GLAND, PROSTATE	ncit:C12410
+Prostate	male prostate	ncit:C12410
+Prostate	Prostate	ncit:C12410
+Prostate	Prostate Gland	ncit:C12410
+Prostate	Prostatic Gland	ncit:C12410
+Prostate	Prostatic structure (body structure)	ncit:C12410
+Prostatic Urethra	Prostatic Portion of the Male Urethra	ncit:C13101
+Prostatic Urethra	Prostatic Urethra	ncit:C13101
+Prostatic Urethra	Prostatic urethra structure (body structure)	ncit:C13101
+Prostatic Urethra	URETHRA, PROSTATIC	ncit:C13101
+Psoas Muscle	MUSCLE, PSOAS	ncit:C33422
+Psoas Muscle	Psoas Muscle	ncit:C33422
+Pulmonary Artery	ARTERY, PULMONARY	ncit:C12774
+Pulmonary Artery	Pulmonary Artery	ncit:C12774
+Pulmonary Artery	PULMONARY ARTERY BRANCH	ncit:C12774
+Pulmonary Artery	Pulmonary artery structure (body structure)	ncit:C12774
+Pulmonary Hilar Lymph Node	Bronchopulmonary lymph node group (body structure)	ncit:C98187
+Pulmonary Hilar Lymph Node	HILAR LYMPH NODE	ncit:C98187
+Pulmonary Hilar Lymph Node	Pulmonary Hilar Lymph Node	ncit:C98187
+Rectum	Hemorrhoidal	ncit:C12390
+Rectum	LARGE INTESTINE, RECTUM	ncit:C12390
+Rectum	Rectum	ncit:C12390
+Rectum	Rectum structure (body structure)	ncit:C12390
+Rectum	Rectum, NOS	ncit:C12390
+Rectum	terminal portion of intestine	ncit:C12390
+Residual Disease	Residual Disease	ncit:C4809
+Residual Disease	Residual Tumor	ncit:C4809
+Residual Disease	residual_disease	ncit:C4809
+Residual Disease	residual_tumor	ncit:C4809
+Retroperitoneal Lymph Node	Lymph Node(s) Retroperitoneal	ncit:C98189
+Retroperitoneal Lymph Node	Retroperitoneal Lymph Node	ncit:C98189
+Retroperitoneal Lymph Node	Retroperitoneal lymph nodes	ncit:C98189
+Retroperitoneal Lymph Node	retroperitoneal node	ncit:C98189
+Retroperitoneum	Retroperitoneal Cavity	ncit:C12298
+Retroperitoneum	Retroperitoneal Space	ncit:C12298
+Retroperitoneum	Retroperitoneum	ncit:C12298
+Retroperitoneum	spatium retroperitoneale	ncit:C12298
+Rib	Bone structure of rib (body structure)	ncit:C12782
+Rib	BONE, RIB	ncit:C12782
+Rib	Rib	ncit:C12782
+Rib 1	Bone structure of first rib (body structure)	ncit:C52770
+Rib 1	Rib 1	ncit:C52770
+Rib 10	Bone structure of tenth rib (body structure)	ncit:C52769
+Rib 10	Rib 10	ncit:C52769
+Rib 11	Bone structure of eleventh rib (body structure)	ncit:C52768
+Rib 11	Rib 11	ncit:C52768
+Rib 12	Bone structure of twelfth rib (body structure)	ncit:C52767
+Rib 12	Rib 12	ncit:C52767
+Rib 2	Bone structure of second rib (body structure)	ncit:C52766
+Rib 2	Rib 2	ncit:C52766
+Rib 3	Bone structure of third rib (body structure)	ncit:C52765
+Rib 3	Rib 3	ncit:C52765
+Rib 4	Bone structure of fourth rib (body structure)	ncit:C52764
+Rib 4	Rib 4	ncit:C52764
+Rib 5	Bone structure of fifth rib (body structure)	ncit:C52763
+Rib 5	Rib 5	ncit:C52763
+Rib 6	Bone structure of sixth rib (body structure)	ncit:C52762
+Rib 6	Rib 6	ncit:C52762
+Rib 7	Bone structure of seventh rib (body structure)	ncit:C52761
+Rib 7	Rib 7	ncit:C52761
+Rib 8	Bone structure of eighth rib (body structure)	ncit:C52760
+Rib 8	Rib 8	ncit:C52760
+Rib 9	Bone structure of ninth rib (body structure)	ncit:C52759
+Rib 9	Rib 9	ncit:C52759
+Right Adrenal Gland	Right Adrenal Gland	ncit:C49325
+Right Atrium	HEART, RIGHT ATRIUM	ncit:C12868
+Right Atrium	Right Atrium	ncit:C12868
+Right Breast	Right Breast	ncit:C47856
+Right Kidney	Right Kidney	ncit:C34005
+Right Leg	Right Leg	ncit:C176865
+Right Lung	LUNG, RIGHT	ncit:C33483
+Right Lung	Right Lung	ncit:C33483
+Right Middle Lobe, Lung	Lung Middle Lobe	ncit:C12286
+Right Middle Lobe, Lung	LUNG, RIGHT MIDDLE LOBE	ncit:C12286
+Right Middle Lobe, Lung	Middle Lobe	ncit:C12286
+Right Middle Lobe, Lung	Middle Lobe of Lung	ncit:C12286
+Right Middle Lobe, Lung	Middle Lobe of the Right Lung	ncit:C12286
+Right Middle Lobe, Lung	Middle lobe, lung	ncit:C12286
+Right Middle Lobe, Lung	Right Middle Lobe, Lung	ncit:C12286
+Right Middle Lobe, Lung	RML	ncit:C12286
+Right Ovary	Ovary, Right	ncit:C33487
+Right Ovary	Right Ovary	ncit:C33487
+Right Ventricle	HEART, RIGHT VENTRICLE	ncit:C12870
+Right Ventricle	Right Ventricle	ncit:C12870
+Sacrum	fused sacrum	ncit:C33508
+Sacrum	os sacrum [vertebrae sacrales I - V]	ncit:C33508
+Sacrum	Sacral	ncit:C33508
+Sacrum	Sacral Region	ncit:C33508
+Sacrum	Sacral Spine	ncit:C33508
+Sacrum	Sacrum	ncit:C33508
+Sacrum	sacrum [sacral vertebrae I - V]	ncit:C33508
+Sacrum	sacrum [sacral vertebrae I-V]	ncit:C33508
+Scapula	Bone structure of scapula (body structure)	ncit:C12783
+Scapula	BONE, SCAPULA	ncit:C12783
+Scapula	Scapula	ncit:C12783
+Scapula	scapulae	ncit:C12783
+Scapula	Shoulder Blade	ncit:C12783
+Shoulder	Shoulder	ncit:C25203
+Shoulder	shoulder region	ncit:C25203
+Skin	entire skin	ncit:C12470
+Skin	Human Skin	ncit:C12470
+Skin	Integument	ncit:C12470
+Skin	Skin	ncit:C12470
+Skin	skin of body	ncit:C12470
+Skin	skin organ	ncit:C12470
+Skin	Skin structure (body structure)	ncit:C12470
+Skin	Skin, NOS	ncit:C12470
+Skin	Skin, total	ncit:C12470
+Skull	Bone structure of cranium (body structure)	ncit:C12789
+Skull	BONE, SKULL	ncit:C12789
+Skull	Cranium	ncit:C12789
+Skull	Skull	ncit:C12789
+Skull	Skull Bone	ncit:C12789
+Small Intestine	Gastrointestinal Tract, Small Intestine	ncit:C12386
+Small Intestine	Small Bowel	ncit:C12386
+Small Intestine	Small Intestine	ncit:C12386
+Small Intestine	Small intestine, NOS	ncit:C12386
+Small Intestine	Structure of small intestine (body structure)	ncit:C12386
+Spinal Cord	Medulla Spinalis	ncit:C12464
+Spinal Cord	Spinal Cord	ncit:C12464
+Spinal Cord	Spinal cord structure (body structure)	ncit:C12464
+Spine	backbone	ncit:C12998
+Spine	SPINAL COLUMN	ncit:C12998
+Spine	Spine	ncit:C12998
+Spine	Vertebral Column	ncit:C12998
+Spleen	Reticuloendothelial System, Spleen	ncit:C12432
+Spleen	Spleen	ncit:C12432
+Spleen	Splenic	ncit:C12432
+Spleen	Splenic structure (body structure)	ncit:C12432
+Stomach	Gastric	ncit:C12391
+Stomach	Gastrointestinal Tract, Stomach	ncit:C12391
+Stomach	Stomach	ncit:C12391
+Stomach	Stomach structure (body structure)	ncit:C12391
+Stomach	Stomach, NOS	ncit:C12391
+Subcarinal Lymph Node	Lymph Node, Subcarinal	ncit:C117873
+Subcarinal Lymph Node	Subcarinal Lymph Node	ncit:C117873
+Subcutaneous Nodule	Subcutaneous Nodule	ncit:C39618
+Subcutaneous Nodule	Subcutaneous nodules	ncit:C39618
+T1 Vertebra	T1 Vertebra	ncit:C33720
+T10 Vertebra	T10 Vertebra	ncit:C33721
+T11 Vertebra	T11 Vertebra	ncit:C33722
+T12 Vertebra	T12 Vertebra	ncit:C33723
+T2 Vertebra	T2 Vertebra	ncit:C33724
+T3 Vertebra	T3 Vertebra	ncit:C33725
+T4 Vertebra	T4 Vertebra	ncit:C33726
+T5 Vertebra	T5 Vertebra	ncit:C33727
+T6 Vertebra	T6 Vertebra	ncit:C33728
+T7 Vertebra	T7 Vertebra	ncit:C33729
+T8 Vertebra	T8 Vertebra	ncit:C33730
+T9 Vertebra	T9 Vertebra	ncit:C33731
+Temporal Lobe	Brain, Temporal lobe	ncit:C12353
+Temporal Lobe	Temporal Lobe	ncit:C12353
+Temporal Lobe	Temporal lobe structure (body structure)	ncit:C12353
+Thymus Gland	Reticuloendothelial System, Thymus	ncit:C12433
+Thymus Gland	THYMUS	ncit:C12433
+Thymus Gland	Thymus Gland	ncit:C12433
+Thymus Gland	Thymus gland structure (body structure)	ncit:C12433
+Thymus Gland	thymus organ	ncit:C12433
+Trachea	cartilaginous trachea	ncit:C12428
+Trachea	Trachea	ncit:C12428
+Trachea	Tracheal structure (body structure)	ncit:C12428
+Trachea	vertebrate trachea	ncit:C12428
+Trachea	Windpipe	ncit:C12428
+Transition Zone of Prostate	Transition zone	ncit:C128571
+Transition Zone of Prostate	Transition Zone of Prostate	ncit:C128571
+Upper Lobe of the Left Lung	LUL	ncit:C33021
+Upper Lobe of the Left Lung	Lung Left Upper Lobe	ncit:C33021
+Upper Lobe of the Left Lung	LUNG, LEFT UPPER LOBE	ncit:C33021
+Upper Lobe of the Left Lung	Superior Lobe of the Left Lung	ncit:C33021
+Upper Lobe of the Left Lung	Upper Lobe of Left Lung-LUL	ncit:C33021
+Upper Lobe of the Left Lung	Upper Lobe of the Left Lung	ncit:C33021
+Upper Lobe of the Left Lung	Upper Lobe of the Left Lung-LUL	ncit:C33021
+Upper Lobe of the Right Lung	Lung Right Upper Lobe	ncit:C33023
+Upper Lobe of the Right Lung	LUNG, RIGHT UPPER LOBE	ncit:C33023
+Upper Lobe of the Right Lung	RUL	ncit:C33023
+Upper Lobe of the Right Lung	Superior Lobe of the Right Lung	ncit:C33023
+Upper Lobe of the Right Lung	Upper Lobe of Right Lung -RUL	ncit:C33023
+Upper Lobe of the Right Lung	Upper Lobe of the Right Lung	ncit:C33023
+Upper Lobe of the Right Lung	Upper Lobe of the Right Lung -RUL	ncit:C33023
+Upper Lobe, Lung	Lung Upper Lobe	ncit:C12285
+Upper Lobe, Lung	Superior Lobe of the Lung	ncit:C12285
+Upper Lobe, Lung	Upper Lobe	ncit:C12285
+Upper Lobe, Lung	upper lobe of lung	ncit:C12285
+Upper Lobe, Lung	Upper Lobe of the Lung	ncit:C12285
+Upper Lobe, Lung	Upper Lobe, Lung	ncit:C12285
+Uterus	Genital System, Female, Uterus	ncit:C12405
+Uterus	Uterine	ncit:C12405
+Uterus	Uterine structure (body structure)	ncit:C12405
+Uterus	Utero	ncit:C12405
+Uterus	Uterus	ncit:C12405
+Uterus	Uterus, NOS	ncit:C12405
+Uterus	Womb	ncit:C12405
+Vein	Vein	ncit:C12814
+Vein	Venous	ncit:C12814
+Vein	venous tree organ part	ncit:C12814
+Vertebrae	Vertebra	ncit:C12933
+Vertebrae	Vertebrae	ncit:C12933
+Vertebral Canal	SPINAL CANAL	ncit:C33869
+Vertebral Canal	Spinal canal structure (body structure)	ncit:C33869
+Vertebral Canal	Vertebral Canal	ncit:C33869
+Vulva	External Genitalia	ncit:C12408
+Vulva	female pudendum	ncit:C12408
+Vulva	mammalian vulva	ncit:C12408
+Vulva	puboperineal region	ncit:C12408
+Vulva	pudendum femininum	ncit:C12408
+Vulva	Vulva	ncit:C12408
+Vulva	Vulva, NOS	ncit:C12408
+Vulva	Vulval structure (body structure)	ncit:C12408

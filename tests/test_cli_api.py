@@ -12,12 +12,15 @@ from pathlib import Path
 import pytest
 
 import radget
-from radget import api, cli, deps
+from radget import api, cli, deps, output
 from radget.errors import RadgetError
+from radget.find import METHOD_NOTE, RTSTRUCT_NOTE
 from tests import fake_index, registry_helpers, site_helpers
+from tests.fake_index import FakeClient, FakeIndex, contoured
 
 MODULES = [
     "search",
+    "find",
     "info",
     "list",
     "manifest",
@@ -38,8 +41,12 @@ MODULES = [
     "import",
     "unpack",
     "catalog",
+    "terms",
 ]
-CATALOG_ACTIONS = ["update", "mine", "promote"]  # radget catalog <action> is radget.catalog_<action>
+ACTIONS = {  # radget catalog <action> is radget.catalog_<action>
+    "catalog": ["update", "mine", "promote"],
+    "terms": ["draft", "promote"],
+}
 CLI_ONLY = {"out", "csv", "quiet", "shell", "help", "module", "action", "no_images", "no_companions", "download"}
 RENAMED = {"no_images": "images", "no_companions": "companions", "no_check_links": "check_links"}
 REPO = Path(__file__).resolve().parent.parent
@@ -65,7 +72,8 @@ def commands():
 def test_every_module_is_a_function_with_the_same_name():
     assert sorted(subparsers()) == sorted(MODULES)
     names = [name for name, _, _ in commands()]
-    assert sorted(names) == sorted([m for m in MODULES if m != "catalog"] + [f"catalog {a}" for a in CATALOG_ACTIONS])
+    nested = [f"{m} {a}" for m, actions in ACTIONS.items() for a in actions]
+    assert sorted(names) == sorted([m for m in MODULES if m not in ACTIONS] + nested)
     for name, _, fn in commands():
         assert callable(fn), name
 
@@ -406,3 +414,138 @@ def test_terms_are_asked_for_on_a_terminal_only(monkeypatch, tmp_path):
 def test_status_of_an_import():
     assert cli._status({"import": {"ok": 1, "failed": 0, "stopped": 0}, "verify": {"passed": True}}) == 0
     assert cli._status({"import": {"ok": 0, "failed": 1, "stopped": 0}, "verify": {"passed": False}}) == 1
+
+
+@pytest.fixture
+def pedfake(tmp_path, monkeypatch, idc_terms, capsys):
+    """The made-up pediatric collection: a registry that registers it, and the IDC tables behind radget find.
+
+    A thymus is contoured on two 7-year-olds (the second contour made by hand) and a 45-year-old; a third child's
+    contours name only the heart and a fourth's the left lobe of the liver. Yields the registry's path.
+    """
+    if fake_index.duckdb is None:
+        pytest.skip("duckdb (an idc-index dependency) is missing")
+    fx = FakeIndex()
+    contoured(fx, patient=1, age="007Y")
+    contoured(fx, patient=2, age="007Y", roi_algorithms=["MANUAL"])
+    contoured(fx, patient=3, age="045Y")
+    contoured(fx, patient=4, age="007Y", roi_names=["Heart"])
+    contoured(fx, patient=5, age="007Y", roi_names=["Left lobe of liver"])
+    monkeypatch.setattr(output.logger, "handlers", [])
+    output.configure()  # the log goes to the stderr capsys holds, not to the one of the first test that logged
+    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.PEDFAKE)
+    with fake_index.installed(FakeClient(fx)):
+        yield config
+
+
+def patients(rows):
+    """The patients of rows that share none (the rows of one collection differ by method)."""
+    return sum(r["patients"] for r in rows)
+
+
+def test_find_cli_and_python_give_the_same_rows(pedfake, capsys):
+    assert cli.main(["find", "thymus", "-m", "CT", "--config", str(pedfake), "-q"]) == 0
+    printed = json.loads(capsys.readouterr().out)
+
+    rows = api.find("thymus", modality="CT", config=pedfake, json=True, verbose=False)
+
+    assert printed == json.loads(json.dumps(rows))
+    assert [(r["method"], r["patients"], r["radget_dataset"]) for r in printed] == [
+        ("unknown", 2, "pedfake"),
+        ("manual", 1, "pedfake"),
+    ]
+    assert radget.find is api.find
+    frame = radget.find("thymus", config=pedfake, verbose=False)
+    assert frame.columns[0] == "collection_id" and frame["patients"].tolist() == [2, 1]
+
+
+def test_find_prints_how_it_read_the_words_on_stderr(pedfake, capsys):
+    assert cli.main(["find", "thymus", "-m", "CT", "--config", str(pedfake)]) == 0
+    printed = capsys.readouterr()
+
+    assert "understood: image modality CT · structure thymus" in printed.err
+    assert f"note: {RTSTRUCT_NOTE}" in printed.err and "2 matches" in printed.err
+    assert printed.err.index("understood:") < printed.err.index(RTSTRUCT_NOTE) < printed.err.index("2 matches")
+    assert patients(json.loads(printed.out)) == 3  # stdout holds only the rows
+    assert "understood" not in printed.out and "matches" not in printed.out
+
+
+def test_find_reads_plain_english_and_says_what_it_made_of_it(pedfake, capsys):
+    assert cli.main(["find", "pediatric CT with hand-drawn thymus contours", "--config", str(pedfake)]) == 0
+    printed = capsys.readouterr()
+
+    assert "understood: age <= 17 · image modality CT · method manual · structure thymus" in printed.err
+    assert METHOD_NOTE in printed.err and "1 matches" in printed.err
+    [row] = json.loads(printed.out)
+    assert (row["method"], row["patients"], row["age_unknown"]) == ("manual", 1, 0)
+
+
+def test_find_quiet_hides_the_count_but_not_how_the_words_were_read_or_the_caveats(pedfake, capsys):
+    assert cli.main(["find", "pediatric thymus", "-m", "CT", "--method", "manual", "--config", str(pedfake), "-q"]) == 0
+    printed = capsys.readouterr()
+
+    assert "understood: age <= 17 · image modality CT · method manual · structure thymus" in printed.err
+    assert f"note: {RTSTRUCT_NOTE}" in printed.err and f"note: {METHOD_NOTE}" in printed.err
+    assert "matches" not in printed.err
+    assert [r["patients"] for r in json.loads(printed.out)] == [1]  # stdout holds only the rows
+
+    api.find("thymus", modality="CT", config=pedfake, verbose=False)  # the same in Python
+    quiet = capsys.readouterr()
+    assert "understood: image modality CT · structure thymus" in quiet.err
+    assert f"note: {RTSTRUCT_NOTE}" in quiet.err and "matches" not in quiet.err and quiet.out == ""
+
+
+def test_a_quoted_phrase_is_one_exact_word(pedfake, capsys):
+    assert cli.main(["find", "--exact", "left lobe", "--config", str(pedfake), "-q"]) == 0
+    printed = capsys.readouterr()
+
+    assert 'understood: text "left lobe"' in printed.err
+    assert [r["matched_terms"] for r in json.loads(printed.out)] == [["Left lobe of liver"]]
+
+
+def test_find_options_reach_the_search(pedfake):
+    def find(*words, **kwargs):
+        return api.find(list(words) or None, config=pedfake, json=True, verbose=False, **kwargs)
+
+    assert patients(find("thymus", collection="pedfake")) == 3
+    assert patients(find("thymus", collection=["PedFake", "PEDFAKE"])) == 3
+    with pytest.raises(RadgetError, match=r"^IDC has no collection 'other'"):
+        find("thymus", collection="other")
+    assert {r["radget_dataset"] for r in find("thymus", registered=True)} == {"pedfake"}
+    assert patients(find("thymus", age_max=10)) == 2 and patients(find("thymus", age_min=10)) == 1
+    assert find("thymus", sex="F") == [] and find("thymus", contrast=True) == []
+    assert patients(find("thymus", method="manual")) == 1
+    assert len(find("thymus", limit=1)) == 1
+    assert patients(find(modality="CT", age_max=10)) == 4  # filters alone search every annotation
+    assert [r["patients"] for r in find("liver", "thymus")] == [3, 1]
+    assert find("liver", "thymus", andor="and") == []  # no structure set names both
+
+
+def test_a_word_after_collection_is_named_in_the_error(pedfake, capsys):
+    assert cli.main(["find", "--collection", "pedfake", "thymus", "--config", str(pedfake)]) == 2
+    printed = capsys.readouterr()
+
+    assert "IDC has no collection 'thymus'" in printed.err and "give the words before --collection" in printed.err
+    assert printed.out == ""
+
+
+def test_find_parser_takes_what_the_synopsis_gives():
+    args = ["find", "liver", "tumour", "-m", "CT", "--method", "manual", "--age-min", "1.5", "--age-max", "17"]
+    args += ["--sex", "F", "--contrast", "--collection", "a", "b", "--registered", "--exact", "-ao", "and", "-l", "5"]
+    args += ["--config", "r.toml", "-o", "rows.csv", "--csv", "-q"]
+
+    a = cli.build_parser().parse_args(args)
+
+    assert a.words == ["liver", "tumour"] and (a.modality, a.method, a.sex) == ("CT", "manual", "F")
+    assert (a.age_min, a.age_max, a.collection) == (1.5, 17.0, ["a", "b"])
+    assert (a.contrast, a.registered, a.exact, a.andor, a.limit) == (True, True, True, "and", 5)
+    assert cli.build_parser().parse_args(["find"]).words == []
+
+
+def test_find_unknown_word_exits_with_the_error(idc_terms, capsys):
+    assert cli.main(["find", "zzzz"]) == 2
+    printed = capsys.readouterr()
+
+    assert "zzzz" in printed.err and printed.err.startswith("radget find: ") and printed.out == ""
+    with pytest.raises(RadgetError, match="zzzz"):
+        api.find("zzzz", verbose=False)

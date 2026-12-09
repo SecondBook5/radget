@@ -14,9 +14,12 @@ src/radget/          the package: one module per concern (about 500 lines at mos
   manifests.py, transfer.py, verify.py, card.py, links.py, provenance.py, hashing.py, http.py, output.py
   catalog.py, filters.py, cite.py, deps.py, migrate.py, extract.py (safe ZIP extraction)
   curate.py, mine.py, pubmed.py   radget catalog: update and promote; mine, on PubMed (adapted, BSD 2-Clause)
+  find.py, words.py, terms.py   radget find: the query over IDC's annotation tables, the word reader, the term table
+  termdraft.py, termpromote.py, ncit.py   radget terms: draft and promote the term table, from the NCI Thesaurus
   sources/           one module per source: idc, tcia, synapse, direct, zenodo, midrc, geo, gdc, pdc, tcia_files, and manual
                      (files the owner downloads himself and copies in with radget import)
-  data/              datasets.toml, layout.toml, the catalog (its lock, its additions), NLST's TCIA pins
+  data/              datasets.toml, layout.toml, the catalog (its lock, its additions), NLST's TCIA pins,
+                     radget find's term table (idc_terms.tsv, its synonyms, patterns and lock) and word lists
 tests/               pytest, mirroring the package; synthetic fixtures only
 docs/                one page per module and the common options, plus layout, IRIS, NLST, design
 .github/             CI
@@ -48,6 +51,7 @@ The privacy guards in `.pre-commit-config.yaml` run the `repo-guards` command. U
 - **Citations** are added to `src/radget/cite.py` only after checking them in PubMed (or Crossref when PubMed does not index the paper).
 - **Registry entries are read, not remembered.** A licence, citation, DOI, GDC project or filter, PDC study or pinned file enters `datasets.toml` from the source's own record on the day it is written (the IDC index, TCIA's citation record, a Zenodo record, the GDC, the PDC), and the commit says how each kind of value was read. A script that drafts entries from those records is a throwaway and is not committed; every draft is read before it is.
 - **The catalog** changes only through `radget catalog update --execute` (then name the new commit and row count where its `next` says; the tests check them against the lock) and `radget catalog promote --execute`, never by editing `radiology_db.csv`, `radiology_db_additions.csv` or `radiology_db_rejected.csv`. Like the upstream file, the two files promote writes hold only PubMed fields and a reviewer's cells, and are excluded from the identifier and attribution guards (their PubMed ids look MRN-shaped, and some paper titles look like attribution labels).
+- **The term table** behind `radget find` (`idc_terms.tsv`, `idc_term_synonyms.tsv`, `idc_terms.lock.json` and the acceptance lines of `idc_term_patterns.toml`) changes only through `radget terms promote --execute`, never by editing the files. At a new IDC release: `radget terms draft review.tsv` (needs `pip install -e .[terms]`; add `--semantic` only to look at SapBERT's drafts, which need the same review), fill in the `accept` column, `radget terms promote review.tsv` to see what would be accepted and every problem, then `radget terms promote review.tsv --reviewer <name> --execute`, and commit the files with the lock. Every accepted row is reviewed by a person, or is an exact NCI Thesaurus name that `draft` marks `auto`. The lock pins idc-index-data and the NCI Thesaurus release; `NOTICE`, `src/radget/data/README.md` and `docs/terms.md` name that release (CC BY 4.0), so change them with it. The word lists in `find_words.toml` are edited by hand, reviewed, and tested in `tests/test_words.py`.
 
 ## Privacy and safety rules
 

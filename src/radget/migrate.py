@@ -41,9 +41,10 @@ def plan(ds: Dataset, root: Path | str | None = None) -> list[tuple[Path, Path]]
 
     Raises:
         RadgetError: the dataset is already in the standard layout and nothing of it is in the previous one,
-            or the site keeps it in a cohort store (layout = "cohort_store"), which migrate never moves.
+            or the site keeps it in a cohort store (layout = "cohort_store" or "cohort_store_files"), which migrate
+            never moves.
     """
-    if ds.layout == "cohort_store":
+    if ds.layout in ("cohort_store", "cohort_store_files"):
         raise RadgetError(
             f"{ds.dataset_id}: this site keeps it in a cohort store; migrate moves only into the standard layout"
         )

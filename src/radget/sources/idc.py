@@ -34,7 +34,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from radget import provenance
+from radget import http, provenance
 from radget.errors import ConfigError, RadgetError, SourceError
 from radget.hashing import folder_stats, sha256
 from radget.registry import Dataset
@@ -64,6 +64,10 @@ COLUMNS = [
     "segmented_relpath",
 ]
 PACKAGES = ("idc-index", "idc-index-data", "s5cmd")
+# IDC's tables about what annotates a series (segmentations, structure sets) and what is known of its contrast
+ANNOTATION_TABLES = ("seg_index", "rtstruct_index", "contrast_index")
+# a GitHub release asset, and where GitHub sends the download
+GITHUB_ASSET_HOSTS = ("github.com", "release-assets.githubusercontent.com")
 
 
 def client() -> Any:
@@ -84,8 +88,8 @@ class BundledIndex:
     IDCClient loads the whole index (every series of the release) into pandas when it is built, and
     duckdb scans that DataFrame for every query. Here duckdb reads the parquet file itself, only the
     columns a query names. The `index` table is IDCClient's, crdc_series_uuid included (IDCClient
-    takes it from series_aws_url: the fourth part split at "/"). sql_query knows that table only;
-    any other attribute is IDCClient's, built on first use.
+    takes it from series_aws_url: the fourth part split at "/"). sql_query knows that table and the
+    ANNOTATION_TABLES fetched with fetch_index; any other attribute is IDCClient's, built on first use.
     """
 
     _shared: BundledIndex | None = None
@@ -109,6 +113,7 @@ class BundledIndex:
 
         self._version: str = idc_index_data.__version__
         self._idc: Any = None
+        self._fetched: dict[str, str] = {}  # the annotation tables fetch_index made available, and their files
         parquet = str(idc_index_data.IDC_INDEX_PARQUET_FILEPATH).replace("'", "''")
         self._con = duckdb.connect()
         self._con.execute(
@@ -116,13 +121,13 @@ class BundledIndex:
             f"FROM read_parquet('{parquet}')"
         )
         # Where idc-index finds an index, and downloads one that is not bundled (IDCClient.indices_overview).
-        data_dir = platformdirs.user_data_dir("idc_index_data", "IDC", version=version("idc-index-data"))
+        self._data_dir: str = platformdirs.user_data_dir("idc_index_data", "IDC", version=version("idc-index-data"))
         assets = f"https://github.com/ImagingDataCommons/idc-index-data/releases/download/{self._version}"
         self.indices_overview: dict[str, dict[str, Any]] = {}
         for internal, meta in idc_index_data.INDEX_METADATA.items():
             name = {"idc_index": "index"}.get(internal, internal)
             bundled = meta.get("parquet_filepath")
-            local = os.path.join(data_dir, f"{name}.parquet")
+            local = os.path.join(self._data_dir, f"{name}.parquet")
             here = bundled is not None or os.path.exists(local)
             self.indices_overview[name] = {
                 "installed": here,
@@ -141,14 +146,49 @@ class BundledIndex:
         return self._con.query(query).to_df()
 
     def fetch_index(self, name: str) -> None:
-        """Load seg_index from disk as IDCClient does; downloading it, or any other index, is IDCClient's."""
-        path = self.indices_overview.get(name, {}).get("file_path")
-        if name != "seg_index" or path is None or not os.path.exists(path):
-            self._full().fetch_index(name)
-        elif name not in vars(self):
-            import pandas as pd
+        """Make an annotation table available to sql_query, downloading it first if this machine has none.
 
-            setattr(self, name, pd.read_parquet(path))
+        The three ANNOTATION_TABLES are read from disk (or fetched from the pinned idc-index-data release on
+        GitHub, into the folder idc-index keeps its indices in) without IDCClient; seg_index is also a pandas
+        attribute, as in IDCClient, read on first use (radget find never uses it). Anything else is IDCClient's.
+
+        Raises:
+            RadgetError: the table is not on disk and could not be downloaded.
+        """
+        info = self.indices_overview.get(name, {})
+        path = info.get("file_path")
+        on_disk = bool(info.get("installed") and path and os.path.exists(path))
+        if name not in ANNOTATION_TABLES or not (on_disk or info.get("url")):
+            self._full().fetch_index(name)
+            return
+        if not on_disk:
+            path = self._download(name, info["url"])
+        quoted = str(path).replace("'", "''")
+        self._con.execute(f"CREATE OR REPLACE VIEW {name} AS SELECT * FROM read_parquet('{quoted}')")
+        self._fetched[name] = str(path)
+
+    def _download(self, name: str, url: str) -> str:
+        """Download an annotation table into the data folder, all or nothing; its path."""
+        import duckdb
+
+        path = os.path.join(self._data_dir, f"{name}.parquet")
+        part = Path(path + ".part")
+        try:
+            os.makedirs(self._data_dir, exist_ok=True)
+            http.download(url, part, hosts=GITHUB_ASSET_HOSTS)
+            try:
+                self._con.execute("SELECT count(*) FROM read_parquet(?)", [str(part)])
+            except duckdb.Error as e:
+                raise RadgetError("what arrived is not a parquet file") from e
+            os.replace(part, path)
+        except (RadgetError, OSError) as e:
+            part.unlink(missing_ok=True)
+            raise RadgetError(
+                f"could not fetch IDC's {name} ({e}): run radget find once with network access; "
+                "later runs use the cached copy"
+            ) from e
+        self.indices_overview[name].update(installed=True, file_path=path)
+        return path
 
     def _full(self) -> Any:
         """idc-index's IDCClient (it loads the whole index into pandas), for what this class does not answer."""
@@ -161,10 +201,25 @@ class BundledIndex:
         return self._idc
 
     def __getattr__(self, name: str) -> Any:
-        """Anything else (index, seg_index once IDCClient has fetched it, ...) is IDCClient's."""
+        """seg_index once fetched, as a DataFrame read on first use; anything else (index, ...) is IDCClient's."""
         if name.startswith("_"):
             raise AttributeError(name)
+        if name == "seg_index" and name in self._fetched:
+            import pandas as pd
+
+            frame = pd.read_parquet(self._fetched[name])
+            setattr(self, name, frame)  # read once
+            return frame
         return getattr(self._full(), name)
+
+
+def table_files(c: Any, names: tuple[str, ...]) -> dict[str, Path | None]:
+    """The parquet file behind each table of the client that fetch_index has loaded, None where it has none.
+
+    BundledIndex and idc-index's IDCClient keep a file per index; the tests' stand-in does not.
+    """
+    files = {name: c.indices_overview.get(name, {}).get("file_path") for name in names}
+    return {name: Path(f) if f else None for name, f in files.items()}
 
 
 def relpath(group: str, analysis_result_id: Any, u: str, analysis_groups: set[str]) -> str:

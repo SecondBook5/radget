@@ -1,0 +1,14 @@
+source	term	structure	organ	kind	ncit	drafted_by	accepted_by	accepted_on
+rtstruct	Thymus	Thymus	Thymus	organ	CT001	ncit_exact	ncit_exact	2026-12-01
+seg_type	Liver	Liver	Liver	organ	CT002	ncit_exact	ncit_exact	2026-12-01
+rtstruct	Left lobe of liver	Left lobe of liver	Liver	organ	CT003	ncit_exact	TEST	2026-12-02
+seg_type	Neoplasm	Neoplasm		lesion	CT004	ncit_exact	ncit_exact	2026-12-01
+seg_type	Mass	Mass		lesion	CT005	ncit_exact	ncit_exact	2026-12-01
+seg_region	Liver	Liver	Liver	organ	CT002	ncit_exact	ncit_exact	2026-12-01
+seg_region	Left iliac bone	Ilium	Bone	organ	CT007	fuzzy	TEST	2026-12-02
+rtstruct	1 - LIVER - 1	Neoplasm	Liver	lesion	CT004	pattern:site_numbered	TEST	2026-12-02
+rtstruct	1 - LIVER - 1 - SEED POINT	Seed point	Liver	point		pattern:site_numbered	TEST	2026-12-02
+rtstruct	Lt Parotid	Parotid gland	Parotid gland	organ	CT006	near_miss		
+seg_region	Hepatic target	Gross tumor volume	Liver	target		hand	TEST	2026-12-02
+seg_region	Hepatic phantom	Phantom	Liver	phantom		hand	TEST	2026-12-02
+rtstruct	cork_03							

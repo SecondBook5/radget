@@ -1,6 +1,9 @@
 radget
 Copyright (c) 2026, Memorial Sloan Kettering Cancer Center (BSD 2-Clause, see LICENSE).
 
+radget's own code and data are under the BSD 2-Clause License. It also includes the material of others named
+below, under their licences; the package as a whole is under BSD-2-Clause AND MIT AND CC-BY-4.0.
+
 radget includes code and data adapted from two repositories of the Pachter Lab, both under the BSD
 2-Clause License reproduced below:
 
@@ -25,6 +28,64 @@ radget includes code and data adapted from two repositories of the Pachter Lab, 
     literature-mined catalog of public radiology datasets with a manual verification flag. It is used by
     `radget search` (src/radget/catalog.py). src/radget/data/radiology_db.lock.json records the commit and
     the file's sha256; `radget catalog update --execute` replaces the file with the one at another commit.
+
+radget also includes data derived from the NCI Thesaurus, which is released under the Creative Commons Attribution
+4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode). The NCI Thesaurus is
+produced by the Enterprise Vocabulary Services group of the Center for Biomedical Informatics and Information
+Technology, National Cancer Institute, Maryland, USA (terms of use:
+https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm, read 2026-12-09):
+
+  * src/radget/data/idc_terms.tsv and src/radget/data/idc_term_synonyms.tsv are derived from release 26.11e of the
+    NCI Thesaurus (https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/, file Thesaurus_26.11e.FLAT.zip; the sha256 and
+    size of the file are in src/radget/data/idc_terms.lock.json). The terms of the annotation tables of the NCI
+    Imaging Data Commons (IDC v25) were matched to concepts of the thesaurus, and a person reviewed the matches.
+    The files hold the codes, display names and synonyms of the concepts that were accepted, with these changes
+    by radget: the choice of those concepts, the organ and kind of each term, the omission of names that two
+    structures share, and the synonyms of origin `radget`. They are released under CC BY 4.0, as the thesaurus
+    is, except for the rows of origin `radget`, which are under radget's BSD 2-Clause licence. The comments of
+    src/radget/data/find_words.toml quote one definition of the same release.
+
+  * The pattern `site_numbered` of src/radget/data/idc_term_patterns.toml names one concept of the same release
+    (Neoplasm, C3262); that name and code are under CC BY 4.0, and the rest of the file is under radget's BSD
+    2-Clause licence.
+
+  * tests/fixtures/ncit/Thesaurus_excerpt.txt holds 16 lines of Thesaurus.txt of the same release, unedited,
+    for radget's offline tests; it is under CC BY 4.0. Its README lists the lines.
+
+  * These files are not the NCI Thesaurus, and the National Cancer Institute does not endorse them or radget. The
+    name "NCI Thesaurus" is trademarked, and only the NCI Thesaurus published by the NCI can be released under
+    that name.
+
+radget also includes the names the NCI Imaging Data Commons gives to annotations:
+
+  * The `term` column of src/radget/data/idc_terms.tsv holds the names IDC v25 records in its annotation
+    tables (SEG segment and region names, RTSTRUCT ROI names), read from the tables published with release
+    25.0.5 of idc-index-data (https://github.com/ImagingDataCommons/idc-index-data), whose MIT License is
+    reproduced below.
+
+---------------------------------------------------------------------------------------------------------
+
+MIT License (idc-index-data)
+
+Copyright 2024 Andrey Fedorov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ---------------------------------------------------------------------------------------------------------
 

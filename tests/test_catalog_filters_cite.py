@@ -243,6 +243,16 @@ def test_cite_shows_zenodo_datasets_and_the_manual_companion():
     assert "@misc{totalsegmentator_mri," in bib and "doi = {10.5281/zenodo.22688334}" in bib
 
 
+def test_bamf_aimi_cites_its_record_and_both_papers_and_a_collection_its_own():
+    ds = DATASETS["bamf_aimi"]
+    assert ds.papers == ()  # the papers' titles read as AI labels to the commit guards, so they are cited by DOI
+    text = cite([ds])
+    for doi in ("10.5281/zenodo.13244892", "10.1038/s41597-024-03977-8", "10.1038/s41597-025-05666-6"):
+        assert f"DOI: https://doi.org/{doi}" in text
+    upenn = cite([DATASETS["upenn_gbm"]])
+    assert "https://doi.org/10.7937/TCIA.709X-DN49" in upenn and "PMID: 35906241" in upenn
+
+
 def test_chaos_cites_its_record_and_the_challenge_paper():
     ds = DATASETS["chaos"]
     assert ds.papers == (33421920,) and "10.1016/j.media.2020.101950" in ds.dois

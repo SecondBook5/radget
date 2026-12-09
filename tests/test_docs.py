@@ -1,14 +1,17 @@
 """The documentation matches the command line: every option documented and shown in a worked example."""
 
 import argparse
+import ast
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from radget import cli
+from radget import cli, terms, words
+from radget.errors import RadgetError
 
 REPO = Path(__file__).resolve().parent.parent
 DOCS = REPO / "docs"
@@ -101,3 +104,84 @@ def test_the_tcga_and_cptac_guide_lists_every_cohort_and_what_it_leaves_out():
             assert c.accession in page, (d.dataset_id, c.accession)
         for sentence in d.not_fetched:
             assert sentence in page, d.dataset_id
+
+
+# What words.read takes of radget find's options; the others (limit, out, collection...) do not change the reading.
+READ_OPTIONS = ("exact", "andor", "modality", "method", "age_min", "age_max", "sex", "contrast", "registered")
+
+
+def find_examples(page):
+    """The (example, words, options) of every radget find example of a page: commands in its bash blocks and in its
+    text, and radget.find calls in its Python blocks."""
+    text = (DOCS / page).read_text()
+    parser = cli.build_parser()
+    commands = [(line, True) for line in bash_blocks(text).splitlines() if line.startswith("radget find")]
+    commands += [(command, False) for command in re.findall(r"`(radget find [^`]+)`", text)]
+    for command, block in commands:
+        a = parser.parse_args(shlex.split(command, comments=True)[1:])
+        if block or a.words:  # the text also names the command alone ("radget find --exact"), which is no example
+            yield command, a.words, {name: getattr(a, name) for name in READ_OPTIONS}
+    for block in re.findall(r"```python\n(.*?)```", text, re.S):
+        for node in ast.walk(ast.parse(block)):
+            if isinstance(node, ast.Call) and ast.unparse(node.func) == "radget.find":
+                typed = ast.literal_eval(node.args[0]) if node.args else []
+                options = {k.arg: ast.literal_eval(k.value) for k in node.keywords if k.arg in READ_OPTIONS}
+                yield ast.unparse(node), [typed] if isinstance(typed, str) else typed, options
+
+
+@pytest.mark.parametrize("page", ["find.md", "terms.md"])
+def test_every_find_example_reads_on_the_bundled_term_table(page):
+    examples = list(find_examples(page))
+    assert examples
+    for example, typed, options in examples:
+        try:
+            words.read(typed, **options)
+        except RadgetError as e:
+            pytest.fail(f"docs/{page}: {example}: {e}")
+
+
+def _reached(query):
+    out = set()
+    for clause in query.clauses:
+        out |= {term for _, term in clause.terms}
+        if clause.seg_pairs:
+            out |= set(clause.seg_pairs[0]) | set(clause.seg_pairs[1])
+    return out
+
+
+def test_find_md_shows_what_its_first_example_prints():
+    page = (DOCS / "find.md").read_text()
+    _, typed, options = next(find_examples("find.md"))
+    (shown,) = re.findall(r"^understood: .*$", page, re.M)
+    assert shown == "understood: " + " · ".join(words.read(typed, **options).understood)
+
+
+def test_the_words_and_terms_find_md_cites_are_those_of_the_bundled_table():
+    """Each word in "How words are read" is one radget find knows, each near miss is as it prints, each IDC term is in
+    the table, and a term a structure's bullet cites is reached by that bullet's words; so is each `--exact` finding."""
+    page = (DOCS / "find.md").read_text()
+    known = {t.term for t in terms.table()}
+    for typed, found in re.findall(r"`--exact (\w+)` finds ([^.]+)\.", page):
+        reached = _reached(words.read([typed], exact=True))
+        assert set(re.findall(r"`([^`]+)`", found)) <= reached, typed
+    section = page.split("\n# How words are read\n", 1)[1].split("\n# ", 1)[0]
+    for line in (line for line in section.splitlines() if line.lstrip().startswith("- ")):
+        cited, reached = set(), set()
+        for item in re.findall(r"`([^`]+)`", line):
+            if item.startswith("--exact "):
+                assert words.read([item.removeprefix("--exact ").strip('"')], exact=True).clauses, item
+            elif item.startswith("-"):
+                continue  # another option
+            elif " → " in item:
+                assert item in words.read([item.split(" → ")[0]]).understood, item
+            elif item.startswith("..."):
+                assert any(term.endswith(item.removeprefix("...")) for term in known), item
+            elif item in known and item != item.lower():
+                cited.add(item)
+            else:
+                try:
+                    reached |= _reached(words.read([item]))
+                except RadgetError as e:  # some words stop the search on purpose (neck, carcinoma); none is unknown
+                    assert "does not know" not in str(e), (item, str(e))
+        if line.startswith("  - "):  # a structure's bullet: its words reach the terms it cites
+            assert cited <= reached, (line[:40], cited - reached)

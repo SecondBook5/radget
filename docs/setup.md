@@ -40,7 +40,7 @@ import radget
 radget.setup("direct")
 radget.setup("synapse", check=True, reach=True)
 ```
-&rarr; Returns `{"source", "packages", "missing_modules", "ready", ...}` (`idc_release`, `s5cmd`, `token_set`, `reachable` where they apply).
+&rarr; Returns `{"source", "packages", "missing_modules", "ready", ...}` (`idc_release`, `s5cmd`, `annotation_tables`, `token_set`, `reachable` where they apply). For `idc`, `annotation_tables` says which of IDC's three annotation tables (`seg_index`, `rtstruct_index`, `contrast_index`) are already cached for [`radget find`](find.md); the first search downloads the missing ones (about 8 MB).
 
 # References
 

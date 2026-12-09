@@ -1,0 +1,34 @@
+# Patterns of IDC terms that a reviewer accepts once for every term they match (radget terms draft, promote).
+#
+# Each table names one pattern:
+#   regex        a Python regular expression that must match the whole term (re.fullmatch), case included
+#   kind         the kind of every term it matches (organ, lesion, target, point, phantom, other)
+#   organ_group  the regex group holding the term's site, read as an organ through the NCI Thesaurus's organ
+#                names and synonyms and the term table's own synonyms (empty: the pattern gives no organ)
+#   structure    the standard structure every term it matches denotes
+#   ncit         that structure's NCI Thesaurus code (empty when the NCI Thesaurus has no concept for it)
+#   accepted_by  who accepted the pattern (empty until a person has)
+#   accepted_on  when (YYYY-MM-DD)
+# A term is drafted by the first pattern it matches, in this file's order.
+
+# EAY131's tumour annotations (and some CPTAC collections') name a lesion by its site and a number, often after a
+# number of their own: "1 - LIVER - 1", "LT LUNG - 2", "1 - MEDIASTINAL LYMPH NODE- 2". The site is in capitals.
+[site_numbered]
+regex = '\s*(?:\d+\s+-\s+)?(?P<site>[A-Z][A-Z0-9 ]*?)\s*-\s+\d+\s*'
+kind = "lesion"
+organ_group = "site"
+structure = "Neoplasm"
+ncit = "C3262"
+accepted_by = "SecondBook5"
+accepted_on = "2026-12-09"
+
+# A point placed on such a lesion, not a contour: "1 - LIVER - 1 - SEED POINT", "PANCREAS - SEED POINT". The NCI
+# Thesaurus (26.11e) has no concept for a seed point placed on a lesion in an image.
+[seed_point]
+regex = '\s*(?:\d+\s+-\s+)?(?P<site>[A-Z][A-Z0-9 ]*?)\s*-\s+(?:\d+\s+-\s+)?SEED POINT\s*'
+kind = "point"
+organ_group = "site"
+structure = "Seed point"
+ncit = ""
+accepted_by = "SecondBook5"
+accepted_on = "2026-12-09"

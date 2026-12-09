@@ -179,13 +179,18 @@ def _tokens(cell: object) -> set[str]:
     return {t.upper() for t in items(cell)}
 
 
-def write_rows(path: Path, rows: Iterable[dict[str, Any]], columns: Sequence[str], bom: bool = False) -> None:
+def write_rows(
+    path: Path, rows: Iterable[dict[str, Any]], columns: Sequence[str], bom: bool = False, delimiter: str = ","
+) -> None:
     """Write rows as a CSV file in the given columns (UTF-8, LF line ends); other keys are left out.
 
-    With bom, the file starts with a UTF-8 byte-order mark, by which spreadsheets know it is UTF-8.
+    With bom, the file starts with a UTF-8 byte-order mark, by which spreadsheets know it is UTF-8; a tab delimiter
+    writes a tab-separated file.
     """
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=list(columns), lineterminator="\n", extrasaction="ignore")
+    writer = csv.DictWriter(
+        buf, fieldnames=list(columns), delimiter=delimiter, lineterminator="\n", extrasaction="ignore"
+    )
     writer.writeheader()
     writer.writerows(rows)
     provenance.write_bytes(path, buf.getvalue().encode("utf-8-sig" if bom else "utf-8"))

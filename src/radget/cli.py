@@ -10,8 +10,9 @@
     radget setup idc                          radget zenodo 22688334
     radget import ct_lymph_nodes <file>       radget midrc selection.csv
     radget unpack ct_lymph_nodes <folder>     radget catalog update --ref latest
-    radget migrate nlst
+    radget migrate nlst                       radget find "pediatric CT thymus"
     radget catalog mine candidates.csv        radget catalog promote candidates.csv --execute
+    radget terms draft terms.tsv              radget terms promote terms.tsv --reviewer NAME --execute
 
 Results go to stdout as JSON (or CSV with --csv); progress goes to stderr (silenced by -q).
 Exit status: 0 done, 1 a download or verification did not complete, 2 an error (the message says why).
@@ -106,6 +107,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--config", help="another registry file")
     _out(p, csv=True)
 
+    p = sub.add_parser(
+        "find", help="find which IDC collections hold annotations of a structure, by method, age, contrast"
+    )
+    p.add_argument(
+        "words", nargs="*", help="structure names or plain English; each argument is one phrase with --exact"
+    )
+    p.add_argument("-m", "--modality", help="modality of the annotated images: CT, MR, PT ...")
+    p.add_argument("--method", choices=["manual", "semiautomatic", "automatic"], help="how the annotation was made")
+    p.add_argument("--age-min", type=float, help="patients at least this many years old")
+    p.add_argument("--age-max", type=float, help="patients at most this many years old")
+    p.add_argument("--sex", choices=["F", "M"], help="patient sex")
+    p.add_argument("--contrast", action="store_true", help="only images whose series records contrast in IDC")
+    p.add_argument("--collection", nargs="+", help="only these IDC collections (give the words before it)")
+    p.add_argument("--registered", action="store_true", help="only collections radget registers")
+    p.add_argument("--exact", action="store_true", help="match the words as text inside IDC's own terms")
+    p.add_argument("-ao", "--andor", choices=["or", "and"], default="or", help="any word (or) or all (and)")
+    p.add_argument("-l", "--limit", type=int, help="at most this many rows")
+    p.add_argument("--config", help="another registry file")
+    _out(p, csv=True)
+
     p = sub.add_parser("catalog", help="keep the search catalog current: update from upstream, mine PubMed, promote")
     actions = p.add_subparsers(dest="action", required=True, metavar="action")
     c = actions.add_parser(
@@ -141,6 +162,21 @@ def build_parser() -> argparse.ArgumentParser:
     c = actions.add_parser("promote", help="add the rows you reviewed in a review file to the catalog")
     c.add_argument("review", help="review file (CSV in the catalog's columns) with verified set on the reviewed rows")
     c.add_argument("--execute", action="store_true", help="add them (default: only show what would be added)")
+    _out(c)
+
+    p = sub.add_parser("terms", help="keep radget find's term table current: draft what IDC's terms denote, promote")
+    actions = p.add_subparsers(dest="action", required=True, metavar="action")
+    c = actions.add_parser(
+        "draft", help="what each IDC term not yet accepted denotes, from the NCI Thesaurus, in a review file"
+    )
+    c.add_argument("review", help="the review file to write (.tsv; it must not exist yet)")
+    c.add_argument("--ncit", default="latest", help="NCI Thesaurus release, such as 26.11e (default: latest)")
+    c.add_argument("--semantic", action="store_true", help="also SapBERT drafts for the terms nothing else matched")
+    _out(c)
+    c = actions.add_parser("promote", help="write the rows you reviewed in a review file to the term table")
+    c.add_argument("review", help="review file written by radget terms draft, with accept set on the reviewed rows")
+    c.add_argument("--reviewer", help="the name recorded as who accepted the rows (needed with --execute)")
+    c.add_argument("--execute", action="store_true", help="write the table (default: only show what would be accepted)")
     _out(c)
 
     p = sub.add_parser("info", help="the dataset card of one or more datasets")
@@ -354,6 +390,23 @@ def run(a: argparse.Namespace) -> tuple[Any, bool]:
             json=True,
             verbose=verbose,
         ),
+        "find": lambda: api.find(
+            a.words or None,
+            a.modality,
+            a.method,
+            a.age_min,
+            a.age_max,
+            a.sex,
+            a.contrast,
+            a.collection,
+            a.registered,
+            a.exact,
+            a.andor,
+            a.limit,
+            a.config,
+            json=True,
+            verbose=verbose,
+        ),
         "catalog": lambda: {
             "update": lambda: api.catalog_update(a.ref, a.execute, a.config, verbose=verbose),
             "mine": lambda: api.catalog_mine(
@@ -369,6 +422,10 @@ def run(a: argparse.Namespace) -> tuple[Any, bool]:
                 verbose=verbose,
             ),
             "promote": lambda: api.catalog_promote(a.review, a.execute, verbose=verbose),
+        }[a.action](),
+        "terms": lambda: {
+            "draft": lambda: api.terms_draft(a.review, a.ncit, a.semantic, verbose=verbose),
+            "promote": lambda: api.terms_promote(a.review, a.reviewer, a.execute, verbose=verbose),
         }[a.action](),
         "info": lambda: (
             api.shell(a.datasets[0], **_where_kw(a))

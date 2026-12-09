@@ -22,9 +22,22 @@ from tests.http_fakes import FakeHTTP
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "zenodo"
 RECORDS = {p.stem: json.loads(p.read_text()) for p in FIXTURES.glob("*.json")}
-# Verified against the record pages and the API on 2026-11-17, WAW-TACE and CHAOS on 2026-12-01 (sizes in
-# bytes, Zenodo's MD5s).
+# Verified against the record pages and the API on 2026-11-17, WAW-TACE and CHAOS on 2026-12-01, BAMF-AIMI on
+# 2026-12-08 (sizes in bytes, Zenodo's MD5s).
 VERIFIED = {
+    "bamf_aimi": {
+        "brain-mr.zip": ("brain_mr", 40125460, "61ea0e3e3bca0ed181421b92c7d51a64"),
+        "breast-fdg-pet-ct.zip": ("breast_fdg_pet_ct", 805071, "7a0e9dca5934f7c448bdfdd7e5fe5c3b"),
+        "breast-mr.zip": ("breast_mr", 248590943, "5ec911c56465b33d5db65cafb87bd98b"),
+        "kidney-ct.zip": ("kidney_ct", 11062563, "dcb82c33ff78a726d28808710842b419"),
+        "liver-ct.zip": ("liver_ct", 4675291, "160b441da41631893e09ea3ee77d7688"),
+        "liver2-ct.zip": ("liver2_ct", 31177969, "2826f1d85425e5245bde9005b3872c9c"),
+        "liver-mr.zip": ("liver_mr", 1714642, "68762aac6c048b75cfd920dbfa494744"),
+        "lung-ct.zip": ("lung_ct", 72738680, "54591ab911a8d41e328cd768b240dce9"),
+        "lung2-ct.zip": ("lung2_ct", 258156089, "8cf4858149a1fbef0c6718e93b5c6b4a"),
+        "lung-fdg-pet-ct.zip": ("lung_fdg_pet_ct", 9722829, "ca277d2723474c4842f4ca3ec89eac67"),
+        "prostate-mr.zip": ("prostate_mr", 7529759, "753b6c7b5b281aece03724298bacbdb7"),
+    },
     "chaos": {
         "CHAOS_Train_Sets.zip": ("train", 890771694, "df21053002a1cc86df918a87da3b2c19"),
         "CHAOS_Test_Sets.zip": ("test", 1091803676, "da6efc17118d7375654ab268473a5555"),
@@ -139,12 +152,13 @@ def test_registered_zenodo_datasets_and_their_terms():
         "totalsegmentator_mri": "22688334",
         "waw_tace": "12741586",
         "chaos": "3431873",
+        "bamf_aimi": "13244892",
     }
     assert {d for d, ds in datasets.items() if ds.confirm} == {"synthrad2025_train", "rad_chestct", "chaos"}
     assert "cc-by-nc-sa-4.0" in datasets["chaos"].licence and "share alike" in datasets["chaos"].confirm
     assert "cc-by-nc-4.0" in datasets["synthrad2025_train"].licence
     assert "cc-by-4.0" in datasets["recist_ct"].licence and "cc-by-4.0" in datasets["totalsegmentator_mri"].licence
-    assert "cc-by-4.0" in datasets["waw_tace"].licence
+    assert "cc-by-4.0" in datasets["waw_tace"].licence and "cc-by-4.0" in datasets["bamf_aimi"].licence
     assert "No licence in the Zenodo record" in datasets["rad_chestct"].licence
     for d in datasets.values():
         assert f"10.5281/zenodo.{d.accession}" in d.dois
@@ -194,6 +208,19 @@ def test_chaos_fetches_both_zips_one_per_task_and_asks_for_its_terms(zen, tmp_pa
         api.download("chaos", root=tmp_path / "cohorts", verbose=False)
     found = api.search(["chaos"], modality="MR", region="abdomen", json=True, verbose=False)
     assert "chaos" in {r["radget_dataset"] for r in found if r["origin"] == "registry"}
+
+
+def test_bamf_aimi_fetches_every_task_zip_by_default(zen, tmp_path):
+    ds = registry.get("bamf_aimi")
+    assert list(ds.download) == list(ds.group_names) and len(ds.download) == 11
+    assert (ds.modalities, ds.shards) == (("SEG",), 1) and not ds.confirm
+    with fake_index.fixed_provenance():
+        s = zenodo.build_manifest(ds, tmp_path, groups=list(ds.download), shards=ds.shards, release=ds.accession)
+    got = {r["file_name"]: (r["group"], int(r["bytes"]), r["md5"]) for r in manifests.rows(tmp_path, s)}
+    assert got == VERIFIED["bamf_aimi"] and s["record_licence"] == "cc-by-4.0"
+    assert sum(b for _, b, _ in got.values()) == 686299296
+    found = api.search(["segmentations"], modality="SEG", region="brain", json=True, verbose=False)
+    assert "bamf_aimi" in {r["radget_dataset"] for r in found if r["origin"] == "registry"}
 
 
 def test_waw_tace_fetches_every_file_by_default_one_ct_zip_per_task(zen, tmp_path):

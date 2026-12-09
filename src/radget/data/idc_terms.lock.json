@@ -1,0 +1,24 @@
+{
+  "idc_index_data": "25.0.5",
+  "idc_tables": {
+    "seg_index": {
+      "sha256": "c03573dbbb10c62a1190bd9043a68ec432dc480b95037768752c0576369a89c1",
+      "bytes": 6581219
+    },
+    "rtstruct_index": {
+      "sha256": "a713da4223d3be73e433c5ea196cadd069cf27d9619851b78b0016038a607b88",
+      "bytes": 352125
+    },
+    "contrast_index": {
+      "sha256": "acbd157dd310edbf181745699a35dbc2aa35e518f19117faaeffdfaf1f039f09",
+      "bytes": 1149028
+    }
+  },
+  "ncit": {
+    "version": "26.11e",
+    "file": "Thesaurus_26.11e.FLAT.zip",
+    "sha256": "46a815e9c219c359a9389f4e3fcd65b8feedd44cce1858a676fbcb3baf035502",
+    "bytes": 17226208
+  },
+  "built": "2026-12-09T05:12:22Z"
+}

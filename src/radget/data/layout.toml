@@ -49,6 +49,19 @@ links = "{dataset_dir}/links"
 link_table = "{links}/{source}_{accession}.csv"
 logs = "{dataset_dir}/logs"
 
+# The same for a dataset of image files, not DICOM: its download sits in <cohort>/original_files/
+# (layout = "cohort_store_files").
+[layouts.cohort_store_files]
+dataset_dir = "{root}/{dataset_id}/original_files"
+card = "{dataset_dir}/DATASET.json"
+images = "{dataset_dir}/images"
+companions = "{dataset_dir}/companions"
+manifests = "{dataset_dir}/manifests"
+manifest_dir = "{manifests}/{source}/{release}"
+links = "{dataset_dir}/links"
+link_table = "{links}/{source}_{accession}.csv"
+logs = "{dataset_dir}/logs"
+
 # NLST as downloaded and verified on IRIS on 2026-11-16. Its folders stay where they are; only the
 # dataset card is added, next to the manifests. `radget migrate nlst --execute` moves it into the
 # standard layout, on request.

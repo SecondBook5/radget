@@ -2,6 +2,7 @@
 
     import radget
     radget.search(["lung"], modality="CT")
+    radget.find("pediatric CT with hand-drawn thymus contours")
     radget.info("nsclc_radiogenomics")
     radget.manifest("tcga_luad")
     radget.download("tcga_luad", shard=0)
@@ -10,6 +11,7 @@
     radget.import_("ct_lymph_nodes", "CT_NIH_Annotations.zip")   (`radget import`; import is a keyword)
     radget.unpack("ct_lymph_nodes", "~/work/ct_nih_annotations")
     radget.catalog_mine("candidates.csv")    (`radget catalog mine`; also catalog_update, catalog_promote)
+    radget.terms_draft("terms.tsv")          (`radget terms draft`; also terms_promote)
 
 The source modules (radget.idc, radget.gdc, ...) are in source_api.py. Tabular results are DataFrames
 (json=True gives a list of dicts); run results are dicts. verbose=False silences progress lines (they go
@@ -22,13 +24,17 @@ import shlex
 from pathlib import Path
 from typing import Any
 
-from radget import archives, catalog, curate, deps, imports, mine, pipeline, registry
+from radget import archives, catalog, curate, deps, imports, mine, pipeline, registry, termdraft, termpromote
 from radget.cite import cite as cite_text
 from radget.errors import RadgetError
+from radget.find import collections as find_collections
+from radget.find import notes as find_notes
+from radget.find import search as find_search
 from radget.layout import Paths
 from radget.migrate import migrate as run_migration
-from radget.output import configure, emit, log, table
+from radget.output import configure, emit, log, note, table
 from radget.registry import Dataset
+from radget.words import read as read_words
 
 PathLike = str | Path | None
 
@@ -78,6 +84,73 @@ def search(
     rows = catalog.search(registry.load(config), words, modality, region, source, verified, andor, limit)
     log(f"{len(rows)} matches" + (f": {catalog.credit(rows)}" if rows else ""))
     return table(rows, json, out)
+
+
+def find(
+    words: str | list[str] | None = None,
+    modality: str | None = None,
+    method: str | None = None,
+    age_min: float | None = None,
+    age_max: float | None = None,
+    sex: str | None = None,
+    contrast: bool = False,
+    collection: str | list[str] | None = None,
+    registered: bool = False,
+    exact: bool = False,
+    andor: str = "or",
+    limit: int | None = None,
+    config: PathLike = None,
+    json: bool = False,
+    out: PathLike = None,
+    verbose: bool = True,
+) -> Any:
+    """Find which IDC collections hold annotations of a structure, by method, age, sex, contrast and modality.
+
+    Counts patients and series per collection, annotation kind, method and image modality, with the command that
+    fetches them. IDC's annotation tables (about 8 MB) are downloaded on the first run.
+
+    Args:
+        words: structure names or plain English ("pediatric CT with hand-drawn thymus contours"); each item of a
+            list is one phrase with exact=True.
+        modality: the modality of the annotated images: CT, MR, PT ...
+        method: how the annotation was made: manual, semiautomatic or automatic.
+        age_min: patients at least this many years old (an age filter leaves out patients with no usable age).
+        age_max: patients at most this many years old.
+        sex: F or M.
+        contrast: only images whose series records a contrast agent or route in IDC; a record that says only none
+            (NONE, W/O IV CONTRAST) does not count.
+        collection: only these IDC collections, matched ignoring case, with dashes and spaces read as underscores
+            (Pediatric-CT-SEG is pediatric_ct_seg); one IDC does not have stops the search.
+        registered: only collections radget registers.
+        exact: match the words as text inside IDC's own terms, with no synonyms and no reading of organ or kind.
+        andor: "or" (any word) or "and" (every word in the same annotation series).
+        limit: at most this many rows.
+        config: another registry file.
+        json: return a list of dicts instead of a DataFrame.
+        out: also save the result (.csv or .json).
+        verbose: print the count of matches (how the words were read and the caveats always print).
+    """
+    configure(verbose)
+    query = read_words(
+        [words] if isinstance(words, str) else list(words or []),
+        exact=exact,
+        andor=andor,
+        modality=modality,
+        method=method,
+        age_min=age_min,
+        age_max=age_max,
+        sex=sex,
+        contrast=contrast,
+        collections=find_collections([collection] if isinstance(collection, str) else collection or []),
+        registered=registered,
+    )
+    found = find_search(registry.load(config), query, limit)
+    # how the words were read, and the caveats, are part of the answer: they print even when quiet
+    note("understood: " + " · ".join(query.understood))
+    for caveat in (*query.notes, *find_notes(found, query)):
+        note(f"note: {caveat}")
+    log(f"{len(found.rows)} matches")
+    return table(found.rows, json, out)
 
 
 def _manifest_dir(ds: Dataset, paths: Paths, release: str | None) -> Path:
@@ -541,3 +614,44 @@ def catalog_promote(
     """
     configure(verbose)
     return _saved(curate.promote(Path(review), execute=execute, log=log), out)
+
+
+def terms_draft(
+    review: str | Path, ncit: str = "latest", semantic: bool = False, out: PathLike = None, verbose: bool = True
+) -> dict[str, Any]:
+    """What each IDC term not yet accepted denotes, drafted from the NCI Thesaurus into a new review file.
+
+    `radget terms draft`, for maintainers (pip install radget[terms]). Nothing in radget's term table changes.
+
+    Args:
+        review: the review file to write (.tsv); it, and its provenance record (.json), must not exist.
+        ncit: the NCI Thesaurus release to draft from, such as 26.11e, or "latest".
+        semantic: also draft with SapBERT the terms nothing else matched (pip install radget[semantic]).
+        out: also save the result (JSON).
+        verbose: print progress information.
+    """
+    configure(verbose)
+    return _saved(termdraft.draft(Path(review), ncit, semantic, log=log), out)
+
+
+def terms_promote(
+    review: str | Path,
+    reviewer: str | None = None,
+    execute: bool = False,
+    out: PathLike = None,
+    verbose: bool = True,
+) -> dict[str, Any]:
+    """The rows of a review file that a person reviewed, checked; written to radget find's term table on request.
+
+    `radget terms promote`, for maintainers. Without execute nothing is written; with it, every row must pass, and
+    the term table, its synonyms and its lock are written, in a clone of radget only.
+
+    Args:
+        review: a review file written by terms_draft (.tsv), with its provenance record (.json) beside it.
+        reviewer: the name recorded as who accepted the rows (needed with execute).
+        execute: write the term table, its synonyms and its lock, and record the accepted patterns.
+        out: also save the result (JSON).
+        verbose: print progress information.
+    """
+    configure(verbose)
+    return _saved(termpromote.promote(Path(review), reviewer, execute, log=log), out)

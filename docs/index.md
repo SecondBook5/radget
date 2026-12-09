@@ -17,14 +17,15 @@ Book AJ. radget: efficient retrieval of public medical imaging datasets (version
 | Find and describe | Fetch and check | Sources |
 |---|---|---|
 | [search](search.md): datasets by keyword, modality and region | [manifest](manifest.md): the pinned list of what to fetch | [idc](idc.md): NCI Imaging Data Commons |
-| [catalog](catalog.md): update, mine and promote the search catalog | [download](download.md): resumable, checked, read-only | [tcia](tcia.md): The Cancer Imaging Archive |
-| [info](info.md): the dataset card | [verify](verify.md): file counts, bytes and checksums | [synapse](synapse.md): Synapse (token) |
-| [list](list.md): registered datasets | [import](import.md): a file you downloaded yourself, pinned | [direct](direct.md): pinned archives, Google Drive |
-| [cite](cite.md): citations and licences | [unpack](unpack.md): a checked archive, into a new folder | [zenodo](zenodo.md): one version of a Zenodo record |
-| [setup](setup.md): what a source needs | [migrate](migrate.md): older layouts into the standard one | [midrc](midrc.md): MIDRC data commons, by object id (API key) |
-| | | [geo](geo.md) · [gdc](gdc.md) · [pdc](pdc.md): molecular companions |
+| [find](find.md): IDC collections by annotated structure, method, age and contrast | [download](download.md): resumable, checked, read-only | [tcia](tcia.md): The Cancer Imaging Archive |
+| [catalog](catalog.md): update, mine and promote the search catalog | [verify](verify.md): file counts, bytes and checksums | [synapse](synapse.md): Synapse (token) |
+| [terms](terms.md): draft and promote find's term table (maintainers) | [import](import.md): a file you downloaded yourself, pinned | [direct](direct.md): pinned archives, Google Drive |
+| [info](info.md): the dataset card | [unpack](unpack.md): a checked archive, into a new folder | [zenodo](zenodo.md): one version of a Zenodo record |
+| [list](list.md): registered datasets | [migrate](migrate.md): older layouts into the standard one | [midrc](midrc.md): MIDRC data commons, by object id (API key) |
+| [cite](cite.md): citations and licences | | [geo](geo.md) · [gdc](gdc.md) · [pdc](pdc.md): molecular companions |
+| [setup](setup.md): what a source needs | | |
 
-Every module is also a Python function with the same name and arguments (`radget catalog <action>` is `radget.catalog_<action>`). Results are JSON on the command line (CSV with `--csv`) and DataFrames or dicts in Python. The options every module shares are on one page: [Common options](options.md).
+Every module is also a Python function with the same name and arguments (`radget catalog <action>` is `radget.catalog_<action>`, and `radget terms <action>` is `radget.terms_<action>`). Results are JSON on the command line (CSV with `--csv`) and DataFrames or dicts in Python. The options every module shares are on one page: [Common options](options.md).
 
 ## Guides
 

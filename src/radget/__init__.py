@@ -4,10 +4,12 @@ Every command-line module is a function here with the same name and arguments:
 
     import radget
     radget.search(["lung"], modality="CT")
+    radget.find("pediatric CT with hand-drawn thymus contours")
     radget.info("tcga_luad")
     radget.download("tcga_luad")
 
-`radget catalog <action>` is radget.catalog_<action> (catalog_update, catalog_mine, catalog_promote).
+`radget catalog <action>` is radget.catalog_<action> (catalog_update, catalog_mine, catalog_promote), and
+`radget terms <action>` is radget.terms_<action> (terms_draft, terms_promote).
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from radget.api import (
     catalog_update,
     cite,
     download,
+    find,
     import_,
     info,
     list_,
@@ -27,6 +30,8 @@ from radget.api import (
     migrate,
     search,
     setup,
+    terms_draft,
+    terms_promote,
     unpack,
     verify,
 )
@@ -45,6 +50,7 @@ __all__ = [
     "cite",
     "direct",
     "download",
+    "find",
     "gdc",
     "geo",
     "idc",
@@ -58,6 +64,8 @@ __all__ = [
     "setup",
     "synapse",
     "tcia",
+    "terms_draft",
+    "terms_promote",
     "unpack",
     "verify",
     "zenodo",

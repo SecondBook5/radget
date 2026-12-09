@@ -201,6 +201,49 @@ def test_cptac_cohorts_link_to_the_gdc_and_the_pdc():
     assert not [c for c in datasets["cptac_cm"].companions if c.source == "pdc"]  # its PDC study names no paper
 
 
+# The collections of IDC v25 that carry bamf_aimi_annotations, as the IDC index lists them (2026-12-08).
+BAMF_COLLECTIONS = {
+    "acrin_nsclc_fdg_pet",
+    "anti_pd_1_lung",
+    "colorectal_liver_metastases",
+    "cptac_ccrcc",
+    "duke_breast_cancer_mri",
+    "hcc_tace_seg",
+    "lung_pet_ct_dx",
+    "nlst",
+    "nsclc_radiogenomics",
+    "prostate_mri_us_biopsy",
+    "prostatex",
+    "qin_breast",
+    "qin_lung_ct",
+    "rider_lung_pet_ct",
+    "spie_aapm_lung_ct_challenge",
+    "tcga_kich",
+    "tcga_kirc",
+    "tcga_kirp",
+    "tcga_lihc",
+    "tcga_luad",
+    "tcga_lusc",
+    "upenn_gbm",
+}
+# Those registered for that reason (2026-12-08), and the number of files of each one's TCIA page; the pages of
+# anti_pd_1_lung, qin_lung_ct and rider_lung_pet_ct hold none.
+BAMF_WITH_TCIA_FILES = {
+    "acrin_nsclc_fdg_pet": 2,
+    "colorectal_liver_metastases": 1,
+    "duke_breast_cancer_mri": 9,
+    "hcc_tace_seg": 1,
+    "lung_pet_ct_dx": 2,
+    "prostate_mri_us_biopsy": 2,
+    "prostatex": 1,
+    "qin_breast": 1,
+    "spie_aapm_lung_ct_challenge": 2,
+    "upenn_gbm": 7,
+}
+BAMF_ADDED = set(BAMF_WITH_TCIA_FILES) | {"anti_pd_1_lung", "qin_lung_ct", "rider_lung_pet_ct"}
+ASPERA_ONLY = {"duke_breast_cancer_mri", "prostate_mri_us_biopsy", "prostatex", "upenn_gbm"}
+
+
 # The TCIA pages that hold files for one cohort alone (its collection page, or an analysis result related to
 # that collection only), as enumerated on 2026-12-01; tests/sources/test_tcia_files_live.py asks TCIA again.
 COHORT_TCIA_PAGES = {
@@ -219,6 +262,7 @@ TCIA_PAGES = {
     **COHORT_TCIA_PAGES,
     "midrc_ricord_1a": {"midrc-ricord-1a"},
     "midrc_ricord_1b": {"midrc-ricord-1b"},
+    **{did: {did.replace("_", "-")} for did in BAMF_WITH_TCIA_FILES},
 }
 
 
@@ -236,7 +280,8 @@ def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
         comps = datasets[did].companions
         assert comps[-1].source == "tcia_files", did  # after the cohort's GDC and PDC companions
         assert all(c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"), did
-    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 27  # 24 cohort + 3 RICORD
+    # 24 cohort + 3 RICORD + 28 of the collections BAMF-AIMI annotates
+    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 55
 
 
 def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
@@ -248,6 +293,42 @@ def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
         assert comp.source == "tcia_files" and comp.accession == did.replace("_", "-")
         assert comp.confirm and comp.dois and len(comp.files) == files
         assert all(f.bytes and len(f.sha256) == 64 for f in comp.files)
+
+
+def test_every_collection_bamf_aimi_annotates_is_registered_with_it_off():
+    datasets = rg.load()
+    with_bamf = {
+        did for did, d in datasets.items() if any("bamf_aimi_annotations" in g.analysis_results for g in d.groups)
+    }
+    assert with_bamf == BAMF_COLLECTIONS and len(BAMF_ADDED) == 13 and BAMF_ADDED <= BAMF_COLLECTIONS
+    for did in with_bamf:
+        d = datasets[did]
+        assert not any("bamf_aimi_annotations" in d.group(g).analysis_results for g in d.download), did
+        assert "bamf_aimi_annotations" in d.group("ai").analysis_results, did
+
+
+def test_the_collections_bamf_aimi_annotates_are_registered_like_the_lung_ones():
+    datasets = rg.load()
+    for did in sorted(BAMF_ADDED):
+        d = datasets[did]
+        assert (d.source, d.accession, d.layout, d.release) == ("idc", did, "standard", "v25"), did
+        originals = [g for g in d.groups if not g.is_analysis]
+        for g in originals:
+            assert len(g.modalities) == 1 and g.name == g.modalities[0].lower(), did
+        assert list(d.download) == [g.name for g in originals], did  # every original modality, nothing else
+        assert list(d.modalities) == [g.modalities[0] for g in originals], did
+        assert d.body_regions and any(doi.lower() in d.citation.lower() for doi in d.dois), did
+        assert 1 <= d.shards <= 2, did
+        assert bool(d.confirm) == (did == "duke_breast_cancer_mri"), did
+        assert bool(d.not_fetched) == (did in ASPERA_ONLY), did  # parts TCIA publishes only as Aspera packages
+        comps = d.companions
+        if did not in BAMF_WITH_TCIA_FILES:
+            assert comps == (), did
+            continue
+        (comp,) = comps
+        assert comp.source == "tcia_files" and comp.accession == did.replace("_", "-"), did
+        assert len(comp.files) == BAMF_WITH_TCIA_FILES[did] and all(len(f.sha256) == 64 for f in comp.files), did
+        assert bool(comp.confirm) == bool(d.confirm) and comp.dois == d.dois[:1], did
 
 
 def test_every_dataset_has_licence_citation_and_verified_papers():

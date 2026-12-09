@@ -50,9 +50,13 @@ def status(source: str) -> dict[str, Any]:
         s5 = shutil.which("s5cmd") or (Path(sys.executable).parent / "s5cmd")
         out["s5cmd"] = bool(s5 and os.access(s5, os.X_OK))
         if not missing:
-            from radget.sources.idc import client
+            from radget.sources.idc import ANNOTATION_TABLES, client
 
-            out["idc_release"] = str(client().get_idc_version())
+            c = client()
+            out["idc_release"] = str(c.get_idc_version())
+            out["annotation_tables"] = {  # fetched by radget find, then read from the disk
+                name: bool(c.indices_overview.get(name, {}).get("installed")) for name in ANNOTATION_TABLES
+            }
     if source == "synapse":
         out["token_set"] = bool(os.environ.get("SYNAPSE_AUTH_TOKEN", "").strip())
     if source == "midrc":

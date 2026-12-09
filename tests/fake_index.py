@@ -1,4 +1,5 @@
-"""A small made-up IDC index for tests, shaped like idc-index's `index` and `seg_index` tables.
+"""A small made-up IDC index for tests, shaped like idc-index's `index`, `seg_index`, `rtstruct_index` and
+`contrast_index` tables.
 
 Every identifier is invented: PatientIDs start with FAKE-, UIDs sit under 1.2.3.4, and folder
 UUIDs are uuid5 of a counter. `installed()` puts a stand-in `idc_index` module in sys.modules so the
@@ -11,20 +12,58 @@ import types
 import uuid
 
 import pandas as pd
+import pyarrow as pa
 
 try:
     import duckdb  # an idc-index dependency, pinned in requirements.txt
 except ImportError:  # the tests that need it are skipped
     duckdb = None
 
-SEG_INDEX_URL = "https://example.invalid/idc-index-data/seg_index.parquet"
+INDEX_URL = "https://example.invalid/idc-index-data/{}.parquet"
+SEG_INDEX_URL = INDEX_URL.format("seg_index")
 NO_SOURCE = object()  # a SEG whose seg_index row has no segmented series
+_TEXT, _LIST = pa.string(), pa.list_(pa.string())
+SCHEMAS = {  # the columns of IDC's tables that radget reads, typed as IDC's parquet files hold them
+    "seg_index": pa.schema(
+        [
+            ("SeriesInstanceUID", _TEXT),
+            ("SegmentationType", _TEXT),
+            ("total_segments", pa.int64()),
+            ("AlgorithmType", _TEXT),
+            ("AlgorithmName", _TEXT),
+            ("segmented_SeriesInstanceUID", _TEXT),
+            ("SegmentedPropertyCategory_CodeMeanings", _LIST),
+            ("SegmentedPropertyType_CodeMeanings", _LIST),
+            ("AnatomicRegion_CodeMeanings", _LIST),
+        ]
+    ),
+    "rtstruct_index": pa.schema(
+        [
+            ("SeriesInstanceUID", _TEXT),
+            ("total_rois", pa.int64()),
+            ("ROINames", _LIST),
+            ("ROIGenerationAlgorithms", _LIST),
+            ("RTROIInterpretedTypes", _LIST),
+            ("referenced_SeriesInstanceUID", _TEXT),
+        ]
+    ),
+    "contrast_index": pa.schema(
+        [
+            ("SeriesInstanceUID", _TEXT),
+            ("ContrastBolusAgent", _LIST),
+            ("ContrastBolusIngredient", _LIST),
+            ("ContrastBolusRoute", _LIST),
+        ]
+    ),
+}
 
 
 class FakeIndex:
     def __init__(self):
         self.rows = []
         self.seg = []
+        self.rtstruct = []
+        self.contrast = []
 
     def add(
         self,
@@ -41,7 +80,25 @@ class FakeIndex:
         init=4,
         revised=4,
         segmented=None,
+        age=None,
+        sex=None,
+        contrast=None,
+        contrast_route=None,
+        seg_types=None,
+        seg_regions=None,
+        algorithm=None,
+        roi_names=None,
+        roi_algorithms=None,
+        referenced=None,
     ):
+        """Add one series; the arguments from segmented on describe what IDC's other tables say about it.
+
+        age and sex are the PatientAge ("012Y") and PatientSex ("F") of the index; contrast and contrast_route
+        list the contrast agents and routes of an image series; for a SEG: segmented (its image series),
+        seg_types, seg_regions and algorithm ("MANUAL", "AUTOMATIC,MANUAL"); for an RTSTRUCT: referenced (its
+        image series), roi_names and roi_algorithms. A series with none of the arguments that belong to a table
+        has no row in it.
+        """
         n = len(self.rows) + 1
         u = str(uuid.uuid5(uuid.NAMESPACE_URL, f"fake-series-{n}"))
         uid = f"1.2.3.4.{n}"
@@ -62,12 +119,35 @@ class FakeIndex:
                 "source_DOI": doi,
                 "series_init_idc_version": init,
                 "series_revised_idc_version": revised,
+                "PatientAge": age,
+                "PatientSex": sex,
             }
         )
-        if segmented is NO_SOURCE:
-            self.seg.append({"SeriesInstanceUID": uid, "segmented_SeriesInstanceUID": None})
-        elif segmented is not None:
-            self.seg.append({"SeriesInstanceUID": uid, "segmented_SeriesInstanceUID": segmented})
+        if any(v is not None for v in (segmented, seg_types, seg_regions, algorithm)):
+            self.seg.append(
+                {
+                    "SeriesInstanceUID": uid,
+                    "total_segments": None if seg_types is None else len(seg_types),
+                    "AlgorithmType": algorithm,
+                    "segmented_SeriesInstanceUID": None if segmented is NO_SOURCE else segmented,
+                    "SegmentedPropertyType_CodeMeanings": seg_types,
+                    "AnatomicRegion_CodeMeanings": seg_regions,
+                }
+            )
+        if any(v is not None for v in (roi_names, roi_algorithms, referenced)):
+            self.rtstruct.append(
+                {
+                    "SeriesInstanceUID": uid,
+                    "total_rois": None if roi_names is None else len(roi_names),
+                    "ROINames": roi_names,
+                    "ROIGenerationAlgorithms": roi_algorithms,
+                    "referenced_SeriesInstanceUID": referenced,
+                }
+            )
+        if contrast is not None or contrast_route is not None:
+            self.contrast.append(
+                {"SeriesInstanceUID": uid, "ContrastBolusAgent": contrast, "ContrastBolusRoute": contrast_route}
+            )
         return uid
 
     def index(self):
@@ -75,10 +155,36 @@ class FakeIndex:
         for col in ("instanceCount", "series_init_idc_version", "series_revised_idc_version"):
             df[col] = df[col].astype("Int64")
         df["series_size_MB"] = df["series_size_MB"].astype("float64")
+        for col in ("PatientAge", "PatientSex"):  # text for duckdb, even when no row has one
+            df[col] = df[col].astype("string")
+        return df
+
+    def table(self, name):
+        """seg_index, rtstruct_index or contrast_index as IDC's parquet file holds it (list columns typed).
+
+        A pandas frame loses the type of a list column that is empty or all NULL, and duckdb then cannot
+        apply list functions to it; an Arrow table keeps it.
+        """
+        rows = {"seg_index": self.seg, "rtstruct_index": self.rtstruct, "contrast_index": self.contrast}[name]
+        return pa.Table.from_pylist(rows, schema=SCHEMAS[name])
+
+    def _frame(self, name):
+        df = self.table(name).to_pandas()
+        for col in ("total_segments", "total_rois"):
+            if col in df:
+                df[col] = df[col].astype("Int64")
         return df
 
     def seg_index(self):
-        return pd.DataFrame(self.seg, columns=["SeriesInstanceUID", "segmented_SeriesInstanceUID"])
+        return self._frame("seg_index")
+
+
+def contoured(fx, collection="pedfake", patient=1, roi_names=("Thymus",), roi_algorithms=None, **image):
+    """A CT of the patient (image: its age, sex, contrast, size...) with an RTSTRUCT on it; the CT's UID."""
+    ct = fx.add(collection, "CT", patient=patient, **image)
+    algorithms = None if roi_algorithms is None else list(roi_algorithms)
+    fx.add(collection, "RTSTRUCT", patient=patient, referenced=ct, roi_names=list(roi_names), roi_algorithms=algorithms)
+    return ct
 
 
 def nlst(fx):
@@ -433,24 +539,29 @@ class FakeClient:
 
     def __init__(self, fx, idc_version="v25"):
         self.index = fx.index()
-        self._seg_index = fx.seg_index()
+        self._fx = fx
         self._idc_version = idc_version
-        self.indices_overview = {"index": {"url": None}, "seg_index": {"url": SEG_INDEX_URL}}
+        self.indices_overview = {"index": {"url": None}, **{name: {"url": INDEX_URL.format(name)} for name in SCHEMAS}}
         self.fetched = []
 
     def get_idc_version(self):
         return self._idc_version
 
     def sql_query(self, query):
+        """As IDCClient.sql_query: `index` and every table fetched so far can be named."""
         con = duckdb.connect()
         con.register("index", self.index)
+        for name in self.fetched:
+            con.register(name, self._fx.table(name))
         return con.query(query).to_df()
 
     def fetch_index(self, name):
-        self.fetched.append(name)
-        if name != "seg_index":
+        """As BundledIndex.fetch_index: sql_query can name the table; seg_index alone also becomes an attribute."""
+        if name not in SCHEMAS:
             raise KeyError(name)
-        self.seg_index = self._seg_index
+        self.fetched.append(name)
+        if name == "seg_index":
+            self.seg_index = self._fx.seg_index()
 
 
 PACKAGES = {"idc-index": "0.0.0+test", "idc-index-data": "0.0.0+test", "s5cmd": "0.0.0+test"}

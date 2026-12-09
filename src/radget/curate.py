@@ -261,7 +261,7 @@ def update(
     import pandas as pd
 
     if execute:
-        _require_source_tree("update")
+        _require_source_tree("catalog update")
     commit, committed = resolve(ref)
     log(f"{UPSTREAM}: {UPSTREAM_PATH} last changed in {commit[:7]} ({committed}) as of {ref}")
     with tempfile.TemporaryDirectory() as tmp:
@@ -386,11 +386,11 @@ def _read_rows(path: Path) -> tuple[list[str], list[dict[str, str]]]:
         ) from e
 
 
-def _require_source_tree(action: str) -> None:
-    """Refuse to write the catalog files of an installed copy, where the next upgrade would replace them."""
+def _require_source_tree(command: str) -> None:
+    """Refuse `radget <command> --execute` in an installed copy, whose bundled data the next upgrade would replace."""
     if catalog.source_tree() is None:
         raise RadgetError(
-            f"radget catalog {action} --execute changes the catalog files in radget's source (src/radget/data/), "
+            f"radget {command} --execute changes files in radget's source (src/radget/data/), "
             "and this copy of radget is installed, not run from a clone: clone the repository, install it with "
             "pip install -e ., and run it there"
         )
@@ -409,7 +409,7 @@ def promote(review: Path, execute: bool = False, log: Log = print) -> dict[str, 
     rejected before, is skipped. Execute is all or nothing: one reviewed row with a problem stops it.
     """
     if execute:
-        _require_source_tree("promote")
+        _require_source_tree("catalog promote")
     if not review.is_file():
         raise RadgetError(f"{review}: no such review file")
     fields, rows = _read_rows(review)

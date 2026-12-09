@@ -1,0 +1,24 @@
+{
+  "idc_index_data": "25.0.5",
+  "idc_tables": {
+    "seg_index": {
+      "sha256": "d4c818c149a2d72c7eac0a0ec065837a69601bff061c4745678091e117d8ddae",
+      "bytes": 17
+    },
+    "rtstruct_index": {
+      "sha256": "efd99c4e3c450533ab56acaab016eb6cc0d632afca0c2ff6b63322ac64e005d2",
+      "bytes": 22
+    },
+    "contrast_index": {
+      "sha256": "af7387f7de4c0a776e110d0d5e273c4f2567479f8ea4bc4c9d8f754a3ef6d7e2",
+      "bytes": 22
+    }
+  },
+  "ncit": {
+    "version": "TEST-1",
+    "file": "ncit_test.flat.txt",
+    "sha256": "ab3e0d30cdaf46994a421ab6f0bdd57fa00858bca481e99b07c340e607c57d12",
+    "bytes": 17
+  },
+  "built": "2026-12-01T00:00:00Z"
+}

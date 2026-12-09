@@ -1,0 +1,126 @@
+# The words `radget find` reads besides structure names (src/radget/words.py). Reviewed by a person; lower case.
+# A phrase of up to five words may be listed. Every other word is looked up as a structure in the term table.
+# British spellings are rewritten first (see [spellings]); their forms stay listed so each list reads on its own.
+# A word here is read only as listed, so each plural that should be read is listed too: radget find reads the
+# singular of a structure's name ("livers"), never of these words ("ais" is not "ai", nor "mans" "man").
+
+# "pediatric" and the like: patients up to this many years old (max) or from this many years old (min), inclusive.
+# An infant is "between one month and two years of age" (NCI Thesaurus 26.11e, C27956). "boys" and "girls" are also
+# in [sex]: a word may set a sex and an age bound at once, and no other word may be listed twice.
+[age.max]
+17 = ["pediatric", "paediatric", "child", "children", "kids", "pediatrics", "boys", "girls"]
+2 = ["infant", "infants"]
+
+[age.min]
+18 = ["adult", "adults"]
+
+# How the annotation was made. The values are those of `--method`.
+[method]
+manual = ["manual", "manually", "hand-drawn", "hand drawn", "expert", "experts", "radiologist", "radiologists"]
+semiautomatic = ["semi-automatic", "semiautomatic"]
+automatic = ["automatic", "ai", "model", "models", "automated"]
+
+# Patients of one sex. The values are those of `--sex`.
+[sex]
+F = ["women", "woman", "female", "females", "girls"]
+M = ["men", "man", "male", "males", "boys"]
+
+# The modality of the annotated images: each word gives the -m value it stands for (radget.catalog.MODALITY_ALIASES).
+# Left out: "us", an everyday English word a request may hold in its own sense (say "ultrasound", or give -m US).
+# "pet" stays: in an imaging search it almost always means the modality, and its plural "pets" is not listed, so it
+# is not read. "mr" is radiology's abbreviation, as "ct" is, and stays.
+[modality]
+ct = "CT"
+cts = "CT"
+mr = "MR"
+mri = "MRI"
+mris = "MRI"
+pt = "PT"
+pet = "PET"
+"pet scan" = "PET"
+"pet scans" = "PET"
+xray = "XRAY"
+xrays = "XRAY"
+"x ray" = "XRAY"
+"x rays" = "XRAY"
+"x-ray" = "X-RAY"
+"x-rays" = "X-RAY"
+cr = "CR"
+dx = "DX"
+ultrasound = "US"
+ultrasounds = "US"
+nm = "NM"
+sm = "SM"
+
+# Only images whose series records a contrast agent.
+[contrast]
+words = ["contrast", "contrast-enhanced", "enhanced"]
+
+# Lesions of any kind; "liver tumour" finds the lesions whose organ is the liver. "nodule" and "mass" are not listed:
+# they name structures of the term table (a specific lesion, read as its own structure), which a word here would hide.
+[lesion]
+words = [
+    "tumour", "tumor", "lesion", "cancer", "neoplasm", "metastasis", "metastases", "malignancy",
+    "tumours", "tumors", "lesions", "cancers", "neoplasms", "malignancies",
+]
+
+# Kinds of tumour. IDC's annotation tables do not record what kind of tumour a lesion is, so with a structure
+# ("lung carcinoma") such a word reads as a lesion word, with a note; alone it would list every lesion, and the
+# search stops instead. A structure whose name holds the word is read as that structure first, as any longer phrase.
+[histology]
+words = [
+    "carcinoma", "adenocarcinoma", "sarcoma", "lymphoma",
+    "carcinomas", "adenocarcinomas", "sarcomas", "lymphomas",
+]
+
+# Words that say nothing about what was annotated; "contour", "mask" and the like name the annotation kind,
+# which the output shows.
+[filler]
+words = [
+    "with", "of", "and", "the", "a", "in", "on", "for", "scan", "scans", "image", "images", "dataset", "datasets",
+    "contour", "contours", "mask", "masks", "segmentation", "segmentations", "annotation", "annotations",
+    "patient", "patients", "segmented", "annotated", "labelled", "labeled", "from", "by", "using", "show", "me",
+]
+
+# Words that name more than one thing, or that IDC records under another name: radget find asks which is meant (or
+# says where IDC records it) before it reads the word as a structure or as the near miss of one. Each meaning, in
+# plain words, gives the words that search for it, or "" when no structure of the reviewed table answers it (--exact
+# still finds IDC's own text). A longer phrase that holds the word and names a structure is read first, as any phrase
+# is. tests/test_terms_bundled.py reads every one of these words.
+[ambiguous.cervical]
+cervix = "cervix"
+neck = "neck tumour"  # IDC names the neck only as the site of a lesion
+"cervical spine" = "c1 vertebra c2 vertebra c3 vertebra c4 vertebra c5 vertebra c6 vertebra c7 vertebra"
+"cervical lymph nodes" = ""  # IDC's CERVICAL LYMPH NODE lesions have the organ Lymph Node in the table
+
+# Two names the NCI Thesaurus gives to two structures of the table (radget terms promote leaves them out).
+[ambiguous.inguinal]
+groin = "groin tumour"  # IDC names the groin only as the site of a lesion
+"inguinal lymph nodes" = "inguinal lymph node tumour"  # likewise
+
+[ambiguous."large bowel"]
+colon = "colon"
+"large intestine" = "large intestine"
+
+# The plural of "arm" is the NCI Thesaurus abbreviation of alveolar rhabdomyosarcoma (ARMS).
+[ambiguous.arms]
+arm = "arm"
+"alveolar rhabdomyosarcoma" = "alveolar rhabdomyosarcoma"
+
+# "renal" reads as the kidney (a synonym of radget's), but these phrases are not the kidney. IDC's terms with the word
+# renal, in v25: LT RENAL (a lesion with no organ), and LT RENAL VEIN and LT RENAL VEIN THROMBUS (lesions whose organ
+# is Vein, as the review put them); no term names the renal pelvis. An entry here is read before any synonym, so
+# remove it if the table gains the structure.
+[ambiguous."renal vein"]
+"the veins" = "vein tumour"
+
+[ambiguous."renal pelvis"]
+"renal pelvis" = ""
+
+# Written inside any word: "tumours" reads as "tumors", "haemorrhage" as "hemorrhage".
+[spellings]
+tumour = "tumor"
+oesophagus = "esophagus"
+paediatric = "pediatric"
+haem = "hem"
+foetal = "fetal"

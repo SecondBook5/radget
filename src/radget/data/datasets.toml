@@ -2169,6 +2169,438 @@ files = [
 ]
 
 # ---------------------------------------------------------------------------------------------------
+# The collections of IDC v25 that BAMF's AIMI segmentations annotate (analysis result bamf_aimi_annotations;
+# its Zenodo record is the dataset bamf_aimi below) and that no entry above registers. Registered like the lung
+# collections: every original modality by default, the analysis results listed (so a new one stops the build)
+# but off, and the files of the collection's TCIA page as a pinned tcia_files companion where it has any (no
+# analysis-result page at TCIA belongs to one of these collections alone and holds files). Read on 2026-12-08:
+# groups, series, sizes, licences and DOIs from the IDC v25 index (idc-index-data 25.0.5), whether an analysis
+# result was made by people or by software from IDC's description of it; the citation from TCIA's data
+# citation record of the collection (Prostate-MRI-US-Biopsy has none: DataCite's record of its DOI); papers
+# from TCIA's publication citations, checked in PubMed; body_regions from the series themselves (radget idc
+# <id> --describe: a region carried by at least 10 % of the series that name one); the TCIA files as served
+# that day, hashed after download.
+
+# ACRIN 6668 / RTOG 0235: FDG PET/CT before and after definitive chemoradiotherapy for stage IIB/III NSCLC.
+[datasets.acrin_nsclc_fdg_pet]
+title = "ACRIN-NSCLC-FDG-PET (ACRIN 6668)"
+summary = "FDG PET/CT before and after chemoradiotherapy of 242 patients with stage IIB/III non-small cell lung cancer from the multicentre ACRIN 6668/RTOG 0235 trial, with clinical data."
+source = "idc"
+accession = "acrin_nsclc_fdg_pet"
+modalities = ["CT", "PT", "MR", "CR", "DX", "OT", "NM"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 3.0"
+citation = "Kinahan, P., Muzi, M., Bialecki, B., Herman, B., & Coombs, L. (2019). Data from the ACRIN 6668 Trial NSCLC-FDG-PET (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.30ilqfcl"
+dois = ["10.7937/tcia.2019.30ilqfcl", "10.1200/JCO.2012.47.5947"]
+pubmed = [24043740]  # Machtay et al., J Clin Oncol 2013 (the trial's results)
+download = ["ct", "pt", "mr", "cr", "dx", "ot", "nm"]  # 3,377 series, 145.5 GB
+
+[datasets.acrin_nsclc_fdg_pet.groups]
+ct = { modalities = ["CT"] }  # 2,259 series, 131.9 GB
+pt = { modalities = ["PT"] }  # 997 series, 12.1 GB
+mr = { modalities = ["MR"] }  # 70 series of 5 patients
+cr = { modalities = ["CR"] }  # 19 series of 7 patients
+dx = { modalities = ["DX"] }  # 5 series of 3 patients
+ot = { modalities = ["OT"] }  # 4 series of 1 patient
+nm = { modalities = ["NM"] }  # 23 series of 3 patients
+# BAMF-AIMI: lungs and FDG-avid lung lesions (385 SEG series, 0.14 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection acrin-nsclc-fdg-pet: its 2 files (clinical data and image annotations, zipped).
+[[datasets.acrin_nsclc_fdg_pet.companions]]
+source = "tcia_files"
+accession = "acrin-nsclc-fdg-pet"
+title = "ACRIN 6668 clinical data, file sets 1 and 2"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Kinahan, P., Muzi, M., Bialecki, B., Herman, B., & Coombs, L. (2019). Data from the ACRIN 6668 Trial NSCLC-FDG-PET (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.30ilqfcl"
+dois = ["10.7937/tcia.2019.30ilqfcl"]
+files = [
+    { name = "ACRIN-6668-NSCLC-FDG-PET-ACRIN-Data-TCIA-Anonymized-File-set-1.zip", bytes = 276286, sha256 = "f788dd16488900a3aab35b2c24699e5c2841aa8031e928a8fced9d8edf0ab8ee" },
+    { name = "ACRIN-6668HB-NSCLC-FDG-PET-ACRIN-Data-TCIA-Anonymized-File-set-2.zip", bytes = 261247, sha256 = "308918c4b6eb1b619cb82019c792bccbf8539a50d7f1e4b4cd5587dabeff8035" },
+]
+
+[datasets.anti_pd_1_lung]
+title = "Anti-PD-1 Immunotherapy Lung"
+summary = "CT and PET of 46 lung cancer patients treated with anti-PD-1 immunotherapy in 2016, before treatment and most with one follow-up."
+source = "idc"
+accession = "anti_pd_1_lung"
+modalities = ["CT", "PT", "OT"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Madhavi, P., Patel, S., & Tsao, A. S. (2019). Data from Anti-PD-1 Immunotherapy Lung [Data set]. The Cancer Imaging Archive. DOI: 10.7937/tcia.2019.zjjwb9ip"
+dois = ["10.7937/tcia.2019.zjjwb9ip"]
+download = ["ct", "pt", "ot"]  # 677 series, 61.2 GB
+
+[datasets.anti_pd_1_lung.groups]
+ct = { modalities = ["CT"] }  # 571 series, 58.8 GB
+pt = { modalities = ["PT"] }  # 103 series, 2.1 GB
+ot = { modalities = ["OT"] }  # 3 series of 1 patient
+# BAMF-AIMI: lungs and nodules on CT, lungs and FDG-avid lesions on PET/CT (142 SEG series, 0.51 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# Colorectal-Liver-Metastases: SEG is the collection's own segmentations of the liver, vessels, tumours and
+# future liver remnant. TCIA's publication record names doi:10.1245/s10434-017-5896-1 but quotes the
+# Scientific Data paper cited here.
+[datasets.colorectal_liver_metastases]
+title = "Colorectal-Liver-Metastases"
+summary = "Preoperative portal venous CT of 197 patients who underwent resection of colorectal liver metastases, with segmentations of the liver, vessels, tumours and future liver remnant, and clinical, recurrence and survival data."
+source = "idc"
+accession = "colorectal_liver_metastases"
+modalities = ["CT", "SEG"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Simpson, A. L., Peoples, J., Creasy, J. M., Fichtinger, G., Gangai, N., Lasso, A., Keshava Murthy, K. N., Shia, J., D’Angelica, M. I., & Do, R. K. G. (2023). Preoperative CT and Survival Data for Patients Undergoing Resection of Colorectal Liver Metastases (Colorectal-Liver-Metastases) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/QXK2-QG03"
+dois = ["10.7937/QXK2-QG03", "10.1038/s41597-024-02981-2"]
+pubmed = [38321027]  # Simpson et al., Sci Data 2024 (the dataset paper)
+download = ["ct", "seg"]  # 394 series, 10.9 GB
+
+[datasets.colorectal_liver_metastases.groups]
+ct = { modalities = ["CT"] }  # 197 series, 9.3 GB
+seg = { modalities = ["SEG"] }  # 197 series, 1.6 GB
+# BAMF-AIMI: liver and liver lesions (224 SEG series, 0.73 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection colorectal-liver-metastases: its clinical table.
+[[datasets.colorectal_liver_metastases.companions]]
+source = "tcia_files"
+accession = "colorectal-liver-metastases"
+title = "Colorectal-Liver-Metastases clinical data"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Simpson, A. L., Peoples, J., Creasy, J. M., Fichtinger, G., Gangai, N., Lasso, A., Keshava Murthy, K. N., Shia, J., D’Angelica, M. I., & Do, R. K. G. (2023). Preoperative CT and Survival Data for Patients Undergoing Resection of Colorectal Liver Metastases (Colorectal-Liver-Metastases) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/QXK2-QG03"
+dois = ["10.7937/QXK2-QG03"]
+files = [
+    { name = "Colorectal-Liver-Metastases-Clinical-data-April-2023.xlsx", bytes = 138587, sha256 = "5bf16bf1baba8ce0f60e80a920365da8a0907e0ed4db561b0690ad6c952af38b" },
+]
+
+# Duke-Breast-Cancer-MRI: SEG is the breast and fibroglandular tissue (FGT) masks of 127 patients, the DICOM
+# series of TCIA's "2D Breast and FGT MRI Segmentations" list. CC BY-NC 4.0, so a download asks first.
+[datasets.duke_breast_cancer_mri]
+title = "Duke-Breast-Cancer-MRI"
+summary = "Pre-operative dynamic contrast-enhanced breast MRI of 922 patients with biopsy-confirmed invasive breast cancer, with tumour bounding boxes, breast and fibroglandular tissue masks for 127, and demographic, clinical, pathology, treatment, outcome and genomic data."
+source = "idc"
+accession = "duke_breast_cancer_mri"
+modalities = ["MR", "SEG"]
+body_regions = ["chest"]
+licence = "CC BY-NC 4.0 (non-commercial use only)"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Saha, A., Harowicz, M. R., Grimm, L. J., Weng, J., Cain, E. H., Kim, C. E., Ghate, S. V., Walsh, R., & Mazurowski, M. A. (2021). Dynamic contrast-enhanced magnetic resonance images of breast cancer patients with tumor locations [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.e3sv-re93"
+dois = ["10.7937/TCIA.e3sv-re93", "10.1038/s41416-018-0185-8"]
+pubmed = [30033447]  # Saha et al., Br J Cancer 2018
+not_fetched = ["The 3D breast and FGT MRI segmentations (0.4 GB as TCIA states), and an Aspera package of the 2D ones, whose DICOM series are the seg group: TCIA publishes these only as IBM Aspera packages, which radget does not fetch."]
+shards = 2
+download = ["mr", "seg"]  # 5,161 series, 368.4 GB
+
+[datasets.duke_breast_cancer_mri.groups]
+mr = { modalities = ["MR"] }  # 5,034 series, 368.4 GB
+seg = { modalities = ["SEG"] }  # 127 series, 0.02 GB
+# BAMF-AIMI: breast, fibroglandular tissue and tumour (897 SEG series, 8.96 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection duke-breast-cancer-mri: its 9 files (clinical features, annotation boxes, imaging
+# features, file path mappings, the segmentations' README, train and test ids, radiologists' density
+# assessments).
+[[datasets.duke_breast_cancer_mri.companions]]
+source = "tcia_files"
+accession = "duke-breast-cancer-mri"
+title = "Duke-Breast-Cancer-MRI clinical data, annotations and imaging features"
+licence = "CC BY-NC 4.0 (as TCIA states for each file)"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Saha, A., Harowicz, M. R., Grimm, L. J., Weng, J., Cain, E. H., Kim, C. E., Ghate, S. V., Walsh, R., & Mazurowski, M. A. (2021). Dynamic contrast-enhanced magnetic resonance images of breast cancer patients with tumor locations [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.e3sv-re93"
+dois = ["10.7937/TCIA.e3sv-re93"]
+files = [
+    { name = "Breast-Cancer-MRI-filepath_filename-mapping.xlsx", bytes = 51952623, sha256 = "109fb8bdfc3b28e0ccf6f4200e42a3a88cb32c490876b23212610dc6b6fe9d79" },
+    { name = "Clinical_and_Other_Features.xlsx", bytes = 595608, sha256 = "8ef0945c9f7513acd2d9c6e8866d98f2234dd78443110d9496c24a82dbbc7e6f" },
+    { name = "Annotation_Boxes.xlsx", bytes = 50224, sha256 = "b7f84a2d48db700d69226ff1622f0e0eb2d98feb2005078d5a9e2658421cd466" },
+    { name = "Imaging_Features.xlsx", bytes = 6748361, sha256 = "371e7aec937ccf7cff01bc3c66063ce22d9699d3d3f8c6ac0dcee6728826682d" },
+    { name = "duke_README.txt", bytes = 3026, sha256 = "b165c2c0322559442c4c4f060c02693c498b4e6f6bb6ca390bc27318d952ef60" },
+    { name = "segmentation_filepath_mapping.csv", bytes = 131100, sha256 = "da87281b9866feaef0221dcc08d30a4d035b9992164d80ef124d9de9fde47e3a" },
+    { name = "test_ids.csv", bytes = 407, sha256 = "1c2c928d55be15dfe9f17c108c44efaff9a5d1a68145a21192a71903d94efaa5" },
+    { name = "train_ids.csv", bytes = 1502, sha256 = "effd69b4ff9e6ceb5e496ea09459af0c5aae2aed4df88277d70912c6ee3fba2f" },
+    { name = "Breast_Radiologist_Density_Assessments.xlsx", bytes = 11475, sha256 = "056f8a8ce63fe51237b8db8cbef8d86798e9888c3f2ad57606cf3cbe16b72148" },
+]
+
+# HCC-TACE-Seg: SEG is the collection's own liver, tumour and vessel segmentations of each pre-procedural
+# CT (semi-automatic in AMIRA, then clinically curated, as TCIA describes them).
+[datasets.hcc_tace_seg]
+title = "HCC-TACE-Seg"
+summary = "Multiphasic contrast-enhanced CT before and after transarterial chemoembolization of 105 patients with hepatocellular carcinoma, with liver, tumour and vessel segmentations and time-to-progression and survival data."
+source = "idc"
+accession = "hcc_tace_seg"
+modalities = ["CT", "SEG"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Moawad, A. W., Fuentes, D., Morshid, A., Khalaf, A. M., Elmohr, M. M., Abusaif, A., Hazle, J. D., Kaseb, A. O., Hassan, M., Mahvash, A., Szklaruk, J., Qayyom, A., & Elsayes, K. (2021). Multimodality annotated HCC cases with and without advanced imaging segmentation [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.5FNA-0924"
+dois = ["10.7937/TCIA.5FNA-0924", "10.1148/ryai.2019180021"]
+pubmed = [31858078]  # Morshid et al., Radiol Artif Intell 2019
+download = ["ct", "seg"]  # 677 series, 28.6 GB
+
+[datasets.hcc_tace_seg.groups]
+ct = { modalities = ["CT"] }  # 572 series, 27.3 GB
+seg = { modalities = ["SEG"] }  # 105 series, 1.2 GB
+# BAMF-AIMI: liver and liver lesions (343 SEG series, 1.19 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection hcc-tace-seg: its clinical table.
+[[datasets.hcc_tace_seg.companions]]
+source = "tcia_files"
+accession = "hcc-tace-seg"
+title = "HCC-TACE-Seg clinical data with description"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Moawad, A. W., Fuentes, D., Morshid, A., Khalaf, A. M., Elmohr, M. M., Abusaif, A., Hazle, J. D., Kaseb, A. O., Hassan, M., Mahvash, A., Szklaruk, J., Qayyom, A., & Elsayes, K. (2021). Multimodality annotated HCC cases with and without advanced imaging segmentation [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.5FNA-0924"
+dois = ["10.7937/TCIA.5FNA-0924"]
+files = [
+    { name = "HCC-TACE-Seg_clinical_data-V2.xlsx", bytes = 128507, sha256 = "e9d2683dc907819aa08e4027e085854f46464bec834a09e80fc83b19a89e092b" },
+]
+
+[datasets.lung_pet_ct_dx]
+title = "Lung-PET-CT-Dx"
+summary = "CT and PET/CT of 355 patients with suspected lung cancer who underwent biopsy, grouped by histological diagnosis (adenocarcinoma, small cell, large cell, squamous cell carcinoma), with tumour bounding boxes."
+source = "idc"
+accession = "lung_pet_ct_dx"
+modalities = ["CT", "PT"]
+body_regions = ["chest", "abdomen"]
+licence = "CC BY 4.0"
+citation = "Li, P., Wang, S., Li, T., Lu, J., HuangFu, Y., & Wang, D. (2020). A Large-Scale CT and PET/CT Dataset for Lung Cancer Diagnosis (Lung-PET-CT-Dx) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.NNC2-0461"
+dois = ["10.7937/TCIA.2020.NNC2-0461"]
+download = ["ct", "pt"]  # 1,295 series, 127.2 GB
+
+[datasets.lung_pet_ct_dx.groups]
+ct = { modalities = ["CT"] }  # 1,162 series, 123.3 GB
+pt = { modalities = ["PT"] }  # 133 series, 3.8 GB
+# Lung-PET-CT-Dx-Annotations (10.5281/zenodo.16989819): the expert tumour bounding boxes and tumour types as
+# DICOM SR (1,091 series, 0.05 GB), off
+expert = { analysis_results = ["lung_pet_ct_dx_annotations"] }
+# BAMF-AIMI: lungs and nodules on CT, lungs and FDG-avid lesions on PET/CT (220 SEG series, 0.40 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection lung-pet-ct-dx: its annotation boxes (XML, zipped) and clinical table.
+[[datasets.lung_pet_ct_dx.companions]]
+source = "tcia_files"
+accession = "lung-pet-ct-dx"
+title = "Lung-PET-CT-Dx annotation box files and clinical data"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Li, P., Wang, S., Li, T., Lu, J., HuangFu, Y., & Wang, D. (2020). A Large-Scale CT and PET/CT Dataset for Lung Cancer Diagnosis (Lung-PET-CT-Dx) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.NNC2-0461"
+dois = ["10.7937/TCIA.2020.NNC2-0461"]
+files = [
+    { name = "Lung-PET-CT-Dx-Annotations-XML-Files-rev12222020.zip", bytes = 17304054, sha256 = "74578564508a2c52c6046ef8065708c068b884711dd924d4eaf3db298914d377" },
+    { name = "statistics-clinical-20201221.xlsx", bytes = 36798, sha256 = "043193f521c17a5de0bd7138ad04d36814a619061702bb83a803a662ab91f3ff" },
+]
+
+# Prostate-MRI-US-Biopsy: tracked biopsies with the Artemis system, many fused with MRI targets.
+[datasets.prostate_mri_us_biopsy]
+title = "Prostate-MRI-US-Biopsy"
+summary = "3D transrectal ultrasound of 1,151 patients and MRI of 842 of them from tracked prostate biopsies, many fused with MRI targets, with biopsy pathology and coordinates and MRI target data."
+source = "idc"
+accession = "prostate_mri_us_biopsy"
+modalities = ["US", "MR"]
+body_regions = ["pelvis"]
+licence = "CC BY 4.0"
+citation = "Natarajan, S., Priester, A., Margolis, D., Huang, J., & Marks, L. (2020). Prostate MRI and Ultrasound With Pathology and Coordinates of Tracked Biopsy (Prostate-MRI-US-Biopsy) (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.A61IOC1A"
+dois = ["10.7937/TCIA.2020.A61IOC1A"]
+not_fetched = ["The STL files (274 MB as TCIA states) and biopsy overlays (333 MB): TCIA publishes them only as IBM Aspera packages, which radget does not fetch. IDC's DICOM conversion of the prostate and lesion surfaces is the expert group."]
+download = ["us", "mr"]  # 4,819 series, 79.6 GB
+
+[datasets.prostate_mri_us_biopsy.groups]
+us = { modalities = ["US"] }  # 1,762 series, 68.0 GB
+mr = { modalities = ["MR"] }  # 3,057 series, 11.7 GB
+# DICOM converted annotations (10.5281/zenodo.10069910): the collection's semi-automatic prostate and manual
+# target lesion segmentations, from STL, as M3D and SEG (4,656 series, 1.76 GB), off
+expert = { analysis_results = ["prostate_mri_us_biopsy_dicom_annotations"] }
+# BAMF-AIMI: prostate on T2 MRI (898 SEG series, 0.26 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection prostate-mri-us-biopsy: its target and biopsy tables.
+[[datasets.prostate_mri_us_biopsy.companions]]
+source = "tcia_files"
+accession = "prostate-mri-us-biopsy"
+title = "Prostate-MRI-US-Biopsy target and biopsy data"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Natarajan, S., Priester, A., Margolis, D., Huang, J., & Marks, L. (2020). Prostate MRI and Ultrasound With Pathology and Coordinates of Tracked Biopsy (Prostate-MRI-US-Biopsy) (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.A61IOC1A"
+dois = ["10.7937/TCIA.2020.A61IOC1A"]
+files = [
+    { name = "Target-Data_2019-12-05-2.xlsx", bytes = 136989, sha256 = "9ef14c896fec8bb281987008dffa397e3b1b76ea937ebab3f5284b427669b78c" },
+    { name = "TCIA-Biopsy-Data_2020-07-14.xlsx", bytes = 4455656, sha256 = "9342d46a4ebde337e3cdb1d658694e91323d6bf03e4604a0c3b2f42c1b1677ce" },
+]
+
+# PROSTATEx: the SPIE-AAPM-NCI PROSTATEx challenge data, which TCIA says PI-CAI has superseded as a benchmark.
+[datasets.prostatex]
+title = "PROSTATEx"
+summary = "Multiparametric prostate MRI of 346 men from the SPIE-AAPM-NCI PROSTATEx challenge, with the reference standard of the test set."
+source = "idc"
+accession = "prostatex"
+modalities = ["MR"]
+body_regions = ["pelvis"]  # the prostate's region: series descriptions name a region for under 10 % of the series
+licence = "CC BY 3.0"
+citation = "Litjens, G., Debats, O., Barentsz, J., Karssemeijer, N., & Huisman, H. (2017). SPIE-AAPM PROSTATEx Challenge Data (Version 2) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/K9TCIA.2017.MURS5CL"
+dois = ["10.7937/K9TCIA.2017.MURS5CL", "10.1109/TMI.2014.2303821"]
+pubmed = [24770913]  # Litjens et al., IEEE Trans Med Imaging 2014
+not_fetched = ["The Ktrans images, lesion information and thumbnails (498 MB as TCIA states): TCIA publishes them only as an IBM Aspera package, which radget does not fetch."]
+download = ["mr"]  # 18,321 series, 16.2 GB
+
+[datasets.prostatex.groups]
+mr = { modalities = ["MR"] }
+# PROSTATEx-Targets (10.5281/zenodo.15643312): point annotations of the findings, with their zone, clinical
+# significance and Gleason grade group (345 SR series), off
+expert = { analysis_results = ["prostatex_targets"] }
+# BAMF-AIMI (prostate on T2 MRI, 347 SEG series), PROSTATEx-Seg-HiRes (10.7937/tcia.2019.deg7zg1u, 66) and
+# PROSTATEx-Seg-Zones (10.7937/tcia.nbb4-4655, 98), which IDC describes as automatic CNN segmentations of the
+# gland and of its zones; 0.38 GB, off
+ai = { analysis_results = ["bamf_aimi_annotations", "prostatex_seg_hires", "prostatex_seg_zones"] }
+
+# TCIA's collection prostatex: the reference standard of the test set.
+[[datasets.prostatex.companions]]
+source = "tcia_files"
+accession = "prostatex"
+title = "PROSTATEx test set reference standard"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Litjens, G., Debats, O., Barentsz, J., Karssemeijer, N., & Huisman, H. (2017). SPIE-AAPM PROSTATEx Challenge Data (Version 2) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/K9TCIA.2017.MURS5CL"
+dois = ["10.7937/K9TCIA.2017.MURS5CL"]
+files = [
+    { name = "ProstateX-Findings-Test.csv", bytes = 11157, sha256 = "a7a03172275918a489819895d38a8a822d04fc4a99f0c8d7a3829ae21d4740b7" },
+]
+
+[datasets.qin_breast]
+title = "QIN-BREAST"
+summary = "Longitudinal PET/CT (prone) and quantitative MRI of breast cancer patients during neoadjuvant therapy, at three time points, with treatment response data (68 patients in IDC)."
+source = "idc"
+accession = "qin_breast"
+modalities = ["MR", "CT", "PT"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Li, X., Abramson, R. G., Arlinghaus, L. R., Chakravarthy, A. B., Abramson, V. G., Sanders, M., & Yankeelov, T. E. (2016). Data From QIN-BREAST (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.21JUEBH0"
+dois = ["10.7937/K9/TCIA.2016.21JUEBH0", "10.1097/RLI.0000000000000100"]
+pubmed = [25360603]  # Li et al., Invest Radiol 2015
+download = ["mr", "ct", "pt"]  # 536 series, 11.4 GB
+
+[datasets.qin_breast.groups]
+mr = { modalities = ["MR"] }  # 316 series, 6.3 GB
+ct = { modalities = ["CT"] }  # 110 series, 4.8 GB
+pt = { modalities = ["PT"] }  # 110 series, 0.3 GB
+# BAMF-AIMI: FDG-avid breast lesions on PET/CT (123 SEG series, 0.05 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection qin-breast: its treatment response table.
+[[datasets.qin_breast.companions]]
+source = "tcia_files"
+accession = "qin-breast"
+title = "QIN-Breast treatment response"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Li, X., Abramson, R. G., Arlinghaus, L. R., Chakravarthy, A. B., Abramson, V. G., Sanders, M., & Yankeelov, T. E. (2016). Data From QIN-BREAST (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.21JUEBH0"
+dois = ["10.7937/K9/TCIA.2016.21JUEBH0"]
+files = [
+    { name = "QIN-Breast_TreatmentResponse2014-12-16.xlsx", bytes = 16707, sha256 = "9716caff1d38abc21bdf5919acb69256259a9a6311aa287b217f56866a24c7d8" },
+]
+
+[datasets.qin_lung_ct]
+title = "QIN LUNG CT"
+summary = "Pre-surgery diagnostic CT of 47 patients with non-small cell lung cancer of mixed stage and histology (Moffitt Cancer Center)."
+source = "idc"
+accession = "qin_lung_ct"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Goldgof, D., Hall, L., Hawkins, S., Schabath, M., Stringfield, O., Garcia, A., Balagurunathan, Y., Kim, J., Eschrich, S., Berglund, A., Gatenby, R., & Gillies, R. (2015). Data From QIN LUNG CT (version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.NPGZYZBZ"
+dois = ["10.7937/K9/TCIA.2015.NPGZYZBZ"]
+download = ["ct"]  # 47 series, 2.1 GB
+
+[datasets.qin_lung_ct.groups]
+ct = { modalities = ["CT"] }
+# BAMF-AIMI (lungs and nodules, 53 SEG series) and QIN-LungCT-Seg (10.7937/k9/tcia.2015.1buvfjr7: outputs
+# of the QIN challenge segmentation algorithms, 90); 0.53 GB, off
+ai = { analysis_results = ["bamf_aimi_annotations", "qin_lungct_seg"] }
+
+[datasets.rider_lung_pet_ct]
+title = "RIDER Lung PET-CT"
+summary = "PET/CT and CT of lung cancer patients from the RIDER PET/CT subgroup, shared to study the variance of serial PET/CT measurements of response to therapy (243 patients in IDC)."
+source = "idc"
+accession = "rider_lung_pet_ct"
+modalities = ["CT", "PT"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Muzi P, Wanner M, & Kinahan P. (2015). Data From RIDER Lung PET-CT. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2015.ofip7tvm"
+dois = ["10.7937/k9/tcia.2015.ofip7tvm"]
+download = ["ct", "pt"]  # 1,328 series, 83.3 GB
+
+[datasets.rider_lung_pet_ct.groups]
+ct = { modalities = ["CT"] }  # 815 series, 78.0 GB
+pt = { modalities = ["PT"] }  # 513 series, 5.3 GB
+# BAMF-AIMI: lungs and nodules on CT, lungs and FDG-avid lesions on PET/CT (106 SEG series, 0.21 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# SPIE-AAPM-NCI Lung Nodule Classification Challenge (LUNGx, 2015): calibration and test sets.
+[datasets.spie_aapm_lung_ct_challenge]
+title = "SPIE-AAPM Lung CT Challenge (LUNGx)"
+summary = "Diagnostic chest CT of 70 patients from the SPIE-AAPM-NCI LUNGx challenge for classifying lung nodules as benign or malignant, with nodule locations and diagnoses of the calibration and test sets."
+source = "idc"
+accession = "spie_aapm_lung_ct_challenge"
+modalities = ["CT"]
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Armato III, Samuel G.; Hadjiiski, Lubomir; Tourassi, Georgia D.; Drukker, Karen; Giger, Maryellen L.; Li, Feng; Redmond, George; Farahani, Keyvan; Kirby, Justin S.; Clarke, Laurence P. (2015). SPIE-AAPM-NCI Lung Nodule Classification Challenge Dataset. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.UZLSU3FL"
+dois = ["10.7937/K9/TCIA.2015.UZLSU3FL", "10.1117/1.JMI.3.4.044506"]
+pubmed = [28018939]  # Armato et al., J Med Imaging 2016 (the challenge paper)
+download = ["ct"]  # 70 series, 12.1 GB
+
+[datasets.spie_aapm_lung_ct_challenge.groups]
+ct = { modalities = ["CT"] }
+# BAMF-AIMI: lungs and nodules (76 SEG series, 0.95 GB), off
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection spie-aapm-lung-ct-challenge: nodule locations and diagnoses of both sets.
+[[datasets.spie_aapm_lung_ct_challenge.companions]]
+source = "tcia_files"
+accession = "spie-aapm-lung-ct-challenge"
+title = "LUNGx nodule locations and diagnoses, calibration and test sets"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Armato III, Samuel G.; Hadjiiski, Lubomir; Tourassi, Georgia D.; Drukker, Karen; Giger, Maryellen L.; Li, Feng; Redmond, George; Farahani, Keyvan; Kirby, Justin S.; Clarke, Laurence P. (2015). SPIE-AAPM-NCI Lung Nodule Classification Challenge Dataset. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.UZLSU3FL"
+dois = ["10.7937/K9/TCIA.2015.UZLSU3FL"]
+files = [
+    { name = "CalibrationSet_NoduleData.xlsx", bytes = 13062, sha256 = "c82757116b971fad170ba3d2dcbfd782651c292a576593917ae6fd0c87e330b8" },
+    { name = "TestSet_NoduleData_PublicRelease_wTruth.xlsx", bytes = 56023, sha256 = "21270dca3c696e61d5e7ea2af8716d87018d226c14aaa179f2483df2c72ce27d" },
+]
+
+# UPENN-GBM: IDC holds the DICOM MRI. The co-registered NIfTI volumes with the expert-revised tumour
+# sub-region and brain segmentations, and the slides, are TCIA's Aspera packages (not_fetched).
+[datasets.upenn_gbm]
+title = "UPENN-GBM"
+summary = "Multi-parametric MRI of 630 patients with de novo glioblastoma (University of Pennsylvania), with clinical, molecular and survival data and radiomic features."
+source = "idc"
+accession = "upenn_gbm"
+modalities = ["MR"]
+body_regions = ["brain"]  # series descriptions name the head or brain (radget idc --describe files these under head_neck)
+licence = "CC BY 4.0"
+citation = "Bakas, S., Sako, C., Akbari, H., Bilello, M., Sotiras, A., Shukla, G., Rudie, J. D., Flores Santamaria, N., Fathi Kazerooni, A., Pati, S., Rathore, S., Mamourian, E., Ha, S. M., Parker, W., Doshi, J., Baid, U., Bergman, M., Binder, Z. A., Verma, R., … Davatzikos, C. (2021). Multi-parametric magnetic resonance imaging (mpMRI) scans for de novo Glioblastoma (GBM) patients from the University of Pennsylvania Health System (UPENN-GBM) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.709X-DN49"
+dois = ["10.7937/TCIA.709X-DN49", "10.1038/s41597-022-01560-7"]
+pubmed = [35906241]  # Bakas et al., Sci Data 2022 (the dataset paper)
+not_fetched = ["The co-registered NIfTI volumes with the tumour sub-region and brain segmentations (69 GB as TCIA states) and the histopathology slides (149 GB): TCIA publishes them only as IBM Aspera packages, which radget does not fetch."]
+download = ["mr"]  # 3,680 series, 139.4 GB
+
+[datasets.upenn_gbm.groups]
+mr = { modalities = ["MR"] }
+# BAMF-AIMI: tumour necrosis, oedema and enhancing tumour (2,384 SEG series, 1.91 GB), off. IDC v20 replaced
+# all 2,384 series of v19 (prior_versions_index); record v2.0.2 is the one that fixed their transform.
+ai = { analysis_results = ["bamf_aimi_annotations"] }
+
+# TCIA's collection upenn-gbm: its 7 files (clinical data, histopathology-to-radiology mapping, acquisition
+# parameters, data availability per subject, the CaPTk radiomic features with their list and parameters).
+[[datasets.upenn_gbm.companions]]
+source = "tcia_files"
+accession = "upenn-gbm"
+title = "UPENN-GBM clinical data, acquisition parameters and radiomic features"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Bakas, S., Sako, C., Akbari, H., Bilello, M., Sotiras, A., Shukla, G., Rudie, J. D., Flores Santamaria, N., Fathi Kazerooni, A., Pati, S., Rathore, S., Mamourian, E., Ha, S. M., Parker, W., Doshi, J., Baid, U., Bergman, M., Binder, Z. A., Verma, R., … Davatzikos, C. (2021). Multi-parametric magnetic resonance imaging (mpMRI) scans for de novo Glioblastoma (GBM) patients from the University of Pennsylvania Health System (UPENN-GBM) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.709X-DN49"
+dois = ["10.7937/TCIA.709X-DN49"]
+files = [
+    { name = "UPENN-GBM_clinical_info_v2.1.csv", bytes = 66491, sha256 = "fd5749ae5a8d77e599e02264d961d94107752f0244e34bf0bc711a75fe0e2ec5" },
+    { name = "radiology_mapping.csv", bytes = 2583, sha256 = "826db4d223508e01d96466f05cae8e26a0d8ecd92424ddc864f5ca3cdff128fc" },
+    { name = "UPENN-GBM_acquisition.csv", bytes = 198769, sha256 = "d5c839521ba65d2176a168aaabad1b5027dab6123ad30eb14d5485a43df99249" },
+    { name = "UPENN-GBM_data_availability.csv", bytes = 128492, sha256 = "7a4f0eebfa34c86a3380f2695457007936b6e24e62960b68f10fde18a726dd89" },
+    { name = "UPENN-GBM_CaPTk_radiomic_features_list.csv", bytes = 5370, sha256 = "11e430cb98de48ee35700e3742eb1d5595c3a4055132ef746b9d2577129c7189" },
+    { name = "UPENN-GBM_CaPTk_fe_params.csv", bytes = 3890, sha256 = "5d45a592e366413d495aa651383c10628574cee2ba950af1cfc2370c6d5ca18a" },
+    { name = "radiomic_features_CaPTk.zip", bytes = 16121402, sha256 = "e3d9df986fb64a0d42674c7c79527f4110fb920e58e80981b3d317aa1f188fbb" },
+]
+
+# ---------------------------------------------------------------------------------------------------
 # Zenodo records, each pinned to one version by its record id. Facts below were read from the Zenodo API
 # (/api/records/<id>, its versions, and the record page) on 2026-11-17.
 
@@ -2325,6 +2757,48 @@ download = ["train", "test"]  # 2 files, 1,982,575,370 bytes (2.0 GB)
 [datasets.chaos.groups]
 train = { files = ["CHAOS_Train_Sets.zip"] }  # 890,771,694 bytes: images and ground-truth masks
 test = { files = ["CHAOS_Test_Sets.zip"] }  # 1,091,803,676 bytes: images only
+
+# Image segmentations produced by BAMF under the AIMI Annotations initiative, v2.0.2 (the latest version of
+# concept 8345959; read 2026-12-08). One zip per segmentation task, each holding the AI segmentations
+# (ai-segmentations-dcm/), the corrections of the roughly 10 % that reviewers checked (qa-segmentations-dcm/;
+# radiologists rad*, and in the 2023 tasks also a non-expert ne*) as DICOM SEG, and qa-results.csv, which links
+# the study and series UIDs to both files and gives the reviewers' Likert ratings and comments. IDC carries the
+# segmentations as its analysis result bamf_aimi_annotations (source DOI: this record's concept DOI), in the
+# ai group of 22 collections, NLST among them, which this version's file overview does not name; IDC does not
+# carry qa-results.csv, which is why this record is registered. v2.0.2 fixed the transform of the brain-mr
+# segmentations. The record lists the IDC collections of each task:
+#   brain-mr: UPENN-GBM. breast-fdg-pet-ct: QIN-Breast. breast-mr: Duke-Breast-Cancer-MRI.
+#   kidney-ct: TCGA-KIRC, TCGA-KIRP, TCGA-KICH, CPTAC-CCRCC. liver-ct, liver-mr: TCGA-LIHC.
+#   liver2-ct: HCC-TACE-SEG, Colorectal-Liver-Metastases. lung-ct: Anti-PD-1-Lung, Lung-PET-CT-Dx, NSCLC
+#   Radiogenomics, RIDER Lung PET-CT, TCGA-LUAD, TCGA-LUSC. lung2-ct (an improved model): QIN-LUNG-CT,
+#   SPIE-AAPM Lung CT Challenge. lung-fdg-pet-ct: ACRIN-NSCLC-FDG-PET and the six of lung-ct.
+#   prostate-mr: ProstateX, Prostate-MRI-US-Biopsy.
+[datasets.bamf_aimi]
+title = "Image segmentations produced by BAMF under the AIMI Annotations initiative"
+summary = "AI segmentations (nnU-Net) of tumours, organs and tissues for 21 IDC collections of CT, MR and PET (brain, breast, kidney, liver, lung, prostate), with radiologist-corrected segmentations of about 10 % and the reviewers' Likert ratings, as DICOM SEG and CSV."
+source = "zenodo"
+accession = "13244892"
+modalities = ["SEG"]  # segmentations of CT, MR and PET images, which IDC holds
+body_regions = ["brain", "chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0 (Zenodo licence cc-by-4.0)"
+citation = "Van Oss, J., Murugesan, G. K., McCrumb, D., & Soni, R. (2024). Image segmentations produced by BAMF under the AIMI Annotations initiative (Version v2.0.2) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.13244892"
+# the record, then its papers, checked in PubMed and cited by DOI: Murugesan et al., Sci Data 2024 (the first
+# stage) and 2025 (its extension)
+dois = ["10.5281/zenodo.13244892", "10.1038/s41597-024-03977-8", "10.1038/s41597-025-05666-6"]
+download = ["brain_mr", "breast_fdg_pet_ct", "breast_mr", "kidney_ct", "liver_ct", "liver2_ct", "liver_mr", "lung_ct", "lung2_ct", "lung_fdg_pet_ct", "prostate_mr"]  # 11 files, 686,299,296 bytes (0.7 GB)
+
+[datasets.bamf_aimi.groups]
+brain_mr = { files = ["brain-mr.zip"] }  # 40,125,460 bytes: necrosis, oedema, enhancing tumour
+breast_fdg_pet_ct = { files = ["breast-fdg-pet-ct.zip"] }  # 805,071 bytes: FDG-avid breast lesions
+breast_mr = { files = ["breast-mr.zip"] }  # 248,590,943 bytes: breast, fibroglandular tissue, tumour
+kidney_ct = { files = ["kidney-ct.zip"] }  # 11,062,563 bytes: kidney, tumour, cysts
+liver_ct = { files = ["liver-ct.zip"] }  # 4,675,291 bytes: liver
+liver2_ct = { files = ["liver2-ct.zip"] }  # 31,177,969 bytes: liver and lesions
+liver_mr = { files = ["liver-mr.zip"] }  # 1,714,642 bytes: liver on T1 MRI
+lung_ct = { files = ["lung-ct.zip"] }  # 72,738,680 bytes: lungs and nodules (3-30 mm)
+lung2_ct = { files = ["lung2-ct.zip"] }  # 258,156,089 bytes: lungs and nodules, improved model
+lung_fdg_pet_ct = { files = ["lung-fdg-pet-ct.zip"] }  # 9,722,829 bytes: lungs and FDG-avid lung lesions
+prostate_mr = { files = ["prostate-mr.zip"] }  # 7,529,759 bytes: prostate on T2 MRI
 
 # ---------------------------------------------------------------------------------------------------
 # Coltea-Lung-CT-100W: 100 triphasic chest CTs (native, early portal-venous, late arterial) of female

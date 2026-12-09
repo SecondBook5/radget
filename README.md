@@ -23,7 +23,9 @@ Public imaging collections change: series are revised, annotation sets are added
 | Module | What it does |
 |---|---|
 | [`radget search`](docs/search.md) | Search registered datasets and a catalog of 468 public radiology datasets by keyword, modality and body region |
+| [`radget find`](docs/find.md) | Find which IDC collections hold annotations of a structure, by method, age, sex, contrast and modality, with the command that fetches them |
 | [`radget catalog`](docs/catalog.md) | Keep that catalog current: `update` it from radiology_dataset_db at a pinned commit, `mine` PubMed for dataset papers it lacks, `promote` the rows you reviewed |
+| [`radget terms`](docs/terms.md) | Keep `radget find`'s term table current (for maintainers): `draft` what each IDC term denotes from the NCI Thesaurus, for a person to review, and `promote` the reviewed rows into it |
 | [`radget info`](docs/info.md) | The dataset card: source, release, licence, citation, groups, companions and folders |
 | [`radget list`](docs/list.md) | The registered datasets |
 | [`radget manifest`](docs/manifest.md) | Build a dataset's versioned manifest (and its companions') |
@@ -37,11 +39,11 @@ Public imaging collections change: series are revised, annotation sets are added
 | [`radget idc`](docs/idc.md) · [`tcia`](docs/tcia.md) · [`synapse`](docs/synapse.md) · [`direct`](docs/direct.md) · [`zenodo`](docs/zenodo.md) · [`midrc`](docs/midrc.md) | Image sources: NCI Imaging Data Commons, The Cancer Imaging Archive (its series, and with `--files` the other files of a collection's or analysis result's page), Synapse, pinned archives, Zenodo records, and data files of the MIDRC data commons chosen by object id (API key, data use agreement confirmed) |
 | [`radget geo`](docs/geo.md) · [`gdc`](docs/gdc.md) · [`pdc`](docs/pdc.md) | Molecular companions: NCBI GEO, NCI Genomic Data Commons, NCI Proteomic Data Commons |
 
-Every module is also a Python function with the same name and arguments (`radget.search`, `radget.info`, `radget.idc`, ...; `radget catalog <action>` is `radget.catalog_<action>`). Tables come back as JSON on the command line and as DataFrames in Python; `-o` saves, `--csv` gives CSV, and `-q` silences progress ([common options](docs/options.md)).
+Every module is also a Python function with the same name and arguments (`radget.search`, `radget.info`, `radget.idc`, ...; `radget catalog <action>` is `radget.catalog_<action>`, and `radget terms <action>` is `radget.terms_<action>`). Tables come back as JSON on the command line and as DataFrames in Python; `-o` saves, `--csv` gives CSV, and `-q` silences progress ([common options](docs/options.md)).
 
 ### Three ways in
 
-- **The registry** (`datasets.toml`): 65 datasets: NLST, the 46 TCGA and CPTAC cohorts of IDC ([guide](docs/tcga_cptac.md)), six further lung collections, the two MIDRC-RICORD chest CT collections (COVID-19 positive and negative), two lymph node collections, Coltea, MSK-MIND, and six Zenodo records (SynthRAD2025 paired CT and MR/CBCT, a RECIST CT set, RAD-ChestCT, the TotalSegmentator MRI dataset, the WAW-TACE multiphase liver CT dataset, the CHAOS abdominal CT and MR segmentation challenge data), each with its groups, licence, citation and companions. `radget manifest`, `download`, `verify` and `cite` take their ids.
+- **The registry** (`datasets.toml`): 80 datasets: NLST, the 46 TCGA and CPTAC cohorts of IDC ([guide](docs/tcga_cptac.md)), six further lung collections, Pediatric-CT-SEG, the two MIDRC-RICORD chest CT collections (COVID-19 positive and negative), two lymph node collections, 13 more IDC collections of the lung, breast, liver, prostate and brain (so that every collection BAMF's AIMI segmentations annotate is registered), Coltea, MSK-MIND, and seven Zenodo records (SynthRAD2025 paired CT and MR/CBCT, a RECIST CT set, RAD-ChestCT, the TotalSegmentator MRI dataset, the WAW-TACE multiphase liver CT dataset, the CHAOS abdominal CT and MR segmentation challenge data, the BAMF-AIMI segmentations with their reviewers' ratings), each with its groups, licence, citation and companions. `radget manifest`, `download`, `verify` and `cite` take their ids.
 - **The catalog**: 468 public radiology datasets mined from the literature by the Pachter Lab, searchable with `radget search`; rows that radget can fetch are marked. The bundled file is pinned to one upstream commit by its sha256, and `radget catalog` updates it, mines PubMed for papers it lacks and adds the rows a person has reviewed, never without `--execute`.
 - **The source modules**: any public IDC or TCIA collection, Synapse folder, pinned archive, Zenodo record, GEO series, GDC project or PDC study, or a selection of open MIDRC data files (a CSV of object ids), fetched with `--download` into the same layout as a registered dataset.
 
@@ -257,7 +259,7 @@ Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transpa
 
 ## License
 
-radget is released under the [BSD 2-Clause License](LICENSE). It bundles and adapts BSD 2-Clause code and data from the Pachter Lab; see [NOTICE](NOTICE). Each dataset keeps its own licence (table above, `radget cite`).
+radget is released under the [BSD 2-Clause License](LICENSE). It bundles and adapts BSD 2-Clause code and data from the Pachter Lab, and `radget find`'s term table is derived from the NCI Thesaurus (CC BY 4.0) with IDC's annotation names from idc-index-data (MIT); see [NOTICE](NOTICE). Each dataset keeps its own licence (table above, `radget cite`).
 
 ## Documentation
 

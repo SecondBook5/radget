@@ -67,6 +67,24 @@ seg = { modalities = ["SEG"] }
 expert = { analysis_results = ["tiny_expert_masks"] }
 """
 
+PEDFAKE = """
+[datasets.pedfake]
+title = "Pediatric fake"
+summary = "A made-up pediatric collection with contours."
+source = "idc"
+accession = "pedfake"
+modalities = ["CT", "RTSTRUCT", "SEG"]
+body_regions = ["chest"]
+licence = "CC BY 4.0"
+citation = "Made up."
+download = ["ct", "rtstruct"]
+[datasets.pedfake.groups]
+ct = { modalities = ["CT"] }
+rtstruct = { modalities = ["RTSTRUCT"] }
+seg = { modalities = ["SEG"] }
+expert = { analysis_results = ["ped_expert_masks"] }
+"""
+
 
 def write(path: Path, root: Path, *tables: str) -> Path:
     """Write a registry with the given dataset tables; returns its path."""

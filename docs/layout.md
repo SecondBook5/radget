@@ -39,7 +39,7 @@ Every dataset, from every source, lands in the same structure under one root. Co
 
 ## The cohort-store layout
 
-A site that keeps each cohort in one folder, with the download beside what is made from it, selects the cohort-store layout for that dataset in its site file (`layout = "cohort_store"` under `[datasets.<id>]`). The download then sits one level down, in `<root>/<dataset>/dicoms/`, with exactly the entries of the standard layout (`DATASET.json`, `images/`, `companions/`, `manifests/`, `links/`, `logs/`); the cohort folder itself holds the site's own outputs. `radget migrate` never moves such a dataset.
+A site that keeps each cohort in one folder, with the download beside what is made from it, selects the cohort-store layout for that dataset in its site file (`layout = "cohort_store"` under `[datasets.<id>]`). The download then sits one level down, in `<root>/<dataset>/dicoms/`, with exactly the entries of the standard layout (`DATASET.json`, `images/`, `companions/`, `manifests/`, `links/`, `logs/`); the cohort folder itself holds the site's own outputs. `radget migrate` never moves such a dataset. A dataset of image files rather than DICOM (`layout = "cohort_store_files"`) sits in `<root>/<dataset>/original_files/` instead, with the same entries.
 
 ```
 <root>/<dataset>/

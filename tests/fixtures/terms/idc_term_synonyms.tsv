@@ -1,0 +1,10 @@
+structure	synonym	origin
+Thymus	Thymus	ncit:CT001
+Thymus	Thymus Gland	ncit:CT001
+Liver	Liver	ncit:CT002
+Ilium	Ilium	ncit:CT007
+Left lobe of liver	Left lobe of liver	ncit:CT003
+Neoplasm	Neoplasm	ncit:CT004
+Mass	Mass	ncit:CT005
+Parotid gland	Parotid gland	ncit:CT006
+Parotid gland	parotid	radget

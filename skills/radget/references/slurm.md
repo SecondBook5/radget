@@ -1,6 +1,6 @@
 # radget on a Slurm cluster
 
-Whole datasets are large (NLST 12 TB; TCGA-LUAD with slides 666 GB), so every heavy step is a job: IDC manifest builds, downloads, companions and deep verification. Only `search`, `info`, `list`, `cite` and `sbatch` run on the login node. A download is split into shards, one array task each, and a rerun of any task skips what is already done.
+Whole datasets are large (NLST 12 TB; TCGA-LUAD with slides 666 GB), so every heavy step is a job: IDC manifest builds, downloads, companions and deep verification. Only `search`, `find`, `info`, `list`, `cite` and `sbatch` run on the login node (`find` only queries cached tables). A download is split into shards, one array task each, and a rerun of any task skips what is already done.
 
 First learn the cluster's partitions and limits (`sinfo -s`, or the site's documentation), and where data with room lives. Never put a dataset in a small home directory.
 

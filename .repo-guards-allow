@@ -40,3 +40,20 @@ no-identifiers 12000001  # byte total of a group in tests/golden/lungfake_defaul
 no-identifiers 40000001  # byte total of a group in tests/golden/lungfake_default/summary.json (made-up index)
 no-identifiers 61903243  # byte total of the expert group in tests/golden/nlst_*/summary.json (made-up index)
 no-identifiers 14284859  # file size in bytes: MIDRC-RICORD-1a annotations zip (TCIA page midrc-ricord-1a)
+no-identifiers 13244892  # Zenodo record id: BAMF-AIMI segmentations v2.0.2 (public), registered as bamf_aimi
+no-identifiers 40125460  # file size in bytes: brain-mr.zip in Zenodo record 13244892
+no-identifiers 11062563  # file size in bytes: kidney-ct.zip in Zenodo record 13244892
+no-identifiers 31177969  # file size in bytes: liver2-ct.zip in Zenodo record 13244892
+no-identifiers 72738680  # file size in bytes: lung-ct.zip in Zenodo record 13244892
+no-identifiers 16121402  # file size in bytes: UPENN-GBM radiomic_features_CaPTk.zip (TCIA page upenn-gbm)
+no-identifiers 17304054  # file size in bytes: Lung-PET-CT-Dx annotations XML zip (TCIA page lung-pet-ct-dx)
+no-identifiers 51952623  # file size in bytes: Duke-Breast-Cancer-MRI file path mapping table (TCIA page duke-breast-cancer-mri)
+no-identifiers 24043740  # PubMed id: Machtay M et al., J Clin Oncol 2013 (the ACRIN 6668/RTOG 0235 results)
+no-identifiers 38321027  # PubMed id: Simpson AL et al., Sci Data 2024 (the Colorectal-Liver-Metastases dataset paper)
+no-identifiers 30033447  # PubMed id: Saha A et al., Br J Cancer 2018 (Duke-Breast-Cancer-MRI radiogenomics)
+no-identifiers 31858078  # PubMed id: Morshid A et al., Radiol Artif Intell 2019 (HCC-TACE-Seg)
+no-identifiers 24770913  # PubMed id: Litjens G et al., IEEE Trans Med Imaging 2014 (PROSTATEx)
+no-identifiers 25360603  # PubMed id: Li X et al., Invest Radiol 2015 (QIN-BREAST)
+no-identifiers 28018939  # PubMed id: Armato SG et al., J Med Imaging 2016 (the LUNGx challenge paper)
+no-identifiers 35906241  # PubMed id: Bakas S et al., Sci Data 2022 (the UPENN-GBM dataset paper)
+no-identifiers 17226208  # byte size of Thesaurus_26.11e.FLAT.zip (NCI Thesaurus 26.11e), pinned in src/radget/data/idc_terms.lock.json

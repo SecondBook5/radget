@@ -1,7 +1,8 @@
 """How results leave radget: JSON or CSV on the command line, DataFrames or dicts in Python.
 
-Progress and notes go to stderr through the "radget" logger (silenced by -q / verbose=False), so that
-stdout carries only the machine-readable result.
+Progress goes to stderr through the "radget" logger (silenced by -q / verbose=False), so that stdout carries
+only the machine-readable result. A note, a line that qualifies a result (how a search read its words, a caveat on
+its counts), goes to stderr too but survives -q: a caller who parses stdout still gets it.
 """
 
 from __future__ import annotations
@@ -30,6 +31,11 @@ def configure(verbose: bool = True) -> None:
 def log(message: str) -> None:
     """One progress line on stderr (unless quiet)."""
     logger.info(message)
+
+
+def note(message: str) -> None:
+    """One line on stderr that qualifies the result, shown even when quiet."""
+    logger.warning(message)
 
 
 def records_to_csv(records: list[dict[str, Any]]) -> str:

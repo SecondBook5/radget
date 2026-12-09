@@ -14,6 +14,10 @@ logs/
 # Test manifests built from a made-up index (no real identifiers).
 !tests/golden/**/*.csv
 !tests/golden/**/*.tsv
+!tests/fixtures/terms/*.tsv
+# radget find's term table and its synonyms (IDC's terms and NCI Thesaurus names; no identifiers).
+!src/radget/data/idc_terms.tsv
+!src/radget/data/idc_term_synonyms.tsv
 *.dcm
 *.out
 # One site's own settings (examples/site.example.*). A site that shares them commits local/ in its own copy

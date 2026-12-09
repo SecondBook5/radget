@@ -1,9 +1,13 @@
 """Fixtures shared by the test modules."""
 
+from pathlib import Path
+
 import pytest
 
-from radget import catalog
+from radget import catalog, terms
 from tests import site_helpers
+
+TERM_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "terms"
 
 
 @pytest.fixture(autouse=True)
@@ -32,3 +36,19 @@ def bundle(tmp_path, monkeypatch):
     catalog.load.cache_clear()
     yield tmp_path
     catalog.load.cache_clear()
+
+
+@pytest.fixture
+def idc_terms(monkeypatch):
+    """The made-up term table, synonyms and lock of tests/fixtures/terms/ in force as radget.terms reads them."""
+    for attr, name in (
+        ("TABLE", "idc_terms.tsv"),
+        ("SYNONYMS", "idc_term_synonyms.tsv"),
+        ("LOCK", "idc_terms.lock.json"),
+    ):
+        monkeypatch.setattr(terms, attr, TERM_FIXTURES / name)
+    for read in (terms.table, terms.synonyms, terms.lock):
+        read.cache_clear()
+    yield TERM_FIXTURES
+    for read in (terms.table, terms.synonyms, terms.lock):
+        read.cache_clear()

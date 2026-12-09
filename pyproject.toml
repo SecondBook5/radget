@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "radget enables efficient retrieval of public medical imaging datasets"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "BSD-2-Clause"
+license = "BSD-2-Clause AND MIT AND CC-BY-4.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Abraham J. Book" }]
 keywords = ["medical-imaging", "radiology", "dicom", "imaging-data-commons", "tcia", "synapse", "gdc", "geo",
@@ -28,6 +28,7 @@ classifiers = [
 # Ranges here; the exact, tested versions are in requirements.txt and requirements.lock.
 # idc-index-data is the IDC data release (25.0.5 = v25) and must match [releases] idc in the registry.
 # duckdb, packaging and platformdirs come with idc-index; radget reads the bundled index with them.
+# numpy comes with pandas; radget terms draft --semantic computes with it.
 dependencies = [
     "duckdb>=1.0",
     "idc-index>=0.13.5",
@@ -39,6 +40,10 @@ dependencies = [
 
 [project.optional-dependencies]
 drive = ["gdown>=6.5"]
+# For maintainers only (radget terms draft): near names, and SapBERT's drafts with --semantic, which drafts the
+# near names too.
+terms = ["rapidfuzz>=3.10"]
+semantic = ["rapidfuzz>=3.10", "transformers>=4.40", "torch>=2.2"]
 docs = ["mkdocs-material==9.6.0"]
 dev = [
     "mypy==2.4.1",
@@ -91,7 +96,7 @@ files = ["src"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["pandas", "pandas.*", "idc_index", "idc_index.*", "idc_index_data", "duckdb", "duckdb.*", "platformdirs", "packaging", "packaging.*", "gdown"]
+module = ["pandas", "pandas.*", "idc_index", "idc_index.*", "idc_index_data", "duckdb", "duckdb.*", "platformdirs", "packaging", "packaging.*", "gdown", "numpy", "rapidfuzz", "rapidfuzz.*", "transformers", "torch"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

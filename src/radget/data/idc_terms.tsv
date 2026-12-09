@@ -1,0 +1,1932 @@
+source	term	structure	organ	kind	ncit	drafted_by	accepted_by	accepted_on
+seg_type	Abdominal aorta	Abdominal Aorta	Aorta	organ	C32038	ncit_exact	SecondBook5	2026-12-09
+seg_type	abdominal lymph node	Intra-abdominal Lymph Node	Lymph Node	organ	C12360	ncit_exact	SecondBook5	2026-12-09
+seg_type	Adrenal gland	Adrenal Gland	Adrenal Gland	organ	C12666	ncit_exact	SecondBook5	2026-12-09
+seg_type	Alveolar rhabdomyosarcoma	Alveolar Rhabdomyosarcoma		lesion	C3749	ncit_exact	ncit_exact	2026-12-09
+seg_type	Anterior fibromuscular stroma of prostate	Fibromuscular Stroma of Prostate	Prostate	organ	C128569	fuzzy	SecondBook5	2026-12-09
+seg_type	Aorta	Aorta	Aorta	organ	C12669	ncit_exact	ncit_exact	2026-12-09
+seg_type	Background	Background			C45782	ncit_exact		
+seg_type	Brain	Brain	Brain	organ	C12439	ncit_exact	ncit_exact	2026-12-09
+seg_type	Brain ventricle	Brain Ventricle	Brain	organ	C12356	ncit_exact	SecondBook5	2026-12-09
+seg_type	Breast	Breast	Breast	organ	C12971	ncit_exact	ncit_exact	2026-12-09
+seg_type	Breast Fibroglandular Tissue	Breast Fibroglandular Tissue	Breast	organ	C114467	ncit_exact	SecondBook5	2026-12-09
+seg_type	C1 vertebra	C1 Vertebra	Vertebrae	organ	C32239	ncit_exact	SecondBook5	2026-12-09
+seg_type	C2 vertebra	C2 Vertebra	Vertebrae	organ	C32240	ncit_exact	SecondBook5	2026-12-09
+seg_type	C3 vertebra	C3 Vertebra	Vertebrae	organ	C32241	ncit_exact	SecondBook5	2026-12-09
+seg_type	C4 vertebra	C4 Vertebra	Vertebrae	organ	C32242	ncit_exact	SecondBook5	2026-12-09
+seg_type	C5 vertebra	C5 Vertebra	Vertebrae	organ	C32243	ncit_exact	SecondBook5	2026-12-09
+seg_type	C6 vertebra	C6 Vertebra	Vertebrae	organ	C32244	ncit_exact	SecondBook5	2026-12-09
+seg_type	C7 vertebra	C7 Vertebra	Vertebrae	organ	C32245	ncit_exact	SecondBook5	2026-12-09
+seg_type	Clavicle	Clavicle	Clavicle	organ	C12695	ncit_exact	ncit_exact	2026-12-09
+seg_type	Colon	Colon	Colon	organ	C12382	ncit_exact	ncit_exact	2026-12-09
+seg_type	Common iliac artery	Common Iliac Artery	Common Iliac Artery	organ	C32357	ncit_exact	SecondBook5	2026-12-09
+seg_type	Common iliac vein	Common Iliac Vein	Common Iliac Vein	organ	C32359	ncit_exact	SecondBook5	2026-12-09
+seg_type	Connective tissue	Connective Tissue	Connective Tissue	organ	C12374	ncit_exact	SecondBook5	2026-12-09
+seg_type	Cyst	Cyst			C2978	ncit_exact		
+seg_type	Cyst of liver					ncit_exact		
+seg_type	Deep muscle of back	Back	Muscle	organ	C13062	fuzzy		
+seg_type	Duodenum	Duodenum	Duodenum	organ	C12263	ncit_exact	ncit_exact	2026-12-09
+seg_type	DWI Tumor	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+seg_type	Edema	Edema			C3002	ncit_exact		
+seg_type	Eighth rib	Rib 8	Rib	organ	C52760	fuzzy	SecondBook5	2026-12-09
+seg_type	Eleventh rib	Rib 11	Rib	organ	C52768	fuzzy	SecondBook5	2026-12-09
+seg_type	Embryonal rhabdomyosarcoma	Embryonal Rhabdomyosarcoma		lesion	C8971	ncit_exact	ncit_exact	2026-12-09
+seg_type	Enhancing Lesion	Enhancing Lesion		lesion	C113842	ncit_exact	SecondBook5	2026-12-09
+seg_type	Esophagus	Esophagus	Esophagus	organ	C12389	ncit_exact	ncit_exact	2026-12-09
+seg_type	Excision of brain					fuzzy		
+seg_type	Face	Face	Face	organ	C13071	ncit_exact	SecondBook5	2026-12-09
+seg_type	Fatty tissue of breast	Breast	Adipose Tissue	organ	C12971	fuzzy		
+seg_type	FDG-Avid Tumor	FDG-Avid Tumor		lesion	C168968	ncit_exact	SecondBook5	2026-12-09
+seg_type	Femur	Femur	Femur	organ	C12717	ncit_exact	ncit_exact	2026-12-09
+seg_type	Fifth rib	Rib 5	Rib	organ	C52763	fuzzy	SecondBook5	2026-12-09
+seg_type	First rib	Rib 1	Rib	organ	C52770	fuzzy	SecondBook5	2026-12-09
+seg_type	Fourth rib	Rib 4	Rib	organ	C52764	fuzzy	SecondBook5	2026-12-09
+seg_type	Gallbladder	Gall Bladder	Gall Bladder	organ	C12377	ncit_exact	ncit_exact	2026-12-09
+seg_type	Glioma	Glioma		lesion	C3059	ncit_exact	ncit_exact	2026-12-09
+seg_type	Gluteus maximus muscle	Gluteus Maximus	Gluteus Maximus	organ	C52560	fuzzy	SecondBook5	2026-12-09
+seg_type	Gluteus medius muscle	Gluteus Medius	Gluteus Medius	organ	C52933	fuzzy	SecondBook5	2026-12-09
+seg_type	Gluteus minius muscle	Gluteal Muscle	Gluteal Muscle	organ	C78205	fuzzy	SecondBook5	2026-12-09
+seg_type	Heart	Heart	Heart	organ	C12727	ncit_exact	ncit_exact	2026-12-09
+seg_type	Hemangioma of liver					ncit_exact		
+seg_type	Hip	Hip	Hip	organ	C64193	ncit_exact	ncit_exact	2026-12-09
+seg_type	Humerus	Humerus	Humerus	organ	C12731	ncit_exact	ncit_exact	2026-12-09
+seg_type	Iliopsoas muscle	Iliopsoas Muscle	Iliopsoas Muscle	organ	C32764	ncit_exact	SecondBook5	2026-12-09
+seg_type	Inferior vena cava	Inferior Vena Cava	Inferior Vena Cava	organ	C12815	ncit_exact	SecondBook5	2026-12-09
+seg_type	Kidney	Kidney	Kidney	organ	C12415	ncit_exact	ncit_exact	2026-12-09
+seg_type	L1 vertebra	L1 Vertebra	Vertebrae	organ	C32899	ncit_exact	SecondBook5	2026-12-09
+seg_type	L2 vertebra	L2 Vertebra	Vertebrae	organ	C32900	ncit_exact	SecondBook5	2026-12-09
+seg_type	L3 vertebra	L3 Vertebra	Vertebrae	organ	C32901	ncit_exact	SecondBook5	2026-12-09
+seg_type	L4 vertebra	L4 Vertebra	Vertebrae	organ	C32902	ncit_exact	SecondBook5	2026-12-09
+seg_type	L5 vertebra	L5 Vertebra	Vertebrae	organ	C32903	ncit_exact	SecondBook5	2026-12-09
+seg_type	L6 vertebra	Extra Lumbar Vertebra	Vertebrae	organ	C120673	ncit_exact	SecondBook5	2026-12-09
+seg_type	Left atrium	Left Atrium	Heart	organ	C12869	ncit_exact	SecondBook5	2026-12-09
+seg_type	Left ventricle of heart	Left Ventricle	Heart	organ	C12871	fuzzy	SecondBook5	2026-12-09
+seg_type	Lesion	Lesion		lesion	C3824	ncit_exact	SecondBook5	2026-12-09
+seg_type	Liver	Liver	Liver	organ	C12392	ncit_exact	ncit_exact	2026-12-09
+seg_type	Liver tissue					ncit_exact		
+seg_type	Lower lobe of lung	Lower Lobe, Lung	Lung	organ	C12287	ncit_exact	SecondBook5	2026-12-09
+seg_type	Lung	Lung	Lung	organ	C12468	ncit_exact	ncit_exact	2026-12-09
+seg_type	lung	Lung	Lung	organ	C12468	ncit_exact	ncit_exact	2026-12-09
+seg_type	Mammary Fibroglandular Tissue	Breast Fibroglandular Tissue	Breast	organ	C114467	fuzzy	SecondBook5	2026-12-09
+seg_type	Mass	Mass		lesion	C34808	ncit_exact	SecondBook5	2026-12-09
+seg_type	Mediastinal lymph node	Mediastinal Lymph Node	Lymph Node	organ	C33073	ncit_exact	SecondBook5	2026-12-09
+seg_type	mediastinal lymph node	Mediastinal Lymph Node	Lymph Node	organ	C33073	ncit_exact	SecondBook5	2026-12-09
+seg_type	Metastatic malignant neoplasm to liver					fuzzy		
+seg_type	Middle lobe of right lung	Right Middle Lobe, Lung	Lung	organ	C12286	fuzzy	SecondBook5	2026-12-09
+seg_type	Morphologically Abnormal Structure	Lesion		lesion	C3824	fuzzy	SecondBook5	2026-12-09
+seg_type	Myocardium	Myocardium	Myocardium	organ	C12371	ncit_exact	ncit_exact	2026-12-09
+seg_type	Necrosis	Necrosis			C36184	ncit_exact		
+seg_type	Neoplasm	Neoplasm		lesion	C3262	ncit_exact	ncit_exact	2026-12-09
+seg_type	Neoplasm, Primary	Primary Neoplasm		lesion	C8509	fuzzy	SecondBook5	2026-12-09
+seg_type	Ninth rib	Rib 9	Rib	organ	C52759	fuzzy	SecondBook5	2026-12-09
+seg_type	Nodule	Nodule		lesion	C3280	ncit_exact	SecondBook5	2026-12-09
+seg_type	Normal	Normal			C14165	ncit_exact		
+seg_type	Nucleus	Nucleus			C13197	ncit_exact		
+seg_type	Pancreas	Pancreas	Pancreas	organ	C12393	ncit_exact	ncit_exact	2026-12-09
+seg_type	Peripheral zone of prostate	Peripheral Zone of Prostate	Prostate	organ	C128570	ncit_exact	SecondBook5	2026-12-09
+seg_type	Peripheral zone of the prostate	Peripheral Zone of Prostate	Prostate	organ	C128570	fuzzy	SecondBook5	2026-12-09
+seg_type	Portal vein	Portal Vein	Vein	organ	C33343	ncit_exact	SecondBook5	2026-12-09
+seg_type	Portal vein and splenic vein	Portal Vein	Splenic Vein	organ	C33343	fuzzy		
+seg_type	Prostate	Prostate	Prostate	organ	C12410	ncit_exact	SecondBook5	2026-12-09
+seg_type	Prostatic Urethra	Prostatic Urethra	Prostate	organ	C13101	ncit_exact	SecondBook5	2026-12-09
+seg_type	Pulmonary artery	Pulmonary Artery	Pulmonary Artery	organ	C12774	ncit_exact	SecondBook5	2026-12-09
+seg_type	Residual tumor	Residual Disease		lesion	C4809	ncit_exact	SecondBook5	2026-12-09
+seg_type	Right atrium	Right Atrium	Heart	organ	C12868	ncit_exact	SecondBook5	2026-12-09
+seg_type	Right ventricle of heart	Right Ventricle	Heart	organ	C12870	fuzzy	SecondBook5	2026-12-09
+seg_type	Sacrum	Sacrum	Sacrum	organ	C33508	ncit_exact	ncit_exact	2026-12-09
+seg_type	Scapula	Scapula	Scapula	organ	C12783	ncit_exact	ncit_exact	2026-12-09
+seg_type	Second rib	Rib 2	Rib	organ	C52766	fuzzy	SecondBook5	2026-12-09
+seg_type	Seventh rib	Rib 7	Rib	organ	C52761	fuzzy	SecondBook5	2026-12-09
+seg_type	Sixth rib	Rib 6	Rib	organ	C52762	fuzzy	SecondBook5	2026-12-09
+seg_type	Small Intestine	Small Intestine	Small Intestine	organ	C12386	ncit_exact	SecondBook5	2026-12-09
+seg_type	Spinal cord	Spinal Cord	Spinal Cord	organ	C12464	ncit_exact	SecondBook5	2026-12-09
+seg_type	Spleen	Spleen	Spleen	organ	C12432	ncit_exact	ncit_exact	2026-12-09
+seg_type	Stomach	Stomach	Stomach	organ	C12391	ncit_exact	ncit_exact	2026-12-09
+seg_type	T1 vertebra	T1 Vertebra	Vertebrae	organ	C33720	ncit_exact	SecondBook5	2026-12-09
+seg_type	T10 vertebra	T10 Vertebra	Vertebrae	organ	C33721	ncit_exact	SecondBook5	2026-12-09
+seg_type	T11 vertebra	T11 Vertebra	Vertebrae	organ	C33722	ncit_exact	SecondBook5	2026-12-09
+seg_type	T12 vertebra	T12 Vertebra	Vertebrae	organ	C33723	ncit_exact	SecondBook5	2026-12-09
+seg_type	T2 vertebra	T2 Vertebra	Vertebrae	organ	C33724	ncit_exact	SecondBook5	2026-12-09
+seg_type	T3 vertebra	T3 Vertebra	Vertebrae	organ	C33725	ncit_exact	SecondBook5	2026-12-09
+seg_type	T4 vertebra	T4 Vertebra	Vertebrae	organ	C33726	ncit_exact	SecondBook5	2026-12-09
+seg_type	T5 vertebra	T5 Vertebra	Vertebrae	organ	C33727	ncit_exact	SecondBook5	2026-12-09
+seg_type	T6 vertebra	T6 Vertebra	Vertebrae	organ	C33728	ncit_exact	SecondBook5	2026-12-09
+seg_type	T7 vertebra	T7 Vertebra	Vertebrae	organ	C33729	ncit_exact	SecondBook5	2026-12-09
+seg_type	T8 vertebra	T8 Vertebra	Vertebrae	organ	C33730	ncit_exact	SecondBook5	2026-12-09
+seg_type	T9 vertebra	T9 Vertebra	Vertebrae	organ	C33731	ncit_exact	SecondBook5	2026-12-09
+seg_type	Tenth rib	Rib 10	Rib	organ	C52769	fuzzy	SecondBook5	2026-12-09
+seg_type	Third rib	Rib 3	Rib	organ	C52765	fuzzy	SecondBook5	2026-12-09
+seg_type	Tissue					ncit_exact		
+seg_type	Trachea	Trachea	Trachea	organ	C12428	ncit_exact	ncit_exact	2026-12-09
+seg_type	Transition zone of prostate	Transition Zone of Prostate	Prostate	organ	C128571	ncit_exact	SecondBook5	2026-12-09
+seg_type	Tumor	Neoplasm		lesion	C3262	ncit_exact	SecondBook5	2026-12-09
+seg_type	Tumor infiltration by lymphocytes absent					fuzzy		
+seg_type	Tumor infiltration by lymphocytes present					sapbert		
+seg_type	Twelfth rib	Rib 12	Rib	organ	C52767	fuzzy	SecondBook5	2026-12-09
+seg_type	upper arm	Arm	Arm	organ	C32141	ncit_exact	ncit_exact	2026-12-09
+seg_type	Upper lobe of lung	Upper Lobe, Lung	Lung	organ	C12285	ncit_exact	SecondBook5	2026-12-09
+seg_type	Urinary bladder	Bladder	Bladder	organ	C12414	ncit_exact	ncit_exact	2026-12-09
+seg_type	Vein	Vein	Vein	organ	C12814	ncit_exact	ncit_exact	2026-12-09
+seg_region	Abdomen	Abdomen	Abdomen	organ	C12664	ncit_exact	ncit_exact	2026-12-09
+seg_region	Abdominal wall	Abdominal Wall	Abdominal Wall	organ	C77608	ncit_exact	ncit_exact	2026-12-09
+seg_region	Abdominal wall nodule	Nodule	Abdominal Wall	lesion	C3280	fuzzy	SecondBook5	2026-12-09
+seg_region	Aortocaval lymph node	Aortocaval Lymph Node	Lymph Node	organ	C118775	ncit_exact	SecondBook5	2026-12-09
+seg_region	Axillary lymph node	Axillary Lymph Node	Lymph Node	organ	C12904	ncit_exact	SecondBook5	2026-12-09
+seg_region	Bile duct	Bile Duct	Bile Duct	organ	C12376	ncit_exact	SecondBook5	2026-12-09
+seg_region	Bladder wall	Bladder Wall	Bladder	organ	C48941	ncit_exact	SecondBook5	2026-12-09
+seg_region	Bone	Bone	Bone	organ	C12366	ncit_exact	ncit_exact	2026-12-09
+seg_region	Brain	Brain	Brain	organ	C12439	ncit_exact	ncit_exact	2026-12-09
+seg_region	Breast	Breast	Breast	organ	C12971	ncit_exact	ncit_exact	2026-12-09
+seg_region	Cardiophrenic angle lymph node	Cardiophrenic Lymph Node	Lymph Node	organ	C121555	ncit_exact	SecondBook5	2026-12-09
+seg_region	Cardiophrenic lymph node	Cardiophrenic Lymph Node	Lymph Node	organ	C121555	ncit_exact	SecondBook5	2026-12-09
+seg_region	Celiac lymph node	Celiac Lymph Node	Lymph Node	organ	C65166	ncit_exact	SecondBook5	2026-12-09
+seg_region	Chest wall	Chest Wall	Chest Wall	organ	C62484	ncit_exact	SecondBook5	2026-12-09
+seg_region	Colon	Colon	Colon	organ	C12382	ncit_exact	ncit_exact	2026-12-09
+seg_region	Diaphragm	Diaphragm	Diaphragm	organ	C12702	ncit_exact	ncit_exact	2026-12-09
+seg_region	Diaphragmatic lymph node	Diaphragmatic Lymph Node	Lymph Node	organ	C132391	ncit_exact	SecondBook5	2026-12-09
+seg_region	Entire body	Body	Body	organ	C13041	fuzzy	SecondBook5	2026-12-09
+seg_region	Gallbladder	Gall Bladder	Gall Bladder	organ	C12377	ncit_exact	ncit_exact	2026-12-09
+seg_region	Gastroesophageal junction	Gastroesophageal Junction	Gastroesophageal Junction	organ	C32668	ncit_exact	ncit_exact	2026-12-09
+seg_region	Gastroesophageal lymph node	Lymph Node	Lymph Node	organ	C12745	fuzzy	SecondBook5	2026-12-09
+seg_region	Gluteal	Buttock	Buttock	organ	C89806	fuzzy	SecondBook5	2026-12-09
+seg_region	hepatic lymph node	Hepatic Lymph Node	Lymph Node	organ	C77640	ncit_exact	SecondBook5	2026-12-09
+seg_region	Hilar lymph node	Pulmonary Hilar Lymph Node	Lymph Node	organ	C98187	ncit_exact	SecondBook5	2026-12-09
+seg_region	Hilar mass	Hilar Mass		lesion	C35495	ncit_exact	SecondBook5	2026-12-09
+seg_region	Hilum of left lung	Hilum	Lung	organ	C73467	fuzzy	SecondBook5	2026-12-09
+seg_region	Hilum of right lung	Hilum	Lung	organ	C73467	fuzzy	SecondBook5	2026-12-09
+seg_region	Iliac bone	Ilium	Bone	organ	C32765	ncit_exact	SecondBook5	2026-12-09
+seg_region	Iliac lymph node	Iliac Lymph Node	Lymph Node	organ	C32761	ncit_exact	SecondBook5	2026-12-09
+seg_region	Inferior vena cava	Inferior Vena Cava	Inferior Vena Cava	organ	C12815	ncit_exact	SecondBook5	2026-12-09
+seg_region	Infraclavicular lymph node	Infraclavicular Lymph Node	Lymph Node	organ	C63705	ncit_exact	SecondBook5	2026-12-09
+seg_region	Inguinal lymph node	Inguinal Lymph Node	Lymph Node	organ	C32801	ncit_exact	SecondBook5	2026-12-09
+seg_region	Kidney	Kidney	Kidney	organ	C12415	ncit_exact	ncit_exact	2026-12-09
+seg_region	Left adnexa	Adnexa	Adnexa	organ	C137974	fuzzy	SecondBook5	2026-12-09
+seg_region	Left adrenal gland	Left Adrenal Gland	Adrenal Gland	organ	C49322	ncit_exact	SecondBook5	2026-12-09
+seg_region	Left axillary lymph node	Axillary Lymph Node	Lymph Node	organ	C12904	fuzzy	SecondBook5	2026-12-09
+seg_region	Left breast	Left Breast	Breast	organ	C47855	ncit_exact	SecondBook5	2026-12-09
+seg_region	Left femur	Femur	Femur	organ	C12717	fuzzy	SecondBook5	2026-12-09
+seg_region	Left hilar lymph node	Pulmonary Hilar Lymph Node	Lymph Node	organ	C98187	fuzzy	SecondBook5	2026-12-09
+seg_region	Left hilum	Hilum	Hilum	organ	C73467	fuzzy	SecondBook5	2026-12-09
+seg_region	Left iliac bone	Ilium	Bone	organ	C32765	fuzzy	SecondBook5	2026-12-09
+seg_region	Left iliac crest	Iliac Crest	Bone	organ	C103818	fuzzy	SecondBook5	2026-12-09
+seg_region	Left inguinal	Groin	Groin	organ	C12726	fuzzy	SecondBook5	2026-12-09
+seg_region	Left inguinal lymph node	Inguinal Lymph Node	Lymph Node	organ	C32801	fuzzy	SecondBook5	2026-12-09
+seg_region	Left internal iliac lymph node	Internal Iliac Lymph Node	Lymph Node	organ	C88142	fuzzy	SecondBook5	2026-12-09
+seg_region	Left kidney	Left Kidney	Kidney	organ	C34006	ncit_exact	SecondBook5	2026-12-09
+seg_region	Left lung	Left Lung	Lung	organ	C32967	ncit_exact	SecondBook5	2026-12-09
+seg_region	Left main bronchus	Left Main Bronchus	Lung	organ	C32968	ncit_exact	SecondBook5	2026-12-09
+seg_region	left ovary	Left Ovary	Left Ovary	organ	C32969	ncit_exact	SecondBook5	2026-12-09
+seg_region	Left pelvic lymph node	Pelvic Lymph Node	Lymph Node	organ	C12363	fuzzy	SecondBook5	2026-12-09
+seg_region	Left pelvis	Pelvis	Pelvis	organ	C12767	fuzzy	SecondBook5	2026-12-09
+seg_region	Left pleura	Pleura	Pleura	organ	C12469	fuzzy	SecondBook5	2026-12-09
+seg_region	Left rib	Rib	Rib	organ	C12782	sapbert	SecondBook5	2026-12-09
+seg_region	Left sacrum	Sacrum	Sacrum	organ	C33508	fuzzy	SecondBook5	2026-12-09
+seg_region	Left shoulder	Shoulder	Shoulder	organ	C25203	fuzzy	SecondBook5	2026-12-09
+seg_region	Left temporal lobe	Temporal Lobe	Brain	organ	C12353	fuzzy	SecondBook5	2026-12-09
+seg_region	Lingular bronchus	Bronchus	Lung	organ	C12683	fuzzy	SecondBook5	2026-12-09
+seg_region	Liver	Liver	Liver	organ	C12392	ncit_exact	ncit_exact	2026-12-09
+seg_region	Lower lobe of left lung	Lower Lobe of the Left Lung	Lung	organ	C33020	ncit_exact	SecondBook5	2026-12-09
+seg_region	Lower lobe of right lung	Lower Lobe of the Right Lung	Lung	organ	C33022	fuzzy	SecondBook5	2026-12-09
+seg_region	Lung	Lung	Lung	organ	C12468	ncit_exact	ncit_exact	2026-12-09
+seg_region	Mediastinal lymph node	Mediastinal Lymph Node	Lymph Node	organ	C33073	ncit_exact	SecondBook5	2026-12-09
+seg_region	Mediastinum	Mediastinum	Mediastinum	organ	C12748	ncit_exact	ncit_exact	2026-12-09
+seg_region	Mesenteric lymph node	Mesenteric Lymph Node	Lymph Node	organ	C77641	ncit_exact	SecondBook5	2026-12-09
+seg_region	Mesentery	Mesentery	Mesentery	organ	C33103	ncit_exact	ncit_exact	2026-12-09
+seg_region	Middle lobe of right lung	Right Middle Lobe, Lung	Lung	organ	C12286	fuzzy	SecondBook5	2026-12-09
+seg_region	Neck	Neck	Neck	organ	C13063	ncit_exact	ncit_exact	2026-12-09
+seg_region	Omental	Omentum	Omentum	organ	C33209	fuzzy	SecondBook5	2026-12-09
+seg_region	Omentum	Omentum	Omentum	organ	C33209	ncit_exact	ncit_exact	2026-12-09
+seg_region	Pancreas	Pancreas	Pancreas	organ	C12393	ncit_exact	ncit_exact	2026-12-09
+seg_region	Paraaortic	Paraaortic Region			C25316	ncit_exact		
+seg_region	Paraaortic lymph node	Paraaortic Lymph Node	Lymph Node	organ	C77643	ncit_exact	SecondBook5	2026-12-09
+seg_region	Paraesophageal lymph node	Paraesophageal Lymph Node	Lymph Node	organ	C225645	ncit_exact	SecondBook5	2026-12-09
+seg_region	Paratracheal lymph node	Paratracheal Lymph Node	Lymph Node	organ	C103426	ncit_exact	SecondBook5	2026-12-09
+seg_region	Paravertebral					fuzzy		
+seg_region	Pelvic lymph node	Pelvic Lymph Node	Lymph Node	organ	C12363	ncit_exact	SecondBook5	2026-12-09
+seg_region	Pelvis	Pelvis	Pelvis	organ	C12767	ncit_exact	ncit_exact	2026-12-09
+seg_region	Pericardial lymph node	Pericardial Lymph Node	Lymph Node	organ	C117870	ncit_exact	SecondBook5	2026-12-09
+seg_region	Perigastric lymph node	Lymph Node	Lymph Node	organ	C12745	fuzzy	SecondBook5	2026-12-09
+seg_region	Perihepatic region	Perihepatic Region	Perihepatic Region	organ	C225992	ncit_exact	ncit_exact	2026-12-09
+seg_region	Peripheral zone of the prostate	Peripheral Zone of Prostate	Prostate	organ	C128570	fuzzy	SecondBook5	2026-12-09
+seg_region	Perirectal lymph node	Perirectal Lymph Node	Lymph Node	organ	C154774	ncit_exact	SecondBook5	2026-12-09
+seg_region	peritoneal deposit	Peritoneal Carcinomatosis		lesion	C27382	sapbert		
+seg_region	Peritoneal lymph node	Peritoneal Lymph Node	Lymph Node	organ	C77644	ncit_exact	SecondBook5	2026-12-09
+seg_region	Peritoneum	Peritoneum	Peritoneum	organ	C12770	ncit_exact	ncit_exact	2026-12-09
+seg_region	Physical Object	Object			C45281	ncit_exact		
+seg_region	Porta hepatis lymph node	Porta Hepatis Lymph Node	Lymph Node	organ	C117871	ncit_exact	SecondBook5	2026-12-09
+seg_region	Portacaval lymph node	Portacaval Lymph Node	Lymph Node	organ	C117872	ncit_exact	SecondBook5	2026-12-09
+seg_region	Preaortic lymph node	Lymph Node	Lymph Node	organ	C12745	fuzzy	SecondBook5	2026-12-09
+seg_region	Pretracheal lymph node	Pretracheal Lymph Node	Lymph Node	organ	C147455	ncit_exact	SecondBook5	2026-12-09
+seg_region	Prostate	Prostate	Prostate	organ	C12410	ncit_exact	SecondBook5	2026-12-09
+seg_region	Psoas	Psoas Muscle	Psoas Muscle	organ	C33422	fuzzy	SecondBook5	2026-12-09
+seg_region	Rectum	Rectum	Rectum	organ	C12390	ncit_exact	ncit_exact	2026-12-09
+seg_region	Retroperitoneal lymph node	Retroperitoneal Lymph Node	Lymph Node	organ	C98189	ncit_exact	SecondBook5	2026-12-09
+seg_region	Retroperitoneum	Retroperitoneum	Retroperitoneum	organ	C12298	ncit_exact	ncit_exact	2026-12-09
+seg_region	Rib	Rib	Rib	organ	C12782	ncit_exact	ncit_exact	2026-12-09
+seg_region	Right abdominal wall	Abdominal Wall	Abdominal Wall	organ	C77608	fuzzy	SecondBook5	2026-12-09
+seg_region	Right adnexa	Adnexa	Adnexa	organ	C137974	fuzzy	SecondBook5	2026-12-09
+seg_region	Right adrenal gland	Right Adrenal Gland	Adrenal Gland	organ	C49325	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right axilary lymph node	Axillary Lymph Node	Lymph Node	organ	C12904	fuzzy	SecondBook5	2026-12-09
+seg_region	Right axilla	Axilla	Axilla	organ	C12674	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right breast	Right Breast	Breast	organ	C47856	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right chest wall	Chest Wall	Chest Wall	organ	C62484	fuzzy	SecondBook5	2026-12-09
+seg_region	Right diaphragm	Diaphragm	Diaphragm	organ	C12702	fuzzy	SecondBook5	2026-12-09
+seg_region	Right hilar lymph node	Pulmonary Hilar Lymph Node	Lymph Node	organ	C98187	fuzzy	SecondBook5	2026-12-09
+seg_region	Right hilum	Hilum	Hilum	organ	C73467	fuzzy	SecondBook5	2026-12-09
+seg_region	Right iliac bone	Ilium	Bone	organ	C32765	fuzzy	SecondBook5	2026-12-09
+seg_region	Right inguinal lymph node	Inguinal Lymph Node	Lymph Node	organ	C32801	fuzzy	SecondBook5	2026-12-09
+seg_region	Right kidney	Right Kidney	Kidney	organ	C34005	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right leg	Right Leg	Right Leg	organ	C176865	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right lung	Right Lung	Lung	organ	C33483	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right lung nodule	Nodule	Lung	lesion	C3280	fuzzy	SecondBook5	2026-12-09
+seg_region	Right orbit	Orbit	Orbit	organ	C12347	fuzzy	SecondBook5	2026-12-09
+seg_region	Right ovary	Right Ovary	Right Ovary	organ	C33487	ncit_exact	SecondBook5	2026-12-09
+seg_region	Right pelvis	Pelvis	Pelvis	organ	C12767	fuzzy	SecondBook5	2026-12-09
+seg_region	Right pleura	Pleura	Pleura	organ	C12469	fuzzy	SecondBook5	2026-12-09
+seg_region	Right rib	Rib	Rib	organ	C12782	sapbert	SecondBook5	2026-12-09
+seg_region	Right scapula	Scapula	Scapula	organ	C12783	fuzzy	SecondBook5	2026-12-09
+seg_region	Sacrum	Sacrum	Sacrum	organ	C33508	ncit_exact	ncit_exact	2026-12-09
+seg_region	Scapula	Scapula	Scapula	organ	C12783	ncit_exact	ncit_exact	2026-12-09
+seg_region	Spine	Spine	Spine	organ	C12998	ncit_exact	ncit_exact	2026-12-09
+seg_region	Spleen	Spleen	Spleen	organ	C12432	ncit_exact	ncit_exact	2026-12-09
+seg_region	Stomach	Stomach	Stomach	organ	C12391	ncit_exact	ncit_exact	2026-12-09
+seg_region	Subcarinal lymph node	Subcarinal Lymph Node	Lymph Node	organ	C117873	ncit_exact	SecondBook5	2026-12-09
+seg_region	Subcutaneous nodule	Subcutaneous Nodule		lesion	C39618	ncit_exact	SecondBook5	2026-12-09
+seg_region	Thymus	Thymus Gland	Thymus Gland	organ	C12433	ncit_exact	ncit_exact	2026-12-09
+seg_region	Tissue					ncit_exact		
+seg_region	Unknown body region					fuzzy		
+seg_region	Upper lobe of left lung	Upper Lobe of the Left Lung	Lung	organ	C33021	fuzzy	SecondBook5	2026-12-09
+seg_region	Upper lobe of right lung	Upper Lobe of the Right Lung	Lung	organ	C33023	fuzzy	SecondBook5	2026-12-09
+seg_region	Uterus	Uterus	Uterus	organ	C12405	ncit_exact	ncit_exact	2026-12-09
+seg_region	Vulva	Vulva	Vulva	organ	C12408	ncit_exact	ncit_exact	2026-12-09
+rtstruct	*Skull	Skull	Skull	organ	C12789	fuzzy	SecondBook5	2026-12-09
+rtstruct	020_00					sapbert		
+rtstruct	020_01					sapbert		
+rtstruct	020_02					sapbert		
+rtstruct	020_03					sapbert		
+rtstruct	020_04					sapbert		
+rtstruct	020_05					sapbert		
+rtstruct	020_06					sapbert		
+rtstruct	020_07					sapbert		
+rtstruct	020_08					sapbert		
+rtstruct	020_09					sapbert		
+rtstruct	020_10					sapbert		
+rtstruct	020_11					sapbert		
+rtstruct	020_12					sapbert		
+rtstruct	020_13					sapbert		
+rtstruct	020_14					sapbert		
+rtstruct	020_15					sapbert		
+rtstruct	030_00					sapbert		
+rtstruct	030_01					sapbert		
+rtstruct	030_02					sapbert		
+rtstruct	030_03					sapbert		
+rtstruct	030_04					sapbert		
+rtstruct	030_05					sapbert		
+rtstruct	030_06					sapbert		
+rtstruct	030_07					sapbert		
+rtstruct	030_08					sapbert		
+rtstruct	030_09					sapbert		
+rtstruct	030_10					sapbert		
+rtstruct	030_11					sapbert		
+rtstruct	030_12					sapbert		
+rtstruct	030_13					sapbert		
+rtstruct	030_14					sapbert		
+rtstruct	030_15					sapbert		
+rtstruct	040_00					sapbert		
+rtstruct	040_01					sapbert		
+rtstruct	040_02					sapbert		
+rtstruct	040_03					sapbert		
+rtstruct	040_04					sapbert		
+rtstruct	040_05					sapbert		
+rtstruct	040_06					sapbert		
+rtstruct	040_07					sapbert		
+rtstruct	040_08					sapbert		
+rtstruct	040_09					sapbert		
+rtstruct	040_10					sapbert		
+rtstruct	040_11					sapbert		
+rtstruct	040_12					sapbert		
+rtstruct	040_13					sapbert		
+rtstruct	040_14					sapbert		
+rtstruct	040_15					sapbert		
+rtstruct	050_00					sapbert		
+rtstruct	050_01					sapbert		
+rtstruct	050_02					sapbert		
+rtstruct	050_03					sapbert		
+rtstruct	050_04					sapbert		
+rtstruct	050_05					sapbert		
+rtstruct	050_06					sapbert		
+rtstruct	050_07					sapbert		
+rtstruct	050_08					sapbert		
+rtstruct	050_09					sapbert		
+rtstruct	050_10					sapbert		
+rtstruct	050_11					sapbert		
+rtstruct	050_12					sapbert		
+rtstruct	050_13					sapbert		
+rtstruct	050_14					sapbert		
+rtstruct	050_15					sapbert		
+rtstruct	1 -  PERITONEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN - 1	Neoplasm	Abdomen	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN - 1 - SEED POINT	Seed point	Abdomen	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN - 2	Neoplasm	Abdomen	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN - 2 - SEED POINT	Seed point	Abdomen	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN WALL - 2	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMEN WALL - 2 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL - 2	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL - 2 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ABDOMINAL WALL NODULE - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ADNEXA - 1	Neoplasm	Adnexa	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ADNEXA - 1 - SEED POINT	Seed point	Adnexa	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ANUS - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ANUS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AORTACAVAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AORTACAVAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AORTACAVAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AORTACAVAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AORTOCAVAL  LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AORTOCAVAL  LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AORTOCAVAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AORTOCAVAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AORTOCAVAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AORTOCAVAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AXILLARY LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AXILLARY LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - AXILLARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - AXILLARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - BILE DUCT - 1 - SEED POINT	Seed point	Bile Duct	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - BLADDER - 1	Neoplasm	Bladder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - BLADDER - 1 - SEED POINT	Seed point	Bladder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - BLADDER WALL - 1 - SEED POINT	Seed point	Bladder Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - BONE - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - BOWEL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - BOWEL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - BREAST - 1	Neoplasm	Breast	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - BREAST - 1 - SEED POINT	Seed point	Breast	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHERNIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC ANGLE LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC ANGLE LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC ANGLE LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC ANGLE LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CARDIOPHRENIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CELIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CERVICAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CERVICAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CERVICAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CERVICAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CERVIX - 1	Neoplasm	Cervix Uteri	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CERVIX - 1 - SEED POINT	Seed point	Cervix Uteri	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CHEST - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CHEST - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CHEST WALL - 1	Neoplasm	Chest Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CHEST WALL - 1 - SEED POINT	Seed point	Chest Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CHEST WALL - 2	Neoplasm	Chest Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CHEST WALL - 2 - SEED POINT	Seed point	Chest Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - CHEST WALL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - CHEST WALL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - COLON - 1	Neoplasm	Colon	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - COLON - 1 - SEED POINT	Seed point	Colon	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - DIAPHRAGM - 1	Neoplasm	Diaphragm	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - DIAPHRAGM - 1 - SEED POINT	Seed point	Diaphragm	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - DIAPHRAGMATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - DIAPHRAGMATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - DIAPHRAGMATIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - DIAPHRAGMATIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - DUODENUM - 1	Neoplasm	Duodenum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - DUODENUM - 1 - SEED POINT	Seed point	Duodenum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ESOPHAGEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ESOPHAGEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ESOPHAGUS - 1	Neoplasm	Esophagus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ESOPHAGUS - 1 - SEED POINT	Seed point	Esophagus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GALL BLADDER - 1	Neoplasm	Gall Bladder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - GALL BLADDER - 1 - SEED POINT	Seed point	Gall Bladder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GALLBLADDER - 1	Neoplasm	Gall Bladder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - GALLBLADDER - 1 - SEED POINT	Seed point	Gall Bladder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GASTRO ESOPHAGEAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - GASTRO ESOPHAGEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GASTROESOPHAGEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GASTROESOPHAGEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GLUTEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - GLUTEAL - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HAND - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HAND - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HEPATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HEPATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HEPATIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HEPATIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HILAR LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HILAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HILAR LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HILAR LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HILUM - 1	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HILUM - 1 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - HIP - 1	Neoplasm	Hip	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - HIP - 1 - SEED POINT	Seed point	Hip	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ILIAC - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ILIAC - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ILIAC BONE - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ILIAC BONE - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ILIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - INFERIOR VENA CAVA - 1	Neoplasm	Inferior Vena Cava	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - INFERIOR VENA CAVA - 1 - SEED POINT	Seed point	Inferior Vena Cava	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - INFRACLAVICULAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - INGUINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - INGUINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - INGUINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - INGUINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - INTERNAL MAMMARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - INTERNAL MAMMARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ISCHIUM - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ISCHIUM - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - IVC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LIVER - 1	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LIVER - 1 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LIVER - 2	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LIVER - 2 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ABDOMEN WALL - 2	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ABDOMEN WALL - 2 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ABDOMINAL WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ABDOMINAL WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ABDOMINAL WALL - 2	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ABDOMINAL WALL - 2 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADNEXA - 1	Neoplasm	Adnexa	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ADNEXA - 1 - SEED POINT	Seed point	Adnexa	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADNEXA - 2	Neoplasm	Adnexa	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ADNEXA - 2 - SEED POINT	Seed point	Adnexa	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL  - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL - 2	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL - 2 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL GLANDS - 2	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL GLANDS - 2 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL NODULE - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ADRENAL NODULE - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ARM - 1	Neoplasm	Arm	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ARM - 1 - SEED POINT	Seed point	Arm	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ARM - 2	Neoplasm	Arm	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ARM - 2 - SEED POINT	Seed point	Arm	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLA - 1	Neoplasm	Axilla	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLA - 1 - SEED POINT	Seed point	Axilla	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLA - 2	Neoplasm	Axilla	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLA - 2 - SEED POINT	Seed point	Axilla	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT AXILLARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT BREAST - 1	Neoplasm	Breast	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT BREAST - 1 - SEED POINT	Seed point	Breast	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT BREAST - 2	Neoplasm	Breast	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT BREAST - 2 - SEED POINT	Seed point	Breast	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT CERVICAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT CERVICAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT CHEST WALL - 1	Neoplasm	Chest Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT CHEST WALL - 1 - SEED POINT	Seed point	Chest Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT CHEST WALL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT CHEST WALL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT COMMON ILIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT COMMON ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT COMMON ILIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT COMMON ILIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT EXTERNAL ILIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT EXTERNAL ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT EXTERNAL ILIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT EXTERNAL ILIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT FEMUR - 1 - SEED POINT	Seed point	Femur	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT GLUTEAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT GLUTEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT HILAR LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT HILAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT HILAR LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT HILAR LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT HILUM - 1	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT HILUM - 1 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT HILUM - 2	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT HILUM - 2 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC BONE - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC BONE - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC BONE - 2	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC BONE - 2 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC CREST - 1 - SEED POINT	Seed point	Iliac Crest	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIUM - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIUM - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIUM - 2	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ILIUM - 2 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUNIAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INGUNIAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INTERNAL ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INTERNAL ILIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INTERNAL ILIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT INTERNAL MAMMARY LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT INTERNAL MAMMARY LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ISCHIUM - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ISCHIUM - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT ISCHIUM - 2	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT ISCHIUM - 2 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT KIDNEY - 1	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT KIDNEY - 1 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT KIDNEY - 2	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT KIDNEY - 2 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG - 1 - SEED OINT					fuzzy		
+rtstruct	1 - LT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG NODULE - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG NODULE - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG NODULE - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT LUNG NODULE - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT NECK - 1	Neoplasm	Neck	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT NECK - 1 - SEED POINT	Seed point	Neck	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT NECK LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT NECK LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT NECK LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT NECK LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT OVARY - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT OVARY - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT OVARY - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT OVARY - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PARAAORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PARAAORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PARAAORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PELVIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PELVIS - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PELVIS - 2	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PELVIS - 2 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PERITONEUM - 1	Neoplasm	Peritoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PERITONEUM - 1 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PERITONEUM - 2	Neoplasm	Peritoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PERITONEUM - 2 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA  - 1	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA  - 1 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA  - 2	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA  - 2 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA - 1	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA - 1 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA - 2	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURA - 2 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PLEURAL  - 2 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PSOAS - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PSOAS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PUBIC BONE - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PUBIC BONE - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PUBIC BONE - 2	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PUBIC BONE - 2 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT PUBIC RAMUS - 2	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT PUBIC RAMUS - 2 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT RETROPERITONEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT RETROPERITONEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT RIB - 1	Neoplasm	Rib	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT RIB - 1 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT RIB - 2	Neoplasm	Rib	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT RIB - 2 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT SACRUM - 1	Neoplasm	Sacrum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT SACRUM - 1 - SEED POINT	Seed point	Sacrum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT SCAPULA - 1	Neoplasm	Scapula	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT SCAPULA - 1 - SEED POINT	Seed point	Scapula	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT SHOULDER - 1 - SEED POINT	Seed point	Shoulder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT SUPRAHILAR - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT SUPRAHILAR - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT TEMPORAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT THIGH - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT THIGH - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT THYROID - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT THYROID - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LT URETER - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LT URETER - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LUNG MET - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LUNG MET - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LUNG MET - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - LUNG MET - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - LUNG NODULE - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NDOE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NDOE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NDOE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NDOE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE  - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE  - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE  - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE  - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE- 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAL LYMPH NODE- 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAM - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINAM - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINUM - 1	Neoplasm	Mediastinum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINUM - 1 - SEED POINT	Seed point	Mediastinum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINUM - 2	Neoplasm	Mediastinum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTINUM - 2 - SEED POINT	Seed point	Mediastinum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTIUM - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MEDIASTIUM - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC CARCINOID - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC CARCINOID - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERY - 1	Neoplasm	Mesentery	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - MESENTERY - 1 - SEED POINT	Seed point	Mesentery	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - NASOPHARYNX - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - NASOPHARYNX - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - NECK - 1	Neoplasm	Neck	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - NECK - 1 - SEED POINT	Seed point	Neck	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - NECK LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - NECK LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - NECK LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - NECK LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - NEGATIVE - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - NEGATIVE - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - OMENTAL DEPOSIT - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - OMENTAM - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - OMENTAM - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - OMENTUM - 1	Neoplasm	Omentum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - OMENTUM - 1 - SEED POINT	Seed point	Omentum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - OMENTUM - 2	Neoplasm	Omentum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - OMENTUM - 2 - SEED POINT	Seed point	Omentum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - ORBIT - 1	Neoplasm	Orbit	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - ORBIT - 1 - SEED POINT	Seed point	Orbit	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PACREAS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PANCREAS - 1	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PANCREAS - 1 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PANCREAS - 2	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PANCREAS - 2 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PANCREATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PANCREATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARA AORTIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARA AORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARA AORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARA AORTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARA AORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARA SPINAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARA SPINAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC LYMPH NODE  - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC LYMPH NODE  - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAROTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAROTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAAROTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAAROTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARACAVAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARACAVAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARACAVAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARACAVAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAESOPHAGEAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAESOPHAGEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAESOPHAGEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAESOPHAGEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARAOESOPHAGEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARAOESOPHAGEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARARECTAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARARECTAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARASPINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARASPINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARATRACHEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARATRACHEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PARATRACHEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PARATRACHEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PELVIC - 1	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PELVIC - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PELVIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PELVIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PELVIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PELVIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PELVIS - 1	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PELVIS - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PELVIS - 2	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PELVIS - 2 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIAORTIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIAORTIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIAORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIAORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIUM - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERICARDIUM - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIGASTRIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIHEPATIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIHEPATIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIHEPATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIHEPATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIHEPATIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIHEPATIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIPANCREATIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIPANCREATIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIPANCREATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIPANCREATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIPANCREATIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIPANCREATIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIPORTAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIPORTAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIPORTAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIPORTAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIPORTAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIPORTAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERIRECTAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERIRECTAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL  LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL DEPOSIT - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL DEPOSIT - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL DEPOSIT - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL DEPOSIT - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM  - 2	Neoplasm	Peritoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM  - 2 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM - 1	Neoplasm	Peritoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM - 1 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM - 2	Neoplasm	Peritoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM - 2 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PERITONEUM NODULE - 1 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PHARYNX - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PHARYNX - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PLEURA - 1	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PLEURA - 1 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PLEURA - 2	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PLEURA - 2 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTA HEPATIS LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PORTA HEPATIS LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTA HEPATIS LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PORTA HEPATIS LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTACAVAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTAHEPATIS LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PORTAHEPATIS LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTAHEPATIS LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PORTAHEPATIS LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTOCAVAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PORTOCAVAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PORTOCAVAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PORTOCAVAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PREAORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PREAORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PREAORTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PREAORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PRECARDIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PRECARDIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PRETRACHEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PRETRACHEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PROSTATE - 1	Neoplasm	Prostate	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PROSTATE - 1 - SEED POINT	Seed point	Prostate	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PSOAS - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PSOAS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PUBIC BONE - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PUBIC BONE - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PUBIC BONE - 2	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PUBIC BONE - 2 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - PUBIC SYMPHYSIS - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - PUBIC SYMPHYSIS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RECTUM - 1	Neoplasm	Rectum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RECTUM - 1 - SEED POINT	Seed point	Rectum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - REROPERITONEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - REROPERITONEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETOPERITONEUM - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETOPERITONEUM - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROCAVAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROCAVAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROCAVAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROCAVAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROCRURAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROCRURAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROCRURAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROCRURAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NDOE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NDOE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NDOE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NDOE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE  - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE  - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE  - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEUM - 1	Neoplasm	Retroperitoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEUM - 1 - SEED POINT	Seed point	Retroperitoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEUM - 2	Neoplasm	Retroperitoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RETROPERITONEUM - 2 - SEED POINT	Seed point	Retroperitoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RIB - 1	Neoplasm	Rib	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RIB - 1 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RIB - 2 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMEN - 1	Neoplasm	Abdomen	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMEN - 1 - SEED POINT	Seed point	Abdomen	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMEN WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMEN WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMINAL WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMINAL WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMINAL WALL - 2	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ABDOMINAL WALL - 2 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ADNEXA - 1	Neoplasm	Adnexa	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ADNEXA - 1 - SEED POINT	Seed point	Adnexa	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL - 2	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL - 2 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL GLANDS - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL GLANDS - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL NODULE - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ADRENAL NODULE - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT AXIILARY LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT AXIILARY LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT AXIILARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT AXIILARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT AXILLA - 1	Neoplasm	Axilla	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT AXILLA - 1 - SEED POINT	Seed point	Axilla	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT AXILLARY LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT AXILLARY LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT AXILLARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT AXILLARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT BREAST - 1	Neoplasm	Breast	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT BREAST - 1 - SEED POINT	Seed point	Breast	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT BREAST - 2	Neoplasm	Breast	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT BREAST - 2 - SEED POINT	Seed point	Breast	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT CARDIOPHRENIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT CARDIOPHRENIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT CERVICAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT CERVICAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT CHEST WALL - 1	Neoplasm	Chest Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT CHEST WALL - 1 - SEED POINT	Seed point	Chest Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT CHEST WALL - 2	Neoplasm	Chest Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT CHEST WALL - 2 - SEED POINT	Seed point	Chest Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT COMMON ILIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT COMMON ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT DIAPHRAGM - 1	Neoplasm	Diaphragm	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT DIAPHRAGM - 1 - SEED POINT	Seed point	Diaphragm	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT EXTERNAL ILIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT EXTERNAL ILIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT FEMUR - 1	Neoplasm	Femur	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT FEMUR - 1 - SEED POINT	Seed point	Femur	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT GLUTEAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT GLUTEAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HILAR - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HILAR - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HILAR LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HILAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HILAR LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HILAR LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HILUM  - 1	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HILUM  - 1 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HILUM - 1	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HILUM - 1 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HILUM - 2	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HILUM - 2 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HIP - 1	Neoplasm	Hip	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HIP - 1 - SEED POINT	Seed point	Hip	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT HIP - 2	Neoplasm	Hip	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT HIP - 2 - SEED POINT	Seed point	Hip	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC BONE - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC BONE - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC BONE - 2	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC BONE - 2 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIAC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIUM - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIUM - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIUM BONE - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIUM BONE - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIUM BONE - 2	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ILIUM BONE - 2 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT INGUINAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT INGUINAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT INGUINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT INGUINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT INGUINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT INGUINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ISCHIUM - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT ISCHIUM - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT KIDNEY - 1	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT KIDNEY - 1 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT KIDNEY - 2	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT KIDNEY - 2 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LEG - 1 - SEED POINT	Seed point	Right Leg	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LEG - 2 - SEED POINT	Seed point	Right Leg	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG MET - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG MET - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG NODULE - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG NODULE - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT LUNG NODULE - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT NECK - 1	Neoplasm	Neck	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT NECK - 1 - SEED POINT	Seed point	Neck	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT NECK - 2	Neoplasm	Neck	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT NECK - 2 - SEED POINT	Seed point	Neck	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT NECK LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT NECK LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT ORBIT - 1 - SEED POINT	Seed point	Orbit	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT OVARY - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT OVARY - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PARATRACHEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PARATRACHEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PARAVERTEBRAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PELVIC - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PELVIC BONE - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PELVIC BONE - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PELVIS - 1	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PELVIS - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PERIHILAR LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PERIHILAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PERITONEUM - 1	Neoplasm	Peritoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PERITONEUM - 1 - SEED POINT	Seed point	Peritoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PLEURA  - 1	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PLEURA  - 1 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PLEURA - 1	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PLEURA - 1 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PLEURA - 2	Neoplasm	Pleura	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PLEURA - 2 - SEED POINT	Seed point	Pleura	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PSOAS - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PSOAS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PUBIC BONE - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PUBIC BONE - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT PUBIC RAMUS - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT PUBIC RAMUS - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT RIB - 1	Neoplasm	Rib	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT RIB - 1 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT RIB - 2	Neoplasm	Rib	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT RIB - 2 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SACROILIAC JOINT - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SACROILIAC JOINT - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SACRUM - 1	Neoplasm	Sacrum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SACRUM - 1 - SEED POINT	Seed point	Sacrum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SCAPULA - 1	Neoplasm	Scapula	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SCAPULA - 1 - SEED POINT	Seed point	Scapula	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SHOULDER - 1	Neoplasm	Shoulder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SHOULDER - 1 - SEED POINT	Seed point	Shoulder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SHOULDER - 2	Neoplasm	Shoulder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SHOULDER - 2 - SEED POINT	Seed point	Shoulder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SUPRA PUBIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SUPRA PUBIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SUPRACLAVICULAR LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SUPRACLAVICULAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT SUPRACLAVICULAR LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT SUPRACLAVICULAR LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT TEMPORAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT TEMPORAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT THIGH - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT THIGH - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT THYROID - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT THYROID - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - RT URETER - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - RT URETER - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SACRUM - 1	Neoplasm	Sacrum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SACRUM - 1 - SEED POINT	Seed point	Sacrum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SCAPULA - 1 - SEED POINT	Seed point	Scapula	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SIGMOID - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SIGMOID - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SMALL BOWEL - 1	Neoplasm	Small Intestine	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SMALL BOWEL - 1 - SEED POINT	Seed point	Small Intestine	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SPINE - 1	Neoplasm	Spine	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SPINE - 1 - SEED POINT	Seed point	Spine	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SPINE - 2	Neoplasm	Spine	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SPINE - 2 - SEED POINT	Seed point	Spine	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SPLEEN - 1	Neoplasm	Spleen	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SPLEEN - 1 - SEED POINT	Seed point	Spleen	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SPLEEN - 2	Neoplasm	Spleen	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SPLEEN - 2 - SEED POINT	Seed point	Spleen	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - STERNUM - 1	Neoplasm	Bone	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - STERNUM - 1 - SEED POINT	Seed point	Bone	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - STOMACH - 1	Neoplasm	Stomach	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - STOMACH - 1 - SEED POINT	Seed point	Stomach	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SUBCARINAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SUBCARINAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SUBCARINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SUBCARINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SUBCARINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SUBCARINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SUBCUTANEOUS NODULE - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SUPERIOR MEDIASTINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SUPERIOR MEDIASTINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - SUPRACLAVICULAR LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - SUPRACLAVICULAR LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - THYMUS - 1 - SEED POINT	Seed point	Thymus Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - THYROID - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - THYROID - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - URINARY BLADDER - 1	Neoplasm	Bladder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - URINARY BLADDER - 1 - SEED POINT	Seed point	Bladder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - UTERUS - 1	Neoplasm	Uterus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - UTERUS - 1 - SEED POINT	Seed point	Uterus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - UTERUS - 2	Neoplasm	Uterus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - UTERUS - 2 - SEED POINT	Seed point	Uterus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - VAGINA - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - VAGINA - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1 - VULVA - 1	Neoplasm	Vulva	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	1 - VULVA - 1 - SEED POINT	Seed point	Vulva	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	1-LT ADRENAL-1-SEED POINT					fuzzy		
+rtstruct	1-PANCREAS-1-SEED POINT					fuzzy		
+rtstruct	1-PERITONEAL LYMPH NODE-1-SEED POINT					fuzzy		
+rtstruct	1-RT PLEURA-1	Neoplasm	Pleura	lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	1-RT PLEURA-1-SEED POINT					fuzzy		
+rtstruct	1y					sapbert		
+rtstruct	2 - ABDOMINAL WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - ABDOMINAL WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - HAND - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - HAND - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LIVER - 1	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LIVER - 1 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LIVER - 2	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LIVER - 2 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT HILUM - 1	Neoplasm	Hilum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LT HILUM - 1 - SEED POINT	Seed point	Hilum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT ILIAC BONE - 2	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LT ILIAC BONE - 2 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LT LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT OVARY - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LT OVARY - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT RIB - 1 - SEED POINT	Seed point	Rib	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LT SUBPECTORAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LT SUBPECTORAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - MEDIASTINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - MEDIASTINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - MEDIASTINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - MEDIASTINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - MEDIASTINUM - 1	Neoplasm	Mediastinum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - MEDIASTINUM - 1 - SEED POINT	Seed point	Mediastinum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - MESENTERIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - MESENTERIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - NECK - 1	Neoplasm	Neck	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - NECK - 1 - SEED POINT	Seed point	Neck	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - NEGATIVE - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - PANCREAS - 1	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - PANCREAS - 1 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - PARAAORTIC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - PARAAORTIC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - PARAAORTIC - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - PARAAORTIC - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - PARAAORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - PARAAORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - PELVIS - 1	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - PELVIS - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RECTUM - 1	Neoplasm	Rectum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RECTUM - 1 - SEED POINT	Seed point	Rectum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RETROPERITONEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RETROPERITONEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RETROPERITONEUM - 1	Neoplasm	Retroperitoneum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RETROPERITONEUM - 1 - SEED POINT	Seed point	Retroperitoneum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RT AXILLARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RT AXILLARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RT ILIAC BONE - 1	Neoplasm	Ilium	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RT ILIAC BONE - 1 - SEED POINT	Seed point	Ilium	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RT LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RT LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - RT LUNG NODULE - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - RT LUNG NODULE - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - SACRUM - 1	Neoplasm	Sacrum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - SACRUM - 1 - SEED POINT	Seed point	Sacrum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - SPINE - 1	Neoplasm	Spine	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - SPINE - 1 - SEED POINT	Seed point	Spine	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	2 - SUBCARINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	2 - SUBCARINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	3 - LT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	3 - LT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	3 - MEDIASTINUM - 1	Neoplasm	Mediastinum	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	3 - MEDIASTINUM - 1 - SEED POINT	Seed point	Mediastinum	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	3 - RT AXILLARY LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	3 - RT AXILLARY LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	408-Blood					sapbert		
+rtstruct	408-Liver					fuzzy		
+rtstruct	408-Ventral Rt Lung					fuzzy		
+rtstruct	409-Base-Blood (1)					fuzzy		
+rtstruct	409-Base-L1-Pericardial					fuzzy		
+rtstruct	409-Base-L2-Back Chest Wall					fuzzy		
+rtstruct	409-Base-Liver					fuzzy		
+rtstruct	409-Treat-Blood					sapbert		
+rtstruct	409-Treat-L1-Pericardial					fuzzy		
+rtstruct	409-Treat-L2-Back Chest Wall					fuzzy		
+rtstruct	409-Treat-L3-Lt Lung					fuzzy		
+rtstruct	409-Treat-Liver					fuzzy		
+rtstruct	410-Base-Blood					fuzzy		
+rtstruct	410-Base-L1-L Upper chest wall					fuzzy		
+rtstruct	410-Base-Liver					fuzzy		
+rtstruct	410-Treat-Blood					sapbert		
+rtstruct	410-Treat-L1-Rt Upper Lung					fuzzy		
+rtstruct	410-Treat-L2-Rt Pericardial					fuzzy		
+rtstruct	410-Treat-Liver					fuzzy		
+rtstruct	413-Base-Blood					fuzzy		
+rtstruct	413-Base-L1-Pericarduial					fuzzy		
+rtstruct	413-Base-L2-R Lung					fuzzy		
+rtstruct	413-Base-Liver					fuzzy		
+rtstruct	413-Treat-Blood					sapbert		
+rtstruct	413-Treat-L1-Pericardial					fuzzy		
+rtstruct	413-Treat-L2-Rt Upper Lung					fuzzy		
+rtstruct	413-Treat-L3-Back chest wall					fuzzy		
+rtstruct	413-Treat-Liver					fuzzy		
+rtstruct	422-Base-Blood					fuzzy		
+rtstruct	422-Base-L -Upper-Lung					fuzzy		
+rtstruct	422-Base-Liver					fuzzy		
+rtstruct	423-Base-Blood					fuzzy		
+rtstruct	423-Base-L1-lower_Lt_Lung					fuzzy		
+rtstruct	423-Base-L1-Upper-Rt-Lung					fuzzy		
+rtstruct	423-Base-L3-Mid-Rt-Lung					fuzzy		
+rtstruct	423-Base-Liver					fuzzy		
+rtstruct	423-Treat-Blood					sapbert		
+rtstruct	423-Treat-L1-Back Chest Wall (2)					fuzzy		
+rtstruct	423-Treat-L1-low Mid Chest					fuzzy		
+rtstruct	423-Treat-L1-Mid Chest					fuzzy		
+rtstruct	423-Treat-L2-Rt Upper Lung					fuzzy		
+rtstruct	423-Treat-L3-Rt Ventral Chest					fuzzy		
+rtstruct	423-Treat-L4-Lt Chest Wall					fuzzy		
+rtstruct	423-Treat-Liver					fuzzy		
+rtstruct	6m					sapbert		
+rtstruct	A2-Base-Blood					fuzzy		
+rtstruct	A2-Base-L1-Lower Rt Lung					fuzzy		
+rtstruct	A2-Base-Liver					fuzzy		
+rtstruct	A2-Post-Blood					sapbert		
+rtstruct	A2-Post-L1-Lower Rt Lung					fuzzy		
+rtstruct	A2-Post-Liver					fuzzy		
+rtstruct	ABDOMINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	ABDOMINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	acrylic_00					sapbert		
+rtstruct	acrylic_01					sapbert		
+rtstruct	acrylic_02					sapbert		
+rtstruct	acrylic_03					sapbert		
+rtstruct	acrylic_04					sapbert		
+rtstruct	acrylic_05					sapbert		
+rtstruct	acrylic_06					sapbert		
+rtstruct	acrylic_07					sapbert		
+rtstruct	acrylic_08					sapbert		
+rtstruct	acrylic_09					sapbert		
+rtstruct	acrylic_10					sapbert		
+rtstruct	acrylic_11					sapbert		
+rtstruct	acrylic_12					sapbert		
+rtstruct	acrylic_13					sapbert		
+rtstruct	acrylic_14					sapbert		
+rtstruct	acrylic_15					sapbert		
+rtstruct	ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Adrenal Left	Left Adrenal Gland	Adrenal Gland	organ	C49322	fuzzy	SecondBook5	2026-12-09
+rtstruct	Adrenal Right	Right Adrenal Gland	Adrenal Gland	organ	C49325	fuzzy	SecondBook5	2026-12-09
+rtstruct	AN					ncit_exact		
+rtstruct	an					ncit_exact		
+rtstruct	AORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	AORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	AXILLARY LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	AXILLARY LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	B1-Blood-Base					fuzzy		
+rtstruct	B1-L1-Base-Rt Upper Lung					fuzzy		
+rtstruct	B1-L2-Base-Rt Back Chest Wall					fuzzy		
+rtstruct	B1-Liver-Base					fuzzy		
+rtstruct	B1-Post-Blood					sapbert		
+rtstruct	B1-Post-L1-Rt Upper lung					fuzzy		
+rtstruct	B1-Post-L2-Rt Back Chest Wall					fuzzy		
+rtstruct	B1-Post-L3-Lt Lung Nodule					fuzzy		
+rtstruct	B1-Post-Liver					fuzzy		
+rtstruct	B2-Base-Blood					fuzzy		
+rtstruct	B2-Base-L2-Lt Mid Lung					fuzzy		
+rtstruct	B2-Base-L2-Rt Lower Lung					fuzzy		
+rtstruct	B2-Base-Liver					fuzzy		
+rtstruct	B2-Treat-Blood					sapbert		
+rtstruct	B2-Treat-L2-Lt Mid Lung					fuzzy		
+rtstruct	B2-Treat-L2-Rt lower Lung					fuzzy		
+rtstruct	B2-Treat-Liver					fuzzy		
+rtstruct	B5-Blood-Base					fuzzy		
+rtstruct	B5-L1-Base-Lt Upper Lung					fuzzy		
+rtstruct	B5-L2-Base-Rt Lower Lung					fuzzy		
+rtstruct	B5-Liver-Base					fuzzy		
+rtstruct	B5-Treat-Blood					sapbert		
+rtstruct	B5-Treat-L1-Upper L Lung					fuzzy		
+rtstruct	B5-Treat-L2- Rt Upper Lung					fuzzy		
+rtstruct	B5-Treat-Liver					fuzzy		
+rtstruct	Base-A3-Blood					fuzzy		
+rtstruct	Base-A3-L1-Rt Upper Lung					fuzzy		
+rtstruct	Base-A3-Liver					fuzzy		
+rtstruct	Bladder	Bladder	Bladder	organ	C12414	ncit_exact	ncit_exact	2026-12-09
+rtstruct	BLADDER - 1	Neoplasm	Bladder	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	BLADDER - 1 - SEED POINT	Seed point	Bladder	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	BODY	Body	Body	organ	C13041	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Bones	Bone	Bone	organ	C12366	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Bones1	Bone	Bone	organ	C12366	fuzzy	SecondBook5	2026-12-09
+rtstruct	Bowel_sm_CBCT	Small Intestine	Small Intestine	organ	C12386	fuzzy	SecondBook5	2026-12-09
+rtstruct	Bowel_sm_planCT	Small Intestine	Small Intestine	organ	C12386	fuzzy	SecondBook5	2026-12-09
+rtstruct	BowelSmObs1	Small Intestine	Small Intestine	organ	C12386	fuzzy	SecondBook5	2026-12-09
+rtstruct	BowelSmObs2	Small Intestine	Small Intestine	organ	C12386	fuzzy	SecondBook5	2026-12-09
+rtstruct	Brainstem	Brain Stem	Brain Stem	organ	C12441	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Breast Left	Left Breast	Breast	organ	C47855	fuzzy	SecondBook5	2026-12-09
+rtstruct	Breast Right	Right Breast	Breast	organ	C47856	fuzzy	SecondBook5	2026-12-09
+rtstruct	C1-Base-Blood					fuzzy		
+rtstruct	C1-Base-L1-Lt Lung Back Wall					fuzzy		
+rtstruct	C1-Base-Liver					fuzzy		
+rtstruct	C1-Treat-Blood					sapbert		
+rtstruct	C1-Treat-L1-Lt  Lung Back Wall					fuzzy		
+rtstruct	C1-Treat-Liver					fuzzy		
+rtstruct	Carina_ c00	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c00	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c10	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c20	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c30	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c40	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c50	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c60	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c70	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c80	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Carina_c90	Carina	Carina	organ	C25264	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cochlea	Cochlea	Cochlea	organ	C12395	ncit_exact	ncit_exact	2026-12-09
+rtstruct	cochlea	Cochlea	Cochlea	organ	C12395	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Cochlea_c	Cochlea	Cochlea	organ	C12395	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cochlea_d	Cochlea	Cochlea	organ	C12395	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c00	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c10	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c20	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c30	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c40	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c50	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c60	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c70	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c80	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Cord_c90	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	cork_00					sapbert		
+rtstruct	cork_01					sapbert		
+rtstruct	cork_02					sapbert		
+rtstruct	cork_03					sapbert		
+rtstruct	cork_04					sapbert		
+rtstruct	cork_05					sapbert		
+rtstruct	cork_06					sapbert		
+rtstruct	cork_07					sapbert		
+rtstruct	cork_08					sapbert		
+rtstruct	cork_09					sapbert		
+rtstruct	cork_10					sapbert		
+rtstruct	cork_11					sapbert		
+rtstruct	cork_12					sapbert		
+rtstruct	cork_13					sapbert		
+rtstruct	cork_14					sapbert		
+rtstruct	cork_15					sapbert		
+rtstruct	cork_dense_00					sapbert		
+rtstruct	cork_dense_01					sapbert		
+rtstruct	cork_dense_02					sapbert		
+rtstruct	cork_dense_03					sapbert		
+rtstruct	cork_dense_04					sapbert		
+rtstruct	cork_dense_05					sapbert		
+rtstruct	cork_dense_06					sapbert		
+rtstruct	cork_dense_07					sapbert		
+rtstruct	cork_dense_08					sapbert		
+rtstruct	cork_dense_09					sapbert		
+rtstruct	cork_dense_10					sapbert		
+rtstruct	cork_dense_11					sapbert		
+rtstruct	cork_dense_12					sapbert		
+rtstruct	cork_dense_13					sapbert		
+rtstruct	cork_dense_14					sapbert		
+rtstruct	cork_dense_15					sapbert		
+rtstruct	CP material1					sapbert		
+rtstruct	D4-Base-Blood					fuzzy		
+rtstruct	D4-Base-L1-Rt Upper Lung					fuzzy		
+rtstruct	D4-Base-Liver					fuzzy		
+rtstruct	D4-Post-Blood					sapbert		
+rtstruct	D4-Treat-L1-Rt Upper Lung					fuzzy		
+rtstruct	D4-Treat-Liver					fuzzy		
+rtstruct	dcork_00					sapbert		
+rtstruct	dcork_01					sapbert		
+rtstruct	dcork_02					sapbert		
+rtstruct	dcork_03					sapbert		
+rtstruct	dcork_04					sapbert		
+rtstruct	dcork_05					sapbert		
+rtstruct	dcork_06					sapbert		
+rtstruct	dcork_07					sapbert		
+rtstruct	dcork_08					sapbert		
+rtstruct	dcork_09					sapbert		
+rtstruct	dcork_10					sapbert		
+rtstruct	dcork_11					sapbert		
+rtstruct	dcork_12					sapbert		
+rtstruct	dcork_13					sapbert		
+rtstruct	dcork_14					sapbert		
+rtstruct	dcork_15					sapbert		
+rtstruct	Duodenum	Duodenum	Duodenum	organ	C12263	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Esophagus	Esophagus	Esophagus	organ	C12389	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Esophagus_c00	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c10	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c20	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c30	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c40	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c50	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c60	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c70	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c80	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Esophagus_c90	Esophagus	Esophagus	organ	C12389	fuzzy	SecondBook5	2026-12-09
+rtstruct	Femoral Head Lef	Head of the Femur	Femur	organ	C32718	fuzzy	SecondBook5	2026-12-09
+rtstruct	Femoral Head Rig	Head of the Femur	Femur	organ	C32718	fuzzy	SecondBook5	2026-12-09
+rtstruct	Femur_Head_L	Head of the Femur	Femur	organ	C32718	fuzzy	SecondBook5	2026-12-09
+rtstruct	Femur_Head_R	Head of the Femur	Femur	organ	C32718	fuzzy	SecondBook5	2026-12-09
+rtstruct	Gall Bladder	Gall Bladder	Gall Bladder	organ	C12377	ncit_exact	SecondBook5	2026-12-09
+rtstruct	Gonads	Gonad	Gonad	organ	C12725	ncit_exact	ncit_exact	2026-12-09
+rtstruct	GTV-1	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1auto-1	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1auto-2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1auto-3	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1auto-4	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1auto-5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1vis-1	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1vis-2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1vis-3	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1vis-4	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-1vis-5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-2_4r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2auto-1	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2auto-2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2auto-3	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2auto-4	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2auto-5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-2l	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-2r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2vis-1	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2vis-2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2vis-3	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2vis-4	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV-2vis-5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-3	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-3_2l2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-4	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-4l	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-6	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-7	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-klier_7	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-ntotal	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-pre-op	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-pre-operat	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-sum	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv-supral	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv10l	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv2r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv3	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv6	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv7	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_10_l	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_10_li	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_10_r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_10_re	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_10r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_11_r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_2_l_r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_2_r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_2_re_2	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_2l	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_2r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_4_r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_4r	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_5	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_5-6	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_7	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv__2_re	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV_Edema	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_lnn	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV_Mass	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_nr_7	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV_Res+edema	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTV_Research	Gross Target Volume		lesion	C112913	fuzzy	SecondBook5	2026-12-09
+rtstruct	gtv_sup_re	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_supra_re	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	gtv_supraclav	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTVp_retest_auto	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTVp_retest_man	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTVp_test_auto	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	GTVp_test_man	Gross Target Volume		lesion	C112913	sapbert	SecondBook5	2026-12-09
+rtstruct	Heart	Heart	Heart	organ	C12727	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Heart_c00	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c10	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c20	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c30	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c40	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c50	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c60	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c70	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c80	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Heart_c90	Heart	Heart	organ	C12727	fuzzy	SecondBook5	2026-12-09
+rtstruct	Horseshoe Kidney	Horseshoe Kidney	Kidney		C98947	ncit_exact		
+rtstruct	INGUINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	INGUINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	IVC - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	IVC - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Kidney Left	Left Kidney	Kidney	organ	C34006	fuzzy	SecondBook5	2026-12-09
+rtstruct	Kidney Right	Right Kidney	Kidney	organ	C34005	fuzzy	SecondBook5	2026-12-09
+rtstruct	Large Intestine	Large Intestine	Large Intestine	organ	C12379	ncit_exact	SecondBook5	2026-12-09
+rtstruct	LEFT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LEFT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LEFT HUMERUS - 1	Neoplasm	Humerus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LEFT HUMERUS - 1 - SEED POINT	Seed point	Humerus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LEFT ILIAC NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LEFT ILIAC NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LEFT PELVIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LEFT PELVIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Liver	Liver	Liver	organ	C12392	ncit_exact	ncit_exact	2026-12-09
+rtstruct	LIVER  - 1	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LIVER  - 1 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LIVER - 1	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LIVER - 1 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LIVER - 2	Neoplasm	Liver	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LIVER - 2 - SEED POINT	Seed point	Liver	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LLung_c00	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c10	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c20	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c30	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c40	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c50	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c60	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c70	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c80	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LLung_c90	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LN2_c00					sapbert		
+rtstruct	LN2_C10					sapbert		
+rtstruct	LN2_c10					sapbert		
+rtstruct	LN2_c20					sapbert		
+rtstruct	LN2_c30					sapbert		
+rtstruct	LN2_c40					sapbert		
+rtstruct	LN2_c50					sapbert		
+rtstruct	LN2_c60					sapbert		
+rtstruct	LN2_c70					sapbert		
+rtstruct	LN2_c80					sapbert		
+rtstruct	LN2_c90					sapbert		
+rtstruct	LN_ c00					sapbert		
+rtstruct	LN_c00					sapbert		
+rtstruct	LN_c10					sapbert		
+rtstruct	LN_c20					sapbert		
+rtstruct	LN_c30					sapbert		
+rtstruct	LN_c40					sapbert		
+rtstruct	LN_c50					sapbert		
+rtstruct	LN_c60					sapbert		
+rtstruct	LN_c70					sapbert		
+rtstruct	LN_c80					sapbert		
+rtstruct	LN_c90					sapbert		
+rtstruct	Lt Adrenal	Left Adrenal Gland	Adrenal Gland	organ	C49322	fuzzy	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL - 2	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL - 2 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL GLAND - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL GLAND - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL GLAND - 2	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT ADRENAL GLAND - 2 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT ILIAC CHAIN NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT ILIAC CHAIN NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT ILIAC NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT ILIAC NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT INGUINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT INGUINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT KIDNEY - 1	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT KIDNEY - 1 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT KIDNEY - 2	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT KIDNEY - 2 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT LUNG NODE - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT LUNG NODE - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT NECK LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT NECK LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT NECK LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT NECK LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT OVARY - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT OVARY - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT PARA AORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT PARA AORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT PARA AORTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT PARA AORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Lt Parotid					fuzzy		
+rtstruct	LT PELVIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT PELVIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT PELVIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT PELVIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT PELVIC NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT PELVIC NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT RENAL - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT RENAL - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT RENAL VEIN - 1	Neoplasm	Vein	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT RENAL VEIN - 1 - SEED POINT	Seed point	Vein	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LT RENAL VEIN THROMBUS - 1	Neoplasm	Vein	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LT RENAL VEIN THROMBUS - 1 - SEED POINT	Seed point	Vein	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Lt Submandibular					fuzzy		
+rtstruct	LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Lung-Left	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	Lung-Right	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	LUNG_L	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	Lung_L	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	Lung_L1	Left Lung	Lung	organ	C32967	fuzzy	SecondBook5	2026-12-09
+rtstruct	LUNG_R	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	Lung_R	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	Lung_R1	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	Lungs-Total	Lung	Lung	organ	C12468	fuzzy	SecondBook5	2026-12-09
+rtstruct	LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	LYMPH NODES - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	LYMPH NODES - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	MarkerA_c00					sapbert		
+rtstruct	MarkerA_c10					sapbert		
+rtstruct	MarkerA_c20					sapbert		
+rtstruct	MarkerA_c30					sapbert		
+rtstruct	MarkerA_c40					sapbert		
+rtstruct	MarkerA_c50					sapbert		
+rtstruct	MarkerA_c60					sapbert		
+rtstruct	MarkerA_c70					sapbert		
+rtstruct	MarkerA_c80					sapbert		
+rtstruct	MarkerA_c90					sapbert		
+rtstruct	MarkerB_c00					sapbert		
+rtstruct	MarkerB_c10					sapbert		
+rtstruct	MarkerB_c20					sapbert		
+rtstruct	MarkerB_c30					sapbert		
+rtstruct	MarkerB_c40					sapbert		
+rtstruct	MarkerB_c50					sapbert		
+rtstruct	MarkerB_c60					sapbert		
+rtstruct	MarkerB_c70					sapbert		
+rtstruct	MarkerB_c80					sapbert		
+rtstruct	MarkerB_c90					sapbert		
+rtstruct	MarkerC_c00					sapbert		
+rtstruct	MarkerC_c10					sapbert		
+rtstruct	MarkerC_c20					sapbert		
+rtstruct	MarkerC_c30					sapbert		
+rtstruct	MarkerC_c40					sapbert		
+rtstruct	MarkerC_c50					sapbert		
+rtstruct	MarkerC_c60					sapbert		
+rtstruct	MarkerC_c70					sapbert		
+rtstruct	MarkerC_c80					sapbert		
+rtstruct	MarkerC_c90					sapbert		
+rtstruct	MarkerD_c00					sapbert		
+rtstruct	MarkerD_c10					sapbert		
+rtstruct	MarkerD_c20					sapbert		
+rtstruct	MarkerD_c30					sapbert		
+rtstruct	MarkerD_c40					sapbert		
+rtstruct	MarkerD_c50					sapbert		
+rtstruct	MarkerD_c60					sapbert		
+rtstruct	MarkerD_c70					sapbert		
+rtstruct	MarkerD_c80					sapbert		
+rtstruct	MarkerD_c90					sapbert		
+rtstruct	material1					sapbert		
+rtstruct	material2					sapbert		
+rtstruct	material3					sapbert		
+rtstruct	material4					sapbert		
+rtstruct	material5					sapbert		
+rtstruct	material6					sapbert		
+rtstruct	MEDIASTINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	MEDIASTINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	MEDIASTINAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	MEDIASTINAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Men					ncit_exact		
+rtstruct	MESENTERIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	MESENTERIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Modiolus	Modiolus	Modiolus	organ	C33135	ncit_exact	ncit_exact	2026-12-09
+rtstruct	No Findings					sapbert		
+rtstruct	PANCREAS	Pancreas	Pancreas	organ	C12393	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Pancreas	Pancreas	Pancreas	organ	C12393	ncit_exact	ncit_exact	2026-12-09
+rtstruct	pancreas	Pancreas	Pancreas	organ	C12393	ncit_exact	ncit_exact	2026-12-09
+rtstruct	PANCREAS - 1	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PANCREAS - 1 -  SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PANCREAS - 1 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PANCREAS - 1 - V1					fuzzy		
+rtstruct	PANCREAS - 1 - V1 - SEED POINT					fuzzy		
+rtstruct	PANCREAS - 1 - V2					fuzzy		
+rtstruct	PANCREAS - 1 - V2 - SEED POINT					fuzzy		
+rtstruct	PANCREAS - 2	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PANCREAS - 2 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PANCREAS - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PANCREAS - V1					fuzzy		
+rtstruct	PANCREAS - V1 -  SEED POINT					fuzzy		
+rtstruct	PANCREAS - V1 - SEED POINT					fuzzy		
+rtstruct	PANCREAS - V2					fuzzy		
+rtstruct	PANCREAS - V2 - SEED POINT					fuzzy		
+rtstruct	PANCREAS NON TARGET - 2	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PANCREAS NON TARGET - 2 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PANCREAS SEED POINT					fuzzy		
+rtstruct	pancreas V2					fuzzy		
+rtstruct	PANCREAS V2 SEED POINT					fuzzy		
+rtstruct	PANCREATIC DUCT - 1	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PANCREATIC DUCT - 1 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PANCREATIC DUCT - 2	Neoplasm	Pancreas	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PANCREATIC DUCT - 2 - SEED POINT	Seed point	Pancreas	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PARA AORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PARA AORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PARA AORTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PARA AORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PARAAORTIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PARAAORTIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PARAAORTIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PARAAORTIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PELVIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PELVIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PELVIC MASS - 1	Neoplasm	Pelvis	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PELVIC MASS - 1 - SEED POINT	Seed point	Pelvis	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PERI PANC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PERI PANC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PERIGASTRIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PERIGASTRIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PERIHEPATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PERIHEPATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PERIHEPATIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PERIHEPATIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PERIHEPATIC NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PERIHEPATIC NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PERIPANCREATIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PERIPANCREATIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	PORTAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	PORTAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	POSTERIOR ABDOMINAL WALL - 1	Neoplasm	Abdominal Wall	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	POSTERIOR ABDOMINAL WALL - 1 - SEED POINT	Seed point	Abdominal Wall	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Prostate	Prostate	Prostate	organ	C12410	ncit_exact	SecondBook5	2026-12-09
+rtstruct	PTEN_D2-Post-Blood					sapbert		
+rtstruct	PTEN_D2-Post-L1 Rt Ventral Lung					fuzzy		
+rtstruct	PTEN_D2-Post-Liver					fuzzy		
+rtstruct	Rectum	Rectum	Rectum	organ	C12390	ncit_exact	ncit_exact	2026-12-09
+rtstruct	resin_00					sapbert		
+rtstruct	resin_01					sapbert		
+rtstruct	resin_02					sapbert		
+rtstruct	resin_03					sapbert		
+rtstruct	resin_04					sapbert		
+rtstruct	resin_05					sapbert		
+rtstruct	resin_06					sapbert		
+rtstruct	resin_07					sapbert		
+rtstruct	resin_08					sapbert		
+rtstruct	resin_09					sapbert		
+rtstruct	resin_10					sapbert		
+rtstruct	resin_11					sapbert		
+rtstruct	resin_12					sapbert		
+rtstruct	resin_13					sapbert		
+rtstruct	resin_14					sapbert		
+rtstruct	resin_15					sapbert		
+rtstruct	RETROPERITONEAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL MASS - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL MASS - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL MASS - 2	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL MASS - 2 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RETROPERITONEAL NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RIGHT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RIGHT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RLung_c00	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c10	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c20	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c30	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c40	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c50	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c60	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c70	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c80	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	RLung_c90	Right Lung	Lung	organ	C33483	fuzzy	SecondBook5	2026-12-09
+rtstruct	ROI	Imaging Region of Interest			C85402	ncit_exact		
+rtstruct	Rt Adrenal	Right Adrenal Gland	Adrenal Gland	organ	C49325	fuzzy	SecondBook5	2026-12-09
+rtstruct	RT ADRENAL  - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT ADRENAL  - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT ADRENAL - 1	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT ADRENAL - 1 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT ADRENAL - 2	Neoplasm	Adrenal Gland	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT ADRENAL - 2 - SEED POINT	Seed point	Adrenal Gland	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Rt AN					fuzzy		
+rtstruct	RT ILIAC CHAIN NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT ILIAC CHAIN NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT INGUINAL LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT INGUINAL LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT KIDNEY - 1	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT KIDNEY - 1 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT KIDNEY - 2	Neoplasm	Kidney	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT KIDNEY - 2 - SEED POINT	Seed point	Kidney	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT LUNG - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT LUNG - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT LUNG - 2	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT LUNG - 2 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT LUNG MET - 1	Neoplasm	Lung	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT LUNG MET - 1 - SEED POINT	Seed point	Lung	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT OVARY - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT OVARY - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Rt Parotid					fuzzy		
+rtstruct	RT PELVIC LYMPH NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT PELVIC LYMPH NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT PELVIC LYMPH NODE - 2	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT PELVIC LYMPH NODE - 2 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	RT RETROPERITONEAL NODE - 1	Neoplasm	Lymph Node	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	RT RETROPERITONEAL NODE - 1 - SEED POINT	Seed point	Lymph Node	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Rt Submandibular					fuzzy		
+rtstruct	rubber_00					sapbert		
+rtstruct	rubber_01					sapbert		
+rtstruct	rubber_02					sapbert		
+rtstruct	rubber_03					sapbert		
+rtstruct	rubber_04					sapbert		
+rtstruct	rubber_05					sapbert		
+rtstruct	rubber_06					sapbert		
+rtstruct	rubber_07					sapbert		
+rtstruct	rubber_08					sapbert		
+rtstruct	rubber_09					sapbert		
+rtstruct	rubber_10					sapbert		
+rtstruct	rubber_11					sapbert		
+rtstruct	rubber_12					sapbert		
+rtstruct	rubber_13					sapbert		
+rtstruct	rubber_14					sapbert		
+rtstruct	rubber_15					sapbert		
+rtstruct	Skin	Skin	Skin	organ	C12470	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Skin1	Skin	Skin	organ	C12470	sapbert	SecondBook5	2026-12-09
+rtstruct	Small Intestine	Small Intestine	Small Intestine	organ	C12386	ncit_exact	SecondBook5	2026-12-09
+rtstruct	Spinal Canal	Vertebral Canal	Spine	organ	C33869	ncit_exact	SecondBook5	2026-12-09
+rtstruct	Spinal-Cord	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	SpinalCord	Spinal Cord	Spinal Cord	organ	C12464	fuzzy	SecondBook5	2026-12-09
+rtstruct	Spleen	Spleen	Spleen	organ	C12432	ncit_exact	ncit_exact	2026-12-09
+rtstruct	SPLEEN - 1	Neoplasm	Spleen	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	SPLEEN - 1 - SEED POINT	Seed point	Spleen	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Stomach	Stomach	Stomach	organ	C12391	ncit_exact	ncit_exact	2026-12-09
+rtstruct	Stomach_duo_CBCT	Stomach	Stomach	organ	C12391	fuzzy		
+rtstruct	Stomach_duo_planCT	Stomach	Stomach	organ	C12391	fuzzy		
+rtstruct	StomachDuoObs1	Stomach	Stomach	organ	C12391	fuzzy		
+rtstruct	StomachDuoObs2	Stomach	Stomach	organ	C12391	fuzzy		
+rtstruct	Sublingual					ncit_exact		
+rtstruct	suv2,5					sapbert		
+rtstruct	suv_2.5					sapbert		
+rtstruct	T1+ 13					sapbert		
+rtstruct	Test	Test			C47891	ncit_exact		
+rtstruct	Thymus	Thymus Gland	Thymus Gland	organ	C12433	ncit_exact	ncit_exact	2026-12-09
+rtstruct	THYROID - 1	Neoplasm		lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	THYROID - 1 - SEED POINT	Seed point		point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Trachea_c00	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c10	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c20	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c30	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c40	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c50	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c60	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c70	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c80	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Trachea_c90	Trachea	Trachea	organ	C12428	fuzzy	SecondBook5	2026-12-09
+rtstruct	Treat-A3-Blood					sapbert		
+rtstruct	Treat-A3-L1-Rt Upper Lung					fuzzy		
+rtstruct	Treat-A3-L2-Rt Lower Lung					fuzzy		
+rtstruct	Treat-A3-Liver					fuzzy		
+rtstruct	tresh_34%					sapbert		
+rtstruct	treshhold0,34					sapbert		
+rtstruct	treshold-ln					sapbert		
+rtstruct	treshold-pr					sapbert		
+rtstruct	treshold0,34					sapbert		
+rtstruct	Tumor_ c00	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c00	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c10	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c20	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c30	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c40	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c50	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c60	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c70	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c80	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	Tumor_c90	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	tumour	Neoplasm		lesion	C3262	fuzzy	SecondBook5	2026-12-09
+rtstruct	TV					ncit_exact		
+rtstruct	tv					ncit_exact		
+rtstruct	TvT1					sapbert		
+rtstruct	Ut-MRT2-Ax-3					sapbert		
+rtstruct	Ut-MRT2-Sag-1					sapbert		
+rtstruct	Ut-MRT2-Sag-2					sapbert		
+rtstruct	Ut-MRT2-Sag-2-1					sapbert		
+rtstruct	Ut-MRT2-Sag-3					sapbert		
+rtstruct	Ut-MRT2-Sag-3-1					sapbert		
+rtstruct	Ut-MRT2-Sag-3-2					sapbert		
+rtstruct	Ut-MRT2-Sag-5					sapbert		
+rtstruct	UteroCervix	Cervix Uteri	Cervix Uteri	organ	C12311	fuzzy	SecondBook5	2026-12-09
+rtstruct	UTERUS  - 1	Neoplasm	Uterus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	UTERUS  - 1 - SEED POINT	Seed point	Uterus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	UTERUS - 1	Neoplasm	Uterus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	UTERUS - 1 - SEED POINT	Seed point	Uterus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	UTERUS - 2	Neoplasm	Uterus	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	UTERUS - 2 - SEED POINT	Seed point	Uterus	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	VERTEBRA - 1	Neoplasm	Vertebrae	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	VERTEBRA - 1 - SEED POINT	Seed point	Vertebrae	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Vertebra_c00	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c10	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c20	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c30	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c40	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c50	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c60	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c70	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c80	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	Vertebra_c90	Vertebrae	Vertebrae	organ	C12933	fuzzy	SecondBook5	2026-12-09
+rtstruct	VERTEBRAL BONE LESION - 1	Neoplasm	Vertebrae	lesion	C3262	pattern:site_numbered	SecondBook5	2026-12-09
+rtstruct	VERTEBRAL BONE LESION - 1 - SEED POINT	Seed point	Vertebrae	point		pattern:seed_point	SecondBook5	2026-12-09
+rtstruct	Vol 1y					sapbert		
+rtstruct	vol 1y					sapbert		
+rtstruct	Vol 2.5					sapbert		
+rtstruct	Vol 2.5y					sapbert		
+rtstruct	Vol 2y					sapbert		
+rtstruct	vol 2y					sapbert		
+rtstruct	Vol 3y					sapbert		
+rtstruct	Vol T2 2y					sapbert		
+rtstruct	Vol1					sapbert		
+rtstruct	Vol16					sapbert		
+rtstruct	Vol1y					sapbert		
+rtstruct	Vol2.5					sapbert		
+rtstruct	Vol2.5y					sapbert		
+rtstruct	Vol2014					sapbert		
+rtstruct	Vol2015					sapbert		
+rtstruct	Vol2016					sapbert		
+rtstruct	Vol2016CISS					sapbert		
+rtstruct	Vol2017					sapbert		
+rtstruct	Vol2018					sapbert		
+rtstruct	Vol2018_CISS					sapbert		
+rtstruct	Vol20mo					sapbert		
+rtstruct	Vol2y					sapbert		
+rtstruct	Vol3m					sapbert		
+rtstruct	Vol3y					sapbert		
+rtstruct	wood_00					sapbert		
+rtstruct	wood_01					sapbert		
+rtstruct	wood_02					sapbert		
+rtstruct	wood_03					sapbert		
+rtstruct	wood_04					sapbert		
+rtstruct	wood_05					sapbert		
+rtstruct	wood_06					sapbert		
+rtstruct	wood_07					sapbert		
+rtstruct	wood_08					sapbert		
+rtstruct	wood_09					sapbert		
+rtstruct	wood_10					sapbert		
+rtstruct	wood_11					sapbert		
+rtstruct	wood_12					sapbert		
+rtstruct	wood_13					sapbert		
+rtstruct	wood_14					sapbert		
+rtstruct	wood_15					sapbert		

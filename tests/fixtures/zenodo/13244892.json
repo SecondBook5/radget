@@ -1,0 +1,143 @@
+{
+  "id": 13244892,
+  "conceptrecid": "8345959",
+  "doi": "10.5281/zenodo.13244892",
+  "conceptdoi": "10.5281/zenodo.8345959",
+  "metadata": {
+    "title": "Image segmentations produced by BAMF under the AIMI Annotations initiative",
+    "version": "v2.0.2",
+    "doi": "10.5281/zenodo.13244892",
+    "publication_date": "2024-08-06",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Van Oss, Jeff"
+      },
+      {
+        "name": "Murugesan, Gowtham Krishnan"
+      },
+      {
+        "name": "McCrumb, Diana"
+      },
+      {
+        "name": "Soni, Rahul"
+      }
+    ],
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 10,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "8345959"
+          }
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "id": "4405b0a9-8c91-4278-9ffc-2eaaf6f92869",
+      "key": "brain-mr.zip",
+      "size": 40125460,
+      "checksum": "md5:61ea0e3e3bca0ed181421b92c7d51a64",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/brain-mr.zip/content"
+      }
+    },
+    {
+      "id": "0f7a802a-6e8c-4571-b20c-626aa3f91004",
+      "key": "breast-fdg-pet-ct.zip",
+      "size": 805071,
+      "checksum": "md5:7a0e9dca5934f7c448bdfdd7e5fe5c3b",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/breast-fdg-pet-ct.zip/content"
+      }
+    },
+    {
+      "id": "3aee3c0f-d3c8-47e5-825b-905afb6bd694",
+      "key": "breast-mr.zip",
+      "size": 248590943,
+      "checksum": "md5:5ec911c56465b33d5db65cafb87bd98b",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/breast-mr.zip/content"
+      }
+    },
+    {
+      "id": "fe6afb5c-b5a0-41b3-ba46-3317c04c3a08",
+      "key": "kidney-ct.zip",
+      "size": 11062563,
+      "checksum": "md5:dcb82c33ff78a726d28808710842b419",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/kidney-ct.zip/content"
+      }
+    },
+    {
+      "id": "e3132e6c-621d-4391-9aa0-c643a38f2474",
+      "key": "liver-ct.zip",
+      "size": 4675291,
+      "checksum": "md5:160b441da41631893e09ea3ee77d7688",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/liver-ct.zip/content"
+      }
+    },
+    {
+      "id": "bd57bfd5-5e6a-4154-ae32-e32789903ddb",
+      "key": "liver-mr.zip",
+      "size": 1714642,
+      "checksum": "md5:68762aac6c048b75cfd920dbfa494744",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/liver-mr.zip/content"
+      }
+    },
+    {
+      "id": "ff41233a-3338-4166-8cef-ba6f2d7d3fff",
+      "key": "liver2-ct.zip",
+      "size": 31177969,
+      "checksum": "md5:2826f1d85425e5245bde9005b3872c9c",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/liver2-ct.zip/content"
+      }
+    },
+    {
+      "id": "469c545f-6f6c-47d3-9cb5-d75f34cd8472",
+      "key": "lung-ct.zip",
+      "size": 72738680,
+      "checksum": "md5:54591ab911a8d41e328cd768b240dce9",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/lung-ct.zip/content"
+      }
+    },
+    {
+      "id": "6fadd612-de8a-40af-9c2d-8f3313fe5451",
+      "key": "lung-fdg-pet-ct.zip",
+      "size": 9722829,
+      "checksum": "md5:ca277d2723474c4842f4ca3ec89eac67",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/lung-fdg-pet-ct.zip/content"
+      }
+    },
+    {
+      "id": "796b0299-b546-456e-8f18-8107fc2b0b01",
+      "key": "lung2-ct.zip",
+      "size": 258156089,
+      "checksum": "md5:8cf4858149a1fbef0c6718e93b5c6b4a",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/lung2-ct.zip/content"
+      }
+    },
+    {
+      "id": "0e85f97e-5234-492e-a0f1-816b8c39aec1",
+      "key": "prostate-mr.zip",
+      "size": 7529759,
+      "checksum": "md5:753b6c7b5b281aece03724298bacbdb7",
+      "links": {
+        "self": "https://zenodo.org/api/records/13244892/files/prostate-mr.zip/content"
+      }
+    }
+  ]
+}

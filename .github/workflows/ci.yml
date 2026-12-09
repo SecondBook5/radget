@@ -30,7 +30,7 @@ jobs:
             python -m pip install --require-hashes -r requirements.lock
             python -m pip install --no-deps -e .
           else
-            python -m pip install -e ".[dev,drive]"
+            python -m pip install -e ".[dev,drive,terms]"
           fi
       - name: Lint
         run: |

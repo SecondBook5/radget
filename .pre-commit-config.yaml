@@ -71,7 +71,9 @@ repos:
       - id: end-of-file-fixer
         exclude: ^(tests/golden/|src/radget/data/radiology_db\.csv$)
       - id: trailing-whitespace
-        exclude: ^tests/golden/
+        # The term tables are tab-separated, and a row whose last cells are empty ends in tabs; so do lines of the
+        # NCI Thesaurus excerpt, kept as the release has them.
+        exclude: ^(tests/golden/|tests/fixtures/terms/.*\.tsv$|src/radget/data/idc_term(s|_synonyms)\.tsv$|tests/fixtures/ncit/Thesaurus_excerpt\.txt$)
       - id: check-yaml
         args: ["--unsafe"]  # mkdocs.yml uses Python tags (!!python/name); --unsafe checks syntax only
       - id: check-toml

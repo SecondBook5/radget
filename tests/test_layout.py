@@ -136,3 +136,21 @@ def test_a_site_can_keep_a_dataset_in_a_cohort_store(tmp_path, monkeypatch):
     assert layout.paths_for(registry.get("rider_lung_ct")).dataset_dir == Path(site_helpers.ROOT) / "rider_lung_ct"
     with pytest.raises(RadgetError, match="cohort store"):
         migrate_plan(ds)
+
+
+def test_a_dataset_of_files_sits_in_a_cohort_stores_original_files_folder(tmp_path, monkeypatch):
+    text = site_helpers.SITE + '\n[datasets.synthrad2025_train]\nlayout = "cohort_store_files"\n'
+    monkeypatch.setenv("RADGET_SITE", str(site_helpers.write(tmp_path / "site.toml", text)))
+    ds = registry.get("synthrad2025_train")
+    assert ds.layout == "cohort_store_files"
+    p = layout.paths_for(ds)
+    folder = Path(site_helpers.ROOT) / "synthrad2025_train" / "original_files"
+    assert (p.dataset_dir, p.card, p.images, p.manifests, p.logs) == (
+        folder,
+        folder / "DATASET.json",
+        folder / "images",
+        folder / "manifests",
+        folder / "logs",
+    )
+    with pytest.raises(RadgetError, match="cohort store"):
+        migrate_plan(ds)
