@@ -288,6 +288,11 @@ def build_parser() -> argparse.ArgumentParser:
         const="*",
         help="the page's other downloads instead of its series; optionally names or glob patterns (default: all)",
     )
+    p.add_argument(
+        "--aspera",
+        action="store_true",
+        help="with --files: also the files in the page's IBM Aspera packages (needs IBM's ascli, which you install)",
+    )
     _accept(p)
     p.add_argument("--limit", type=_at_least(1), help="pilot: only the first N series or files")
     p.add_argument("-w", "--workers", type=_at_least(1), default=8)
@@ -499,6 +504,7 @@ def run(a: argparse.Namespace) -> tuple[Any, bool]:
             workers=a.workers,
             files=a.files,
             accept_licence=a.accept_licence,
+            aspera=a.aspera,
             json=True,
             verbose=verbose,
         ),

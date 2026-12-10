@@ -2,7 +2,7 @@
 
 # radget info
 
-The dataset card of one or more registered datasets: source and accession, release, licence, citation, DOIs, groups and default download, companions, the folders it lands in, and, once downloaded, the counts recorded in `DATASET.json`. Terms that need an explicit confirmation before a download (or an import) are shown as `licence_terms_to_confirm`; a manual companion also shows its `origin`. `not_fetched` lists what the dataset's registry entry says radget does not fetch, each with its reason (for example radiology that is restricted at its archive).\
+The dataset card of one or more registered datasets: source and accession, release, licence, citation, DOIs, groups and default download, companions, the folders it lands in, and, once downloaded, the counts recorded in `DATASET.json`. Terms that need an explicit confirmation before a download (or an import) are shown as `licence_terms_to_confirm`; a manual companion also shows its `origin`. `not_fetched` lists what the dataset's registry entry says its download leaves out, each with its reason (for example radiology that is restricted at its archive).\
 Return format: JSON (command line) or data frame/CSV (Python).
 
 **Positional argument**\
@@ -62,6 +62,6 @@ radget.info("tcga_luad", release="v25", root="~/cohorts")
 
 If you use `radget info` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

@@ -89,6 +89,7 @@ def build(
     columns: list[str] | None = None,
     force: bool = False,
     private_tables: dict[str, list[dict[str, Any]]] | None = None,
+    companions: bool | None = None,
 ) -> dict[str, Any]:
     """Write a non-IDC manifest: shards, private side tables (such as cases.csv) and summary.json.
 
@@ -100,12 +101,16 @@ def build(
         columns: shard columns (COLUMNS plus source-specific private columns).
         force: replace an existing manifest in the same folder.
         private_tables: extra CSVs written mode 600 next to the shards, by file name.
+        companions: whether these are companions, for a source that can also be a dataset's images (default:
+            whether the source is a companion source).
 
     Returns:
         The summary as written.
     """
     if (out / "summary.json").exists() and not force:
-        raise already_built(out, str(summary.get("dataset")), companions=summary.get("source") in COMPANION_SOURCES)
+        if companions is None:
+            companions = summary.get("source") in COMPANION_SOURCES
+        raise already_built(out, str(summary.get("dataset")), companions=companions)
     if not rows:
         raise RadgetError(f"nothing selected for {out}")
     if shards < 1 or shards > len(rows):

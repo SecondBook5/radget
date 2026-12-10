@@ -1,6 +1,6 @@
 # Registered datasets
 
-The 80 datasets that `radget manifest`, `download`, `verify` and `cite` take by id, from the registry (`src/radget/data/datasets.toml`), in its order. A dataset under non-commercial or unstated terms asks for a confirmation before it is downloaded (`--accept-licence`). `radget info <id>` shows a dataset's groups, companions and citation, and the [TCGA and CPTAC guide](tcga_cptac.md) what those 46 cohorts hold.
+The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by id, from the registry (`src/radget/data/datasets.toml`), in its order. A dataset under non-commercial or unstated terms asks for a confirmation before it is downloaded (`--accept-licence`). `radget info <id>` shows a dataset's groups, companions and citation, and the [TCGA and CPTAC guide](tcga_cptac.md) what those 46 cohorts hold.
 
 | Id | Title | Source | Licence | Asks for a confirmation |
 |---|---|---|---|---|
@@ -75,6 +75,8 @@ The 80 datasets that `radget manifest`, `download`, `verify` and `cite` take by 
 | `rider_lung_pet_ct` | RIDER Lung PET-CT | idc | CC BY 3.0 | no |
 | `spie_aapm_lung_ct_challenge` | SPIE-AAPM Lung CT Challenge (LUNGx) | idc | CC BY 3.0 | no |
 | `upenn_gbm` | UPENN-GBM | idc | CC BY 4.0 | no |
+| `lung_fused_ct_pathology` | Lung-Fused-CT-Pathology | idc | CC BY 3.0 | no |
+| `brain_mets_lung_mri_path_segs` | Brain-Mets-Lung-MRI-Path-Segs | tcia_aspera brain-mets-lung-mri-path-segs | CC BY 4.0 | no |
 | `synthrad2025_train` | SynthRAD2025 Grand Challenge dataset: Training | zenodo 15373853 | CC BY-NC 4.0 (Zenodo licence cc-by-nc-4.0): non-commercial use only | yes |
 | `recist_ct` | A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes | zenodo 17788162 | CC BY 4.0 (Zenodo licence cc-by-4.0) | no |
 | `rad_chestct` | RAD-ChestCT Dataset | zenodo 6406114 | No licence in the Zenodo record; restricted files owned by Duke University, granted on request under CC BY-NC-ND 4.0 or a custom Duke licence | yes |

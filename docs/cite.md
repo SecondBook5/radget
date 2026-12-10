@@ -45,6 +45,6 @@ radget.cite()
 
 If you use `radget cite` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

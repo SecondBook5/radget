@@ -169,5 +169,5 @@ radget.catalog_promote("candidates.csv", execute=True)
 
 If you use `radget catalog` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - The catalog: radiology_dataset_db, Pachter Lab (BSD 2-Clause), https://github.com/pachterlab/radiology_dataset_db

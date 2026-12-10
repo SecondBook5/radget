@@ -74,7 +74,7 @@ radget.idc("nsclc_radiomics_genomics", download=True, limit=2, accept_licence=Tr
 
 If you use `radget idc` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180. doi:10.1148/rg.230180. PMID: 37999984.
 
 and the datasets you used (`radget cite <dataset>`).

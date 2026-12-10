@@ -76,6 +76,6 @@ MIDRC-RICORD 1a and 1b, also in MIDRC as the projects `TCIA-RICORD_1a` and `TCIA
 
 If you use `radget midrc` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and acknowledge MIDRC as above.

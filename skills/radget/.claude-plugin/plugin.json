@@ -1,6 +1,6 @@
 {
   "name": "radget",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find, size, download, verify and cite public medical imaging datasets (IDC, TCIA, NLST, TCGA and CPTAC, Zenodo, Synapse) and their linked GEO, GDC and PDC data with radget, on a workstation or a Slurm cluster.",
   "author": {
     "name": "Abraham J. Book"

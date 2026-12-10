@@ -49,7 +49,7 @@ IDC names DICOM instances by random UUID, so file names say nothing about slice 
 |---|---|
 | NLST public clinical tables (canc, ctab, ctabc, prsn, screen) **with their data dictionaries** (IDC has the tables but not the dictionaries), plus two pathology participant tables | 2.3 MB |
 | LIDC-annot-NLST501 annotation, rating, reader, series and correction CSVs, plus the reader instructions | 6.6 MB |
-| NLST-New-lesion-LongCT ([10.7937/eyvh-ag54](https://doi.org/10.7937/eyvh-ag54)): 152 new-lesion point annotations and the registered-pair tables. Its 242 source CT series are all in IDC. Its 37 GB NIfTI package needs Aspera and is not fetched. | 0.3 MB |
+| NLST-New-lesion-LongCT ([10.7937/eyvh-ag54](https://doi.org/10.7937/eyvh-ag54)): 152 new-lesion point annotations and the registered-pair tables. Its 242 source CT series are all in IDC. Its 37 GB NIfTI package needs IBM Aspera: [`radget tcia nlst-new-lesion-longct --files --aspera`](tcia.md#ibm-aspera-packages). | 0.3 MB |
 | TCIA's full CT series list (`manifest-NLST_allCT.tcia`) | 12.7 MB |
 | **The 12 CT series TCIA has and IDC v25 doesn't** (2 participants), from TCIA's NLST REST API | 0.7 GB |
 

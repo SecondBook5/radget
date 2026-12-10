@@ -57,6 +57,8 @@ def status(source: str) -> dict[str, Any]:
             out["annotation_tables"] = {  # fetched by radget find, then read from the disk
                 name: bool(c.indices_overview.get(name, {}).get("installed")) for name in ANNOTATION_TABLES
             }
+    if source == "tcia":
+        out["ascli"] = shutil.which("ascli") is not None  # for IBM Aspera packages only, so radget is ready without
     if source == "synapse":
         out["token_set"] = bool(os.environ.get("SYNAPSE_AUTH_TOKEN", "").strip())
     if source == "midrc":

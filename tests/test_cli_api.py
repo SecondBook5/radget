@@ -312,6 +312,15 @@ def test_setup_check_reports_without_installing(monkeypatch):
         deps.setup("ftp")
 
 
+def test_setup_tcia_says_whether_ascli_is_installed(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    got = deps.setup("tcia", check=True)
+    assert got["ascli"] is False and got["ready"]  # only IBM Aspera packages need it
+    (tmp_path / "ascli").write_text("#!/bin/sh\n")
+    (tmp_path / "ascli").chmod(0o755)
+    assert deps.setup("tcia", check=True)["ascli"] is True
+
+
 def test_setup_runs_no_pip_py_planted_in_the_current_folder(tmp_path, monkeypatch):
     (tmp_path / "pip.py").write_text("print('planted')")
     monkeypatch.chdir(tmp_path)

@@ -2,7 +2,7 @@
 
 # radget download
 
-Download a dataset from its manifest: one shard (a Slurm array task) or all of them. Safe to rerun: each object downloads into `<folder>.partial`, is checked (exact file count and bytes, or the provider's checksum), renamed into place and made read-only; finished objects are skipped; every completed object is appended to `ledger/shard_NNN.tsv`; failed ones are listed in `ledger/shard_NNN.failed.tsv` and retried on the next run. A shard whose sha256 differs from `summary.json` is refused. `DATASET.json` records the retrieval time. A dataset under restrictive or unclear terms (non-commercial, no licence stated; `radget info` shows them as `licence_terms_to_confirm`) is downloaded only after an explicit confirmation, which `DATASET.json` records. When a dataset's registry entry names parts that radget does not fetch (`not_fetched`: restricted radiology, say), the download says so on stderr before it starts, and the result and `DATASET.json` carry the same sentences.\
+Download a dataset from its manifest: one shard (a Slurm array task) or all of them. Safe to rerun: each object downloads into `<folder>.partial`, is checked (exact file count and bytes, or the provider's checksum), renamed into place and made read-only; finished objects are skipped; every completed object is appended to `ledger/shard_NNN.tsv`; failed ones are listed in `ledger/shard_NNN.failed.tsv` and retried on the next run. A shard whose sha256 differs from `summary.json` is refused. `DATASET.json` records the retrieval time. A dataset under restrictive or unclear terms (non-commercial, no licence stated; `radget info` shows them as `licence_terms_to_confirm`) is downloaded only after an explicit confirmation, which `DATASET.json` records. A dataset, or a companion, whose source is `tcia_aspera` needs IBM's `ascli`, which you install ([IBM Aspera packages](tcia.md#ibm-aspera-packages)). When a dataset's registry entry names parts that this download leaves out (`not_fetched`: restricted radiology, or a package another command fetches), the download says so on stderr before it starts, and the result and `DATASET.json` carry the same sentences.\
 Return format: JSON (counts per shard). Exit status 1 if any object failed, or if a companion source has no manifest (below).
 
 **Positional argument**\
@@ -104,6 +104,6 @@ radget.download("tcga_luad", refetch_mismatched=True)
 
 If you use `radget download` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

@@ -3,7 +3,7 @@
 [![CI](https://github.com/SecondBook5/radget/actions/workflows/ci.yml/badge.svg)](https://github.com/SecondBook5/radget/actions/workflows/ci.yml)
 [![License: BSD-2-Clause](https://img.shields.io/badge/license-BSD--2--Clause-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
-[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-informational.svg)](CHANGELOG.md)
+[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-informational.svg)](CHANGELOG.md)
 [![IDC data release v25](https://img.shields.io/badge/IDC-v25-lightgrey.svg)](src/radget/data/datasets.toml)
 
 `radget` is a free, open-source command-line tool and Python package that enables efficient retrieval of public medical imaging datasets. `radget` consists of separate but interoperable modules, each designed to find, download, verify or cite one dataset source in a single line of code.
@@ -13,7 +13,7 @@ radget's design follows [gget](https://github.com/scverse/gget), by Laura Luebbe
 If you use `radget` in a publication, please cite it, and the datasets you download (`radget cite <dataset>`):
 
 ```
-Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
+Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
 ```
 
 Public imaging collections change: series are revised, annotation sets are added, and counts drift between archives. For an analysis to be reproducible, its input has to be named exactly. Every `radget` download is pinned to one data release, lands in the same folder layout whatever the source, is checked file by file (exact bytes, or the provider's checksum), and leaves a manifest, a ledger and a dataset card that say what was fetched, from where, under which licence and when. Molecular data that belongs to the same patients (GEO, the NCI Genomic Data Commons, the Proteomic Data Commons) comes along on request, with a table that links each imaging patient to their molecular case. It is fast where it matters: NLST (209,147 series, 12.0 TB) downloaded on a Slurm cluster (MSK's IRIS) in about 50 minutes ([design](docs/design.md)).
@@ -36,21 +36,21 @@ Public imaging collections change: series are revised, annotation sets are added
 | [`radget cite`](docs/cite.md) | Citations and licences, as text or BibTeX; with no dataset, radget's own |
 | [`radget setup`](docs/setup.md) | Install or check what one source needs |
 | [`radget migrate`](docs/migrate.md) | Move a dataset from an older layout into the standard one, on request |
-| [`radget idc`](docs/idc.md) · [`tcia`](docs/tcia.md) · [`synapse`](docs/synapse.md) · [`direct`](docs/direct.md) · [`zenodo`](docs/zenodo.md) · [`midrc`](docs/midrc.md) | Image sources: NCI Imaging Data Commons, The Cancer Imaging Archive (its series, and with `--files` the other files of a collection's or analysis result's page), Synapse, pinned archives, Zenodo records, and data files of the MIDRC data commons chosen by object id (API key, data use agreement confirmed) |
+| [`radget idc`](docs/idc.md) · [`tcia`](docs/tcia.md) · [`synapse`](docs/synapse.md) · [`direct`](docs/direct.md) · [`zenodo`](docs/zenodo.md) · [`midrc`](docs/midrc.md) | Image sources: NCI Imaging Data Commons, The Cancer Imaging Archive (its series, and with `--files` the other files of a collection's or analysis result's page; `--aspera` adds its IBM Aspera packages), Synapse, pinned archives, Zenodo records, and data files of the MIDRC data commons chosen by object id (API key, data use agreement confirmed) |
 | [`radget geo`](docs/geo.md) · [`gdc`](docs/gdc.md) · [`pdc`](docs/pdc.md) | Molecular companions: NCBI GEO, NCI Genomic Data Commons, NCI Proteomic Data Commons |
 
 Every module is also a Python function with the same name and arguments (`radget.search`, `radget.info`, `radget.idc`, ...; `radget catalog <action>` is `radget.catalog_<action>`, and `radget terms <action>` is `radget.terms_<action>`). Tables come back as JSON on the command line and as DataFrames in Python; `-o` saves, `--csv` gives CSV, and `-q` silences progress ([common options](docs/options.md)).
 
 ### Three ways in
 
-- **The registry** (`datasets.toml`): 80 datasets: NLST, the 46 TCGA and CPTAC cohorts of IDC ([guide](docs/tcga_cptac.md)), six further lung collections, Pediatric-CT-SEG, the two MIDRC-RICORD chest CT collections (COVID-19 positive and negative), two lymph node collections, 13 more IDC collections of the lung, breast, liver, prostate and brain (so that every collection BAMF's AIMI segmentations annotate is registered), Coltea, MSK-MIND, and seven Zenodo records (SynthRAD2025 paired CT and MR/CBCT, a RECIST CT set, RAD-ChestCT, the TotalSegmentator MRI dataset, the WAW-TACE multiphase liver CT dataset, the CHAOS abdominal CT and MR segmentation challenge data, the BAMF-AIMI segmentations with their reviewers' ratings), each with its groups, licence, citation and companions. `radget manifest`, `download`, `verify` and `cite` take their ids.
+- **The registry** (`datasets.toml`): 82 datasets: NLST, the 46 TCGA and CPTAC cohorts of IDC ([guide](docs/tcga_cptac.md)), six further lung collections, Pediatric-CT-SEG, the two MIDRC-RICORD chest CT collections (COVID-19 positive and negative), two lymph node collections, 13 more IDC collections of the lung, breast, liver, prostate and brain (so that every collection BAMF's AIMI segmentations annotate is registered), two lung cancer collections that pair imaging with pathology slides (`lung_fused_ct_pathology`: CT with the tumour mapped onto it from histology; `brain_mets_lung_mri_path_segs`: MRI of brain metastases), Coltea, MSK-MIND, and seven Zenodo records (SynthRAD2025 paired CT and MR/CBCT, a RECIST CT set, RAD-ChestCT, the TotalSegmentator MRI dataset, the WAW-TACE multiphase liver CT dataset, the CHAOS abdominal CT and MR segmentation challenge data, the BAMF-AIMI segmentations with their reviewers' ratings), each with its groups, licence, citation and companions. `radget manifest`, `download`, `verify` and `cite` take their ids.
 - **The catalog**: 468 public radiology datasets mined from the literature by the Pachter Lab, searchable with `radget search`; rows that radget can fetch are marked. The bundled file is pinned to one upstream commit by its sha256, and `radget catalog` updates it, mines PubMed for papers it lacks and adds the rows a person has reviewed, never without `--execute`.
 - **The source modules**: any public IDC or TCIA collection, Synapse folder, pinned archive, Zenodo record, GEO series, GDC project or PDC study, or a selection of open MIDRC data files (a CSV of object ids), fetched with `--download` into the same layout as a registered dataset.
 
 ### What radget does not do
 
 - **Controlled-access data:** it is counted and refused, never fetched; so are restricted Zenodo records and TCIA's limited-access collections (the radiology of TCGA-GBM, for example), which a cohort's entry names under `not_fetched`.
-- **IBM Aspera packages:** TCIA serves some downloads only through IBM's transfer client; `radget tcia <name> --files` lists them and radget does not fetch them.
+- **Installing IBM Aspera:** TCIA serves some downloads only through IBM's transfer software. radget fetches them with IBM's `ascli`, which you [install yourself](docs/tcia.md#ibm-aspera-packages): for `brain_mets_lung_mri_path_segs`, for the slides of `lung_fused_ct_pathology` (`--companions`), and for any TCIA page with `radget tcia <name> --files --aspera`.
 - **Conversion or processing:** radget ends at a verified copy, as the provider delivers it (no DICOM-to-NIfTI conversion, segmentation or de-identification). Archives stay packed; `radget unpack` extracts one into a separate folder, only on request.
 - **Fetching from unvetted shares:** a file published only on a personal share is downloaded by you and copied in with `radget import`, which pins and verifies it.
 - **Using data under terms you have not accepted:** a dataset with a non-commercial or unstated licence is downloaded only after an explicit confirmation (`--accept-licence`), which its card records.
@@ -80,7 +80,7 @@ flowchart LR
 ## Installation
 
 ```bash
-python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
+python -m pip install "git+https://github.com/SecondBook5/radget@v0.2.0"
 
 # Or a clone, with the exact tested versions (Python 3.13); requirements.lock also installs the development tools
 git clone https://github.com/SecondBook5/radget.git
@@ -199,17 +199,17 @@ Every dataset, from every source, lands in the same structure under one root (`-
 |---|---|
 | Release pinned | IDC: `idc-index-data==25.0.5` (v25); the build stops if the installed index differs. GDC: the data release (`dr46.0`). Zenodo: the record id of one version (a new version is a registry change). Others: the build date, with study and entity versions recorded. |
 | Manifest can't drift | `summary.json` holds the sha256 of every shard; download and verify refuse a changed shard. |
-| Every object checked | IDC and TCIA series: exact file count and bytes. GDC, PDC, Synapse, Zenodo and MIDRC files: the provider's MD5. Archives: the pinned sha256. GEO: sha256 recorded at download; imported files: sha256 at import (checked against `--expect-sha256` or the registry's pin). Objects download into `.partial`, are checked, renamed into place and made read-only. |
+| Every object checked | IDC and TCIA series: exact file count and bytes. GDC, PDC, Synapse, Zenodo and MIDRC files: the provider's MD5. Archives: the pinned sha256. GEO: sha256 recorded at download; IBM Aspera packages: exact size, and sha256 recorded at download; imported files: sha256 at import (checked against `--expect-sha256` or the registry's pin). Objects download into `.partial`, are checked, renamed into place and made read-only. |
 | Provenance per object | `ledger/shard_NNN.tsv`: id, release, files, bytes, UTC time, Slurm job (and sha256 for single files), written as each object is placed. |
 | Dataset card | `DATASET.json`: source, release, retrieval time (UTC, ISO 8601), licence, citation, DOIs, counts per group, manifest sha256s, the registry's and the dataset entry's sha256, radget version and commit, last verification. |
 | One report schema | `verification_<UTC>.json` (`radget.verification/1`) for every source, with link counts for companions; counts only, never identifiers. |
-| New content needs a decision | Every IDC (or TCIA, Synapse, Zenodo) object must fit a group of the registry; a new modality, analysis result or file stops the build and is named, and so does a Zenodo record whose licence changed. |
+| New content needs a decision | Every IDC (or TCIA, Synapse, Zenodo) object must fit a group of the registry; a new modality, analysis result, file or IBM Aspera package stops the build and is named, and so does a Zenodo record whose licence changed. |
 
 Details: [docs/verify.md](docs/verify.md).
 
 ## Selected datasets
 
-Every registered dataset, with its licence, is in [docs/datasets.md](docs/datasets.md). Sizes are from the IDC v25 index or the Zenodo API (GB = 10^9 bytes) and cover the default groups.
+Every registered dataset, with its licence, is in [docs/datasets.md](docs/datasets.md). Sizes are from the IDC v25 index, the Zenodo API or TCIA (GB = 10^9 bytes) and cover the default groups.
 
 | Dataset (`id`) | Source | Default download | Series | Size | Licence | Companions |
 |---|---|---|---|---|---|---|
@@ -223,6 +223,8 @@ Every registered dataset, with its licence, is in [docs/datasets.md](docs/datase
 | 4D-Lung (`4d_lung`) | IDC | CT, RTSTRUCT | 6,690 | 183.0 GB | CC BY 3.0 | |
 | CT Lymph Nodes (`ct_lymph_nodes`) | IDC | CT, SEG | 352 | 58.4 GB | CC BY 3.0 | refined masks and stations (manual import) |
 | Mediastinal Lymph Node SEG (`mediastinal_lymph_node_seg`) | IDC | CT, SEG | 1,026 | 35.3 GB | CC BY 4.0 | |
+| Lung-Fused-CT-Pathology (`lung_fused_ct_pathology`) | IDC | CT, the tumour mapped onto CT from histology (FUSION), SEG | 52 | 5.9 GB | CC BY 3.0 | clinical table; annotated slides (23.2 GB, IBM Aspera) |
+| Brain-Mets-Lung-MRI-Path-Segs (`brain_mets_lung_mri_path_segs`) | TCIA (IBM Aspera) | MRI with segmentations (NIfTI), **slides** | 533 files | 20.6 GB (slides 20.0 GB) | CC BY 4.0 | clinical data and radiomic features |
 | Coltea-Lung-CT-100W (`coltea`) | Google Drive (pinned) | archive | 300 | 10.5 GB | CC BY-SA 4.0 | |
 | MSK-MIND radiology (`msk_mind`) | Synapse | volumes, segmentations | | | Synapse conditions for use | |
 | SynthRAD2025 training (`synthrad2025_train`) | Zenodo 15373853 | Task 1 zip: CT with MR, head and neck, thorax, abdomen (Task 2, CT with CBCT, on request) | 1 file | 14.8 GB | **CC BY-NC 4.0**, confirmed on download | |
@@ -236,7 +238,7 @@ Every registered dataset, with its licence, is in [docs/datasets.md](docs/datase
 - **Zenodo:** each entry pins one version of the record. RAD-ChestCT's files are restricted (granted by Duke University on request), so radget registers it but does not fetch it. SynthRAD2025's main record (doi:10.5281/zenodo.14918089) puts MR-to-CT in Task 1 and CBCT-to-CT in Task 2, each with head and neck, thorax and abdomen cases; only Task 1 is fetched by default (`--groups all` adds Task 2), and centre D's cases are published separately, under a challenge-only licence. TotalSegmentator MRI does not list its 50 structures.
 - **Manual companion:** `ct_lymph_nodes` carries the refined lymph node masks and stations of Bouget et al. for its 89 mediastinal patients (`CT_NIH_Annotations.zip`, published on Google Drive; the registry pins its sha256 and size, so any other file is refused). You download the file and run `radget import ct_lymph_nodes <file> --accept-licence`; no licence is stated for it, so ask the authors before redistributing it ([import](docs/import.md)).
 - **Analysis results** (IDC's expert and AI-made annotation sets) are listed in every IDC entry so that a new one stops the build, and fetched only on request (`--groups all` or by name).
-- **Companions:** GDC open-access files only (clinical and biospecimen supplements, masked somatic mutations, gene expression, copy number); controlled-access data is out of scope, counted and left out. GEO series: matrix and supplementary files. PDC: processed reports (Protein Assembly). TCIA files: the tables and annotation files of a cohort's own TCIA pages, each pinned by name, size and sha256.
+- **Companions:** GDC open-access files only (clinical and biospecimen supplements, masked somatic mutations, gene expression, copy number); controlled-access data is out of scope, counted and left out. GEO series: matrix and supplementary files. PDC: processed reports (Protein Assembly). TCIA files: the tables and annotation files of a cohort's own TCIA pages, each pinned by name, size and sha256. TCIA's IBM Aspera packages: pinned by number of files and bytes.
 - **TCGA and CPTAC:** all 46 cohorts of IDC v25 are registered alike ([guide](docs/tcga_cptac.md)). Slides are part of the default download and most of its bytes (`tcga_brca`: 1.81 TB), so name the groups you want (`--groups ct,mr`). What a cohort leaves out, such as radiology that is restricted at TCIA, is in its `not_fetched`, which `radget info` shows and `radget download` prints.
 - **Citations:** `radget cite <id>` prints each dataset's citation, DOIs, licence and papers, the archives to cite with them (IDC, TCIA, GEO, the GDC), and every companion's citation and licence. Papers were checked against PubMed (the Coltea paper, which PubMed does not index, against Crossref).
 

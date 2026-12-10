@@ -7,7 +7,7 @@ radget's design follows [gget](https://github.com/scverse/gget), developed by La
 If you use radget in a publication, please cite it, and the datasets you download (`radget cite <dataset>`):
 
 ```
-Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
+Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
 ```
 
 `radget cite` prints this citation (`--format bibtex` for BibTeX), together with gget's: Luebbert L, Pachter L. Efficient querying of genomic reference databases with gget. *Bioinformatics*. 2023;39(1):btac836. [doi:10.1093/bioinformatics/btac836](https://doi.org/10.1093/bioinformatics/btac836). PMID: 36610989.

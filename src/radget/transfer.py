@@ -14,7 +14,7 @@ Safe to rerun at any time:
     right after the rename, so it can always be shown which release and run each object came from.
   * any error while fetching one object is recorded as that object's failure; an access refusal (HTTP
     401 or 403) stops the shard, since every other object would be refused too. SIGTERM (Slurm's time
-    limit, scancel) lets running objects finish and starts no new one.
+    limit, scancel) and Ctrl-C let running objects finish and start no new one.
   * the shard's sha256 must match summary.json, so a rebuilt or edited manifest can't be mixed into a
     running download.
 """
@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from radget import http, manifests, provenance
-from radget.errors import AccessRefused, RateLimited
+from radget.errors import AccessRefused, RateLimited, Stopped
 from radget.hashing import make_read_only, sha256
 
 Log = Callable[[str], None]
@@ -81,7 +81,11 @@ class Placed:
 
 
 class Fetcher(Protocol):
-    """How one source fetches one manifest row into a folder."""
+    """How one source fetches one manifest row into a folder.
+
+    One that gets several objects in one transfer also has plan(rows, area, stop), called with the objects a
+    run is about to fetch, and finish(), called when the run ends, however it ends.
+    """
 
     release: str
     ledger_header: tuple[str, ...]
@@ -129,6 +133,9 @@ def place(
         wait = float(min(60, 5 * attempt))
         try:
             placed = fetcher.fetch(row, part)
+        except Stopped:
+            shutil.rmtree(part, ignore_errors=True)
+            return "stopped", None, ""
         except AccessRefused as e:
             stop.set()  # the credentials or the access tier are wrong for every object, not just this one
             err = str(e)
@@ -271,6 +278,9 @@ def run_shard(
             shard, area, fetcher, summary, stop, workers=workers, retries=retries, limit=limit, log=log, only=only
         )
     finally:
+        finish = getattr(fetcher, "finish", None)
+        if finish is not None:
+            finish()
         if previous is not None:
             signal.signal(signal.SIGTERM, previous)
 
@@ -321,6 +331,9 @@ def _run(
     if only is not None:
         rows = [r for r in rows if r["object_id"] in only]
     rows = rows[:limit] if limit else rows
+    plan = getattr(fetcher, "plan", None)
+    if plan is not None:
+        plan([r for r in rows if not (area / r["relpath"]).is_dir()], area, stop)
     (mdir / "ledger").mkdir(exist_ok=True)
     ledger_path = mdir / "ledger" / shard.with_suffix(".tsv").name
     failed_path = mdir / "ledger" / shard.with_suffix(".failed.tsv").name
@@ -349,33 +362,38 @@ def _run(
                 ledger.flush()
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            futs = {pool.submit(place, r, area, fetcher, retries, stop, record): r for r in rows}
-            for i, fut in enumerate(as_completed(futs), 1):
-                row = futs[fut]
-                try:
-                    status, placed, err = fut.result()
-                except Exception as e:  # placing failed after the fetch (rename, permissions, ledger)
-                    stop.set()
-                    status, placed, err = "failed", None, f"{type(e).__name__}: {e}"
-                counts[status] += 1
-                if status != "stopped":
-                    untried.discard(object_id(row))
-                if status == "ok" and placed is not None:
-                    got += placed.bytes
-                elif status == "skipped":
-                    late = _late_checksum(row, area, fetcher, recorded)
-                    if late is not None:
-                        record(row, late, late=True)
-                elif status == "failed":
-                    failures.append(fetcher.failed_row(row, err))
-                    log(f"FAILED {failures[-1][0]}: {err}")
-                if i % 200 == 0 or i == total:
-                    el = time.time() - t0
-                    log(
-                        f"[{i}/{total}] ok={counts['ok']} skipped={counts['skipped']} failed={counts['failed']} "
-                        f"stopped={counts['stopped']} {got / 1e9:.1f} GB in {el / 3600:.2f} h "
-                        f"({got / 1e6 / max(el, 1):.1f} MB/s)"
-                    )
+            try:
+                futs = {pool.submit(place, r, area, fetcher, retries, stop, record): r for r in rows}
+                for i, fut in enumerate(as_completed(futs), 1):
+                    row = futs[fut]
+                    try:
+                        status, placed, err = fut.result()
+                    except Exception as e:  # placing failed after the fetch (rename, permissions, ledger)
+                        stop.set()
+                        status, placed, err = "failed", None, f"{type(e).__name__}: {e}"
+                    counts[status] += 1
+                    if status != "stopped":
+                        untried.discard(object_id(row))
+                    if status == "ok" and placed is not None:
+                        got += placed.bytes
+                    elif status == "skipped":
+                        late = _late_checksum(row, area, fetcher, recorded)
+                        if late is not None:
+                            record(row, late, late=True)
+                    elif status == "failed":
+                        failures.append(fetcher.failed_row(row, err))
+                        log(f"FAILED {failures[-1][0]}: {err}")
+                    if i % 200 == 0 or i == total:
+                        el = time.time() - t0
+                        log(
+                            f"[{i}/{total}] ok={counts['ok']} skipped={counts['skipped']} failed={counts['failed']} "
+                            f"stopped={counts['stopped']} {got / 1e9:.1f} GB in {el / 3600:.2f} h "
+                            f"({got / 1e6 / max(el, 1):.1f} MB/s)"
+                        )
+            except KeyboardInterrupt:
+                stop.set()
+                log("interrupted: objects being fetched finish first, and no new one starts; rerun to continue")
+                raise
     listed = _still_failed(failed_path, untried) + ["\t".join(f) for f in failures]
     if listed:
         with open(failed_path, "w") as fh:

@@ -14,7 +14,7 @@ Every command-line module is a function here with the same name and arguments:
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from radget.api import (
     catalog_mine,

@@ -263,6 +263,8 @@ TCIA_PAGES = {
     "midrc_ricord_1a": {"midrc-ricord-1a"},
     "midrc_ricord_1b": {"midrc-ricord-1b"},
     **{did: {did.replace("_", "-")} for did in BAMF_WITH_TCIA_FILES},
+    "lung_fused_ct_pathology": {"lung-fused-ct-pathology"},
+    "brain_mets_lung_mri_path_segs": {"brain-mets-lung-mri-path-segs"},
 }
 
 
@@ -280,8 +282,8 @@ def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
         comps = datasets[did].companions
         assert comps[-1].source == "tcia_files", did  # after the cohort's GDC and PDC companions
         assert all(c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"), did
-    # 24 cohort + 3 RICORD + 28 of the collections BAMF-AIMI annotates
-    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 55
+    # 24 cohort + 3 RICORD + 28 of the collections BAMF-AIMI annotates + 2 of the collections with Aspera packages
+    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 57
 
 
 def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
@@ -329,6 +331,23 @@ def test_the_collections_bamf_aimi_annotates_are_registered_like_the_lung_ones()
         assert comp.source == "tcia_files" and comp.accession == did.replace("_", "-"), did
         assert len(comp.files) == BAMF_WITH_TCIA_FILES[did] and all(len(f.sha256) == 64 for f in comp.files), did
         assert bool(comp.confirm) == bool(d.confirm) and comp.dois == d.dois[:1], did
+
+
+def test_two_lung_collections_bring_their_slides_as_aspera_packages():
+    fused, mets = rg.get("lung_fused_ct_pathology"), rg.get("brain_mets_lung_mri_path_segs")
+    assert (fused.source, fused.accession, fused.release) == ("idc", "lung_fused_ct_pathology", "v25")
+    assert list(fused.download) == ["ct", "fusion", "seg"] == fused.group_names
+    tables, slides = fused.companions
+    assert (tables.source, slides.source) == ("tcia_files", "tcia_aspera")
+    assert slides.packages == (rg.Package("Annotated Whole Slide Pathology Images", 319, 23198072797),)
+    assert (mets.source, mets.accession) == ("tcia_aspera", "brain-mets-lung-mri-path-segs")
+    assert list(mets.download) == ["mri", "pathology"] == mets.group_names
+    assert [(p.files, p.bytes) for g in mets.groups for p in g.packages] == [(422, 651423559), (111, 19984681802)]
+    (table,) = mets.companions
+    assert table.source == "tcia_files" and table.accession == mets.accession
+    for d in (fused, mets):
+        assert not d.confirm and not any(c.confirm for c in d.companions)  # CC BY
+        assert all(c.dois == d.dois[:1] and c.citation == d.citation for c in d.companions)
 
 
 def test_every_dataset_has_licence_citation_and_verified_papers():

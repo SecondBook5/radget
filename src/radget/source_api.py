@@ -111,14 +111,15 @@ def _source_run(
     built: Any
     if companion:  # reuse the latest manifests, so a rerun resumes
         existing = pipeline.companion_manifests(ds, paths)
+        missing = pipeline.not_built(ds, existing)  # asked for now, but not by the run that built the others
         kept = [manifests.read_summary(p).get("selection") for _, p in existing]
         changed = selection is not None and any(k != selection for k in kept)
         if changed:
             log(_rebuilding(kept[0], selection))
-        if existing and not changed:
+        if existing and not changed and not missing:
             built = {pipeline.companion_label(s, p): str(p) for s, p in existing}
         else:
-            built = pipeline.build_companions(ds, paths, force=changed)
+            built = pipeline.build_companions(ds, paths, force=bool(existing))
         got = pipeline.download_companions(ds, paths, opts, log=log, accept_licence=accept_licence)
     else:
         mdir = paths.manifest_dir(ds.source, pipeline.images_release(ds))
@@ -196,32 +197,44 @@ def _fetch_series(
 def _tcia_files(
     name: str,
     patterns: tuple[str, ...],
+    aspera: bool,
     accept_licence: bool,
     dataset_id: str | None,
     root: PathLike,
     limit: int | None,
     workers: int,
 ) -> dict[str, Any]:
-    """Fetch the plain files of one TCIA page as the companion of an ad-hoc dataset."""
+    """Fetch the plain files of one TCIA page, with aspera its packages' files too, as an ad-hoc dataset."""
+    from radget.aspera import tool
+    from radget.sources import tcia_aspera
     from radget.sources import tcia_files as src
 
     page = src.find(name)
     found = src.downloads(page)
     wanted = [d for d in found if d.fetched and src.matches(d, patterns)]
-    if not wanted:
+    packages = tcia_aspera.packages(found) if aspera else []
+    if aspera and not packages:
+        raise RadgetError(f"TCIA's {page.kind} {page.slug} has no IBM Aspera package: leave --aspera out")
+    if packages:
+        tool()  # before any write
+    elif not wanted:
         raise src.nothing_to_fetch(page, sum(d.fetched for d in found), [d for d in found if not d.fetched], patterns)
-    comp = Companion(
-        source="tcia_files",
-        accession=page.slug,
-        title=f"{page.title} (TCIA {page.kind})",
-        licence="as TCIA states per file",
-        citation=f"https://doi.org/{page.doi}" if page.doi else "see the source",
-        dois=(page.doi,) if page.doi else (),
-        patterns=patterns,
-        confirm=src.terms(wanted),
+    comps = tuple(
+        Companion(
+            source=source,
+            accession=page.slug,
+            title=f"{page.title} (TCIA {page.kind})",
+            licence="as TCIA states per file",
+            citation=f"https://doi.org/{page.doi}" if page.doi else "see the source",
+            dois=(page.doi,) if page.doi else (),
+            patterns=patterns,
+            confirm=src.terms(asked),
+        )
+        for source, asked in (("tcia_files", wanted), ("tcia_aspera", packages))
+        if asked
     )
-    ds = _adhoc("tcia_files", page.slug, dataset_id, groups=(), download=(), companions=(comp,))
-    pipeline.confirm(f"{ds.dataset_id} tcia_files:{page.slug}", comp.confirm, accept_licence)  # before any write
+    ds = _adhoc("tcia_files", page.slug, dataset_id, groups=(), download=(), companions=comps)
+    pipeline.confirm_all(ds.dataset_id, pipeline.companion_terms(ds), accept_licence)  # before any write
     selection = {page.slug: list(patterns)}
     return _source_run(ds, True, limit, workers, root, accept_licence=accept_licence, selection=selection)
 
@@ -236,6 +249,7 @@ def tcia(
     workers: int = 8,
     files: str | list[str] | None = None,
     accept_licence: bool = False,
+    aspera: bool = False,
     json: bool = False,
     out: PathLike = None,
     verbose: bool = True,
@@ -245,13 +259,16 @@ def tcia(
     With no collection: every TCIA collection and analysis result. With a collection: its series by modality,
     and with download, those series. With files ("*", or names and glob patterns): the other downloads of the
     collection's or analysis result's page (found by slug or short title), each with its status, and with
-    download, the files radget fetches of them. Series or files under a licence other than CC BY, or under
-    none, need accept_licence=True.
+    download, the files radget fetches of them; with aspera, the files in the page's IBM Aspera packages too,
+    through the ascli you installed. Series or files under a licence other than CC BY, or under none, need
+    accept_licence=True.
     """
     configure(verbose)
     from radget.sources import tcia as src
-    from radget.sources import tcia_files
+    from radget.sources import tcia_aspera, tcia_files
 
+    if aspera and files is None:
+        raise RadgetError("--aspera goes with --files: it adds the files in the page's IBM Aspera packages")
     if collection is None:
         if download or files is not None:
             raise RadgetError("name a TCIA collection or analysis result")
@@ -260,8 +277,9 @@ def tcia(
         names = files.split(",") if isinstance(files, str) else files
         patterns = tuple(n.strip() for n in names if n.strip()) or ("*",)
         if not download:
-            return table(tcia_files.listing(collection, patterns), json, out)
-        return _tcia_files(collection, patterns, accept_licence, dataset_id, root, limit, workers)
+            listed = tcia_files.listing(collection, patterns)
+            return table(tcia_aspera.listing(listed, patterns) if aspera else listed, json, out)
+        return _tcia_files(collection, patterns, aspera, accept_licence, dataset_id, root, limit, workers)
     found = src.public_series(collection)
     rows = src.counts(collection, found)
     if not download:

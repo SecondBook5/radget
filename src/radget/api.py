@@ -341,7 +341,7 @@ def download(
     which the dataset card records. With
     refetch_mismatched, objects that the last verification listed as mismatch (and that a deep check still
     finds so) are removed first, recorded in ledger/removed.tsv, and fetched again. What the dataset's registry
-    entry says radget does not fetch (not_fetched) is logged and returned under that key.
+    entry says a download leaves out (not_fetched) is logged and returned under that key.
     """
     configure(verbose)
     ds, paths = pipeline.resolve(dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root)

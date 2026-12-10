@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from radget import manifests, pipeline, provenance, transfer
-from radget.errors import AccessRefused
+from radget.errors import AccessRefused, Stopped
 from radget.transfer import Placed, TransferFailed
 from radget.verify import ledger_checksums, verify_manifest
 from tests import fake_index
@@ -189,6 +189,49 @@ def test_sigterm_finishes_running_objects_starts_no_new_one_and_a_rerun_resumes(
     result = run(mdir, area, Fetcher(rows), workers=2, retries=1)
     assert (result["skipped"], result["ok"], result["stopped"]) == (1, len(mine) - 1, 0)
     assert sorted(ledger_ids(mdir)) == sorted(r["object_id"] for r in mine)
+
+
+def test_ctrl_c_finishes_running_objects_and_starts_no_new_one(shards):
+    mdir, rows, area = shards
+    mine = shard_rows(mdir, 0)
+    first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
+    stop = threading.Event()
+
+    def interrupt():
+        os.kill(os.getpid(), signal.SIGINT)
+        assert stop.wait(10), "the run was not told to stop"
+
+    with pytest.raises(KeyboardInterrupt):
+        run(mdir, area, Fetcher(rows, {first: interrupt}), workers=1, retries=1, stop=stop)
+    assert ledger_ids(mdir) == [mine[0]["object_id"]]  # the one in flight is whole, and recorded
+    assert not list(area.glob("**/*.partial"))
+    result = run(mdir, area, Fetcher(rows), workers=2, retries=1)
+    assert (result["skipped"], result["ok"]) == (1, len(mine) - 1)
+
+
+def test_an_object_its_fetcher_did_not_start_is_stopped_and_not_failed(shards):
+    mdir, rows, area = shards
+    mine = shard_rows(mdir, 0)
+    k = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
+    fetcher = Fetcher(rows, {k: Stopped()})
+    result = run(mdir, area, fetcher, workers=1)
+    assert (result["stopped"], result["failed"], result["ok"]) == (1, 0, len(mine) - 1)
+    assert fetcher.calls[k] == 1 and not list(area.glob("**/*.partial"))
+
+
+def test_a_fetcher_is_told_of_the_run_and_of_its_end(shards):
+    mdir, rows, area = shards
+    said = []
+
+    class Planner(Fetcher):
+        def plan(self, planned, where, stop):
+            said.append((len(planned), where, stop.is_set()))
+
+        def finish(self):
+            said.append("finished")
+
+    run(mdir, area, Planner(rows), workers=1)
+    assert said == [(len(shard_rows(mdir, 0)), area, False), "finished"]
 
 
 def test_a_stopped_shard_ends_the_run(shards, monkeypatch):

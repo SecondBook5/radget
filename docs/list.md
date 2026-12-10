@@ -7,7 +7,7 @@ Return format: JSON (command line) or data frame/CSV (Python).
 
 **Optional arguments**\
 `-s` `--source`\
-Only datasets of this source (idc, tcia, synapse, direct, zenodo).
+Only datasets of this source (idc, tcia, synapse, direct, zenodo, tcia_aspera).
 
 `--config`\
 Another registry file.
@@ -42,6 +42,6 @@ radget.list(source="idc")
 
 If you use `radget list` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

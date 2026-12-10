@@ -26,10 +26,11 @@ from typing import Any
 from radget.errors import ConfigError
 
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "data" / "datasets.toml"
-IMAGE_SOURCES = ("idc", "tcia", "synapse", "direct", "zenodo", "midrc")
+IMAGE_SOURCES = ("idc", "tcia", "synapse", "direct", "zenodo", "midrc", "tcia_aspera")
 ADHOC_ONLY = ("midrc",)  # sources defined by a selection file, fetched with their module, never registered
-# manual: files the owner fetches and `radget import`s; tcia_files: the plain files of a TCIA page
-COMPANION_SOURCES = ("geo", "gdc", "pdc", "manual", "tcia_files")
+# manual: files the owner fetches and `radget import`s; tcia_files: the plain files of a TCIA page;
+# tcia_aspera: the files in a TCIA page's IBM Aspera packages (an image source too, for a dataset TCIA holds so)
+COMPANION_SOURCES = ("geo", "gdc", "pdc", "manual", "tcia_files", "tcia_aspera")
 LAYOUTS = ("standard", "cohort_store", "cohort_store_files", "legacy_nlst")
 ANALYSIS_GROUPS = ("expert", "ai")  # IDC analysis results are filed as made by people or by software
 SLIDES = "SM"  # slide microscopy: kept in a group of its own so it can be switched on or off
@@ -84,9 +85,10 @@ COMPANION_KEYS = {
     "bytes",
     "confirm",
     "files",
+    "packages",
 }
 MANUAL_KEYS = {"origin", "file_name", "sha256", "bytes"}  # only manual companions take these
-CONFIRMING = ("manual", "tcia_files")  # companions whose terms a user may have to confirm
+CONFIRMING = ("manual", "tcia_files", "tcia_aspera")  # companions whose terms a user may have to confirm
 LEGACY_KEYS = ("data_root", "manifest_root", "logs")
 SITE_ENV = "RADGET_SITE"  # names the site file
 SITE_DATASET_KEYS = {"layout", "legacy"}  # all a site file may set for a dataset: where it already lies
@@ -102,8 +104,17 @@ def _in(ids: tuple[str, ...]) -> str:
 
 
 @dataclass(frozen=True)
+class Package:
+    """One reviewed IBM Aspera package of a TCIA page: its title there, the number of its files and their bytes."""
+
+    title: str
+    files: int
+    bytes: int
+
+
+@dataclass(frozen=True)
 class Group:
-    """One folder of a dataset: IDC modalities or analysis results, or files selected by extension or name."""
+    """One folder of a dataset: IDC modalities or analysis results, or files by extension, name or package."""
 
     name: str
     modalities: tuple[str, ...] = ()
@@ -111,6 +122,7 @@ class Group:
     parent: str | None = None  # Synapse folder the files are listed from
     extensions: tuple[str, ...] = ()  # Synapse file name endings that belong to this group
     files: tuple[str, ...] = ()  # Zenodo file names or glob patterns that belong to this group
+    packages: tuple[Package, ...] = ()  # the Aspera packages whose files belong to this group
 
     @property
     def is_analysis(self) -> bool:
@@ -162,9 +174,10 @@ class Companion:
     file_name: str = ""  # manual: the file's published name
     sha256: str = ""  # manual: the file's sha256, once known (an import of another file is refused)
     bytes: int = 0  # manual: its size, once known
-    confirm: str = ""  # manual, tcia_files: terms to confirm before an import or a download
+    confirm: str = ""  # manual, tcia_files, tcia_aspera: terms to confirm before an import or a download
     files: tuple[PinnedFile, ...] = ()  # tcia_files: the page's reviewed files, pinned
-    patterns: tuple[str, ...] = ()  # tcia_files, ad hoc only: names or globs that narrow the page's files
+    packages: tuple[Package, ...] = ()  # tcia_aspera: the page's reviewed packages
+    patterns: tuple[str, ...] = ()  # tcia_files and tcia_aspera, ad hoc only: names or globs that narrow the files
 
 
 @dataclass(frozen=True)
@@ -214,7 +227,7 @@ class Dataset:
     extras: dict[str, str] = field(default_factory=dict)
     registry_sha256: str = ""  # of the registry file this entry was read from ("" for ad-hoc datasets)
     confirm: str = ""  # restrictive or unclear terms: `radget download` asks for an explicit confirmation
-    not_fetched: tuple[str, ...] = ()  # parts of the dataset that exist elsewhere and radget does not fetch, and why
+    not_fetched: tuple[str, ...] = ()  # parts of the dataset that exist elsewhere and its download leaves out, and why
 
     @property
     def group_names(self) -> list[str]:
@@ -234,9 +247,9 @@ class Dataset:
         raise ConfigError(f"{self.dataset_id} has no group {name!r}; groups: {', '.join(self.group_names)}")
 
     def selection(self, groups: list[str] | tuple[str, ...]) -> dict[str, list[str]]:
-        """What the named groups select: modalities, analysis results, extensions or file patterns per group."""
+        """What the named groups select: modalities, analysis results, extensions, file patterns or packages."""
         return {
-            g.name: [*g.modalities, *g.analysis_results, *g.extensions, *g.files]
+            g.name: [*g.modalities, *g.analysis_results, *g.extensions, *g.files, *(p.title for p in g.packages)]
             for g in self.groups
             if g.name in groups
         }
@@ -321,6 +334,10 @@ def _group(did: str, source: str, name: str, spec: object) -> Group:
         if set(spec) != {"files"}:
             raise ConfigError(f"{where} needs files = [...] (file names or glob patterns such as '*.zip')")
         return Group(name, files=_strings(spec["files"], where, re.compile(r"^[^/\n]+$")))
+    if source == "tcia_aspera":
+        if set(spec) != {"packages"}:
+            raise ConfigError(f"{where} needs packages = [...] (IBM Aspera packages of the TCIA page)")
+        return Group(name, packages=_packages(spec["packages"], where))
     if spec:
         raise ConfigError(f"{where}: {source} groups take no settings")
     return Group(name)
@@ -346,6 +363,24 @@ def _pinned(value: object, where: str) -> tuple[PinnedFile, ...]:
     if len({f.name for f in out}) != len(out):
         raise ConfigError(f"{where} lists a file twice")
     return tuple(out)
+
+
+def _packages(value: object, where: str) -> tuple[Package, ...]:
+    """The packages an entry names (none when it has no such key); files and bytes are what a build checks."""
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(
+        isinstance(p, dict)
+        and set(p) == {"title", "files", "bytes"}
+        and isinstance(p["title"], str)
+        and p["title"].strip()
+        and all(isinstance(p[k], int) and not isinstance(p[k], bool) and p[k] > 0 for k in ("files", "bytes"))
+        for p in value
+    ):
+        raise ConfigError(f"{where}: packages entries are {{ title = ..., files = <how many>, bytes = <in all> }}")
+    if len({p["title"] for p in value}) != len(value):
+        raise ConfigError(f"{where} lists a package twice")
+    return tuple(Package(p["title"], p["files"], p["bytes"]) for p in value)
 
 
 def _companion(did: str, k: int, entry: object) -> Companion:
@@ -387,20 +422,26 @@ def _companion(did: str, k: int, entry: object) -> Companion:
         bytes=_size(entry.get("bytes", 0), f"{where} bytes"),
         confirm=_text(entry, "confirm", where, required=False),
         files=_pinned(entry.get("files"), where),
+        packages=_packages(entry.get("packages"), where),
     )
     if source != "manual" and set(entry) & MANUAL_KEYS:
         raise ConfigError(f"{where}: {sorted(set(entry) & MANUAL_KEYS)} only go with source = 'manual'")
     if source not in CONFIRMING and "confirm" in entry:
-        raise ConfigError(f"{where}: confirm only goes with source = 'manual' or 'tcia_files'")
+        raise ConfigError(f"{where}: confirm only goes with source = 'manual', 'tcia_files' or 'tcia_aspera'")
     if source != "tcia_files" and "files" in entry:
         raise ConfigError(f"{where}: files only goes with source = 'tcia_files'")
-    if source == "tcia_files":
-        if not TCIA_SLUG.match(accession):
-            raise ConfigError(f"{where}: a tcia_files accession is the slug of a TCIA page (lower case, digits and -)")
-        if not c.files:
-            raise ConfigError(
-                f"{where}: a tcia_files companion lists files = [{{ name = ..., bytes = ..., sha256 = ... }}]"
-            )
+    if source != "tcia_aspera" and "packages" in entry:
+        raise ConfigError(f"{where}: packages only goes with source = 'tcia_aspera'")
+    if source in ("tcia_files", "tcia_aspera") and not TCIA_SLUG.match(accession):
+        raise ConfigError(f"{where}: a {source} accession is the slug of a TCIA page (lower case, digits and -)")
+    if source == "tcia_files" and not c.files:
+        raise ConfigError(
+            f"{where}: a tcia_files companion lists files = [{{ name = ..., bytes = ..., sha256 = ... }}]"
+        )
+    if source == "tcia_aspera" and not c.packages:
+        raise ConfigError(
+            f"{where}: a tcia_aspera companion lists packages = [{{ title = ..., files = ..., bytes = ... }}]"
+        )
     if source == "manual":
         if c.file_name and not plain_file_name(c.file_name):
             raise ConfigError(f"{where}: file_name must be a plain file name")
@@ -469,10 +510,10 @@ def _dataset(did: str, entry: object, defaults: dict[str, Any], releases: dict[s
     if not isinstance(entry.get("groups"), dict) or not entry["groups"]:
         raise ConfigError(f"{where} needs a [datasets.{did}.groups] table")
     groups = tuple(_group(did, source, name, spec) for name, spec in entry["groups"].items())
-    for kind in ("modalities", "analysis_results"):
+    for kind in ("modalities", "analysis_results", "packages"):
         seen: dict[str, str] = {}
         for g in groups:
-            for item in getattr(g, kind):
+            for item in (i.title if isinstance(i, Package) else i for i in getattr(g, kind)):
                 if item in seen:
                     raise ConfigError(f"{where} {item} is in both {seen[item]} and {g.name}")
                 seen[item] = g.name
@@ -492,6 +533,8 @@ def _dataset(did: str, entry: object, defaults: dict[str, Any], releases: dict[s
     companions = tuple(_companion(did, k, c) for k, c in enumerate(entry.get("companions", [])))
     if companions and layout == "legacy_nlst":
         raise ConfigError(f"{where}: companions need the standard or cohort_store layout")
+    if source == "tcia_aspera" and any(c.source == source for c in companions):
+        raise ConfigError(f"{where}: its images are IBM Aspera packages, so its companions cannot be")
     archive = _archive(did, entry["archive"]) if "archive" in entry else None
     if (source == "direct") != (archive is not None):
         raise ConfigError(f"{where}: a direct dataset, and only a direct dataset, has an [archive] table")
@@ -507,6 +550,8 @@ def _dataset(did: str, entry: object, defaults: dict[str, Any], releases: dict[s
         raise ConfigError(f"{where}: malformed accession {accession!r}")
     if source == "zenodo" and not ZENODO_RECORD.match(accession):
         raise ConfigError(f"{where}: a zenodo accession is the record id of one version (digits only)")
+    if source == "tcia_aspera" and not TCIA_SLUG.match(accession):
+        raise ConfigError(f"{where}: a tcia_aspera accession is the slug of a TCIA page (lower case, digits and -)")
     release = releases.get(source, "")
     if source == "idc" and not release:
         raise ConfigError("[releases] needs idc = 'vNN'")

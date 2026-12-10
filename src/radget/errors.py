@@ -35,6 +35,10 @@ class AccessRefused(RadgetError):
     """The data is controlled-access, or the credentials do not grant access; radget does not fetch it."""
 
 
+class Stopped(RadgetError):
+    """The run was told to stop (SIGTERM, Ctrl-C, an access refusal) before this object was started."""
+
+
 class IntegrityError(RadgetError):
     """A manifest, file or checksum differs from what was recorded."""
 

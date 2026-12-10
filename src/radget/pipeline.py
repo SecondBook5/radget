@@ -148,7 +148,8 @@ def build_images(
     rel = images_release(ds, release)
     out = paths.manifest_dir(ds.source, rel)
     mod = source_module(ds.source)
-    summary: dict[str, Any] = mod.build_manifest(
+    build = getattr(mod, "build_images", mod.build_manifest)
+    summary: dict[str, Any] = build(
         ds, out, groups=groups, shards=ds.shards if shards is None else shards, release=rel, force=force, **source_args
     )
     write_card(ds, paths)

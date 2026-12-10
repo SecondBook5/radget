@@ -48,8 +48,8 @@ def _groups(summary: dict[str, Any]) -> dict[str, dict[str, Any]]:
 # does not use them keeps the digest recorded in the cards written before they existed.
 LATER = {
     "dataset": ("confirm", "not_fetched"),
-    "groups": ("files",),
-    "companions": ("origin", "file_name", "sha256", "bytes", "confirm", "files", "patterns"),
+    "groups": ("files", "packages"),
+    "companions": ("origin", "file_name", "sha256", "bytes", "confirm", "files", "patterns", "packages"),
 }
 
 

@@ -6,7 +6,8 @@
 #   title, summary          shown by `radget info` and `radget search`
 #   source, accession       where the images come from: idc (IDC collection_id), tcia (TCIA collection
 #                           name), synapse (project id), direct (an archive pinned by sha256), zenodo (the
-#                           record id of one version: the digits after zenodo.org/records/)
+#                           record id of one version: the digits after zenodo.org/records/), tcia_aspera
+#                           (the slug of a TCIA page whose images are IBM Aspera packages)
 #   modalities, body_regions  for search (body_regions = [] when the source does not name them)
 #   licence, citation, dois, pubmed (PubMed ids, all verified)   shown by `radget cite`
 #   confirm                 restrictive or unclear terms: `radget download` then asks for an explicit
@@ -14,7 +15,7 @@
 #                           record under a non-commercial, no-derivatives or unstated licence stops the
 #                           manifest build until its entry has confirm
 #   not_fetched             sentences, each naming a part of the dataset that exists elsewhere and that
-#                           radget does not fetch, with the reason; shown by `radget info`, recorded in
+#                           its download leaves out, with the reason; shown by `radget info`, recorded in
 #                           DATASET.json and printed by `radget download`
 #   catalog                 rows of the bundled literature catalog that describe this dataset
 #   groups, download        what the source holds and what is fetched by default (below)
@@ -26,10 +27,15 @@
 #                           and bytes, confirm) and copies in with `radget import <id> <file>`. A
 #                           tcia_files companion is the plain files of one TCIA page (accession = the
 #                           page's slug), each pinned: files = [{ name = "...", bytes = N, sha256 = "..." }];
-#                           a file added, removed or changed on the page stops the manifest build
+#                           a file added, removed or changed on the page stops the manifest build. A
+#                           tcia_aspera companion is a page's IBM Aspera packages, each named with how
+#                           many files it holds and their bytes: packages = [{ title = "...", files = N,
+#                           bytes = N }] (a package's files can be named by subject, so none is named)
 #
 # Zenodo groups file the record's files by name: <group> = { files = ["exact name", "*.zip", ...] }; the
-# first group that matches wins, and a file that matches none stops the manifest build.
+# first group that matches wins, and a file that matches none stops the manifest build. tcia_aspera groups
+# name the page's packages, as a tcia_aspera companion does: <group> = { packages = [...] }; a package in no
+# group, or that changed, stops the build.
 #
 # IDC groups: every series of a collection must fit one group, so nothing new in a later IDC release is
 # downloaded before someone has looked at it:
@@ -1763,7 +1769,7 @@ body_regions = ["chest", "abdomen", "pelvis"]
 licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2026). The Clinical Proteomic Tumor Analysis Consortium Stomach Adenocarcinoma Collection (CPTAC-STAD) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/jw9a-8k71"
 dois = ["10.7937/jw9a-8k71"]
-not_fetched = ["Whole-slide images: TCIA publishes them only as an IBM Aspera package (1.1 TB as TCIA states), which radget does not fetch."]
+not_fetched = ["Whole-slide images: TCIA publishes them only as an IBM Aspera package (1.1 TB as TCIA states), which radget fetches only by name: radget tcia cptac-stad --files --aspera."]
 download = ["ct", "us"]  # 99 series, 21.0 GB
 
 [datasets.cptac_stad.groups]
@@ -2286,7 +2292,7 @@ confirm = "CC BY-NC 4.0: non-commercial use only"
 citation = "Saha, A., Harowicz, M. R., Grimm, L. J., Weng, J., Cain, E. H., Kim, C. E., Ghate, S. V., Walsh, R., & Mazurowski, M. A. (2021). Dynamic contrast-enhanced magnetic resonance images of breast cancer patients with tumor locations [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.e3sv-re93"
 dois = ["10.7937/TCIA.e3sv-re93", "10.1038/s41416-018-0185-8"]
 pubmed = [30033447]  # Saha et al., Br J Cancer 2018
-not_fetched = ["The 3D breast and FGT MRI segmentations (0.4 GB as TCIA states), and an Aspera package of the 2D ones, whose DICOM series are the seg group: TCIA publishes these only as IBM Aspera packages, which radget does not fetch."]
+not_fetched = ["The 3D breast and FGT MRI segmentations (0.4 GB as TCIA states), and an Aspera package of the 2D ones, whose DICOM series are the seg group: TCIA publishes these only as IBM Aspera packages, which radget fetches only by name: radget tcia duke-breast-cancer-mri --files --aspera."]
 shards = 2
 download = ["mr", "seg"]  # 5,161 series, 368.4 GB
 
@@ -2397,7 +2403,7 @@ body_regions = ["pelvis"]
 licence = "CC BY 4.0"
 citation = "Natarajan, S., Priester, A., Margolis, D., Huang, J., & Marks, L. (2020). Prostate MRI and Ultrasound With Pathology and Coordinates of Tracked Biopsy (Prostate-MRI-US-Biopsy) (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.A61IOC1A"
 dois = ["10.7937/TCIA.2020.A61IOC1A"]
-not_fetched = ["The STL files (274 MB as TCIA states) and biopsy overlays (333 MB): TCIA publishes them only as IBM Aspera packages, which radget does not fetch. IDC's DICOM conversion of the prostate and lesion surfaces is the expert group."]
+not_fetched = ["The STL files (274 MB as TCIA states) and biopsy overlays (333 MB): TCIA publishes them only as IBM Aspera packages, which radget fetches only by name: radget tcia prostate-mri-us-biopsy --files --aspera. IDC's DICOM conversion of the prostate and lesion surfaces is the expert group."]
 download = ["us", "mr"]  # 4,819 series, 79.6 GB
 
 [datasets.prostate_mri_us_biopsy.groups]
@@ -2434,7 +2440,7 @@ licence = "CC BY 3.0"
 citation = "Litjens, G., Debats, O., Barentsz, J., Karssemeijer, N., & Huisman, H. (2017). SPIE-AAPM PROSTATEx Challenge Data (Version 2) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/K9TCIA.2017.MURS5CL"
 dois = ["10.7937/K9TCIA.2017.MURS5CL", "10.1109/TMI.2014.2303821"]
 pubmed = [24770913]  # Litjens et al., IEEE Trans Med Imaging 2014
-not_fetched = ["The Ktrans images, lesion information and thumbnails (498 MB as TCIA states): TCIA publishes them only as an IBM Aspera package, which radget does not fetch."]
+not_fetched = ["The Ktrans images, lesion information and thumbnails (498 MB as TCIA states): TCIA publishes them only as an IBM Aspera package, which radget fetches only by name: radget tcia prostatex --files --aspera."]
 download = ["mr"]  # 18,321 series, 16.2 GB
 
 [datasets.prostatex.groups]
@@ -2572,7 +2578,7 @@ licence = "CC BY 4.0"
 citation = "Bakas, S., Sako, C., Akbari, H., Bilello, M., Sotiras, A., Shukla, G., Rudie, J. D., Flores Santamaria, N., Fathi Kazerooni, A., Pati, S., Rathore, S., Mamourian, E., Ha, S. M., Parker, W., Doshi, J., Baid, U., Bergman, M., Binder, Z. A., Verma, R., … Davatzikos, C. (2021). Multi-parametric magnetic resonance imaging (mpMRI) scans for de novo Glioblastoma (GBM) patients from the University of Pennsylvania Health System (UPENN-GBM) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.709X-DN49"
 dois = ["10.7937/TCIA.709X-DN49", "10.1038/s41597-022-01560-7"]
 pubmed = [35906241]  # Bakas et al., Sci Data 2022 (the dataset paper)
-not_fetched = ["The co-registered NIfTI volumes with the tumour sub-region and brain segmentations (69 GB as TCIA states) and the histopathology slides (149 GB): TCIA publishes them only as IBM Aspera packages, which radget does not fetch."]
+not_fetched = ["The co-registered NIfTI volumes with the tumour sub-region and brain segmentations (69 GB as TCIA states) and the histopathology slides (149 GB): TCIA publishes them only as IBM Aspera packages, which radget fetches only by name: radget tcia upenn-gbm --files --aspera."]
 download = ["mr"]  # 3,680 series, 139.4 GB
 
 [datasets.upenn_gbm.groups]
@@ -2598,6 +2604,88 @@ files = [
     { name = "UPENN-GBM_CaPTk_radiomic_features_list.csv", bytes = 5370, sha256 = "11e430cb98de48ee35700e3742eb1d5595c3a4055132ef746b9d2577129c7189" },
     { name = "UPENN-GBM_CaPTk_fe_params.csv", bytes = 3890, sha256 = "5d45a592e366413d495aa651383c10628574cee2ba950af1cfc2370c6d5ca18a" },
     { name = "radiomic_features_CaPTk.zip", bytes = 16121402, sha256 = "e3d9df986fb64a0d42674c7c79527f4110fb920e58e80981b3d317aa1f188fbb" },
+]
+
+# ---------------------------------------------------------------------------------------------------
+# Two lung cancer collections of TCIA that pair imaging with pathology slides, registered on 2026-12-09. TCIA serves
+# their slides only as IBM Aspera packages, which radget fetches with the ascli the user installs (docs/tcia.md).
+# Read that day: series and sizes from the IDC v25 index; packages, files and licences from TCIA's site and its
+# Aspera server; citations from TCIA's citation records; the papers in PubMed.
+
+# Ground-glass nodules with more than two histology slices each. FUSION (18 series): the lesion, its invasive
+# component and its blood vessels, mapped onto the CT from the 3D histology reconstruction. SEG (12 series): the
+# nodules (majority of three raters) and the blood vessels, segmented by hand.
+[datasets.lung_fused_ct_pathology]
+title = "Lung-Fused-CT-Pathology"
+summary = "CT of 6 patients with ground-glass lung nodules, with the extent of invasive adenocarcinoma mapped onto it from histology, nodule and vessel segmentations, and the annotated pathology slides."
+source = "idc"
+accession = "lung_fused_ct_pathology"
+modalities = ["CT", "FUSION", "SEG", "SM"]  # the slides are a companion
+body_regions = ["chest"]
+licence = "CC BY 3.0"
+citation = "Madabhushi, A., & Rusu, M. (2018). Fused Radiology-Pathology Lung (Lung-Fused-CT-Pathology) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.smt36lpn"
+dois = ["10.7937/k9/tcia.2018.smt36lpn", "10.1007/s00330-017-4813-0"]
+pubmed = [28386717]  # Rusu et al., Eur Radiol 2017
+download = ["ct", "fusion", "seg"]  # 52 series, 5.9 GB
+
+[datasets.lung_fused_ct_pathology.groups]
+ct = { modalities = ["CT"] }  # 22 series, 1.7 GB
+fusion = { modalities = ["FUSION"] }  # 18 series, 2.5 GB
+seg = { modalities = ["SEG"] }  # 12 series, 1.7 GB
+
+# TCIA's collection lung-fused-ct-pathology: its clinical table, and its package of annotated slides.
+[[datasets.lung_fused_ct_pathology.companions]]
+source = "tcia_files"
+accession = "lung-fused-ct-pathology"
+title = "Lung-Fused-CT-Pathology clinical data"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Madabhushi, A., & Rusu, M. (2018). Fused Radiology-Pathology Lung (Lung-Fused-CT-Pathology) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.smt36lpn"
+dois = ["10.7937/k9/tcia.2018.smt36lpn"]
+files = [
+    { name = "Lung-Fused-CT-Pathology-spreadsheet.xlsx", bytes = 15737, sha256 = "2f47545424ee872e72010a5cdbef8d41b0657b89b2c5c219d12ffa1526180302" },
+]
+
+[[datasets.lung_fused_ct_pathology.companions]]
+source = "tcia_aspera"
+accession = "lung-fused-ct-pathology"
+title = "Lung-Fused-CT-Pathology annotated whole-slide pathology images"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Madabhushi, A., & Rusu, M. (2018). Fused Radiology-Pathology Lung (Lung-Fused-CT-Pathology) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.smt36lpn"
+dois = ["10.7937/k9/tcia.2018.smt36lpn"]
+packages = [  # TIFF and MHA images, PNG and XLSX, 23.2 GB
+    { title = "Annotated Whole Slide Pathology Images", files = 319, bytes = 23198072797 },
+]
+
+# TCIA publishes this one as files only, no DICOM, so IDC does not have it.
+[datasets.brain_mets_lung_mri_path_segs]
+title = "Brain-Mets-Lung-MRI-Path-Segs"
+summary = "Pre-operative contrast-enhanced T1 and FLAIR brain MRI with segmentations, and matched whole-slide images of the metastasis biopsies, of 103 patients with brain metastases from lung cancer (111 cases), with clinical data and radiomic features."
+source = "tcia_aspera"
+accession = "brain-mets-lung-mri-path-segs"
+modalities = ["MR", "SEG", "SM"]
+body_regions = ["brain"]
+licence = "CC BY 4.0"
+citation = "Chadha, S., Sritharan, D., Dolezal, D., Chande, S., Hager, T., Bousabarah, K., Aboian, M., Chiang, V., Lin, M., Nguyen, D., & Aneja, S. (2025). MR Imaging and Segmentations with Matched Brain Biopsy Pathology Slides from Patients with Brain Metastases from Primary Lung Cancer (Brain-Mets-Lung-MRI-Path-Segs) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k0sm-y874"
+dois = ["10.7937/k0sm-y874", "10.1038/s41597-025-06353-2"]
+pubmed = [41513658]  # Chadha et al., Sci Data 2026 (the dataset paper)
+download = ["mri", "pathology"]  # 533 files, 20.6 GB
+
+[datasets.brain_mets_lung_mri_path_segs.groups]
+# NIfTI: MRI and segmentations, 0.7 GB
+mri = { packages = [{ title = "Rad Images and Segmentations - BraTS 2023 Challenge", files = 422, bytes = 651423559 }] }
+# SVS slides, 20.0 GB
+pathology = { packages = [{ title = "Histopathology Images", files = 111, bytes = 19984681802 }] }
+
+# TCIA's collection brain-mets-lung-mri-path-segs: its clinical data, scanner details and radiomic features.
+[[datasets.brain_mets_lung_mri_path_segs.companions]]
+source = "tcia_files"
+accession = "brain-mets-lung-mri-path-segs"
+title = "Brain-Mets-Lung-MRI-Path-Segs clinical data, scanner details and radiomic features"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Chadha, S., Sritharan, D., Dolezal, D., Chande, S., Hager, T., Bousabarah, K., Aboian, M., Chiang, V., Lin, M., Nguyen, D., & Aneja, S. (2025). MR Imaging and Segmentations with Matched Brain Biopsy Pathology Slides from Patients with Brain Metastases from Primary Lung Cancer (Brain-Mets-Lung-MRI-Path-Segs) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k0sm-y874"
+dois = ["10.7937/k0sm-y874"]
+files = [
+    { name = "Brain-Mets-Lung-MRI-Path-Segs_Clinical_Data_2025_11_13.xlsx", bytes = 369238, sha256 = "2dc91888cfd343a57144de09fa5c9a9b48e3544f8eebcfe69ff88b5376a6eab6" },
 ]
 
 # ---------------------------------------------------------------------------------------------------

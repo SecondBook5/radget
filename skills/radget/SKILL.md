@@ -13,7 +13,7 @@ radget turns "get me dataset X" into a pinned, checked, citable copy: one comman
 If `radget --version` fails, ask the user before installing anything, then install radget into an environment of its own (Python 3.12 or later):
 
 ```bash
-python3 -m venv ~/.venvs/radget && ~/.venvs/radget/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
+python3 -m venv ~/.venvs/radget && ~/.venvs/radget/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.2.0"
 source ~/.venvs/radget/bin/activate
 export RADGET_ROOT=/path/with/room        # datasets land in $RADGET_ROOT/<dataset_id>/ (default ~/radget_data)
 ```
@@ -34,8 +34,8 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 |---|---|
 | `groups`, `download` | The groups the dataset has, and the ones fetched by default |
 | `licence`, `licence_terms_to_confirm` | The licence, and terms that need the user's confirmation (step 5) |
-| `companions` | Molecular data radget can fetch and link (step 9) |
-| `not_fetched` | Parts that exist elsewhere and that radget does not fetch, each with the reason. Tell the user. |
+| `companions` | Molecular data radget can fetch and link (step 9), and a TCIA page's other files: clinical tables, annotations, and slides in IBM Aspera packages (source `tcia_aspera`) |
+| `not_fetched` | Parts that exist elsewhere and that the dataset's download leaves out, each with the reason and, where radget can fetch it, the command. Tell the user. |
 | `paths` | Where everything lands, including `manifest_dir` |
 
 **3. Size it before downloading anything.**
@@ -59,12 +59,12 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 - radget selects by group, never by patient, so a pilot is not a matched imaging and molecular pair. Say so when the user needs both.
 - `radget verify <id>` after a pilot exits 1 with `passed: false` and most objects `missing`. That is expected; `complete` counts what arrived.
 
-**7. Download.** A few tens of GB on a machine you may load: `radget download <id>` (add `--companions` for the molecular data). Anything larger, or anything on a shared cluster, runs as Slurm jobs: read `references/slurm.md`. Every run is resumable: run the same command again, and finished objects are skipped while failed ones are retried. Failed ones are listed in `<manifest_dir>/ledger/shard_NNN.failed.tsv`.
+**7. Download.** A few tens of GB on a machine you may load: `radget download <id>` (add `--companions` for the molecular data and a TCIA page's other files). Anything larger, or anything on a shared cluster, runs as Slurm jobs: read `references/slurm.md`. Every run is resumable: run the same command again, and finished objects are skipped while failed ones are retried. Failed ones are listed in `<manifest_dir>/ledger/shard_NNN.failed.tsv`.
 
 **8. Verify.** `radget verify <id> --deep` checks exact file counts and bytes, or checksums. Report `passed`, `complete`, `missing` and `mismatch`, and for companions the link counts. Damaged objects: `radget download <id> --refetch-mismatched`, then `radget verify <id> --deep` again.
 
-**9. Imaging with molecular data.** The companions are GEO (expression), the GDC (open-access genomics and clinical) and the PDC (proteomics). `radget manifest <id> --companions --no-images`, then `radget download <id> --companions --no-images`. Files land in `<root>/<id>/companions/<source>/…`. The download also writes the link table `links/<source>_<accession>.csv`, one row per patient (`in_imaging`, `in_companion`, the molecular case and its samples), and returns its counts: patients matched, imaging only, companion only. Report the counts only.
-- radget downloads whole groups, not chosen patients. For patients who have both, download the groups and select with the link table in the analysis, or choose a dataset whose patients all have both (the link table's counts say how many; the companions download is small).
+**9. Imaging with molecular data.** The molecular companions are GEO (expression), the GDC (open-access genomics and clinical) and the PDC (proteomics). `radget manifest <id> --companions --no-images`, then `radget download <id> --companions --no-images`. Files land in `<root>/<id>/companions/<source>/…`. The download also writes the link table `links/<source>_<accession>.csv`, one row per patient (`in_imaging`, `in_companion`, the molecular case and its samples), and returns its counts: patients matched, imaging only, companion only. Report the counts only.
+- radget downloads whole groups, not chosen patients. For patients who have both, download the groups and select with the link table in the analysis, or choose a dataset whose patients all have both (the link table's counts say how many; molecular companions are small, but check their `bytes` in the manifest result first, since TCIA's slides are not).
 - If the manifest result names `controlled_access_files_left_out`, tell the user how many files were withheld and that they need controlled access.
 - A GDC or PDC companion fetches what the registry names (GDC: `data_types`; PDC: the protein assemblies), not every open-access file. When the user wants more, list it and ask:
   - `radget gdc <project> -q` lists every open-access data type with its file count (no bytes) for the whole project; for CPTAC-3 that is every CPTAC cancer, while the registered companion holds the cohort's cases only. `radget gdc <project> --download --data-types "<type>,<type>" --dataset-id <id>_gdc` fetches them, for the whole project.
@@ -75,7 +75,7 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 | Source | Command |
 |---|---|
 | IDC collection | `radget idc <collection_id> [--groups ct] --download` |
-| TCIA collection; its page's other files | `radget tcia "<Collection Name>" --download`; `radget tcia "<name>" --files` |
+| TCIA collection; its page's other files | `radget tcia "<Collection Name>" --download`; `radget tcia "<name>" --files` (with `--aspera`, its IBM Aspera packages too: list them first, since one can exceed a terabyte) |
 | Zenodo record (one version) | `radget zenodo <record_id> [--files "*.zip"] --download` |
 | Synapse folder | `radget synapse <syn_id> --download` (needs `SYNAPSE_AUTH_TOKEN` in the environment) |
 | MIDRC data files, by object id | `radget midrc <selection.csv> --download --accept-licence` (a CSV with an `object_id` column; needs `MIDRC_CREDENTIALS`, the path of the user's MIDRC key file) |
@@ -90,7 +90,8 @@ These modules skip the registry's curated groups, licence record and citation, s
 
 - **Patient identifiers stay where radget puts them.** Manifests (`shard_*.csv`, `cases.csv`) and link tables hold PatientIDs, case ids and DICOM UIDs and are written mode 600. Read them only to count: print row counts and counts of distinct values, never the values, not even as a tally (`Counter`, `value_counts`, `sort | uniq -c`, `head`). Never commit `manifests/` or `links/`.
 - **Finished objects are read-only and never altered.** Do not chmod, move or delete them to get past an error. Use `--refetch-mismatched` for damaged objects and `radget manifest … --force` for a new selection.
-- **Refusals are final.** radget refuses controlled-access data, restricted Zenodo records, MIDRC objects outside its open commons, TCIA limited-access collections and IBM Aspera packages. Tell the user what was refused and where it lives (`not_fetched` says), and do not fetch it with another tool.
+- **Refusals are final.** radget refuses controlled-access data, restricted Zenodo records, MIDRC objects outside its open commons and TCIA limited-access collections. Tell the user what was refused and where it lives (`not_fetched` says), and do not fetch it with another tool.
+- **IBM's software is the user's to install.** `--aspera`, and any dataset or companion whose `source` is `tcia_aspera`, need IBM's `ascli` and transfer program, which come under IBM's licence. When radget says one is missing, give the user the link it prints; do not install it or accept the licence for them. Where a `not_fetched` sentence names a `radget tcia … --aspera` command, offer it.
 - **No heavy work on a cluster login node.** `search`, `find`, `info`, `list` and `cite` are light (`find` only queries IDC's annotation tables, about 8 MB, cached after the first run: 0.6 to 1.5 s and 300 to 600 MB). So are `radget idc` listings (under a second, about 160 MB). IDC manifest builds (NLST: about 6 s and 1.5 GB), downloads and deep verification are jobs.
 - **`radget setup <source>` installs packages** into the running Python. Use `radget setup <source> --check` to only report, and add `--reach` to also ask whether the source answers from this machine (on a cluster, from a compute node).
 
@@ -100,7 +101,7 @@ These modules skip the registry's curated groups, licence record and citation, s
 $RADGET_ROOT/<id>/
 ├── DATASET.json                 the card: source, release, licence, citation, counts, confirmations
 ├── images/<group>/…             checked, read-only objects (folders named by object id, never by patient)
-├── companions/<source>/…        GEO, GDC, PDC and TCIA files
+├── companions/<source>/…        GEO, GDC, PDC and TCIA page files
 ├── manifests/<source>/<release>/   shard_NNN.csv (private), summary.json, ledger/, verification_<UTC>.json
 ├── links/<source>_<accession>.csv  imaging patient ↔ molecular case (private)
 └── logs/                        Slurm logs

@@ -94,11 +94,11 @@ A cohort whose registry entry leaves a part out says so: `radget info` shows it,
 - **CPTAC-GBM** (`cptac_gbm`): Radiology images of TCIA's CPTAC-GBM collection (41.1 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement.
 - **CPTAC-HNSCC** (`cptac_hnscc`): Radiology images of TCIA's CPTAC-HNSCC collection (246.08 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement.
 - **CPTAC-LSCC** (`cptac_lscc`): Radiology images of TCIA's CPTAC-LSCC collection that include the head (537.39 MB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement.
-- **CPTAC-STAD** (`cptac_stad`): Whole-slide images: TCIA publishes them only as an IBM Aspera package (1.1 TB as TCIA states), which radget does not fetch.
+- **CPTAC-STAD** (`cptac_stad`): Whole-slide images: TCIA publishes them only as an IBM Aspera package (1.1 TB as TCIA states), which radget fetches only by name: radget tcia cptac-stad --files --aspera.
 
-Two kinds of data are out of radget's reach for every cohort:
+Two kinds of data do not come with a cohort's download:
 
 - **Restricted collections.** TCIA gives the radiology of TCGA-GBM, TCGA-LGG, TCGA-HNSC, CPTAC-GBM and CPTAC-HNSCC only to holders of a TCIA account with a signed licence agreement. These five are registered with their slides and companions.
-- **IBM Aspera packages.** TCIA serves some downloads (CPTAC's slide packages, the BraTS masks of TCGA-GBM and TCGA-LGG) only through IBM's transfer client. `radget tcia <name> --files` lists them with their size; radget does not fetch them. IDC holds the CPTAC slides themselves, except those of CPTAC-STAD.
+- **IBM Aspera packages.** TCIA serves some downloads (CPTAC's slide packages, the BraTS masks of TCGA-GBM and TCGA-LGG) only through IBM's transfer software. `radget tcia <name> --files` lists them with their size, and [`--aspera`](tcia.md#ibm-aspera-packages) fetches them; a registered cohort's download does not. IDC holds the CPTAC slides themselves, except those of CPTAC-STAD.
 
 TCIA pages that describe several cohorts at once (for example `crowds-cure-2018`, `saros`, `mrqy-quality-measures`, `pan-cancer-nuclei-seg`) are not copied into each cohort. List and fetch their files by name: `radget tcia <slug> --files`, then `--download`.

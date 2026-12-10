@@ -2,7 +2,7 @@
 
 # radget manifest
 
-Build the versioned manifest of a dataset: shard CSVs (one per Slurm array task) and `summary.json` with the sha256 of every shard, in `manifests/<source>/<release>/`. Every object of the source must fit one of the dataset's groups; a new modality or analysis result stops the build and is named. With `--companions`, also one manifest per companion source (GEO, GDC, PDC, and the files of TCIA pages), those of GEO, the GDC and the PDC with `cases.csv` for the link tables; a manual companion gets its manifest from [`radget import`](import.md) instead. Shards and `cases.csv` hold identifiers and are written mode 600.\
+Build the versioned manifest of a dataset: shard CSVs (one per Slurm array task) and `summary.json` with the sha256 of every shard, in `manifests/<source>/<release>/`. Every object of the source must fit one of the dataset's groups; a new modality or analysis result stops the build and is named. With `--companions`, also one manifest per companion source (GEO, GDC, PDC, and the files and IBM Aspera packages of TCIA pages), those of GEO, the GDC and the PDC with `cases.csv` for the link tables; a manual companion gets its manifest from [`radget import`](import.md) instead. Shards and `cases.csv` hold identifiers and are written mode 600. A manifest of IBM Aspera packages needs IBM's `ascli`, which lists them ([how to install it](tcia.md#ibm-aspera-packages)), and has one shard.\
 Return format: JSON (the summaries, without shard hashes).
 
 **Positional argument**\
@@ -73,6 +73,6 @@ radget.manifest("rider_lung_ct", shards=2, force=True)
 
 If you use `radget manifest` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

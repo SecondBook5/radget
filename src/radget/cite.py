@@ -565,6 +565,32 @@ REFERENCES: dict[str, Reference] = {
         pubmed=35906241,
         issue="1",
     ),
+    "pubmed:28386717": Reference(  # checked in PubMed on 2026-12-09
+        "rusu2017lungfused",
+        "Rusu M, Rajiah P, Gilkeson R, Yang M, Donatelli C, Thawani R, Jacono FJ, Linden P, Madabhushi A.",
+        "Co-registration of pre-operative CT with ex vivo surgically excised ground glass nodules to define spatial "
+        "extent of invasive adenocarcinoma on in vivo imaging: a proof-of-concept study.",
+        "Eur Radiol",
+        2017,
+        "27",
+        "4209-4217",
+        "10.1007/s00330-017-4813-0",
+        pubmed=28386717,
+        issue="10",
+    ),
+    "pubmed:41513658": Reference(  # checked in PubMed on 2026-12-09
+        "chadha2026brainmets",
+        "Chadha S, Sritharan DV, Dolezal D, Chande S, Hager T, Bousabarah K, Aboian MS, Chiang V, Lin M, Nguyen DX, "
+        "Aneja S.",
+        "Matched MRI, Segmentations, and Histopathologic Images of Brain Metastases from Primary Lung Cancer.",
+        "Sci Data",
+        2026,
+        "13",
+        "40",
+        "10.1038/s41597-025-06353-2",
+        pubmed=41513658,
+        issue="1",
+    ),
     "10.1080/21681163.2022.2043778": Reference(
         "bouget2023mediastinal",
         "Bouget D, Pedersen A, Vanel J, Leira HO, Langø T.",
@@ -595,7 +621,8 @@ TCIA = "pubmed:23884657"
 GEO = "pubmed:23193258"
 GDC = "pubmed:27653561"
 TCIA_DOI = "10.7937/"
-COMPANION_ARCHIVES = {"geo": GEO, "gdc": GDC, "tcia_files": TCIA}  # the archive a companion source cites
+# the archive a companion source cites
+COMPANION_ARCHIVES = {"geo": GEO, "gdc": GDC, "tcia_files": TCIA, "tcia_aspera": TCIA}
 
 
 def archives(ds: Dataset) -> list[Reference]:
@@ -603,7 +630,7 @@ def archives(ds: Dataset) -> list[Reference]:
     out = []
     if ds.source == "idc":
         out.append(REFERENCES[IDC])
-    if ds.source == "tcia" or any(d.lower().startswith(TCIA_DOI) for d in ds.dois):
+    if ds.source in ("tcia", "tcia_aspera") or any(d.lower().startswith(TCIA_DOI) for d in ds.dois):
         out.append(REFERENCES[TCIA])
     return out
 

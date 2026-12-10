@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use radget, please cite it as below, and cite the datasets you download (radget cite <dataset>)."
 title: "radget: efficient retrieval of public medical imaging datasets"
 type: software
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-09
 license: BSD-2-Clause
 repository-code: "https://github.com/SecondBook5/radget"

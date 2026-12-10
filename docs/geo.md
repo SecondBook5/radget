@@ -65,7 +65,7 @@ radget.geo(
 
 If you use `radget geo` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - Barrett T, et al. NCBI GEO: archive for functional genomics data sets--update. Nucleic Acids Res. 2013;41(Database issue):D991-5. doi:10.1093/nar/gks1193. PMID: 23193258.
 
 and the datasets you used (`radget cite <dataset>`).

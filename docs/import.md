@@ -94,7 +94,7 @@ radget.import_("synthrad2025_train", "~/incoming/synthRAD2025_Task1_Train.zip", 
 
 If you use `radget import` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - CT Lymph Nodes refined annotations: Bouget D, Pedersen A, Vanel J, Leira HO, Langø T. Mediastinal lymph nodes segmentation using 3D convolutional neural network ensembles and anatomical priors guiding. Computer Methods in Biomechanics and Biomedical Engineering: Imaging & Visualization. 2023;11(1):44-58. doi:10.1080/21681163.2022.2043778.
 
 and the datasets you used (`radget cite <dataset>`).

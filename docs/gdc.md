@@ -56,7 +56,7 @@ radget.gdc("TCGA-LUSC", download=True, data_types="Masked Somatic Mutation", dat
 
 If you use `radget gdc` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12. doi:10.1056/NEJMp1607591. PMID: 27653561.
 
 and the datasets you used (`radget cite <dataset>`).

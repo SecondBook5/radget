@@ -2,7 +2,7 @@
 
 # radget setup
 
-Install (or with `--check`, only report) what one source needs beyond radget itself, like `gget setup`: `idc` checks idc-index, s5cmd and the installed IDC release; `direct` installs gdown for Google Drive; `synapse` checks that `SYNAPSE_AUTH_TOKEN` is set and `midrc` that `MIDRC_CREDENTIALS` names a file (never printing either); the others need nothing extra. Packages are installed into the running Python at the versions pinned in `requirements.txt`.\
+Install (or with `--check`, only report) what one source needs beyond radget itself, like `gget setup`: `idc` checks idc-index, s5cmd and the installed IDC release; `direct` installs gdown for Google Drive; `synapse` checks that `SYNAPSE_AUTH_TOKEN` is set and `midrc` that `MIDRC_CREDENTIALS` names a file (never printing either); `tcia` says whether IBM's `ascli` is installed, which only [IBM Aspera packages](tcia.md#ibm-aspera-packages) need; the others need nothing extra. Packages are installed into the running Python at the versions pinned in `requirements.txt`.\
 Return format: JSON.
 
 **Positional argument**\
@@ -40,12 +40,12 @@ import radget
 radget.setup("direct")
 radget.setup("synapse", check=True, reach=True)
 ```
-&rarr; Returns `{"source", "packages", "missing_modules", "ready", ...}` (`idc_release`, `s5cmd`, `annotation_tables`, `token_set`, `reachable` where they apply). For `idc`, `annotation_tables` says which of IDC's three annotation tables (`seg_index`, `rtstruct_index`, `contrast_index`) are already cached for [`radget find`](find.md); the first search downloads the missing ones (about 8 MB).
+&rarr; Returns `{"source", "packages", "missing_modules", "ready", ...}` (`idc_release`, `s5cmd`, `annotation_tables`, `ascli`, `token_set`, `reachable` where they apply). For `idc`, `annotation_tables` says which of IDC's three annotation tables (`seg_index`, `rtstruct_index`, `contrast_index`) are already cached for [`radget find`](find.md); the first search downloads the missing ones (about 8 MB).
 
 # References
 
 If you use `radget setup` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

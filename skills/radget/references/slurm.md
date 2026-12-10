@@ -24,7 +24,7 @@ bash slurm/submit.sh <id> manifest --partition=<short partition>
 IDC_LIMIT=20 bash slurm/submit.sh <id> download --array=0 --partition=<short partition> --time=02:00:00
 # 5. Everything: one array task per shard (array size read from the built manifest, 20 at once)
 bash slurm/submit.sh <id> download --partition=<long partition> --time=<limit>
-IDC_WORKERS=16 bash slurm/submit.sh <id> companions --partition=<partition>   # GEO / GDC / PDC and link tables
+IDC_WORKERS=16 bash slurm/submit.sh <id> companions --partition=<partition>   # GEO / GDC / PDC / TCIA pages and link tables
 IDC_DEEP=1 bash slurm/submit.sh <id> verify --partition=<partition>
 ```
 
@@ -47,7 +47,7 @@ The wrappers' settings are environment variables:
 The environment must sit on storage that compute nodes see, and every job activates it. It needs Python 3.12 or later (`module load` one if the cluster's default is older); installing radget brings idc-index and s5cmd.
 
 ```bash
-python3 -m venv <env> && <env>/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.1.0"
+python3 -m venv <env> && <env>/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.2.0"
 source <env>/bin/activate                 # in this shell and in every job script
 export RADGET_ROOT=<cohort root with room>
 ID=<dataset id>
@@ -95,7 +95,7 @@ sbatch --dependency=afterany:"$JOB" --export=ALL,ID="$ID" --cpus-per-task=32 --m
   --wrap="source <env>/bin/activate && radget verify \"$ID\" --deep --workers 32"
 ```
 
-Companions are many small files, so their time follows the file count, not the bytes: TCGA-LUAD's GDC set is 7,243 files and 8.2 GB at GDC release dr46.0 (`radget manifest tcga_luad --companions --no-images` gives the current count). One job fetches them, after `radget manifest "$ID" --companions --no-images`:
+A companion from TCIA's IBM Aspera packages (source `tcia_aspera`) holds slides, tens of GB, and needs IBM's `ascli` on the compute node. Molecular companions are many small files, so their time follows the file count, not the bytes: TCGA-LUAD's GDC set is 7,243 files and 8.2 GB at GDC release dr46.0 (`radget manifest tcga_luad --companions --no-images` gives the current count). One job fetches them, after `radget manifest "$ID" --companions --no-images`:
 
 ```bash
 sbatch --export=ALL,ID="$ID" --cpus-per-task=8 --mem=16G --time=1-00:00:00 --partition=<partition> \

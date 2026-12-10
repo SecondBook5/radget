@@ -157,7 +157,7 @@ radget.terms_promote("terms.tsv", reviewer="A. Reviewer", execute=True)
 
 If you use `radget terms` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - The NCI Imaging Data Commons, whose annotation tables (IDC v25, idc-index-data 25.0.5) the terms come from: Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. *Radiographics*. 2023;43(12):e230180. doi:10.1148/rg.230180. PMID: 37999984.
 - The NCI Thesaurus, release 26.11e, from which radget's term table is derived: Sioutos N, de Coronado S, Haber MW, Hartel FW, Shaiu WL, Wright LW. NCI Thesaurus: a semantic model integrating cancer-related clinical and molecular information. *J Biomed Inform*. 2007;40(1):30-43. doi:10.1016/j.jbi.2006.02.013. PMID: 16697710. The NCI Thesaurus is produced by the Enterprise Vocabulary Services group of the Center for Biomedical Informatics and Information Technology, National Cancer Institute, and released under the Creative Commons Attribution 4.0 International licence (CC BY 4.0; [terms of use](https://evs.nci.nih.gov/ftp1/NCI_Thesaurus/ThesaurusTermsofUse.htm)). radget's term table is derived from it; the table is not the NCI Thesaurus, and the National Cancer Institute does not endorse it (see `NOTICE`).
 - RapidFuzz, which scores the close names (`fuzzy`): https://github.com/rapidfuzz/RapidFuzz, MIT licence (Copyright (c) 2020-present Max Bachmann, Copyright (c) 2011 Adam Cohen).

@@ -56,7 +56,7 @@ radget.pdc("PDC000153", download=True, data_categories="Protein Assembly", datas
 
 If you use `radget pdc` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - Gillette MA, et al. Proteogenomic Characterization Reveals Therapeutic Vulnerabilities in Lung Adenocarcinoma. Cell. 2020;182(1):200-225.e35. doi:10.1016/j.cell.2020.06.013. PMID: 32649874.
 
 and the datasets you used (`radget cite <dataset>`).

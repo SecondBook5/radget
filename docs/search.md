@@ -17,7 +17,7 @@ A modality: CT, MR (or MRI), PT (or PET), X-ray (CR, DX), US, NM, SM, SEG, RTSTR
 A body region: chest, brain, abdomen, pelvis, limbs.
 
 `-s` `--source`\
-Only rows radget can fetch from this source: idc, tcia, synapse, direct, zenodo, geo, gdc, pdc (catalog rows with a Zenodo link map to zenodo).
+Only rows radget can fetch from this source: idc, tcia, synapse, direct, zenodo, geo, gdc, pdc, tcia_files, tcia_aspera (catalog rows with a Zenodo link map to zenodo).
 
 `-ao` `--andor`\
 `or` (default): any keyword matches. `and`: every keyword matches.
@@ -84,7 +84,7 @@ Upstream's `verified` flag was set by hand for the 100 most-cited rows (75 verif
 
 If you use `radget search` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 - The catalog: radiology_dataset_db, Pachter Lab (BSD 2-Clause), https://github.com/pachterlab/radiology_dataset_db
 
 and the datasets you used (`radget cite <dataset>`).

@@ -57,3 +57,5 @@ no-identifiers 25360603  # PubMed id: Li X et al., Invest Radiol 2015 (QIN-BREAS
 no-identifiers 28018939  # PubMed id: Armato SG et al., J Med Imaging 2016 (the LUNGx challenge paper)
 no-identifiers 35906241  # PubMed id: Bakas S et al., Sci Data 2022 (the UPENN-GBM dataset paper)
 no-identifiers 17226208  # byte size of Thesaurus_26.11e.FLAT.zip (NCI Thesaurus 26.11e), pinned in src/radget/data/idc_terms.lock.json
+no-identifiers 28386717  # PubMed id: Rusu M et al., Eur Radiol 2017 (Lung-Fused-CT-Pathology)
+no-identifiers 41513658  # PubMed id: Chadha S et al., Sci Data 2026 (the Brain-Mets-Lung-MRI-Path-Segs dataset paper)

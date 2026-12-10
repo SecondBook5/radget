@@ -7,8 +7,8 @@
 #SBATCH --output=%x_%j.out
 #
 # Builds (if needed) and downloads the companions of $COLLECTION (GEO, GDC open access, PDC, the files of its
-# TCIA pages), then writes the link tables. Companions are small next to the images (a few GB at most), so one job does
-# it. Submit with submit.sh, which sets the job name and log folder:
+# TCIA pages), then writes the link tables. Companions are small next to the images (a few GB, a TCIA page's IBM Aspera
+# packages some tens), so one job does it. Submit with submit.sh, which sets the job name and log folder:
 #   bash slurm/submit.sh <dataset> companions
 #   IDC_FORCE=1 bash slurm/submit.sh <dataset> companions     (rebuild the companion manifests)
 #   IDC_ACCEPT_LICENCE=1 bash slurm/submit.sh <dataset> companions   (confirm a companion's terms)
@@ -20,7 +20,7 @@ echo "start_utc=$(date -u +%FT%TZ) host=$(hostname) job=${SLURM_JOB_ID:-none} co
 
 # A dataset has companions from some of these sources only, so some patterns match nothing.
 shopt -s nullglob
-found=("$COLL_MANIFEST_ROOT"/{geo,gdc,pdc,tcia_files}/*/summary.json)
+found=("$COLL_MANIFEST_ROOT"/{geo,gdc,pdc,tcia_files,tcia_aspera}/*/summary.json)
 shopt -u nullglob
 built=${#found[@]}
 if [ -n "$IDC_FORCE" ] || [ "$built" -eq 0 ]; then

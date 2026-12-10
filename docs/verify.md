@@ -2,7 +2,7 @@
 
 # radget verify
 
-Check a download against its manifests (images and companions). Always: the shard files match `summary.json`, and every object folder exists (single files: present with the exact size). With `--deep`: series folders hold exactly the expected files and bytes (IDC, TCIA), and single files match their checksum (MD5 from the GDC, the PDC, Synapse or Zenodo; the pinned sha256 for archives; the sha256 recorded at download for GEO and for unpinned TCIA files, the pinned sha256 for a registered TCIA page's files, or the one recorded at import for manual files). Writes `incomplete.csv` (ids and statuses only) and `verification_<UTC>.json` in each manifest folder, and the link counts of every companion. The report schema is the same for every source (below).\
+Check a download against its manifests (images and companions). Always: the shard files match `summary.json`, and every object folder exists (single files: present with the exact size). With `--deep`: series folders hold exactly the expected files and bytes (IDC, TCIA), and single files match their checksum (MD5 from the GDC, the PDC, Synapse or Zenodo; the pinned sha256 for archives; the sha256 recorded at download for GEO, for unpinned TCIA files and for the files of IBM Aspera packages, the pinned sha256 for a registered TCIA page's files, or the one recorded at import for manual files). Writes `incomplete.csv` (ids and statuses only) and `verification_<UTC>.json` in each manifest folder, and the link counts of every companion. The report schema is the same for every source (below).\
 Return format: JSON. Exit status 1 if verification did not pass: an object is missing or does not match, or a companion source has no manifest although another has (see below).
 
 **Positional argument**\
@@ -91,6 +91,6 @@ A plain `radget verify` checks presence and sizes; only `--deep` compares checks
 
 If you use `radget verify` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.1.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

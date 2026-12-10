@@ -4,6 +4,22 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+radget fetches what TCIA serves only through IBM Aspera, and registers two lung cancer collections that pair imaging with pathology slides: 82 datasets.
+
+### Added
+
+- `radget tcia <name> --files --aspera` lists and, with `--download`, fetches the files in a TCIA page's IBM Aspera packages (Python `aspera=True`), with the same manifest, ledger and verification as every other source. It runs IBM's `ascli`, which the user installs; without `--aspera` packages are listed and not fetched, as before. Each file is checked against its listed size and its sha256 recorded; listings and logs give counts and object ids, never a package's file names. The names, which can hold subject ids, also stay out of the system's log and of the list of running programs.
+- Two lung cancer collections of TCIA that pair imaging with pathology slides, 82 datasets in all: `lung_fused_ct_pathology` (6 patients: CT with the extent of invasive adenocarcinoma mapped onto it from histology, from IDC; its annotated slides come as a companion) and `brain_mets_lung_mri_path_segs` (103 patients: MRI of brain metastases with segmentations, and biopsy slides).
+- `tcia_aspera` in the registry: a dataset, or a companion, whose files are the IBM Aspera packages of a TCIA page. Each package is named with the number of its files and their bytes, and a page whose packages differ stops the manifest build.
+- `radget setup tcia --check` says whether IBM's `ascli` is installed.
+
+### Changed
+
+- Ctrl-C stops a download: the objects being fetched finish and no new one starts, where it used to wait for every object still to come.
+- The `not_fetched` sentences of the five datasets with parts in IBM Aspera packages name the command that fetches them.
+
 ## [0.1.0] - 2026-12-09
 
 The first release. The NLST IDC downloader becomes radget, a package with one command and gget-style modules that find, download, verify and cite public medical imaging datasets.
@@ -135,5 +151,6 @@ Every download follows a versioned manifest, is checked file by file, and lands 
 - `slurm/submit.sh` refuses a manifest whose `summary.json` gives no shard count; before, bash evaluated the value.
 - `slurm/setup_env.sh` installs `requirements.lock`, so that pip checks the hash of every package, and the checkout itself.
 
-[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/SecondBook5/radget/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SecondBook5/radget/releases/tag/v0.1.0

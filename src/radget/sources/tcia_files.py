@@ -55,7 +55,7 @@ UPLOADS = f"{SITE}/wp-content/uploads/"
 ASPERA_HOST = "faspex.cancerimagingarchive.net"
 PER_PAGE = 100
 LIMITED = "limited access: needs a TCIA account and a signed licence agreement"
-ASPERA = "IBM Aspera package: needs IBM's transfer client"
+ASPERA = "IBM Aspera package: fetched only with --aspera, through IBM's ascli"
 SERIES_LIST = "DICOM series list: fetch its series with radget tcia <collection> or from IDC"
 OFF_HOST = "attachment is not on TCIA's host"
 REDIRECTED = "redirects to another host"
@@ -306,12 +306,32 @@ def check_pins(ds_id: str, comp: Companion, found: list[tuple[Download, int]]) -
             f"TCIA's page {comp.accession} differs from its pins: {'; '.join(changes)}; review it, then update "
             f"files in [[datasets.{ds_id}.companions]]"
         )
-    unnamed = sorted({d.licence for d, _ in found if d.licence and d.licence.lower() not in comp.licence.lower()})
+    check_licence(comp.accession, [d for d, _ in found], comp.licence)
+
+
+def check_licence(slug: str, found: list[Download], licence: str) -> None:
+    """Raise when TCIA states a licence, for some downloads of a page, that their registry entry does not name."""
+    unnamed = sorted({d.licence for d in found if d.licence and d.licence.lower() not in licence.lower()})
     if unnamed:
         raise RadgetError(
-            f"TCIA states licence {', '.join(unnamed)} for files of {comp.accession}, but the companion's licence "
-            f"says {comp.licence!r}; review the entry before fetching"
+            f"TCIA states licence {', '.join(unnamed)} for files of {slug}, but the registry says {licence!r}; "
+            "review the entry before fetching"
         )
+
+
+def check_confirm(ds_id: str, slug: str, found: list[Download], confirm: str) -> None:
+    """Raise when downloads of a page are under terms to confirm, and the entry that names them has no confirm."""
+    asks = terms(found)
+    if asks and not confirm:
+        raise ConfigError(
+            f"TCIA's page {slug}: {asks}, but its entry in [datasets.{ds_id}] has no confirm; "
+            "add the terms to confirm, so a download asks for them"
+        )
+
+
+def describe(page: Page) -> dict[str, str]:
+    """What a manifest records of a page: what it is, its DOI, its version and when it last changed."""
+    return {"kind": page.kind, "doi": page.doi, "version": page.version, "date_updated": page.date_updated}
 
 
 def page_files(ds_id: str, comp: Companion) -> tuple[Page, list[tuple[Download, int]], list[Download]]:
@@ -366,12 +386,7 @@ def build_manifest(
     dates: dict[str, dict[str, str]] = {}
     for comp in comps:
         page, found, left = page_files(ds.dataset_id, comp)
-        asks = terms([d for d, _ in found])
-        if asks and not comp.confirm:
-            raise ConfigError(
-                f"TCIA's page {page.slug}: {asks}, but its companion in [datasets.{ds.dataset_id}] has no confirm; "
-                "add the terms to confirm, so a download asks for them"
-            )
+        check_confirm(ds.dataset_id, page.slug, [d for d, _ in found], comp.confirm)
         pins = {f.name: f.sha256 for f in comp.files}
         for d, size in found:
             oid = str(uuid.uuid5(uuid.NAMESPACE_URL, d.url))
@@ -393,12 +408,7 @@ def build_manifest(
                     "title": d.title,
                 }
             )
-        described[page.slug] = {
-            "kind": page.kind,
-            "doi": page.doi,
-            "version": page.version,
-            "date_updated": page.date_updated,
-        }
+        described[page.slug] = describe(page)
         left_out[page.slug] = [
             {
                 "title": d.title,

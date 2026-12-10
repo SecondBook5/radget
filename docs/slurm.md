@@ -80,6 +80,7 @@ scontrol update JobId=<jobid> ArrayTaskThrottle=40
 - **"need your explicit confirmation":** the dataset's licence is restrictive or not stated. Read it (`radget info <dataset>`), then resubmit with `IDC_ACCEPT_LICENCE=1` if your use complies.
 - **A Zenodo record "is restricted":** its files are granted by the owner on request; radget does not fetch them.
 - **Zenodo files** download from zenodo.org over HTTPS; check that compute nodes reach it (`check_env.sh`). Zenodo serves byte ranges, so a file cut off mid-transfer (a dropped connection, a time limit) is kept in its `.partial` folder and the next attempt, or the next run of the shard, asks only for the rest; Zenodo's MD5 is checked over the whole file before it is placed, and a file that fails it is started over. Other single-file sources (Google Drive, GEO, GDC, PDC, Synapse) start a cut-off file over.
+- **IBM Aspera packages** (`brain_mets_lung_mri_path_segs`, the slides of `lung_fused_ct_pathology`) need IBM's `ascli` on the `PATH` of the compute node ([how to install it](tcia.md#ibm-aspera-packages)) and a network that lets TCIA's port 33001 through, TCP and UDP; `radget setup tcia --check` says whether `ascli` is there. They are one shard.
 - **HTTP 429 or 503 ("slow down"):** radget waits as long as the source's Retry-After asks (at most 5 minutes) before trying again; a run that still fails lists the files in the failed list, and a rerun retries them.
 
 ## Before a full run
