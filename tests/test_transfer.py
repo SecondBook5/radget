@@ -232,13 +232,13 @@ def test_ctrl_c_finishes_running_objects_and_starts_no_new_one(shards, monkeypat
     first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
     stop = threading.Event()
     waiting = threading.Event()
-    as_completed = transfer.as_completed
+    wait = transfer.wait
 
-    def as_completed_after_the_threads_start(futures):
+    def wait_after_the_threads_start(*args, **kwargs):
         waiting.set()
-        return as_completed(futures)
+        return wait(*args, **kwargs)
 
-    monkeypatch.setattr(transfer, "as_completed", as_completed_after_the_threads_start)
+    monkeypatch.setattr(transfer, "wait", wait_after_the_threads_start)
 
     def interrupt():
         # A person's Ctrl-C arrives while objects download, not while their threads are starting.

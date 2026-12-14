@@ -4,6 +4,10 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows with Python 3.12 or 3.13, Ctrl-C during a download was not noticed until an object had finished.
+
 ## [0.3.1] - 2026-12-14
 
 ### Fixed

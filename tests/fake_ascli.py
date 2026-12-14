@@ -7,15 +7,26 @@ import os
 from tests import stand_in
 
 SCRIPT = """
-import json, pathlib, sys
+import json, os, pathlib, sys, time
 spec = json.loads(pathlib.Path({spec!r}).read_text())
 args = sys.argv[1:]
 paths = json.load(sys.stdin) if "--sources=@json:@stdin:" in args else []
+# One run at a time writes the log: appends made at the same moment are lost on Windows.
+lock = {log!r} + ".lock"
+for attempt in range(4000):
+    try:
+        held = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        break
+    except OSError:  # another run holds it (Windows may say "denied" while its lock goes away)
+        time.sleep(0.005)
+else:
+    sys.exit("stand-in ascli: the log stayed locked")
 with open({log!r}, "a+") as fh:
     fh.write(json.dumps([args, paths]) + "\\n")
     fh.seek(0)
-    # A run made at the same moment may still be writing its line: count only whole lines.
-    run = sum(json.loads(line)[0][2] == args[2] for line in fh if line.endswith("\\n"))
+    run = sum(json.loads(line)[0][2] == args[2] for line in fh)
+os.close(held)
+os.unlink(lock)
 if spec["error"] and args[2] in spec["fails"] and run <= spec["times"]:
     sys.exit(spec["error"])
 files = spec["files"]
