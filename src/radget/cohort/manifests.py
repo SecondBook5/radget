@@ -67,14 +67,15 @@ def write_shards(
     hashes = {}
     for k, part in table.groupby("_shard"):
         path = out / shard_name(int(k))
-        write_text(path, part[columns].to_csv(index=False), private=True)
+        write_text(path, part[columns].to_csv(index=False, lineterminator="\n"), private=True)
         hashes[path.name] = sha256(path)
     return hashes
 
 
 def write_summary(out: Path, summary: dict[str, Any]) -> None:
     """Write summary.json in the format of the IDC manifests: indent 2, a last newline."""
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    text = json.dumps(summary, indent=2) + "\n"
+    (out / "summary.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def already_built(out: Path, dataset_id: str, *, companions: bool = False) -> RadgetError:
@@ -186,7 +187,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]], private: bool = False) -> 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
     """The rows of a CSV file, as dicts."""
-    with open(path, newline="") as fh:
+    with open(path, newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
 
@@ -204,7 +205,7 @@ def read_summary(mdir: Path) -> dict[str, Any]:
     path = mdir / "summary.json"
     if not path.exists():
         raise RadgetError(f"no manifest at {mdir}: build it first (radget manifest)")
-    summary: dict[str, Any] = json.loads(path.read_text())
+    summary: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     return summary
 
 

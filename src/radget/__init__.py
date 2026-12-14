@@ -15,7 +15,7 @@ terms_promote). help(radget.api) describes the arguments that many functions sha
 
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 from radget.api import (
     catalog_mine,

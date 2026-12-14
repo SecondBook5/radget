@@ -19,6 +19,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import urllib.parse
 from collections.abc import Sequence
@@ -41,6 +42,8 @@ KNOWN = re.compile(
     "no space left|disk full|permission denied|read-only file system",
     re.IGNORECASE,
 )
+# what cmd.exe, which runs a batch file, would act on if a folder's name in an argument held it
+CMD_ACTS_ON = re.compile(r"[&|<>^%]")
 # why a program that did not start may start a moment later
 PASSING = (errno.EAGAIN, errno.ENOMEM, errno.EMFILE, errno.ENFILE)
 # a package link may hold nothing that a command shell would act on
@@ -77,6 +80,23 @@ def tool() -> str:
             f"install it from {INSTALL} (radget does not, because it comes under IBM's licence)"
         )
     return found
+
+
+def _check_folder(folder: Path) -> None:
+    """Refuse a folder whose name the command line of a batch file cannot carry.
+
+    On Windows `gem install` leaves ascli as ascli.bat. cmd.exe runs it, and would read part of such
+    a name as a command of its own.
+
+    Raises:
+        ConfigError: ascli is a batch file and the folder's name holds one of those characters.
+    """
+    batch_file = sys.platform == "win32" and Path(tool()).suffix.lower() in (".bat", ".cmd")
+    if batch_file and CMD_ACTS_ON.search(str(folder)):
+        raise ConfigError(
+            "ascli is a batch file here, which cannot be given a folder with & | < > ^ or % "
+            "in its name: use a data root without them (--root or RADGET_ROOT)"
+        )
 
 
 def _context(link: str) -> tuple[str, str]:
@@ -177,7 +197,9 @@ def receive(
 
     Raises:
         Stopped: stop was set before the transfer's turn came.
+        ConfigError: ascli cannot be given this folder.
     """
+    _check_folder(folder)
     with SESSIONS:
         if stop is not None and stop.is_set():
             raise Stopped("the run is stopping")

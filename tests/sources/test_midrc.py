@@ -123,7 +123,7 @@ def written(tmp_path):
 
 def test_a_selection_is_its_sorted_unique_object_ids(tmp_path):
     path = tmp_path / "s.csv"
-    path.write_text(f"﻿object_id\n {oid(2)} \n{oid(1)}\n\n{oid(2)}\n")
+    path.write_text(f"﻿object_id\n {oid(2)} \n{oid(1)}\n\n{oid(2)}\n", encoding="utf-8")
     assert midrc.read_selection(path) == [oid(1), oid(2)]
     reordered = selection(tmp_path, [oid(1), oid(2)], "other.csv", extra="kept for me")
     assert midrc.default_dataset_id(midrc.read_selection(reordered)) == midrc.default_dataset_id(

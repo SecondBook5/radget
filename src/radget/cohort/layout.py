@@ -38,7 +38,7 @@ SPEC_FILE = Path(__file__).resolve().parents[1] / "data" / "layout.toml"
 @cache
 def spec() -> dict[str, Any]:
     """The layout definition in data/layout.toml."""
-    return tomllib.loads(SPEC_FILE.read_text())
+    return tomllib.loads(SPEC_FILE.read_text(encoding="utf-8"))
 
 
 def rule(name: str) -> re.Pattern[str]:

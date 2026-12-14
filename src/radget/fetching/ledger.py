@@ -64,7 +64,7 @@ def write_failed_list(
     """
     listed = _still_failed(path, untried) + ["\t".join(fields) for fields in failures]
     if listed:
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.writelines(line + "\n" for line in ["\t".join(header), *listed])
     elif path.exists():
         path.unlink()
@@ -75,7 +75,8 @@ def _still_failed(path: Path, untried: set[str]) -> list[str]:
     """Lines of the earlier failed list about objects that this run did not try."""
     if not path.exists():
         return []
-    return [line for line in path.read_text().splitlines()[1:] if line.split("\t")[0] in untried]
+    lines = path.read_text(encoding="utf-8").splitlines()[1:]
+    return [line for line in lines if line.split("\t")[0] in untried]
 
 
 def record_removal(mdir: Path, object_id: str, release: str, note: str) -> None:
@@ -83,7 +84,7 @@ def record_removal(mdir: Path, object_id: str, release: str, note: str) -> None:
     ledger_dir(mdir).mkdir(exist_ok=True)
     removals = ledger_dir(mdir) / "removed.tsv"
     is_new = not removals.exists()
-    with open(removals, "a") as fh:
+    with open(removals, "a", encoding="utf-8", newline="\n") as fh:
         if is_new:
             fh.write("object_id\trelease\tremoved_utc\tslurm_job\treason\n")
         now = provenance.utc_now()

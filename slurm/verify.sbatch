@@ -20,7 +20,7 @@ stop_if_nlst_header nlst_verify
 load_collection
 echo "start_utc=$(date -u +%FT%TZ) host=$(hostname) job=${SLURM_JOB_ID:-none} collection=$COLLECTION data=$COLL_DATA manifest=$COLL_MANIFEST"
 
-TIMER=""; [ -x /usr/bin/time ] && TIMER="/usr/bin/time -v"
+TIMER=""; /usr/bin/time -v true >/dev/null 2>&1 && TIMER="/usr/bin/time -v"
 $TIMER "${RADGET[@]}" verify "$COLLECTION" --config "$IDC_CONFIG" --data-root "$COLL_DATA" \
   --manifest-root "$COLL_MANIFEST_ROOT" ${COLL_RELEASE_ARGS[@]+"${COLL_RELEASE_ARGS[@]}"} --workers "$SLURM_CPUS_PER_TASK" ${IDC_DEEP:+--deep}
 echo "end_utc=$(date -u +%FT%TZ)"

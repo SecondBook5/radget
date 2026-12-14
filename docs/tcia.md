@@ -136,6 +136,7 @@ For any other page, use `radget tcia <name> --files --aspera`, as in the example
 - **How files come.** Many at a time over at most two connections, whatever `--workers` says: TCIA's server turned some away when there were eight.
 - **What a rerun does.** Finished files are kept. The batches that were cut off (up to 100 files or 1 GB each, or one larger file) start over.
 - **Your network** must let Aspera through (TCIA's server uses port 33001, TCP and UDP).
+- **On Windows**, where `gem install` leaves `ascli` as a batch file, the data root cannot have `&`, `|`, `<`, `>`, `^` or `%` in its name.
 
 ### What `--files` fetches, and what it does not
 
@@ -160,7 +161,7 @@ It can carry a page's IBM Aspera packages too (`source = "tcia_aspera"`), as a c
 
 If you use `radget tcia` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.1). https://github.com/SecondBook5/radget
 - Clark K, et al. The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository. J Digit Imaging. 2013;26(6):1045-57. doi:10.1007/s10278-013-9622-7. PMID: 23884657.
 
 and the datasets you used (`radget cite <dataset>`).

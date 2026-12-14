@@ -4,6 +4,7 @@ import errno
 import hashlib
 import os
 import signal
+import sys
 import threading
 from pathlib import Path
 
@@ -197,6 +198,11 @@ def test_a_run_over_part_of_a_shard_keeps_the_rest_of_its_failed_list(shards):
     assert not path.exists()
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows delivers no SIGTERM to a running program: os.kill, Task Manager and taskkill /F "
+    "end it at once",
+)
 def test_sigterm_finishes_running_objects_starts_no_new_one_and_a_rerun_resumes(shards):
     mdir, rows, area = shards
     mine = shard_rows(mdir, 0)
@@ -237,7 +243,10 @@ def test_ctrl_c_finishes_running_objects_and_starts_no_new_one(shards, monkeypat
     def interrupt():
         # A person's Ctrl-C arrives while objects download, not while their threads are starting.
         assert waiting.wait(10), "the run never waited for its objects"
-        os.kill(os.getpid(), signal.SIGINT)
+        if sys.platform == "win32":  # there os.kill ends the process; raising it runs the handler
+            signal.raise_signal(signal.SIGINT)
+        else:
+            os.kill(os.getpid(), signal.SIGINT)
         assert stop.wait(10), "the run was not told to stop"
 
     with pytest.raises(KeyboardInterrupt):
@@ -411,6 +420,7 @@ def test_an_empty_object_folder_is_not_taken_for_the_object(shards):
     first = shard_rows(mdir, 0)[0]
     folder = area / first["relpath"]
     os.chmod(folder, 0o755)
+    os.chmod(folder / first["stored_name"], 0o644)  # Windows removes no read-only file
     (folder / first["stored_name"]).unlink()
     os.chmod(folder, 0o555)
     again = run(mdir, area, fetcher)
@@ -425,3 +435,46 @@ def test_a_filesystem_without_locks_is_still_downloaded_to(shards, monkeypatch):
 
     monkeypatch.setattr(locking, "_lock", no_locks)
     assert run(mdir, area, Fetcher(rows))["failed"] == 0
+
+
+def test_an_error_in_any_script_is_listed(shards):
+    """A system's messages and folder names need not fit the code page that Windows writes text in."""
+    mdir, rows, area = shards
+    first = rows.index(
+        next(r for r in rows if r["object_id"] == shard_rows(mdir, 0)[0]["object_id"])
+    )
+    said = "no access to C:/Users/\u0141ukasz/\u7814\u7a76"
+    fetcher = Fetcher(rows, {first: TransferFailed(said, retry=False)})
+    for _ in range(2):  # the second run reads the list of the first
+        result = run(mdir, area, fetcher)
+        assert result["failed"] == 1
+        assert said in Path(result["failed_list"]).read_text(encoding="utf-8")
+
+
+def test_a_path_longer_than_windows_allows_is_said_and_not_tried_again(shards):
+    """Windows calls such a file not found, which says nothing about what to change."""
+    mdir, rows, area = shards
+    mine = shard_rows(mdir, 0)
+    first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
+    too_long = FileNotFoundError(errno.ENOENT, "No such file or directory", "C:/" + "x" * 300)
+    fetcher = Fetcher(rows, {first: too_long})
+    result = run(mdir, area, fetcher)
+    said = Path(result["failed_list"]).read_text(encoding="utf-8")
+    assert result["failed"] == 1
+    if sys.platform == "win32":
+        assert "use a shorter data root" in said and fetcher.calls[first] == 1
+    else:
+        assert "data root" not in said and fetcher.calls[first] == 3
+
+
+def test_a_folder_path_longer_than_windows_allows_is_said(shards, monkeypatch):
+    """The folder an object downloads into cannot be made: that stops the run."""
+    mdir, rows, area = shards
+
+    def cannot(part, keep):
+        raise FileNotFoundError(errno.ENOENT, "No such file or directory", "C:/" + "x" * 300)
+
+    monkeypatch.setattr(placement, "prepare", cannot)
+    result = run(mdir, area, Fetcher(rows), workers=1)
+    said = Path(result["failed_list"]).read_text(encoding="utf-8")
+    assert ("use a shorter data root" in said) is (sys.platform == "win32")

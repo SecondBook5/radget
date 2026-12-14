@@ -111,7 +111,7 @@ def dataset_sha256(ds: Dataset) -> str:
 
 def read(paths: Paths) -> dict[str, Any]:
     """The card on disk, or an empty dict."""
-    return json.loads(paths.card.read_text()) if paths.card.exists() else {}
+    return json.loads(paths.card.read_text(encoding="utf-8")) if paths.card.exists() else {}
 
 
 def _built_manifests(
@@ -134,7 +134,7 @@ def _built_manifests(
             {
                 "source": source,
                 "release": str(manifests.release_of(summary)),
-                "path": str(shown),
+                "path": shown.as_posix(),
                 "summary_sha256": sha256(manifest_dir / "summary.json"),
                 "created_utc": summary["created_utc"],
                 "objects": summary.get("series", summary.get("objects")),

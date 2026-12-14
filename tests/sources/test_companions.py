@@ -3,7 +3,6 @@
 import csv
 import hashlib
 import json
-import stat
 import textwrap
 import types
 
@@ -16,7 +15,7 @@ from radget.errors import AccessRefused, ConfigError, HostNotAllowed, RadgetErro
 from radget.fetching.placement import TransferFailed
 from radget.registry import Companion
 from radget.sources import common, gdc, geo, pdc
-from tests import fake_index, registry_helpers
+from tests import fake_index, registry_helpers, stand_in
 from tests.http_fakes import FakeHTTP
 
 GEO_SELF = """^SERIES = GSE1234
@@ -190,10 +189,7 @@ def test_companions_end_to_end_with_link_tables(tmp_path, geo_http, monkeypatch)
     assert (counts["imaging_patients"], counts["companion_cases"], counts["matched"]) == (3, 2, 1)
     assert (counts["imaging_only"], counts["companion_only"]) == (2, 1)
     table = tmp_path / "cohorts" / "lungfake" / "links" / "geo_GSE1234.csv"
-    assert (
-        stat.S_IMODE(table.stat().st_mode) == 0o600
-        and stat.S_IMODE(table.parent.stat().st_mode) == 0o700
-    )
+    assert stand_in.has_mode(table, 0o600) and stand_in.has_mode(table.parent, 0o700)
     rows = list(csv.DictReader(table.open()))
     assert {
         r["patient_id"] for r in rows if r["in_imaging"] == "1" and r["in_companion"] == "1"

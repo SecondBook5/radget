@@ -37,7 +37,7 @@ SHARD="$COLL_MANIFEST/shard_$(printf %03d "$SLURM_ARRAY_TASK_ID").csv"
 echo "start_utc=$(date -u +%FT%TZ) host=$(hostname) job=${SLURM_ARRAY_JOB_ID:-none}_${SLURM_ARRAY_TASK_ID:-} collection=$COLLECTION data=$COLL_DATA manifest=$COLL_MANIFEST repo_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
 
 # Peak memory: /usr/bin/time is not on IRIS compute nodes; use  sacct -j <jobid> --format=JobID,MaxRSS
-TIMER=""; [ -x /usr/bin/time ] && TIMER="/usr/bin/time -v"
+TIMER=""; /usr/bin/time -v true >/dev/null 2>&1 && TIMER="/usr/bin/time -v"
 $TIMER "${RADGET[@]}" download "$COLLECTION" --config "$IDC_CONFIG" --data-root "$COLL_DATA" \
   --manifest-root "$COLL_MANIFEST_ROOT" ${COLL_RELEASE_ARGS[@]+"${COLL_RELEASE_ARGS[@]}"} --shard "$SLURM_ARRAY_TASK_ID" \
   --timeout "$IDC_TIMEOUT" --workers "$IDC_WORKERS" --s5-workers "$IDC_S5_WORKERS" ${IDC_LIMIT:+--limit "$IDC_LIMIT"} \

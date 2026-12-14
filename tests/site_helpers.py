@@ -4,10 +4,12 @@ It stands for a site that downloaded NLST before radget had one layout, and so k
 are; every path is invented.
 """
 
+import os
 from pathlib import Path
 
-ROOT = "/cluster/lab/cohorts"
-NLST = "/cluster/lab/nlst"
+DRIVE = "C:" if os.name == "nt" else ""  # on Windows an absolute path names its drive
+ROOT = f"{DRIVE}/cluster/lab/cohorts"
+NLST = f"{DRIVE}/cluster/lab/nlst"
 SITE = f"""
 [defaults]
 root = "{ROOT}"

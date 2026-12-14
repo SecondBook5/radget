@@ -5,7 +5,6 @@ import hashlib
 import io
 import json
 import os
-import sys
 import zipfile
 
 import pytest
@@ -14,7 +13,7 @@ from radget import cli, provenance
 from radget.api import sources as source_api
 from radget.cohort import manifests
 from radget.errors import LicenceNotAccepted, RadgetError
-from tests import fake_index
+from tests import fake_index, stand_in
 from tests.http_fakes import FakeHTTP
 from tests.test_idc_golden import FAKE_S5CMD
 
@@ -37,9 +36,8 @@ def idc(tmp_path, monkeypatch):
     """A function that serves a FakeIndex: its index to radget, its series from a made-up bucket."""
     tools = tmp_path / "tools"
     tools.mkdir()
-    (tools / "s5cmd").write_text(FAKE_S5CMD.format(python=sys.executable))
-    (tools / "s5cmd").chmod(0o755)
-    monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
+    stand_in.program(tools, "s5cmd", FAKE_S5CMD)
+    monkeypatch.setenv("PATH", f"{tools}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_S3_ROOT", str(tmp_path / "s3"))
 
     def serve(fx):

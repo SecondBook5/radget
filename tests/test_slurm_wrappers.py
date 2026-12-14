@@ -19,10 +19,8 @@ from tests import site_helpers
 
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "src" / "radget" / "data" / "datasets.toml"
-assert (site_helpers.NLST, site_helpers.ROOT) == (
-    "/cluster/lab/nlst",
-    "/cluster/lab/cohorts",
-)  # as spelled below
+SPELLED = (f"{site_helpers.DRIVE}/cluster/lab/nlst", f"{site_helpers.DRIVE}/cluster/lab/cohorts")
+assert (site_helpers.NLST, site_helpers.ROOT) == SPELLED  # as spelled below
 NLST_BEFORE = {  # what config.sh set for NLST before the registry existed (the folders are the site file's)
     "COLL_DATA": "/cluster/lab/nlst/inputs/dicom",
     "COLL_MANIFEST_ROOT": "/cluster/lab/nlst/manifest",
@@ -40,7 +38,13 @@ NLST_BEFORE = {  # what config.sh set for NLST before the registry existed (the 
 }
 SHOW = " ".join(f'{k}="${k}"' for k in NLST_BEFORE)
 COHORTS = "/cluster/lab/cohorts"
-pytestmark = pytest.mark.skipif(not shutil.which("bash"), reason="bash not found")
+pytestmark = [
+    pytest.mark.skipif(
+        sys.platform == "win32",
+        reason="the job scripts are bash wrappers for Slurm on a Linux cluster, which Windows is not",
+    ),
+    pytest.mark.skipif(not shutil.which("bash"), reason="bash not found"),
+]
 
 
 class Shell:
@@ -611,3 +615,17 @@ def test_config_sh_reads_a_sites_own_settings_from_local(sh):
         env=env,
     ).stdout.split()
     assert none == [f"{Path.home()}/radget_env|", "0"]  # no local/: nothing of any site
+
+
+@pytest.mark.parametrize("name", ["build_manifest", "download", "verify"])
+@pytest.mark.parametrize(("status", "timed"), [(0, True), (1, False)], ids=["GNU", "BSD"])
+def test_a_job_times_itself_only_where_time_takes_v(tmp_path, name, status, timed):
+    """macOS has /usr/bin/time without -v, and a job run there must still do its work."""
+    time = tmp_path / "time"
+    time.write_text(f"#!/bin/sh\nexit {status}\n")
+    time.chmod(0o755)
+    wrapper = (REPO / "slurm" / f"{name}.sbatch").read_text()
+    line = next(line for line in wrapper.splitlines() if line.startswith('TIMER=""'))
+    script = line.replace("/usr/bin/time", str(time)) + '\necho "[$TIMER]"'
+    done = subprocess.run(["bash", "-ec", script], capture_output=True, text=True, check=True)
+    assert done.stdout.strip() == (f"[{time} -v]" if timed else "[]")

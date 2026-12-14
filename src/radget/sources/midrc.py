@@ -118,7 +118,7 @@ def credentials() -> dict[str, str]:
         )
     path = Path(named).expanduser()
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise ConfigError(
             f"{CREDENTIALS_VAR} names a file that cannot be read as JSON ({path})"

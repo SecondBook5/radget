@@ -20,7 +20,7 @@ stop_if_nlst_header nlst_manifest
 load_collection
 echo "start_utc=$(date -u +%FT%TZ) host=$(hostname) job=${SLURM_JOB_ID:-none} collection=$COLLECTION manifest=$COLL_MANIFEST repo_commit=$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
 
-TIMER=""; [ -x /usr/bin/time ] && TIMER="/usr/bin/time -v"
+TIMER=""; /usr/bin/time -v true >/dev/null 2>&1 && TIMER="/usr/bin/time -v"
 $TIMER "${RADGET[@]}" manifest "$COLLECTION" --config "$IDC_CONFIG" --manifest-root "$COLL_MANIFEST_ROOT" \
   ${COLL_RELEASE_ARGS[@]+"${COLL_RELEASE_ARGS[@]}"} --shards "$COLL_SHARDS" --groups "$COLL_GROUPS" ${IDC_FORCE:+--force}
 echo "end_utc=$(date -u +%FT%TZ)"

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -17,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple, Protocol
 
-from radget.errors import AccessRefused, RateLimited, Stopped
+from radget.errors import AccessRefused, RateLimited, Stopped, long_path_hint
 from radget.fetching import locking
 from radget.fetching.partial_file import version_file
 from radget.hashing import folder_stats, make_read_only
@@ -173,9 +175,16 @@ def place(
         if _holds_something(final):  # that run finished it between the two looks
             return Outcome("skipped")
         if final.is_dir():  # emptied since it was placed: fetched again
-            final.rmdir()
+            _remove_empty(final)
         job = _Job(row=row, final=final, fetcher=fetcher, stop=stop, record=record)
         return _fetch_into(job, retries)
+
+
+def _remove_empty(folder: Path) -> None:
+    """Remove an empty folder that may be read-only, which Windows would not remove."""
+    if sys.platform == "win32":
+        os.chmod(folder, stat.S_IWRITE)
+    folder.rmdir()
 
 
 def _holds_something(folder: Path) -> bool:
@@ -224,7 +233,8 @@ def _attempt(job: _Job) -> Placed | _Failure:
     except TransferFailed as e:
         return _Failure(str(e), e.retry, e.wait)
     except Exception as e:  # any other error is this object's failure, never a lost ledger line
-        return _Failure(f"{type(e).__name__}: {e}")
+        hint = long_path_hint(e)  # such a path is as long at the next attempt
+        return _Failure(f"{type(e).__name__}: {e}{hint}", retry=not hint)
 
 
 def _move_into_place(job: _Job, placed: Placed) -> str:

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from radget.cohort import manifests
+from radget.errors import long_path_hint
 from radget.fetching.ledger import FAILED_SUFFIX, Ledger, ledger_dir, write_failed_list
 from radget.fetching.placement import (
     Fetcher,
@@ -127,7 +128,7 @@ class _ShardRun:
             return future.result()
         except Exception as e:  # placing failed after the fetch
             self.stop.set()
-            return Outcome("failed", error=f"{type(e).__name__}: {e}")
+            return Outcome("failed", error=f"{type(e).__name__}: {e}{long_path_hint(e)}")
 
     def _count(self, row: dict[str, str], outcome: Outcome, ledger: Ledger) -> None:
         """Count one finished object.
@@ -296,7 +297,7 @@ def _run(
         f"{shard.name}: {run.total} objects, release {fetcher.release}, manifest commit "
         f"{summary.get('repo_commit', 'unknown')}, -> {area}"
     )
-    with open(ledger_path, "a") as fh:
+    with open(ledger_path, "a", encoding="utf-8", newline="\n") as fh:
         ledger = Ledger(fh, fetcher)
         if new_ledger:
             ledger.write(fetcher.ledger_header)

@@ -133,3 +133,15 @@ def test_release_and_groups_are_those_of_the_manifest_downloads_use(tmp_path):
     assert shown() == ("v26", ["ct"])
     build("v25", v25, force=True)  # the registry pins v25 again: downloads use it, newest or not
     assert shown() == ("v25", ["ct", "seg"])
+
+
+def test_the_card_names_a_manifest_folder_with_forward_slashes(tmp_path):
+    """The same on every system, so that a card still reads right where a dataset was copied to."""
+    fx = fake_index.FakeIndex()
+    fx.add("tinyfake", "CT", files=2, size_mb=0.0002)
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.TINYFAKE
+    )
+    fake_index.build("tinyfake", fake_index.FakeClient(fx), config=config, shards=1)
+    written = json.loads((tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text())
+    assert [m["path"] for m in written["manifests"]] == ["manifests/idc/v25"]

@@ -1,10 +1,12 @@
 """The command line and the Python API mirror each other; setup and migrate."""
 
+import errno
 import importlib
 import inspect
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -18,7 +20,7 @@ from radget import api, cli, deps, output
 from radget.cohort import pipeline
 from radget.discovery.annotation_search import METHOD_NOTE, RTSTRUCT_NOTE
 from radget.errors import RadgetError
-from tests import fake_index, registry_helpers, site_helpers
+from tests import fake_index, registry_helpers, site_helpers, stand_in
 from tests.fake_index import FakeClient, FakeIndex, contoured
 
 MODULES = [
@@ -127,14 +129,11 @@ def test_list_info_shell_and_cite_from_the_command_line(
     assert r.returncode == 0 and r.stdout.splitlines()[1].startswith("nlst,")
     r = run("info", "tcga_luad", "-q")
     info = json.loads(r.stdout)[0]
-    assert info["companions"][0]["accession"] == "TCGA-LUAD" and info["paths"]["images"].endswith(
-        "tcga_luad/images"
-    )
+    assert info["companions"][0]["accession"] == "TCGA-LUAD"
+    assert Path(info["paths"]["images"]).as_posix().endswith("tcga_luad/images")
     r = run("info", "nlst", "--shell")
-    assert (
-        f"COLL_DATA={site_helpers.NLST}/inputs/dicom" in r.stdout
-        and "COLL_LAYOUT=legacy_nlst" in r.stdout
-    )
+    images = shlex.quote(str(Path(f"{site_helpers.NLST}/inputs/dicom")))
+    assert f"COLL_DATA={images}" in r.stdout and "COLL_LAYOUT=legacy_nlst" in r.stdout
     r = run("cite", "coltea", "--format", "bibtex")
     assert "@article{ristea2023cytran" in r.stdout
 
@@ -221,6 +220,9 @@ def test_install_lines_name_the_release_and_only_github():
     assert installs >= 3
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows folders have no mode that takes write access away"
+)
 def test_a_folder_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
     locked = tmp_path / "locked"
     locked.mkdir(mode=0o500)
@@ -249,6 +251,15 @@ def test_a_folder_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
         and "RADGET_ROOT" in r.stderr
         and "Traceback" not in r.stderr
     )
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="a drive letter with nothing behind it")
+def test_a_data_root_on_a_missing_drive_is_one_line_and_exit_2():
+    drive = next(d for d in "QRSTUVWXYZ" if not os.path.exists(f"{d}:/"))
+    r = run("manifest", "coltea", "--root", f"{drive}:\\cohorts")
+    assert r.returncode == 2 and r.stdout == ""
+    assert len(r.stderr.strip().splitlines()) == 1, r.stderr
+    assert "RADGET_ROOT" in r.stderr and "Traceback" not in r.stderr
 
 
 def test_run_modules_also_write_their_result_with_out(tmp_path, site):
@@ -281,7 +292,7 @@ def test_out_replaces_a_file_whole_or_not_at_all(tmp_path, monkeypatch, write):
     write(link)
     assert "nlst" in out.read_text().lower() and link.is_symlink()
     assert (
-        out.stat().st_mode & 0o777 == 0o600 and len(list(tmp_path.iterdir())) == 2
+        stand_in.has_mode(out, 0o600) and len(list(tmp_path.iterdir())) == 2
     )  # a private file stays so
 
 
@@ -300,7 +311,7 @@ def test_out_keeps_the_mode_of_the_file_it_replaces(tmp_path):
     out.write_text("old")
     out.chmod(0o664)
     output.save("new", out)
-    assert out.read_text() == "new" and out.stat().st_mode & 0o777 == 0o664
+    assert out.read_text() == "new" and stand_in.has_mode(out, 0o664)
 
 
 def test_out_replaces_a_file_in_a_folder_it_cannot_write_to(tmp_path):
@@ -316,13 +327,19 @@ def test_out_replaces_a_file_in_a_folder_it_cannot_write_to(tmp_path):
 
 def test_an_out_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
     (tmp_path / "file").write_text("")
-    r = run("cite", "nlst", "-q", "-o", str(tmp_path / "file" / "r.txt"))
-    assert r.returncode == 2 and r.stderr.startswith(
-        f"radget cite: cannot write {tmp_path}/file/r.txt: "
-    )
+    out = tmp_path / "file" / "r.txt"
+    r = run("cite", "nlst", "-q", "-o", str(out))
+    assert r.returncode == 2 and r.stderr.startswith(f"radget cite: cannot write {out}: ")
     assert len(r.stderr.splitlines()) == 1
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="NUL is a device of Windows")
+def test_out_may_be_a_windows_device():
+    r = run("cite", "nlst", "-q", "-o", "NUL")
+    assert r.returncode == 0 and r.stdout == "" and r.stderr == ""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no /dev/stdout")
 def test_out_may_be_a_pipe(tmp_path):
     r = run("cite", "nlst", "-q", "-o", "/dev/stdout")
     assert r.returncode == 0 and "NLST" in r.stdout
@@ -374,8 +391,7 @@ def test_setup_tcia_says_whether_ascli_is_installed(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))
     got = deps.setup("tcia", check=True)
     assert got["ascli"] is False and got["ready"]  # only IBM Aspera packages need it
-    (tmp_path / "ascli").write_text("#!/bin/sh\n")
-    (tmp_path / "ascli").chmod(0o755)
+    stand_in.program(tmp_path, "ascli", "")
     assert deps.setup("tcia", check=True)["ascli"] is True
 
 
@@ -439,7 +455,7 @@ def test_migrate_plans_then_moves_with_verification(tmp_path, monkeypatch):
 
     base = tmp_path / "old"
     config = registry_helpers.write(
-        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base)
+        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base.as_posix())
     )
     monkeypatch.setenv("RADGET_CONFIG", str(config))
     client = fake_index.FakeClient(tiny_index())
@@ -473,7 +489,7 @@ def test_a_migration_whose_files_fail_the_verification_after_it_exits_1(tmp_path
     migrate = importlib.import_module("radget.cohort.migration")
     base = tmp_path / "old"
     config = registry_helpers.write(
-        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base)
+        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base.as_posix())
     )
     fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()), config=config)
     for shard in sorted((base / "manifest" / "idc_v25").glob("shard_*.csv")):
@@ -512,7 +528,7 @@ def test_a_target_that_appears_during_a_migration_is_never_replaced(
     migrate = importlib.import_module("radget.cohort.migration")
     base, new = tmp_path / "old", tmp_path / "cohorts" / "oldtoy"
     config = registry_helpers.write(
-        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base)
+        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base.as_posix())
     )
     monkeypatch.setenv("RADGET_CONFIG", str(config))
     fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()))
@@ -970,3 +986,32 @@ def test_a_count_below_its_least_is_refused_in_python(call, name, tmp_path, monk
     with pytest.raises(RadgetError, match=rf"^{name} must be \d or more"):
         call()
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("command", [["list", "--csv"], ["cite", "lungfake"]])
+def test_output_redirected_to_a_file_is_utf8(tmp_path, command):
+    """Windows would write a redirected output in its own code page, which lacks most scripts."""
+    words = "Łódź Δ 研究"
+    table = registry_helpers.LUNGFAKE.replace("Lung fake", words).replace("Made up.", words)
+    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", table)
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+    with open(tmp_path / "out.txt", "wb") as fh:
+        r = subprocess.run(
+            [sys.executable, "-m", "radget", *command, "--config", str(config), "-q"],
+            stdout=fh,
+            stderr=subprocess.PIPE,
+            env=env,
+        )
+    assert r.returncode == 0, r.stderr
+    assert words in (tmp_path / "out.txt").read_text(encoding="utf-8")
+
+
+def test_a_command_that_meets_a_path_too_long_for_windows_says_so(monkeypatch, capsys):
+    def cannot(args):
+        raise FileNotFoundError(errno.ENOENT, "No such file or directory", "C:/" + "x" * 300)
+
+    monkeypatch.setattr(cli, "run_confirming", cannot)
+    assert cli.main(["list"]) == 2
+    said = capsys.readouterr().err
+    assert len(said.splitlines()) == 1
+    assert ("use a shorter data root" in said) is (sys.platform == "win32")

@@ -2,12 +2,14 @@
 
 import errno
 import os
+import sys
 import threading
 
 import pytest
 
 from radget.errors import ConfigError, SourceError, Stopped
 from radget.fetching import aspera
+from tests import stand_in
 from tests.fake_ascli import FakeAscli, link
 
 
@@ -40,7 +42,7 @@ def test_files_are_received_into_a_new_private_folder_in_one_run(ascli, tmp_path
         "two.svs": "the second slide",
         "made-up one.svs": "first slide",
     }
-    assert all(folder in f.parents for f in got.values()) and folder.stat().st_mode & 0o077 == 0
+    assert all(folder in f.parents for f in got.values()) and stand_in.kept_from_others(folder)
     assert len(ascli.calls("receive")) == 1
 
 
@@ -60,7 +62,7 @@ def test_ascps_log_which_names_the_files_stays_in_the_private_folder(ascli, tmp_
     got = aspera.receive(link(), ["/slides/two.svs"], tmp_path / "new")
     (log,) = (tmp_path / "new").rglob("*.log")
     assert list(got) == ["two.svs"] and "two.svs" in log.read_text()
-    assert (tmp_path / "new").stat().st_mode & 0o077 == 0
+    assert stand_in.kept_from_others(tmp_path / "new")
 
 
 def test_a_run_that_is_stopping_starts_no_transfer(ascli, tmp_path):
@@ -158,3 +160,18 @@ def test_a_listing_that_cannot_be_read_is_an_error(ascli, monkeypatch, said):
     monkeypatch.setattr(aspera, "_run", lambda *a, **k: said)
     with pytest.raises(SourceError, match="listing"):
         aspera.package_files(link())
+
+
+@pytest.mark.parametrize("folder", ["R&D", "50% done", "a^b"])
+def test_a_folder_that_windows_would_read_as_a_command_is_never_given_to_ascli(
+    ascli, tmp_path, folder
+):
+    """There `gem install` leaves ascli as a batch file, and cmd.exe acts on & | < > ^ and %."""
+    ascli.install()
+    new = tmp_path / folder / "new"
+    if sys.platform != "win32":
+        assert list(aspera.receive(link(), ["/slides/two.svs"], new)) == ["two.svs"]
+        return
+    with pytest.raises(ConfigError, match=r"batch file.*cannot be given a folder with"):
+        aspera.receive(link(), ["/slides/two.svs"], new)
+    assert not ascli.calls("receive") and not (tmp_path / folder).exists()

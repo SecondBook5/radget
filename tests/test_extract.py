@@ -2,6 +2,7 @@
 
 import json
 import stat
+import sys
 import zipfile
 
 import pytest
@@ -9,6 +10,7 @@ import pytest
 from radget import api
 from radget.cohort import extract
 from radget.errors import IntegrityError, RadgetError
+from tests import stand_in
 from tests.sources.test_manual import config_with, make_zip
 
 MEMBERS = {
@@ -35,7 +37,7 @@ def test_unpack_extracts_into_a_new_folder_and_lists_privately(tmp_path, importe
     assert (dest / "case_b" / "labels.nii.gz").read_bytes() == b"mask b"
     assert not (dest / "stations.csv").stat().st_mode & stat.S_IXUSR
     listing = dest / extract.LISTING
-    assert stat.S_IMODE(listing.stat().st_mode) == 0o600
+    assert stand_in.has_mode(listing, 0o600)
     record = json.loads(listing.read_text())
     assert record["schema"] == "radget.unpack/1" and record["file_name"] == "Fake_Annotations.zip"
     assert {m["name"] for m in record["listing"]} == {n for n in MEMBERS if not n.endswith("/")}
@@ -118,7 +120,9 @@ def test_unsafe_members_refuse_the_whole_archive(tmp_path, name, why):
     archive = tmp_path / "evil.zip"
     with zipfile.ZipFile(archive, "w") as z:
         z.writestr("fine.txt", b"ok")
-        z.writestr(zipfile.ZipInfo(name), b"bad")
+        member = zipfile.ZipInfo("member")
+        member.filename = name  # as it is: ZipInfo itself turns a Windows "\\" into "/"
+        z.writestr(member, b"bad")
     dest = tmp_path / "dest"
     with pytest.raises(IntegrityError, match=why):
         extract.extract(archive, dest, {})
@@ -257,3 +261,38 @@ def test_the_archive_must_fit(tmp_path, monkeypatch):
     with pytest.raises(RadgetError, match="only 10 are free"):
         extract.extract(archive, tmp_path / "out", {})
     assert not (tmp_path / "out.unpacking").exists()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "NUL",  # the null device: what is written there is gone
+        "case/con",
+        "case/COM1.txt",
+        "case/ends in a dot.",
+        "ends in a space /mask",
+        "case/mask:stream",  # a stream of the file "mask", which no listing of the folder shows
+        "case/what?.txt",
+    ],
+)
+def test_names_windows_cannot_store_as_written_refuse_the_archive_there(tmp_path, name):
+    archive = make_zip(tmp_path / "x.zip", {"fine.txt": b"ok", name: b"mask"})
+    dest = tmp_path / "dest"
+    if sys.platform != "win32":
+        extract.extract(archive, dest, {})
+        assert (dest / name).read_bytes() == b"mask"
+        return
+    with pytest.raises(IntegrityError, match="2 members, 1 with a name Windows cannot store"):
+        extract.extract(archive, dest, {})
+    assert not dest.exists() and not (tmp_path / "dest.unpacking").exists()
+
+
+def test_a_member_cannot_take_the_listings_place(tmp_path):
+    """Where names differ by case only they are one file, and the listing would replace the member."""
+    archive = make_zip(tmp_path / "x.zip", {extract.LISTING.lower(): b"mask"})
+    if sys.platform != "win32":
+        extract.extract(archive, tmp_path / "dest", {})
+        assert (tmp_path / "dest" / extract.LISTING.lower()).read_bytes() == b"mask"
+        return
+    with pytest.raises(IntegrityError, match="which radget writes"):
+        extract.extract(archive, tmp_path / "dest", {})

@@ -79,8 +79,9 @@ def _source_checks(source: str, installed: bool) -> dict[str, Any]:
 
 def _idc_checks(installed: bool) -> dict[str, Any]:
     """s5cmd and, when idc-index is installed, its release and annotation tables."""
-    s5cmd = shutil.which("s5cmd") or (Path(sys.executable).parent / "s5cmd")
-    checks: dict[str, Any] = {"s5cmd": bool(s5cmd and os.access(s5cmd, os.X_OK))}
+    from radget.sources.idc_transfers import s5cmd_path
+
+    checks: dict[str, Any] = {"s5cmd": s5cmd_path() is not None}
     if installed:
         from radget.sources.idc_tables import ANNOTATION_TABLES, client
 

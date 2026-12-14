@@ -42,7 +42,7 @@ def test_every_term_the_catalog_matched_is_a_term_of_the_query():
 def test_records_reproduce_the_pubmed_columns_of_catalog_rows():
     """Recorded efetch XML of three catalog rows gives the cells radiology_dataset_db wrote for them."""
     df = pd.read_csv(catalog.CATALOG, dtype=str, keep_default_na=False).set_index("pmid")
-    records = pubmed.records((FIXTURES / "efetch_catalog_rows.xml").read_text())
+    records = pubmed.records((FIXTURES / "efetch_catalog_rows.xml").read_text(encoding="utf-8"))
     assert len(records) == 3
     for r in records:
         row = df.loc[r["pmid"]]

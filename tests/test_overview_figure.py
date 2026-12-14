@@ -33,8 +33,10 @@ def test_the_python_line_shown_fits_the_function(card):
 
 
 def test_the_svg_is_what_the_script_draws():
-    assert (FIGURES / "overview.svg").read_text() == figure["draw"]()
+    assert (FIGURES / "overview.svg").read_text(encoding="utf-8") == figure["draw"]()
 
 
 def test_the_readme_shows_the_figure():
-    assert "docs/figures/overview.svg" in (FIGURES.parent.parent / "README.md").read_text()
+    assert "docs/figures/overview.svg" in (FIGURES.parent.parent / "README.md").read_text(
+        encoding="utf-8"
+    )

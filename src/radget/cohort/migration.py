@@ -15,6 +15,7 @@ move is careful:
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -99,8 +100,12 @@ def check(pairs: list[tuple[Path, Path]]) -> None:
 def _rename(source: Path, target: Path) -> None:
     """Rename source to target, which must not exist.
 
-    On its own, os.rename replaces a file or an empty folder without asking.
+    On its own, os.rename replaces a file or an empty folder without asking, except on Windows,
+    where it replaces nothing.
     """
+    if sys.platform == "win32":
+        os.rename(source, target)
+        return
     folder = source.is_dir() and not source.is_symlink()
     if folder:
         target.mkdir()  # fails if target exists, so the rename replaces only this new folder

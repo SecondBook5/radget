@@ -47,7 +47,7 @@ The wrappers' settings are environment variables:
 The environment must sit on storage that compute nodes see, and every job activates it. It needs Python 3.12 or later (`module load` one if the cluster's default is older); installing radget brings idc-index and s5cmd.
 
 ```bash
-python3 -m venv <env> && <env>/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.3.0"
+python3 -m venv <env> && <env>/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.3.1"
 source <env>/bin/activate                 # in this shell and in every job script
 export RADGET_ROOT=<cohort root with room>
 ID=<dataset id>

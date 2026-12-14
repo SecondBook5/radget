@@ -1,5 +1,8 @@
 """Fixtures shared by the test modules."""
 
+import itertools
+import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -8,6 +11,23 @@ from radget.discovery import catalog, vocabulary
 from tests import site_helpers
 
 TERM_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "terms"
+
+
+# A Windows path stops at 260 characters unless long paths are enabled, and radget's folders under
+# pytest's long temporary names can be longer. So there each test gets a folder with a short path.
+if sys.platform == "win32":
+    NUMBERS = itertools.count()
+
+    @pytest.fixture(scope="session")
+    def short_temp():
+        with tempfile.TemporaryDirectory(prefix="rg", ignore_cleanup_errors=True) as folder:
+            yield Path(folder).resolve()
+
+    @pytest.fixture
+    def tmp_path(short_temp):
+        folder = short_temp / str(next(NUMBERS))
+        folder.mkdir()
+        return folder
 
 
 @pytest.fixture(autouse=True)

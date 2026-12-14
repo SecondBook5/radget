@@ -94,14 +94,14 @@ def test_path_components_cannot_escape(bad):
 def test_overrides_for_one_run(site):
     ds = registry.get("nlst")
     p = layout.paths_for(ds, data_root="/d", manifest_root="/m")
-    assert (str(p.images), str(p.manifest_dir("idc", "v26")), str(p.card)) == (
+    assert tuple(f.as_posix() for f in (p.images, p.manifest_dir("idc", "v26"), p.card)) == (
         "/d",
         "/m/idc_v26",
         "/m/DATASET.json",
     )
     p = layout.paths_for(registry.get("tcga_luad"), root="/r", manifest_root="/m")
-    assert str(p.manifest_dir("idc", "v25")) == "/m/idc/v25"
-    assert str(p.card) == "/r/tcga_luad/DATASET.json"
+    assert p.manifest_dir("idc", "v25").as_posix() == "/m/idc/v25"
+    assert p.card.as_posix() == "/r/tcga_luad/DATASET.json"
 
 
 def test_malformed_release_is_refused():

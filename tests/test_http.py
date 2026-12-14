@@ -6,6 +6,7 @@ import io
 import json
 import socket
 import struct
+import sys
 import threading
 import time
 from http import client
@@ -115,6 +116,22 @@ def test_status_follows_redirects_reports_errors_and_raises_without_an_answer(se
         http.status("http://127.0.0.1:9/closed", timeout=2)
 
 
+def _reads_0177_as_decimal() -> bool:
+    try:
+        return socket.getaddrinfo("0177.0.0.1", 80)[0][-1][0] != "127.0.0.1"
+    except socket.gaierror:  # Windows has no such host, so nothing connects to it
+        return False
+
+
+# 0177.0.0.1 is this machine where the resolver reads the first part as octal, as Linux does. macOS
+# reads it as 177.0.0.1, a public address, and would connect there.
+OCTAL_LOOPBACK = pytest.param(
+    "http://0177.0.0.1/",
+    False,
+    marks=pytest.mark.skipif(_reads_0177_as_decimal(), reason="this resolver reads 0177 as 177"),
+)
+
+
 @pytest.mark.parametrize(
     ("url", "ok"),
     [
@@ -127,7 +144,7 @@ def test_status_follows_redirects_reports_errors_and_raises_without_an_answer(se
         ("http://127.1/", False),
         ("http://0x7f000001/", False),
         ("http://2130706433/", False),
-        ("http://0177.0.0.1/", False),
+        OCTAL_LOOPBACK,
         ("http://localhost./x", False),
         ("http://203.0.113.9/x", False),  # documentation range: not a public address
         ("http://10.1.2.3/x", False),
@@ -562,6 +579,7 @@ def test_a_signed_url_is_asked_for_once_per_attempt(ranged, tmp_path):
     url, _ = ranged
     Ranged.mode = {"reset": 1}
     (tmp_path / "p").mkdir()
-    with pytest.raises(placement.TransferFailed, match="reset"):
+    reset = "forcibly closed" if sys.platform == "win32" else "reset"  # each system's words
+    with pytest.raises(placement.TransferFailed, match=reset):
         FileFetcher("r", resolve=lambda row: row["url"]).fetch(file_row(url), tmp_path / "p")
     assert len(Ranged.seen) == 1

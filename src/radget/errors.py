@@ -2,6 +2,31 @@
 
 from __future__ import annotations
 
+import os
+import sys
+
+# Windows makes no folder with a longer path, and opens no file with one of 260, unless long paths
+# are enabled for the system.
+WINDOWS_PATH_LIMIT = 248
+
+
+def long_path_hint(e: BaseException) -> str:
+    """What to add to an error about a path longer than Windows allows, else "".
+
+    Windows calls such a path not found, which says nothing about what to change.
+    """
+    name = getattr(e, "filename", None)
+    if sys.platform != "win32" or not isinstance(name, str):
+        return ""
+    missing = isinstance(e, FileNotFoundError) or getattr(e, "winerror", None) == 206
+    length = len(os.path.abspath(name))
+    if not missing or length < WINDOWS_PATH_LIMIT:
+        return ""
+    return (
+        f" (this path is {length} characters long, more than Windows allows unless long paths are "
+        "enabled: use a shorter data root, --root or RADGET_ROOT)"
+    )
+
 
 class RadgetError(Exception):
     """A failure the user can act on: the command line prints it and exits with status 2."""

@@ -32,6 +32,9 @@ LUNG = {
 }
 WITH_SLIDES = {"tcga_luad", "tcga_lusc", "cptac_luad", "cptac_lscc"}
 
+DATA_ROOT = f"{site_helpers.DRIVE}/data/cohorts"
+ROOT_LINE = f'root = "{DATA_ROOT}"'
+
 MINIMAL = """
 schema_version = 1
 [defaults]
@@ -54,14 +57,14 @@ ct = { modalities = ["CT"] }
 pt = { modalities = ["PT"] }
 pathology = { modalities = ["SM"] }
 expert = { analysis_results = ["dicom_fake_nodules"] }
-"""
+""".replace('root = "/data/cohorts"', ROOT_LINE)
 
 
 @pytest.fixture
 def write(tmp_path):
     def _write(text):
         p = tmp_path / f"datasets_{len(list(tmp_path.iterdir()))}.toml"
-        p.write_text(textwrap.dedent(text))
+        p.write_text(textwrap.dedent(text), encoding="utf-8")  # as radget reads a registry
         return p
 
     return _write
@@ -80,7 +83,7 @@ def test_nlst_entry_reproduces_the_original_settings(site):
     assert {g.name: g.condition() for g in d.groups} == OLD_NLST_GROUPS
     assert d.group_names == list(OLD_NLST_GROUPS)  # CASE order
     assert d.analysis_groups == {"expert", "ai"}
-    assert str(d.legacy["data_root"]) == f"{site_helpers.NLST}/inputs/dicom"
+    assert d.legacy["data_root"].as_posix() == f"{site_helpers.NLST}/inputs/dicom"
     assert d.extras == {"tcia_pins": "nlst_tcia_files.tsv"}
 
 
@@ -103,17 +106,18 @@ def test_the_bundled_registry_names_no_site():
 
 def test_a_site_file_sets_the_root_and_the_folders_of_a_dataset_it_already_holds(site, monkeypatch):
     datasets = rg.load()
-    assert {str(d.default_root) for d in datasets.values()} == {site_helpers.ROOT}
+    assert {d.default_root.as_posix() for d in datasets.values()} == {site_helpers.ROOT}
     assert [d.dataset_id for d in datasets.values() if d.layout != "standard"] == ["nlst"]
     assert datasets["nlst"].legacy == {
         "data_root": Path(f"{site_helpers.NLST}/inputs/dicom"),
         "manifest_root": Path(f"{site_helpers.NLST}/manifest"),
         "logs": Path(f"{site_helpers.NLST}/logs"),
     }
-    assert str(rg.settings()[0]) == site_helpers.ROOT
+    assert rg.settings()[0].as_posix() == site_helpers.ROOT
     with_site = datasets["tcga_luad"].registry_sha256
-    monkeypatch.setenv("RADGET_ROOT", "/elsewhere")  # one run's root still wins over the site's
-    assert str(rg.get("tcga_luad").default_root) == "/elsewhere"
+    elsewhere = f"{site_helpers.DRIVE}/elsewhere"
+    monkeypatch.setenv("RADGET_ROOT", elsewhere)  # one run's root still wins over the site's
+    assert rg.get("tcga_luad").default_root.as_posix() == elsewhere
     monkeypatch.delenv("RADGET_SITE")
     assert (
         rg.get("tcga_luad").registry_sha256 != with_site
@@ -466,7 +470,7 @@ def test_coltea_and_msk_mind():
 def test_defaults_and_settings(write):
     p = write(MINIMAL)
     d = rg.get("lungfake", p)
-    assert (d.shards, d.release, str(d.default_root)) == (2, "v25", "/data/cohorts")
+    assert (d.shards, d.release, d.default_root.as_posix()) == (2, "v25", DATA_ROOT)
     assert d.group_names == ["ct", "pt", "pathology", "expert"]
     assert d.select_groups(None) == ["ct", "pt"]
     assert d.select_groups("all") == d.group_names
@@ -474,7 +478,7 @@ def test_defaults_and_settings(write):
     with pytest.raises(ConfigError, match=r"unknown group\(s\): \['sm'\]"):
         d.select_groups("ct,sm")
     root, releases = rg.settings(p)
-    assert (str(root), releases) == ("/data/cohorts", {"idc": "v25"})
+    assert (root.as_posix(), releases) == (DATA_ROOT, {"idc": "v25"})
 
 
 WITH_NOT_FETCHED = (
@@ -492,9 +496,17 @@ def test_not_fetched_is_a_list_of_sentences(write):
             rg.load(write(text))
 
 
+def test_the_root_and_releases_are_read_from_a_registry_in_utf8(write):
+    """The bundled one holds letters that the code page of a Windows system lacks."""
+    path = write(MINIMAL.replace('title = "Lung fake"', 'title = "\u00c1d\u00e1m"'))
+    root, releases = rg.settings(path)
+    assert (root.as_posix(), releases) == (DATA_ROOT, {"idc": "v25"})
+
+
 def test_root_from_the_environment(write, monkeypatch):
-    monkeypatch.setenv("RADGET_ROOT", "/elsewhere")
-    assert str(rg.get("lungfake", write(MINIMAL)).default_root) == "/elsewhere"
+    elsewhere = f"{site_helpers.DRIVE}/elsewhere"
+    monkeypatch.setenv("RADGET_ROOT", elsewhere)
+    assert rg.get("lungfake", write(MINIMAL)).default_root.as_posix() == elsewhere
 
 
 def test_several_modalities_in_one_group(write):
@@ -528,7 +540,7 @@ def test_several_modalities_in_one_group(write):
         ),
         ('download = ["ct", "pt"]', 'download = ["ct", "mr"]', "not defined: ['mr']"),
         ("download =", 'downlaod = ["ct"]\ndownload =', "unknown keys ['downlaod']"),
-        ('root = "/data/cohorts"', 'root = "cohorts"', "absolute path"),
+        (ROOT_LINE, 'root = "cohorts"', "absolute path"),
         ('idc = "v25"', 'idc = "v 25"', "[releases]"),
         ("shards = 2", "shards = 0", "shards"),
         (

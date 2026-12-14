@@ -24,13 +24,14 @@ from __future__ import annotations
 
 import argparse
 import errno
+import os
 import sys
 from typing import Any
 
 from radget import __version__
 from radget.citations import software_text
 from radget.cli import curation, datasets, lookup, sources
-from radget.errors import LicenceNotAccepted, RadgetError
+from radget.errors import LicenceNotAccepted, RadgetError, long_path_hint
 from radget.output import emit
 
 # An OSError with one of these usually means radget cannot write where it was told to.
@@ -194,8 +195,19 @@ def run_confirming(args: argparse.Namespace) -> tuple[Any, bool]:
         return run(args)
 
 
+def _utf8_output() -> None:
+    """Write output in UTF-8 on Windows, which writes a redirected one in its own code page.
+
+    That code page lacks most scripts. PYTHONIOENCODING, when set, still has its way.
+    """
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if sys.platform == "win32" and reconfigure and not os.environ.get("PYTHONIOENCODING"):
+        reconfigure(encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point of the radget command."""
+    _utf8_output()
     args = build_parser().parse_args(argv)
     try:
         result, csv = run_confirming(args)
@@ -210,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
             if e.errno in WRITE_ERRORS
             else ""
         )
+        hint = long_path_hint(e) or hint
         print(f"radget {args.module}: {e.strerror or e}{where}{hint}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:

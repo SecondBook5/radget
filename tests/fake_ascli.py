@@ -3,9 +3,10 @@
 import base64
 import json
 import os
-import sys
 
-SCRIPT = """#!{python}
+from tests import stand_in
+
+SCRIPT = """
 import json, pathlib, sys
 spec = json.loads(pathlib.Path({spec!r}).read_text())
 args = sys.argv[1:]
@@ -70,11 +71,10 @@ class FakeAscli:
 
     def install(self):
         self.bin.mkdir(exist_ok=True)
-        spec, tool = self.bin / "spec.json", self.bin / "ascli"
+        spec = self.bin / "spec.json"
         keys = ("files", "sizes", "lost", "broken", "error", "fails", "times")
         spec.write_text(json.dumps({k: getattr(self, k) for k in keys}))
-        tool.write_text(SCRIPT.format(python=sys.executable, spec=str(spec), log=str(self.log)))
-        tool.chmod(0o755)
+        stand_in.program(self.bin, "ascli", SCRIPT.format(spec=str(spec), log=str(self.log)))
         self.monkeypatch.setenv("PATH", f"{self.bin}{os.pathsep}{os.defpath}")
         return self
 

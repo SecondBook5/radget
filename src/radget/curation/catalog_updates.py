@@ -179,7 +179,7 @@ def _notice_problem(commit: str, licence: str) -> str | None:
     # An installed copy has no NOTICE beside the package; execute is refused there anyway.
     if tree is None:
         return None
-    if licence_texts(licence) & licence_texts((tree / "NOTICE").read_text()):
+    if licence_texts(licence) & licence_texts((tree / "NOTICE").read_text(encoding="utf-8")):
         return None
     holder = next(
         (line.strip() for line in licence.splitlines() if line.strip().startswith("Copyright")),

@@ -18,7 +18,7 @@ from radget.errors import IntegrityError, RadgetError
 from radget.fetching import transfer
 from radget.fetching.placement import Placed, TransferFailed
 from radget.fetching.verification import verify_manifest
-from tests import fake_index, registry_helpers
+from tests import fake_index, registry_helpers, stand_in
 
 
 def row(k, payload, group="files", md5=True, sha=False):
@@ -110,7 +110,7 @@ def test_build_writes_private_shards_and_counts(built):
         "summary.json",
     ]
     for name in ("shard_000.csv", "shard_001.csv", "cases.csv"):
-        assert stat.S_IMODE((mdir / name).stat().st_mode) == 0o600
+        assert stand_in.has_mode(mdir / name, 0o600)
     assert summary["schema"] == "radget.manifest/1"
     assert (summary["objects"], summary["files"], summary["bytes"]) == (
         3,
@@ -158,10 +158,10 @@ def test_private_files_are_private_from_the_start(tmp_path, monkeypatch):
         "shard_000.csv",
         "shard_001.csv",
     }
-    assert {stat.S_IMODE(p.stat().st_mode) for p in private} == {0o600}
+    assert all(stand_in.has_mode(p, 0o600) for p in private)
     # The folder stays open: it also holds summary.json and the verification reports, which are counts to share.
-    assert stat.S_IMODE(mdir.stat().st_mode) == stat.S_IMODE(idc_dir.stat().st_mode) == 0o755
-    assert stat.S_IMODE((mdir / "summary.json").stat().st_mode) == 0o644
+    assert stand_in.has_mode(mdir, 0o755) and stand_in.has_mode(idc_dir, 0o755)
+    assert stand_in.has_mode(mdir / "summary.json", 0o644)
 
 
 def test_a_file_is_written_whole_or_not_at_all_and_through_no_planted_link(tmp_path, monkeypatch):
@@ -306,9 +306,12 @@ def test_partial_folder_is_reported(built):
 
 
 @pytest.mark.skipif(not shutil.which("git"), reason="git not found")
-def test_the_commit_recorded_is_radgets_own_never_that_of_a_project_it_is_installed_in(tmp_path):
+@pytest.mark.parametrize("name", ["project", "\u00c1d\u00e1m"])  # git writes paths in UTF-8
+def test_the_commit_recorded_is_radgets_own_never_that_of_a_project_it_is_installed_in(
+    tmp_path, name
+):
     """git finds the repository a folder is in, which for an installed radget is whatever project holds its venv."""
-    project, code = tmp_path / "project", Path(provenance.__file__).parent
+    project, code = tmp_path / name, Path(provenance.__file__).parent
 
     def git(*args):
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
@@ -344,3 +347,16 @@ def test_the_commit_recorded_is_radgets_own_never_that_of_a_project_it_is_instal
     assert (
         recorded(project / "src") == git("rev-parse", "HEAD") + "-dirty"
     )  # .venv is not committed
+
+
+def test_a_manifest_is_read_back_as_written_whatever_the_systems_encoding(tmp_path):
+    """Shards are UTF-8; Windows would otherwise read them in its own code page."""
+    licence = "CC BY 4.0 (\u0141\u00f3d\u017a, 3 \u00b5m)"
+    manifests.build(
+        tmp_path / "m",
+        [row(0, PAYLOADS[0]) | {"licence": licence}],
+        shards=1,
+        summary={"dataset": "toy", "source": "geo", "release": "r1"},
+    )
+    assert manifests.read_csv(tmp_path / "m" / "shard_000.csv")[0]["licence"] == licence
+    assert manifests.read_summary(tmp_path / "m")["licences"] == [licence]

@@ -32,7 +32,7 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 
 def tcia_manifest_uids(path: Path) -> list[str]:
     """The SeriesInstanceUIDs listed in a .tcia manifest file."""
-    text = Path(path).read_text()
+    text = Path(path).read_text(encoding="utf-8")
     if "ListOfSeriesToDownload=" not in text:
         raise ValueError(f"{path} is not a TCIA manifest")
     listed = text.split("ListOfSeriesToDownload=", 1)[1].split()
@@ -41,7 +41,7 @@ def tcia_manifest_uids(path: Path) -> list[str]:
 
 def read_pins(path: Path) -> list[dict[str, str]]:
     """The rows of the table of pinned files: name, bytes, sha256, url and note."""
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return list(
             csv.DictReader((line for line in fh if not line.startswith("#")), delimiter="\t")
         )
@@ -294,7 +294,7 @@ def fetch_nlst_extras(
 def _append_provenance(path: Path, rows: list[tuple[str, ...]]) -> None:
     """Add rows to PROVENANCE.tsv, with its header first when it is new."""
     is_new = not path.exists()
-    with open(path, "a") as fh:
+    with open(path, "a", encoding="utf-8", newline="\n") as fh:
         if is_new:
             fh.write("kind\tname\tsource_url\tsha256_or_count\tbytes\tfetched_utc\n")
         fh.writelines("\t".join(row) + "\n" for row in rows)

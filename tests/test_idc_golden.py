@@ -15,7 +15,6 @@ import json
 import os
 import shutil
 import stat
-import sys
 from pathlib import Path
 from unittest import mock
 
@@ -23,14 +22,14 @@ import pytest
 
 from radget import api
 from radget.errors import IntegrityError, RadgetError
-from tests import fake_index, registry_helpers
+from tests import fake_index, registry_helpers, stand_in
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
 pytestmark = pytest.mark.skipif(
     fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"
 )
 
-FAKE_S5CMD = """#!{python}
+FAKE_S5CMD = """
 import os, shutil, sys
 url, dest = sys.argv[-2], sys.argv[-1]
 bucket, uuid = url[len("s3://"):].split("/")[:2]
@@ -132,10 +131,9 @@ class Env:
                         (folder / f"{k:04d}.dcm").write_bytes(b"x" * size)
         tools = self.tmp / "tools"
         tools.mkdir()
-        (tools / "s5cmd").write_text(FAKE_S5CMD.format(python=sys.executable))
-        (tools / "s5cmd").chmod(0o755)
+        stand_in.program(tools, "s5cmd", FAKE_S5CMD)
         self.env = {
-            "PATH": f"{tools}:{os.environ['PATH']}",
+            "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}",
             "FAKE_S3_ROOT": str(bucket),
             "SLURM_ARRAY_JOB_ID": "777",
         }
@@ -180,7 +178,7 @@ def test_tiny_manifest_matches_golden(env):
     compare_golden(
         env.mdir, "tinyfake_manifest", ["shard_000.csv", "shard_001.csv", "summary.json"]
     )
-    assert stat.S_IMODE((env.mdir / "shard_000.csv").stat().st_mode) == 0o600
+    assert stand_in.has_mode(env.mdir / "shard_000.csv", 0o600)
 
 
 def test_download_ledger_layout_and_verification(env):
@@ -191,7 +189,7 @@ def test_download_ledger_layout_and_verification(env):
         assert result["images"]["shards"][0]["failed"] == 0
     compare_golden(env.mdir, "tinyfake_download", ["ledger/shard_000.tsv", "ledger/shard_001.tsv"])
     folders = sorted(
-        str(p.relative_to(env.dest)) for p in env.dest.glob("**/*-*-*-*-*") if p.is_dir()
+        p.relative_to(env.dest).as_posix() for p in env.dest.glob("**/*-*-*-*-*") if p.is_dir()
     )
     assert len(folders) == 5
     assert any(f.startswith("expert/tiny_expert_masks/") for f in folders)
@@ -209,7 +207,8 @@ def test_download_ledger_layout_and_verification(env):
     assert record.name == "verification_2026-01-02T030405Z.json"
     got = json.loads(record.read_text())
     got["manifest_dir"], got["data_root"] = "<manifest_dir>", "<data_root>"
-    (env.mdir / "verification_normalised.json").write_text(json.dumps(got, indent=2) + "\n")
+    normalised = json.dumps(got, indent=2) + "\n"
+    (env.mdir / "verification_normalised.json").write_text(normalised, newline="\n")
     compare_golden(env.mdir, "tinyfake_verify", ["verification_normalised.json", "incomplete.csv"])
     card = json.loads((env.tmp / "cohorts" / "tinyfake" / "DATASET.json").read_text())
     assert card["last_verification"]["passed"] is True

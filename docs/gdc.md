@@ -58,7 +58,7 @@ radget.gdc(
 
 If you use `radget gdc` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.1). https://github.com/SecondBook5/radget
 - Grossman RL, et al. Toward a Shared Vision for Cancer Genomic Data. N Engl J Med. 2016;375(12):1109-12. doi:10.1056/NEJMp1607591. PMID: 27653561.
 
 and the datasets you used (`radget cite <dataset>`).

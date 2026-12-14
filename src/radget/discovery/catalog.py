@@ -168,7 +168,7 @@ def lock() -> dict[str, Any]:
     """
     import json
 
-    return dict(json.loads(LOCK.read_text())) if LOCK.exists() else {}
+    return dict(json.loads(LOCK.read_text(encoding="utf-8"))) if LOCK.exists() else {}
 
 
 def credit(rows: list[dict[str, Any]]) -> str:

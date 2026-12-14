@@ -441,7 +441,8 @@ def test_manifest_download_verify_end_to_end(monkeypatch, tmp_path):
     fake.files.update(served)
     config = tiny_registry(tmp_path)
     built = api.manifest("tiny_zenodo", config=config, verbose=False)
-    assert built["images"]["manifest_dir"].endswith("tiny_zenodo/manifests/zenodo/900001")
+    built_in = Path(built["images"]["manifest_dir"])
+    assert built_in.as_posix().endswith("tiny_zenodo/manifests/zenodo/900001")
     got = api.download("tiny_zenodo", config=config, verbose=False)
     assert got["images"]["shards"][0]["ok"] == 2
     report = api.verify("tiny_zenodo", deep=True, config=config, verbose=False)

@@ -50,7 +50,7 @@ def _ledger_rows(manifest_dir: Path) -> Iterator[dict[str, str]]:
     for path in sorted(ledger_dir(manifest_dir).glob("shard_*.tsv")):
         if path.name.endswith(FAILED_SUFFIX):
             continue
-        with open(path, newline="") as fh:
+        with open(path, newline="", encoding="utf-8") as fh:
             yield from csv.DictReader(fh, delimiter="\t")
 
 

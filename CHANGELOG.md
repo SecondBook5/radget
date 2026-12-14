@@ -4,6 +4,22 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-14
+
+### Fixed
+
+- On Windows, every IDC download failed with "s5cmd not found" unless the environment was activated.
+- On Windows, manifests, ledgers, cards and registry files were read and written in the system's code page, so a letter outside it was garbled or ended the run. They are now UTF-8 with Unix line endings, and a manifest built on Windows is the same bytes as one built on Linux.
+- On Windows, output redirected to a file (`radget search --csv > hits.csv`) was written in the system's code page, and failed on letters it lacks; it is now UTF-8.
+- On Windows, a message of `s5cmd` or `git` that named a folder with such letters ended in a decoding error.
+- On Windows, `radget migrate --execute` always failed with "Cannot create a file when that file already exists".
+- On Windows, `radget unpack` lost a member named after a device (`NUL`), stored others under another name and let the listing replace a member named like it. Such names now refuse the archive, as does a backslash in a name, as elsewhere.
+- On Windows, where `ascli` is a batch file, a data root with `&`, `^` and the like broke the command or ran part of the name as one; it is now refused with the reason.
+- On Windows, a dataset's card listed manifest folders with backslashes.
+- On Windows, an object folder that had been emptied could never be fetched again ("Access is denied"), as it was still read-only.
+- On Windows, a path longer than the system allows was retried and reported as a missing file; the message now gives its length and says to use a shorter data root.
+- The Slurm job scripts failed where `/usr/bin/time` does not take `-v`, as on macOS.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
@@ -178,7 +194,8 @@ Every download follows a versioned manifest, is checked file by file, and lands 
 - `slurm/submit.sh` refuses a manifest whose `summary.json` gives no shard count; before, bash evaluated the value.
 - `slurm/setup_env.sh` installs `requirements.lock`, so that pip checks the hash of every package, and the checkout itself.
 
-[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/SecondBook5/radget/compare/v0.2.0...v0.3.0
+[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/SecondBook5/radget/compare/a6801a7...v0.3.1
+[0.3.0]: https://github.com/SecondBook5/radget/compare/v0.2.0...a6801a7
 [0.2.0]: https://github.com/SecondBook5/radget/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SecondBook5/radget/releases/tag/v0.1.0

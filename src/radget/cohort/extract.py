@@ -19,18 +19,23 @@ import posixpath
 import re
 import shutil
 import stat
+import sys
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from radget import provenance
-from radget.errors import IntegrityError, RadgetError
+from radget.errors import IntegrityError, RadgetError, long_path_hint
 from radget.hashing import BLOCK
 
 SCHEMA = "radget.unpack/1"
 LISTING = "UNPACKED.json"
 DRIVE = re.compile(r"^[A-Za-z]:")
+# What Windows cannot store as written: a part of a name with one of these characters (a ":" writes
+# into a stream of another file) or a last dot or space (dropped), or a device such as NUL or COM1.
+WINDOWS_UNSTORABLE = re.compile(r'[<>:"|?*\x00-\x1f]|[. ]$')
+WINDOWS_DEVICE = re.compile(r"(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(COM|LPT)[0-9¹²³]) *(\..*)?", re.I)
 ENCRYPTED = 0x1  # general purpose bit 0: the member is encrypted
 
 
@@ -68,7 +73,27 @@ def unsafe(name: str) -> str:
         return "a backslash in its name"
     if ".." in name.split("/"):
         return "a '..' component"
+    if sys.platform == "win32" and _windows_cannot_store(name):
+        return "a name Windows cannot store"
     return ""
+
+
+def _windows_cannot_store(name: str) -> bool:
+    return any(
+        WINDOWS_UNSTORABLE.search(part) or WINDOWS_DEVICE.fullmatch(part)
+        for part in name.split("/")
+        if part not in ("", ".")
+    )
+
+
+def _name_to_check(info: zipfile.ZipInfo) -> str:
+    """A member's name as the archive has it.
+
+    On Windows, zipfile turns a backslash into "/" as it reads, so there the original is checked.
+    """
+    if os.sep == "\\" and "\\" in info.orig_filename:
+        return info.orig_filename
+    return info.filename
 
 
 def count_members(archive: Path, name: str) -> int:
@@ -133,7 +158,7 @@ def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: s
 
     key is the member's normalised name and seen those of the members before it.
     """
-    why = unsafe(info.filename)
+    why = unsafe(_name_to_check(info))
     if not why and stat.S_ISLNK(info.external_attr >> 16):
         why = "a symbolic link"
     if not why and info.flag_bits & ENCRYPTED:
@@ -142,7 +167,7 @@ def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: s
         why = f"a compression method Python cannot read ({info.compress_type})"
     if not why and key in seen:
         why = "a duplicate name"
-    if not why and key == LISTING:
+    if not why and os.path.normcase(key) == os.path.normcase(LISTING):  # one file on Windows
         why = f"the name {LISTING}, which radget writes"
     return why
 
@@ -257,7 +282,7 @@ def _write_members(opened: zipfile.ZipFile, extraction: _Extraction) -> None:
     except OSError as e:  # str(e) and e.filename would name the member
         raise RadgetError(
             f"writing member {number} of {len(members)} of {name} failed "
-            f"({e.strerror or type(e).__name__}); nothing was kept"
+            f"({e.strerror or type(e).__name__}); nothing was kept{long_path_hint(e)}"
         ) from None
 
 

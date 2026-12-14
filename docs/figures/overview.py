@@ -236,4 +236,4 @@ def draw():
 
 
 if __name__ == "__main__":
-    Path(__file__).with_suffix(".svg").write_text(draw())
+    Path(__file__).with_suffix(".svg").write_text(draw(), encoding="utf-8", newline="\n")

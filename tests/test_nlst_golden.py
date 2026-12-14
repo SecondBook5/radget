@@ -58,9 +58,9 @@ def test_nlst_folders_are_the_ones_the_site_file_names():
     ds = registry.get("nlst")
     paths = layout.paths_for(ds)
     assert ds.layout == "legacy_nlst"
-    assert str(paths.images) == f"{site_helpers.NLST}/inputs/dicom"
-    assert str(paths.manifest_dir("idc", "v25")) == f"{site_helpers.NLST}/manifest/idc_v25"
-    assert str(paths.logs) == f"{site_helpers.NLST}/logs"
+    assert paths.images.as_posix() == f"{site_helpers.NLST}/inputs/dicom"
+    assert paths.manifest_dir("idc", "v25").as_posix() == f"{site_helpers.NLST}/manifest/idc_v25"
+    assert paths.logs.as_posix() == f"{site_helpers.NLST}/logs"
     assert (ds.shards, ds.download) == (40, ("ct", "pathology", "expert"))
 
 

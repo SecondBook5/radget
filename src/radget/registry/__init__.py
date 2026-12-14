@@ -170,8 +170,8 @@ def settings(path: Path | str | None = None) -> tuple[Path, dict[str, str]]:
     """
     registry_file = config_path(path)
     try:
-        raw = tomllib.loads(registry_file.read_text())
-    except (OSError, tomllib.TOMLDecodeError) as e:
+        raw = tomllib.loads(registry_file.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
         raise ConfigError(f"cannot read {registry_file}: {e}") from e
     site, _ = site_file()
     root = cohort_root({**raw.get("defaults", {}), **site.get("defaults", {})})

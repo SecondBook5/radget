@@ -19,7 +19,7 @@ Python: `verbose=False`.
 
 **Folders and registry**\
 `--root`\
-Cohort root: the folder every dataset lands in as `<root>/<dataset_id>/`. Default: `RADGET_ROOT`, else the root a site file gives (`RADGET_SITE`), else `[defaults] root` in the registry, which is `~/radget_data`.
+Cohort root: the folder every dataset lands in as `<root>/<dataset_id>/`. Default: `RADGET_ROOT`, else the root a site file gives (`RADGET_SITE`), else `[defaults] root` in the registry, which is `~/radget_data`. In a registry or site file, write a Windows path with forward slashes or in single quotes (`root = 'D:\radget_data'`): in double quotes, `\` starts an escape. A dataset's folders nest deeply, and Windows stops a path at 260 characters unless long paths are enabled, so keep the root short there.
 
 `--data-root`\
 Images folder for this run instead of the layout's.

@@ -62,7 +62,11 @@ def repo_commit() -> str:
 
     def git(*args: str) -> str:
         return subprocess.run(
-            ["git", "-C", str(source_dir), *args], capture_output=True, text=True, check=True
+            ["git", "-C", str(source_dir), *args],
+            capture_output=True,
+            encoding="utf-8",  # git writes paths in UTF-8
+            errors="replace",
+            check=True,
         ).stdout.strip()
 
     try:

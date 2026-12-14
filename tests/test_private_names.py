@@ -3,7 +3,6 @@
 import hashlib
 import io
 import json
-import stat
 import zipfile
 
 import pytest
@@ -15,6 +14,7 @@ from radget.fetching import http, placement
 from radget.registry import COMPANION_SOURCES, IMAGE_SOURCES, Group
 from radget.sources import synapse, tcia
 from radget.sources.common import FileFetcher
+from tests import stand_in
 from tests.sources.test_tcia_synapse_direct import dataset
 
 NAMES = {"syn1": "FAKE-PATIENT-0001_1.2.3.4.1.zip", "syn2": "FAKE-PATIENT-0002_1.2.3.4.2.zip"}
@@ -124,7 +124,7 @@ def test_an_import_and_an_unpack_name_the_object_by_id(ds, tmp_path, capsys):
     assert not private(json.dumps([got, also])) and not private(capsys.readouterr().err)
     listing = tmp_path / "one" / "UNPACKED.json"  # private: the names are kept there
     assert json.loads(listing.read_text())["file_name"] == NAMES["syn1"]
-    assert stat.S_IMODE(listing.stat().st_mode) == 0o600
+    assert stand_in.has_mode(listing, 0o600)
 
 
 def test_an_archive_that_cannot_be_unpacked_is_named_by_its_id(ds, tmp_path, monkeypatch):

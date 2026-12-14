@@ -50,7 +50,7 @@ def options(module):
 
 @pytest.mark.parametrize("module", sorted(SUBPARSERS))
 def test_every_option_is_documented_and_shown(module):
-    page = (DOCS / f"{module}.md").read_text()
+    page = (DOCS / f"{module}.md").read_text(encoding="utf-8")
     examples = bash_blocks(page)
     for strings in options(module):
         long = next(s for s in strings if s.startswith("--"))
@@ -63,7 +63,7 @@ def test_every_option_is_documented_and_shown(module):
 
 
 def test_shared_options_have_examples_on_one_page():
-    examples = bash_blocks((DOCS / "options.md").read_text())
+    examples = bash_blocks((DOCS / "options.md").read_text(encoding="utf-8"))
     for long in SHARED:
         short = {"--out": "-o", "--quiet": "-q"}.get(long)
         assert long in examples or (
@@ -72,7 +72,7 @@ def test_shared_options_have_examples_on_one_page():
 
 
 def test_every_page_is_in_the_navigation():
-    nav = (REPO / "mkdocs.yml").read_text().split("nav:", 1)[1]
+    nav = (REPO / "mkdocs.yml").read_text(encoding="utf-8").split("nav:", 1)[1]
     for page in DOCS.glob("*.md"):
         assert page.name in nav, f"{page.name} is not in mkdocs.yml's nav"
 
@@ -83,7 +83,7 @@ SITE_STRINGS = ("/data" + "1/", "chaun" + "zt1", "isx" + "fer", "msk" + "cc.org"
 
 def test_public_pages_name_no_site_paths():
     for path in [REPO / "README.md", *DOCS.glob("*.md")]:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         for site in SITE_STRINGS:
             assert site not in text, f"{path.name} names a site path ({site})"
 
@@ -101,7 +101,7 @@ def test_no_tracked_file_names_a_site_path():
         if name.startswith("local/"):
             continue
         try:
-            text = (REPO / name).read_text()
+            text = (REPO / name).read_text(encoding="utf-8")
         except (UnicodeDecodeError, FileNotFoundError):
             continue  # a binary file, or one removed and not yet committed
         found += [f"{name}: {site}" for site in SITE_STRINGS if site in text]
@@ -111,7 +111,7 @@ def test_no_tracked_file_names_a_site_path():
 def test_the_tcga_and_cptac_guide_lists_every_cohort_and_what_it_leaves_out():
     from radget import registry
 
-    page = (DOCS / "tcga_cptac.md").read_text()
+    page = (DOCS / "tcga_cptac.md").read_text(encoding="utf-8")
     cohorts = [d for d in registry.load().values() if d.dataset_id.startswith(("tcga_", "cptac_"))]
     assert len(cohorts) == 46
     for d in cohorts:
@@ -137,19 +137,21 @@ def test_the_list_of_datasets_is_the_registrys():
     from radget import registry
 
     datasets = registry.load().values()
-    page = (DOCS / "datasets.md").read_text()
+    page = (DOCS / "datasets.md").read_text(encoding="utf-8")
     assert [line for line in page.splitlines() if line.startswith("| `")] == [
         dataset_row(d) for d in datasets
     ]
     assert f"The {len(datasets)} datasets" in page
-    readme = (REPO / "README.md").read_text()
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
     assert "(docs/datasets.md)" in readme and f"{len(datasets)} datasets" in readme
 
 
 def test_the_readme_names_every_dataset_that_asks_for_a_confirmation():
     from radget import registry
 
-    (bullet,) = re.findall(r"^- \*\*Non-commercial:\*\*.*$", (REPO / "README.md").read_text(), re.M)
+    (bullet,) = re.findall(
+        r"^- \*\*Non-commercial:\*\*.*$", (REPO / "README.md").read_text(encoding="utf-8"), re.M
+    )
     asking = {d.dataset_id for d in registry.load().values() if d.confirm}
     assert set(re.findall(r"`([a-z0-9_]+)`", bullet)) == asking
 
@@ -171,7 +173,7 @@ READ_OPTIONS = (
 def find_examples(page):
     """The (example, words, options) of every radget find example of a page: commands in its bash blocks and in its
     text, and radget.find calls in its Python blocks."""
-    text = (DOCS / page).read_text()
+    text = (DOCS / page).read_text(encoding="utf-8")
     parser = cli.build_parser()
     commands = [
         (line, True) for line in bash_blocks(text).splitlines() if line.startswith("radget find")
@@ -214,7 +216,7 @@ def _reached(query):
 
 
 def test_find_md_shows_what_its_first_example_prints():
-    page = (DOCS / "find.md").read_text()
+    page = (DOCS / "find.md").read_text(encoding="utf-8")
     _, typed, options = next(find_examples("find.md"))
     (shown,) = re.findall(r"^understood: .*$", page, re.M)
     assert shown == "understood: " + " · ".join(words.read(typed, **options).understood)
@@ -223,7 +225,7 @@ def test_find_md_shows_what_its_first_example_prints():
 def test_the_words_and_terms_find_md_cites_are_those_of_the_bundled_table():
     """Each word in "How words are read" is one radget find knows, each near miss is as it prints, each IDC term is in
     the table, and a term a structure's bullet cites is reached by that bullet's words; so is each `--exact` finding."""
-    page = (DOCS / "find.md").read_text()
+    page = (DOCS / "find.md").read_text(encoding="utf-8")
     known = {t.term for t in vocabulary.table()}
     for typed, found in re.findall(r"`--exact (\w+)` finds ([^.]+)\.", page):
         reached = _reached(words.read([typed], exact=True))
@@ -258,7 +260,7 @@ def test_the_words_and_terms_find_md_cites_are_those_of_the_bundled_table():
 @pytest.mark.parametrize("page", ["README.md", "docs/index.md"])
 def test_a_quick_start_downloads_only_pilots(page):
     """A visitor pastes the whole block: a download with no limit can be gigabytes."""
-    text = (REPO / page).read_text()
+    text = (REPO / page).read_text(encoding="utf-8")
     quick = re.split(r"(?m)^## ", text[text.index("\n## Quick start\n") + 1 :])[1]
     downloads = [
         line

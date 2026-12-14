@@ -101,7 +101,7 @@ class PartialFile:
                     self._add(block)
         self.start = self.size
         headers = {"Range": f"bytes={self.start}-"} if self.start else {}
-        if self.start and self.note.is_file() and (noted := self.note.read_text()):
+        if self.start and self.note.is_file() and (noted := self.note.read_text(encoding="utf-8")):
             headers["If-Range"] = noted
         return headers
 
@@ -123,7 +123,7 @@ class PartialFile:
         self.created = self.created or not os.path.lexists(self.dest)
         with open(self.dest, mode) as fh:
             if self.resume and mode == "wb":  # now that dest is empty: never of another version
-                self.note.write_text(version(answer))
+                self.note.write_text(version(answer), encoding="utf-8")
             for block in blocks(answer):
                 fh.write(block)
                 self._add(block)

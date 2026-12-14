@@ -25,12 +25,21 @@ def expected_bytes(row: dict[str, str]) -> int:
     return mb_bytes(row["series_size_MB"])
 
 
-def find_s5cmd() -> str:
-    """The s5cmd program, on PATH or beside this Python (idc-index installs it)."""
-    for candidate in (shutil.which("s5cmd"), Path(sys.executable).parent / "s5cmd"):
+def s5cmd_path() -> str | None:
+    """The s5cmd program, on PATH or beside this Python (idc-index installs it), if there is one."""
+    beside = Path(sys.executable).parent / ("s5cmd.exe" if os.name == "nt" else "s5cmd")
+    for candidate in (shutil.which("s5cmd"), beside):
         if candidate and os.access(candidate, os.X_OK):
             return str(candidate)
-    raise RadgetError("s5cmd not found next to this python; run `radget setup idc`")
+    return None
+
+
+def find_s5cmd() -> str:
+    """The s5cmd program, or an error that says how to get it."""
+    found = s5cmd_path()
+    if found is None:
+        raise RadgetError("s5cmd not found next to this python; run `radget setup idc`")
+    return found
 
 
 class Fetcher:
@@ -68,7 +77,13 @@ class Fetcher:
             f"{part}/",
         ]
         try:
-            result = subprocess.run(command, capture_output=True, text=True, timeout=self.timeout)
+            result = subprocess.run(
+                command,
+                capture_output=True,
+                encoding="utf-8",  # s5cmd's own, whatever the system's code page is
+                errors="replace",
+                timeout=self.timeout,
+            )
         except subprocess.TimeoutExpired as e:
             raise TransferFailed(f"timeout after {self.timeout}s") from e
         files, size = folder_stats(part)
