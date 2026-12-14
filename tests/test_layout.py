@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from radget import layout, registry
+from radget import registry
+from radget.cohort import layout
+from radget.cohort.migration import plan as migrate_plan
 from radget.errors import ConfigError, RadgetError
-from radget.migrate import plan as migrate_plan
 from tests import site_helpers
 
 ROOT = Path("/cohorts")
@@ -28,7 +29,10 @@ def test_every_registered_dataset_follows_the_spec(did):
     if ds.layout == "legacy_nlst":
         assert p.dataset_dir is None and p.companions is None and p.links is None
         assert p.images == ds.legacy["data_root"]
-        assert p.manifest_dir(ds.source, ds.release) == ds.legacy["manifest_root"] / f"idc_{ds.release}"
+        assert (
+            p.manifest_dir(ds.source, ds.release)
+            == ds.legacy["manifest_root"] / f"idc_{ds.release}"
+        )
         assert p.card == ds.legacy["manifest_root"] / "DATASET.json"
         return
     assert p.dataset_dir == ROOT / did
@@ -59,14 +63,19 @@ def test_object_paths_follow_the_rules():
     assert layout.bucket(u) == u[:2]
     assert re.fullmatch(SPEC["rules"]["uu"], layout.bucket("syn26722571"))
     assert layout.object_relpath("ct", u) == f"ct/{u[:2]}/{u}"
-    assert layout.object_relpath("expert", u, "lidc_annot_nlst501") == f"expert/lidc_annot_nlst501/{u[:2]}/{u}"
+    assert (
+        layout.object_relpath("expert", u, "lidc_annot_nlst501")
+        == f"expert/lidc_annot_nlst501/{u[:2]}/{u}"
+    )
     assert layout.companion_relpath("TCGA-LUAD", "gene_expression_quantification", u) == (
         f"TCGA-LUAD/gene_expression_quantification/{u[:2]}/{u}"
     )
     for source in ("idc", "tcia", "direct", "geo", "gdc", "pdc", "tcia_files"):
         layout.check_object_id(source, u)
     with pytest.raises(ConfigError):
-        layout.check_object_id("tcia_files", "features.xlsx")  # a published file name never names a folder
+        layout.check_object_id(
+            "tcia_files", "features.xlsx"
+        )  # a published file name never names a folder
     layout.check_object_id("synapse", "syn26722571")
     with pytest.raises(ConfigError):
         layout.check_object_id("synapse", "R01-001")  # an identifier never names a folder
@@ -85,7 +94,11 @@ def test_path_components_cannot_escape(bad):
 def test_overrides_for_one_run(site):
     ds = registry.get("nlst")
     p = layout.paths_for(ds, data_root="/d", manifest_root="/m")
-    assert (str(p.images), str(p.manifest_dir("idc", "v26")), str(p.card)) == ("/d", "/m/idc_v26", "/m/DATASET.json")
+    assert (str(p.images), str(p.manifest_dir("idc", "v26")), str(p.card)) == (
+        "/d",
+        "/m/idc_v26",
+        "/m/DATASET.json",
+    )
     p = layout.paths_for(registry.get("tcga_luad"), root="/r", manifest_root="/m")
     assert str(p.manifest_dir("idc", "v25")) == "/m/idc/v25"
     assert str(p.card) == "/r/tcga_luad/DATASET.json"
@@ -133,7 +146,10 @@ def test_a_site_can_keep_a_dataset_in_a_cohort_store(tmp_path, monkeypatch):
         folder / "logs",
     )
     assert p.manifest_dir("idc", "v25") == folder / "manifests" / "idc" / "v25"
-    assert layout.paths_for(registry.get("rider_lung_ct")).dataset_dir == Path(site_helpers.ROOT) / "rider_lung_ct"
+    assert (
+        layout.paths_for(registry.get("rider_lung_ct")).dataset_dir
+        == Path(site_helpers.ROOT) / "rider_lung_ct"
+    )
     with pytest.raises(RadgetError, match="cohort store"):
         migrate_plan(ds)
 

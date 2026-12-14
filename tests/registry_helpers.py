@@ -88,5 +88,7 @@ expert = { analysis_results = ["ped_expert_masks"] }
 
 def write(path: Path, root: Path, *tables: str) -> Path:
     """Write a registry with the given dataset tables; returns its path."""
-    path.write_text(textwrap.dedent(HEADER.format(root=root)) + "".join(textwrap.dedent(t) for t in tables))
+    path.write_text(
+        textwrap.dedent(HEADER.format(root=root)) + "".join(textwrap.dedent(t) for t in tables)
+    )
     return path

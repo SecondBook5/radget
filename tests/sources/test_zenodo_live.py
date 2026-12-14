@@ -10,13 +10,15 @@ import os
 
 import pytest
 
-from radget import manifests, registry
+from radget import registry
+from radget.cohort import manifests
 from radget.errors import AccessRefused
 from radget.sources import zenodo
 from tests.sources.test_zenodo import VERIFIED
 
 live = pytest.mark.skipif(
-    os.environ.get("RADGET_LIVE_ZENODO") != "1", reason="set RADGET_LIVE_ZENODO=1 to ask the live Zenodo API"
+    os.environ.get("RADGET_LIVE_ZENODO") != "1",
+    reason="set RADGET_LIVE_ZENODO=1 to ask the live Zenodo API",
 )
 
 
@@ -24,10 +26,17 @@ live = pytest.mark.skipif(
 @pytest.mark.parametrize("did", sorted(VERIFIED))
 def test_a_registered_record_is_unchanged_on_zenodo(did, tmp_path):
     ds = registry.get(did)
-    summary = zenodo.build_manifest(ds, tmp_path, groups=ds.group_names, shards=1, release=ds.accession)
-    rows = {r["file_name"]: (r["group"], int(r["bytes"]), r["md5"]) for r in manifests.rows(tmp_path, summary)}
+    summary = zenodo.build_manifest(
+        ds, tmp_path, groups=ds.group_names, shards=1, release=ds.accession
+    )
+    rows = {
+        r["file_name"]: (r["group"], int(r["bytes"]), r["md5"])
+        for r in manifests.rows(tmp_path, summary)
+    }
     assert rows == VERIFIED[did]
-    assert summary["latest_version"] is True, f"{did}: Zenodo has a newer version of record {ds.accession}"
+    assert summary["latest_version"] is True, (
+        f"{did}: Zenodo has a newer version of record {ds.accession}"
+    )
     assert summary["record_licence"] and summary["record_licence"] in ds.licence
 
 

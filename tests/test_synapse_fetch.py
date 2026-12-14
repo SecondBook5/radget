@@ -5,10 +5,16 @@ from pathlib import Path
 import pytest
 
 from radget.errors import AccessRefused
+from radget.fetching.placement import TransferFailed
 from radget.sources import synapse
-from radget.transfer import TransferFailed
 
-ROW = {"object_id": "syn1", "file_handle_id": "7", "stored_name": "syn1.mha", "bytes": "3", "md5": ""}
+ROW = {
+    "object_id": "syn1",
+    "file_handle_id": "7",
+    "stored_name": "syn1.mha",
+    "bytes": "3",
+    "md5": "",
+}
 
 
 class _Got:
@@ -42,7 +48,9 @@ def test_a_refused_presigned_url_is_retried_with_a_fresh_one(fetcher, monkeypatc
     assert calls == ["u1", "u2"] and placed.bytes == 3
 
 
-def test_repeated_storage_refusals_fail_the_object_not_the_shard(fetcher, monkeypatch, tmp_path: Path):
+def test_repeated_storage_refusals_fail_the_object_not_the_shard(
+    fetcher, monkeypatch, tmp_path: Path
+):
     monkeypatch.setattr(synapse, "presigned_url", lambda *a: "u")
 
     def download(url, dest, retries, signed):

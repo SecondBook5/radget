@@ -64,7 +64,9 @@ srun -p cpushort --time=04:00:00 --mem=8G "${RADGET[@]}" unpack synthrad2025_tra
 import radget
 
 radget.unpack("ct_lymph_nodes", "~/work/ct_nih_annotations")
-radget.unpack("synthrad2025_train", "~/work/synthrad_task1", file_name="synthRAD2025_Task1_Train.zip")
+radget.unpack(
+    "synthrad2025_train", "~/work/synthrad_task1", file_name="synthRAD2025_Task1_Train.zip"
+)
 ```
 &rarr; Returns `dataset`, `object_id`, `file_name` (only where published names cannot carry identifiers), `members`, `files`, `folders`, `bytes`, `dest` and `listing` (the path of `UNPACKED.json`).
 
@@ -72,6 +74,6 @@ radget.unpack("synthrad2025_train", "~/work/synthrad_task1", file_name="synthRAD
 
 If you use `radget unpack` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

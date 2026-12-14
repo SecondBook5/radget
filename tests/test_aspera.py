@@ -1,4 +1,4 @@
-"""IBM Aspera packages through ascli (radget/aspera.py), against a stand-in for ascli (tests/fake_ascli.py)."""
+"""IBM Aspera packages through ascli (radget/fetching/aspera.py), against a stand-in for ascli (tests/fake_ascli.py)."""
 
 import errno
 import os
@@ -6,8 +6,8 @@ import threading
 
 import pytest
 
-from radget import aspera
 from radget.errors import ConfigError, SourceError, Stopped
+from radget.fetching import aspera
 from tests.fake_ascli import FakeAscli, link
 
 
@@ -18,7 +18,9 @@ def ascli(tmp_path, monkeypatch):
 
 def test_without_ascli_the_error_says_where_to_get_it(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", str(tmp_path))
-    with pytest.raises(ConfigError, match=r"ascli.*https://ibm\.github\.io/aspera-cli/installation/"):
+    with pytest.raises(
+        ConfigError, match=r"ascli.*https://ibm\.github\.io/aspera-cli/installation/"
+    ):
         aspera.package_files(link())
 
 
@@ -74,7 +76,9 @@ def test_only_the_links_context_is_passed_on(ascli):
     ascli.install()
     aspera.package_files(link())
     (args,) = ascli.calls("browse")
-    assert [a for a in args if a.startswith("--url=")] == ["--url=" + link().removesuffix("&redirected=true")]
+    assert [a for a in args if a.startswith("--url=")] == [
+        "--url=" + link().removesuffix("&redirected=true")
+    ]
 
 
 @pytest.mark.parametrize(
@@ -105,7 +109,9 @@ def test_an_error_is_told_in_known_words_only(ascli, tmp_path, fetch):
     ascli.error = f"Connection refused: cannot open directory /FAKE-0001 (two.svs) of {link()}"
     ascli.install()
     with pytest.raises(SourceError) as e:
-        aspera.receive(link(), ["/slides/two.svs"], tmp_path / "new") if fetch else aspera.package_files(link())
+        aspera.receive(
+            link(), ["/slides/two.svs"], tmp_path / "new"
+        ) if fetch else aspera.package_files(link())
     assert str(e.value) == "ascli failed (exit status 1): connection refused"
 
 
@@ -118,7 +124,8 @@ def test_an_error_in_unknown_words_says_that_they_are_not_shown(ascli):
 
 
 @pytest.mark.parametrize(
-    ("code", "error"), [(errno.EACCES, ConfigError), (errno.ENOEXEC, ConfigError), (errno.EAGAIN, SourceError)]
+    ("code", "error"),
+    [(errno.EACCES, ConfigError), (errno.ENOEXEC, ConfigError), (errno.EAGAIN, SourceError)],
 )
 def test_only_a_passing_failure_to_start_is_worth_another_attempt(ascli, monkeypatch, code, error):
     def run(*args, **kwargs):
@@ -144,7 +151,9 @@ def test_ascli_without_ibms_transfer_program_says_what_to_run(ascli, said):
         aspera.package_files(link())
 
 
-@pytest.mark.parametrize("said", ["Faspex says hello", '{"path": "x"}', '[{"path": "x", "type": "file"}]'])
+@pytest.mark.parametrize(
+    "said", ["Faspex says hello", '{"path": "x"}', '[{"path": "x", "type": "file"}]']
+)
 def test_a_listing_that_cannot_be_read_is_an_error(ascli, monkeypatch, said):
     monkeypatch.setattr(aspera, "_run", lambda *a, **k: said)
     with pytest.raises(SourceError, match="listing"):

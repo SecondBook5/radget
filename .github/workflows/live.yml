@@ -1,0 +1,32 @@
+name: Live sources
+
+# The tests that ask Zenodo and TCIA, twice a week, so that a change on their side (a registered record
+# replaced, a TCIA page reorganised) is seen before a user meets it. They read listings; no dataset is
+# downloaded. IDC is pinned to one release, so its changes arrive only when the pin is raised. MIDRC's live
+# test needs a key and is run by hand; GEO, GDC, PDC and Synapse have no live test.
+on:
+  schedule:
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install --no-deps -e .
+      - name: Ask Zenodo and TCIA
+        env:
+          RADGET_LIVE_ZENODO: "1"
+          RADGET_LIVE_TCIA: "1"
+        run: pytest tests/sources/test_zenodo_live.py tests/sources/test_tcia_files_live.py

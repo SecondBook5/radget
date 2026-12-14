@@ -6,10 +6,11 @@ import threading
 
 import pytest
 
-from radget import api, registry, source_api
+from radget import api, registry
+from radget.api import sources as source_api
 from radget.errors import ConfigError, LicenceNotAccepted, RadgetError, Stopped
 from radget.sources import tcia_aspera as ta
-from radget.sources import tcia_files as tf
+from radget.sources import tcia_site
 from tests import fake_index, registry_helpers
 from tests.fake_ascli import FakeAscli, link
 from tests.http_fakes import FakeHTTP
@@ -21,7 +22,9 @@ DATASET = "tcia_files_cptac_aml"
 @pytest.fixture
 def site(monkeypatch):
     s = Site(FakeHTTP().install(monkeypatch))
-    s.download_of(AML, 1)["download_url"] = link()  # CPTAC-AML: a series list, an Aspera package, a spreadsheet
+    s.download_of(AML, 1)["download_url"] = (
+        link()
+    )  # CPTAC-AML: a series list, an Aspera package, a spreadsheet
     return s
 
 
@@ -45,9 +48,11 @@ def stored(root, source="tcia_aspera"):
 
 def test_packages_are_left_out_unless_asked_for(tmp_path, site, ascli):
     assert [r["status"] for r in rows()] == ["not fetched", "not fetched", "fetched"]
-    assert rows()[1]["reason"] == tf.ASPERA and "--aspera" in tf.ASPERA
+    assert rows()[1]["reason"] == tcia_site.ASPERA and "--aspera" in tcia_site.ASPERA
     fetch(tmp_path / "root")
-    assert not ascli.calls("browse") and not ascli.calls("receive") and not stored(tmp_path / "root")
+    assert (
+        not ascli.calls("browse") and not ascli.calls("receive") and not stored(tmp_path / "root")
+    )
 
 
 def test_with_aspera_a_package_is_listed_by_counts_only(site, ascli):
@@ -56,7 +61,9 @@ def test_with_aspera_a_package_is_listed_by_counts_only(site, ascli):
     package = listed[1]
     assert (package["bytes"], package["file"]) == (27, None)
     assert "2 file(s)" in package["reason"] and ".svs" not in json.dumps(listed)
-    assert rows("two*", aspera=True)[1]["bytes"] == 16  # narrowed by name, like the page's plain files
+    assert (
+        rows("two*", aspera=True)[1]["bytes"] == 16
+    )  # narrowed by name, like the page's plain files
     assert len(rows("*.nomatch", aspera=True)) == 1  # the series list, which is never fetched
 
 
@@ -71,14 +78,19 @@ def test_a_package_is_downloaded_verified_and_stored_by_object_id(tmp_path, site
     assert all(f.parts[-4:-2] == ("pathology_images", f.stem[:2]) for f in files)
     assert len(stored(root, "tcia_files")) == 1  # the page's spreadsheet came too
     (summary,) = (root / DATASET / "manifests").glob("tcia_aspera/*/summary.json")
-    assert "made-up one" not in json.dumps(got) + summary.read_text()  # a file's name may carry an identifier
+    assert (
+        "made-up one" not in json.dumps(got) + summary.read_text()
+    )  # a file's name may carry an identifier
     assert not (root / DATASET / "companions" / "tcia_aspera" / ta.STAGING).exists()
     fetch(root, aspera=True)
     assert len(ascli.calls("receive")) == 1  # one run for both files, and none when they are there
 
 
 def test_files_of_the_same_name_come_in_separate_runs(tmp_path, site, ascli):
-    ascli.files = {"/a/image.svs": "first", "/b/Image.svs": "second"}  # the same on a disk that ignores case
+    ascli.files = {
+        "/a/image.svs": "first",
+        "/b/Image.svs": "second",
+    }  # the same on a disk that ignores case
     ascli.install()
     assert fetch(tmp_path / "root", aspera=True)["verify"]["passed"]
     assert sorted(f.read_text() for f in stored(tmp_path / "root")) == ["first", "second"]
@@ -93,7 +105,9 @@ def test_a_run_fetches_only_so_much(tmp_path, site, ascli, monkeypatch, limit, v
 
 
 @pytest.mark.parametrize("workers", [1, 8])
-def test_a_run_that_fails_is_made_again_and_not_once_per_file(tmp_path, site, ascli, monkeypatch, workers):
+def test_a_run_that_fails_is_made_again_and_not_once_per_file(
+    tmp_path, site, ascli, monkeypatch, workers
+):
     monkeypatch.setattr("time.sleep", lambda _: None)
     ascli.files = {f"/{k}.svs": f"slide {k}" for k in range(20)}
     ascli.error, ascli.fails, ascli.times = "Unable to connect", ["receive"], 1
@@ -107,7 +121,11 @@ def test_a_server_that_never_answers_is_asked_three_times(tmp_path, site, ascli,
     ascli.error, ascli.fails = "Unable to connect", ["receive"]
     ascli.install()
     got = fetch(tmp_path / "root", aspera=True)
-    assert not got["verify"]["passed"] and len(ascli.calls("receive")) == 3 and not stored(tmp_path / "root")
+    assert (
+        not got["verify"]["passed"]
+        and len(ascli.calls("receive")) == 3
+        and not stored(tmp_path / "root")
+    )
 
 
 def test_a_file_its_run_did_not_place_is_asked_for_alone(tmp_path, site, ascli, monkeypatch):
@@ -116,7 +134,9 @@ def test_a_file_its_run_did_not_place_is_asked_for_alone(tmp_path, site, ascli, 
     ascli.install()
     assert not fetch(tmp_path / "root", aspera=True)["verify"]["passed"]
     assert [f.read_text() for f in stored(tmp_path / "root")] == ["first slide"]
-    assert [len(a) for a in ascli.asked()] == [2, 1, 1, 1] and ascli.asked()[1] == ["/slides/two.svs"]
+    assert [len(a) for a in ascli.asked()] == [2, 1, 1, 1] and ascli.asked()[1] == [
+        "/slides/two.svs"
+    ]
 
 
 def test_a_file_the_server_cannot_send_takes_no_other_with_it(tmp_path, site, ascli, monkeypatch):
@@ -126,8 +146,15 @@ def test_a_file_the_server_cannot_send_takes_no_other_with_it(tmp_path, site, as
     ascli.broken = ["/2.svs"]
     ascli.install()
     assert not fetch(tmp_path / "root", aspera=True)["verify"]["passed"]
-    assert sorted(f.read_text() for f in stored(tmp_path / "root")) == ["slide 0", "slide 1", "slide 3", "slide 4"]
-    assert [len(a) for a in ascli.asked()] == [5] + [1] * 7  # the others once, the broken one three times
+    assert sorted(f.read_text() for f in stored(tmp_path / "root")) == [
+        "slide 0",
+        "slide 1",
+        "slide 3",
+        "slide 4",
+    ]
+    assert [len(a) for a in ascli.asked()] == [5] + [
+        1
+    ] * 7  # the others once, the broken one three times
     ascli.broken = []
     ascli.install()
     assert fetch(tmp_path / "root", aspera=True)["verify"]["passed"]  # a rerun finishes
@@ -137,7 +164,12 @@ def some_rows():
     """Manifest rows of the made-up package's two files."""
     named = {"/slides/made-up one.svs": 11, "/slides/two.svs": 16}
     return [
-        {"object_id": f"id{n}", "stored_name": f"id{n}.svs", "relpath": f"x/id{n}", "file_name": name}
+        {
+            "object_id": f"id{n}",
+            "stored_name": f"id{n}.svs",
+            "relpath": f"x/id{n}",
+            "file_name": name,
+        }
         | {"url": link(), "bytes": str(size)}
         for n, (name, size) in enumerate(named.items())
     ]
@@ -180,7 +212,9 @@ def test_a_run_told_to_stop_starts_no_other_transfer(tmp_path, ascli, alone):
     assert not ascli.calls("receive")
 
 
-def test_an_error_of_the_file_system_does_not_show_a_files_name(tmp_path, site, ascli, monkeypatch, capsys):
+def test_an_error_of_the_file_system_does_not_show_a_files_name(
+    tmp_path, site, ascli, monkeypatch, capsys
+):
     replace = os.replace
 
     def stale(src, dst, **kw):
@@ -191,8 +225,12 @@ def test_an_error_of_the_file_system_does_not_show_a_files_name(tmp_path, site, 
     monkeypatch.setattr("time.sleep", lambda _: None)
     monkeypatch.setattr(os, "replace", stale)
     with fake_index.fixed_provenance():
-        got = source_api.tcia("CPTAC-AML", download=True, files="*", aspera=True, root=tmp_path / "root")
-    (failed,) = (tmp_path / "root" / DATASET / "manifests").glob("tcia_aspera/*/ledger/*.failed.tsv")
+        got = source_api.tcia(
+            "CPTAC-AML", download=True, files="*", aspera=True, root=tmp_path / "root"
+        )
+    (failed,) = (tmp_path / "root" / DATASET / "manifests").glob(
+        "tcia_aspera/*/ledger/*.failed.tsv"
+    )
     said = failed.read_text() + json.dumps(got) + "".join(capsys.readouterr())
     assert "Stale file handle" in said and "two.svs" not in said and "made-up one" not in said
 
@@ -264,7 +302,9 @@ PACKAGE = '{ title = "Tissue Slide Images", files = 2, bytes = 27 }'
 
 def packaged(pins=PACKAGE, licence="CC BY 4.0", extra="", slug=AML):
     """A registered companion: the packages of CPTAC-AML's page."""
-    entry = companion("", slug=slug, licence=licence, extra=extra).replace('"tcia_files"', '"tcia_aspera"')
+    entry = companion("", slug=slug, licence=licence, extra=extra).replace(
+        '"tcia_files"', '"tcia_aspera"'
+    )
     return entry.replace("files = []", f"packages = [{pins}]")
 
 
@@ -278,7 +318,9 @@ def dataset(groups=f"pathology = {{ packages = [{PACKAGE}] }}"):
 
 
 def registered(tmp_path, *tables):
-    return registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE, *tables)
+    return registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE, *tables
+    )
 
 
 def run(action, did, config, **kw):
@@ -292,7 +334,9 @@ def test_a_registered_companion_brings_its_pages_packages(tmp_path, site, ascli)
     assert [(b["source"], b["objects"], b["bytes"]) for b in built] == [("tcia_aspera", 2, 27)]
     run("download", "lungfake", config, companions=True, images=False)
     assert run("verify", "lungfake", config, deep=True)["passed"]
-    area = tmp_path / "cohorts" / "lungfake" / "companions" / "tcia_aspera" / AML / "pathology_images"
+    area = (
+        tmp_path / "cohorts" / "lungfake" / "companions" / "tcia_aspera" / AML / "pathology_images"
+    )
     assert sorted(f.read_text() for f in area.rglob("*.svs")) == ["first slide", "the second slide"]
 
 
@@ -305,7 +349,10 @@ def test_a_registered_companion_brings_its_pages_packages(tmp_path, site, ascli)
         ),
         (packaged(PACKAGE.replace("bytes = 27", "bytes = 28")), r"not 2 file\(s\), 28 bytes"),
         (packaged(PACKAGE.replace("Tissue", "Other")), "'Tissue Slide Images' is new on the page"),
-        (packaged(PACKAGE + ", " + PACKAGE.replace("Tissue", "Other")), "'Other Slide Images' is gone"),
+        (
+            packaged(PACKAGE + ", " + PACKAGE.replace("Tissue", "Other")),
+            "'Other Slide Images' is gone",
+        ),
         (packaged(licence="CC BY 3.0"), r"states licence CC BY 4\.0"),
     ],
 )
@@ -347,13 +394,18 @@ def test_a_datasets_images_can_be_packages(tmp_path, site, ascli):
     assert sorted(f.read_text() for f in files) == ["first slide", "the second slide"]
     assert all(f.stem == f.parent.name and f.parent.parent.name == f.stem[:2] for f in files)
     card = json.loads((root / "DATASET.json").read_text())
-    assert card["groups"] == {"pathology": {"objects": 2, "files": 2, "bytes": 27}} and card["retrieved_utc"]
+    assert (
+        card["groups"] == {"pathology": {"objects": 2, "files": 2, "bytes": 27}}
+        and card["retrieved_utc"]
+    )
     run("download", "aml", config)
     assert len(ascli.calls("receive")) == 1  # a rerun fetches nothing again
 
 
 def test_only_the_packages_of_the_groups_asked_for_are_opened(tmp_path, site, ascli):
-    site.download_of(AML, 0).update(download_file=False, download_url=link("8"))  # its series list, as a package
+    site.download_of(AML, 0).update(
+        download_file=False, download_url=link("8")
+    )  # its series list, as a package
     mri = PACKAGE.replace("Tissue Slide Images", "Images")
     two = f"mri = {{ packages = [{mri}] }}\npathology = {{ packages = [{PACKAGE}] }}"
     config = registered(tmp_path, dataset(two))
@@ -362,7 +414,10 @@ def test_only_the_packages_of_the_groups_asked_for_are_opened(tmp_path, site, as
     }
     assert len(ascli.calls("browse")) == 1
     both = run("manifest", "aml", config, groups="all", force=True)["images"]
-    assert both["objects"] == 4 and both["selection"] == {"mri": ["Images"], "pathology": ["Tissue Slide Images"]}
+    assert both["objects"] == 4 and both["selection"] == {
+        "mri": ["Images"],
+        "pathology": ["Tissue Slide Images"],
+    }
 
 
 def test_a_package_in_no_group_stops_the_build(tmp_path, site, ascli):
@@ -389,7 +444,9 @@ def test_packages_are_one_shard(tmp_path, site, ascli):
         (packaged().replace('"tcia_aspera"', '"tcia_files"'), "packages only goes with"),
         (dataset("pathology = {}"), "packages"),
         (
-            dataset(f"pathology = {{ packages = [{PACKAGE}] }}\nother = {{ packages = [{PACKAGE}] }}"),
+            dataset(
+                f"pathology = {{ packages = [{PACKAGE}] }}\nother = {{ packages = [{PACKAGE}] }}"
+            ),
             "in both pathology and other",
         ),
         (dataset().replace(f'"{AML}"', '"CPTAC-AML"'), "slug"),

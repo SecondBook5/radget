@@ -62,7 +62,9 @@ import radget
 
 radget.midrc("selection.csv")
 radget.midrc("selection.csv", download=True, accept_licence=True, limit=2, workers=1)
-radget.midrc("selection.csv", download=True, accept_licence=True, dataset_id="covid_ct", root="~/cohorts")
+radget.midrc(
+    "selection.csv", download=True, accept_licence=True, dataset_id="covid_ct", root="~/cohorts"
+)
 ```
 &rarr; Returns one row per object: `object_id`, `modality`, `series_description`, `slice_thickness`, `file_size`, `md5` (whether MIDRC gives one), `project_id`, `licence`; with `--download`, the manifest, download and verification results.
 
@@ -76,6 +78,6 @@ MIDRC-RICORD 1a and 1b, also in MIDRC as the projects `TCIA-RICORD_1a` and `TCIA
 
 If you use `radget midrc` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 
 and acknowledge MIDRC as above.

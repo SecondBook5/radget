@@ -1,4 +1,4 @@
-"""radget.http against a local server: the user agent, refusals, no credentials on redirects, resumed downloads
+"""radget.fetching.http against a local server: the user agent, refusals, no credentials on redirects, resumed downloads
 and rate limits."""
 
 import hashlib
@@ -14,8 +14,8 @@ from typing import ClassVar
 
 import pytest
 
-from radget import http, transfer
 from radget.errors import AccessRefused, HostNotAllowed, RateLimited, SourceError
+from radget.fetching import http, placement, transfer
 from radget.sources import common
 from radget.sources.common import FileFetcher
 
@@ -24,7 +24,9 @@ class Handler(BaseHTTPRequestHandler):
     seen: ClassVar[list[tuple[str, str | None, str | None]]] = []
 
     def do_GET(self):
-        Handler.seen.append((self.path, self.headers.get("Authorization"), self.headers.get("User-Agent")))
+        Handler.seen.append(
+            (self.path, self.headers.get("Authorization"), self.headers.get("User-Agent"))
+        )
         if self.path == "/redirect":
             self.send_response(302)
             self.send_header("Location", "/elsewhere")
@@ -35,12 +37,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/other-scheme":  # the same host, over https instead of http
             self.send_response(302)
-            self.send_header("Location", f"https://127.0.0.1:{self.server.server_address[1]}/elsewhere")
+            self.send_header(
+                "Location", f"https://127.0.0.1:{self.server.server_address[1]}/elsewhere"
+            )
             self.end_headers()
             return
         if self.path == "/absolute":  # the same host, over http
             self.send_response(302)
-            self.send_header("Location", f"http://127.0.0.1:{self.server.server_address[1]}/elsewhere")
+            self.send_header(
+                "Location", f"http://127.0.0.1:{self.server.server_address[1]}/elsewhere"
+            )
             self.end_headers()
             return
         if self.path == "/refused":
@@ -84,7 +90,9 @@ def server():
 
 
 def test_authorization_is_not_forwarded_to_a_redirect_target(server):
-    answer = http.get_json(f"{server}/redirect", headers={"Authorization": "Bearer not-a-real-token"})
+    answer = http.get_json(
+        f"{server}/redirect", headers={"Authorization": "Bearer not-a-real-token"}
+    )
     assert answer == {"path": "/elsewhere"}
     (first, auth1, agent), (second, auth2, _) = Handler.seen
     assert (first, auth1) == ("/redirect", "Bearer not-a-real-token")
@@ -147,10 +155,14 @@ def test_public_hosts_are_judged_by_every_address_they_resolve_to(monkeypatch, u
 
     def fake(host, port, *args, **kwargs):
         if host in names:
-            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, port)) for a in names[host]]  # family unread
+            return [
+                (socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, port)) for a in names[host]
+            ]  # family unread
         if host.endswith(".example"):
             raise socket.gaierror("no such name")
-        return resolve(host, port, *args, **kwargs)  # numeric forms only: resolved without the network
+        return resolve(
+            host, port, *args, **kwargs
+        )  # numeric forms only: resolved without the network
 
     monkeypatch.setattr(http.socket, "getaddrinfo", fake)
     assert http.public(url) is ok
@@ -169,7 +181,9 @@ def test_public_only_asks_no_private_host_and_follows_no_redirect_to_one(server,
 
 
 @pytest.mark.parametrize("scheme", ["http", "https"])
-def test_a_name_that_resolves_elsewhere_once_it_was_checked_is_not_asked(server, monkeypatch, scheme):
+def test_a_name_that_resolves_elsewhere_once_it_was_checked_is_not_asked(
+    server, monkeypatch, scheme
+):
     """A DNS answer that changes between the check and the connection (DNS rebinding)."""
     resolve = socket.getaddrinfo
     port = int(server.rsplit(":", 1)[1])
@@ -177,7 +191,15 @@ def test_a_name_that_resolves_elsewhere_once_it_was_checked_is_not_asked(server,
 
     def fake(host, asked, *args, **kwargs):
         if host == "rebind.example":
-            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (answers.pop(0) if answers else "127.0.0.1", asked))]
+            return [
+                (
+                    socket.AF_INET,
+                    socket.SOCK_STREAM,
+                    6,
+                    "",
+                    (answers.pop(0) if answers else "127.0.0.1", asked),
+                )
+            ]
         return resolve(host, asked, *args, **kwargs)
 
     monkeypatch.setattr(http.socket, "getaddrinfo", fake)
@@ -187,12 +209,16 @@ def test_a_name_that_resolves_elsewhere_once_it_was_checked_is_not_asked(server,
 
 
 def test_no_redirect_from_https_to_http_is_followed(server, tmp_path, monkeypatch):
-    class Unencrypted(client.HTTPConnection):  # so that the local server can stand in for an https one
+    class Unencrypted(
+        client.HTTPConnection
+    ):  # so that the local server can stand in for an https one
         def __init__(self, *args, context=None, **kwargs):
             super().__init__(*args, **kwargs)
 
     monkeypatch.setattr(client, "HTTPSConnection", Unencrypted)
-    monkeypatch.setattr("time.sleep", lambda _: pytest.fail("a refused redirect must not be retried"))
+    monkeypatch.setattr(
+        "time.sleep", lambda _: pytest.fail("a refused redirect must not be retried")
+    )
     https = server.replace("http://", "https://")
     for ask in (lambda url: http.download(url, tmp_path / "f"), http.get_text):
         with pytest.raises(HostNotAllowed, match="a redirect from https to http is not followed"):
@@ -206,7 +232,9 @@ def test_hosts_restrict_the_url_and_every_redirect(server, tmp_path, monkeypatch
     monkeypatch.setattr("time.sleep", lambda _: pytest.fail("a refused host must not be retried"))
     here = ("127.0.0.1",)
     assert http.content_length(f"{server}/x", hosts=here) == 7
-    assert http.download(f"{server}/redirect", tmp_path / "same", hosts=here).bytes > 0  # same host: followed
+    assert (
+        http.download(f"{server}/redirect", tmp_path / "same", hosts=here).bytes > 0
+    )  # same host: followed
     with pytest.raises(HostNotAllowed, match="localhost"):
         http.content_length(f"{server}/away", hosts=here)
     with pytest.raises(HostNotAllowed, match="localhost"):
@@ -214,7 +242,9 @@ def test_hosts_restrict_the_url_and_every_redirect(server, tmp_path, monkeypatch
     assert not (tmp_path / "f").exists()
     with pytest.raises(HostNotAllowed, match=r"127\.0\.0\.1"):
         http.content_length(f"{server}/x", hosts=("example.org",))
-    assert http.content_length(f"{server}/away")  # without hosts the redirect is followed, as before
+    assert http.content_length(
+        f"{server}/away"
+    )  # without hosts the redirect is followed, as before
     with pytest.raises(HostNotAllowed, match="from http to https is not followed"):
         http.download(f"{server}/other-scheme", tmp_path / "s", hosts=here)
     assert not (tmp_path / "s").exists()
@@ -239,7 +269,9 @@ class Ranged(BaseHTTPRequestHandler):
     mode: ClassVar[dict[str, object]] = {}
     seen: ClassVar[list[str | None]] = []
     conditions: ClassVar[list[str | None]] = []  # the If-Range of each request
-    hold: ClassVar[threading.Event] = threading.Event()  # a stalled answer waits on it (time.sleep is stubbed)
+    hold: ClassVar[threading.Event] = (
+        threading.Event()
+    )  # a stalled answer waits on it (time.sleep is stubbed)
 
     def do_GET(self):
         rng = self.headers.get("Range")
@@ -247,7 +279,9 @@ class Ranged(BaseHTTPRequestHandler):
         condition = self.headers.get("If-Range")
         Ranged.conditions.append(condition)
         data, version = self.mode.get("data", DATA), self.mode.get("headers", {})
-        if len(Ranged.seen) <= int(self.mode.get("reset", 0)):  # as the GDC does to 13 to 45% of requests
+        if len(Ranged.seen) <= int(
+            self.mode.get("reset", 0)
+        ):  # as the GDC does to 13 to 45% of requests
             self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
             self.connection.close()
             self.wfile = io.BytesIO()  # nothing left to flush
@@ -295,7 +329,9 @@ class Ranged(BaseHTTPRequestHandler):
         if self.mode.get("stall") and len(Ranged.seen) == 1:
             self.wfile.write(body[: len(body) // 2])
             self.wfile.flush()
-            Ranged.hold.wait(float(self.mode["stall"]))  # then nothing: the connection hangs, still open
+            Ranged.hold.wait(
+                float(self.mode["stall"])
+            )  # then nothing: the connection hangs, still open
             self.close_connection = True
             return
         self.wfile.write(body)
@@ -323,16 +359,26 @@ def test_a_download_cut_off_midway_resumes_from_where_it_stopped(ranged, tmp_pat
     Ranged.mode = {"drop": True}
     got = http.download(f"{url}/file", tmp_path / "f", retries=2, resume=True)
     assert (tmp_path / "f").read_bytes() == DATA and got.bytes == len(DATA)
-    assert got.md5 == hashlib.md5(DATA).hexdigest() and got.sha256 == hashlib.sha256(DATA).hexdigest()
+    assert (
+        got.md5 == hashlib.md5(DATA).hexdigest() and got.sha256 == hashlib.sha256(DATA).hexdigest()
+    )
     assert Ranged.seen == [None, f"bytes={len(DATA) // 2}-"]
     assert Ranged.conditions == [None, None]  # the server named no version to ask for
 
 
 MONDAY, TUESDAY = "Mon, 05 Jan 2026 00:00:00 GMT", "Tue, 06 Jan 2026 00:00:00 GMT"
 VERSIONS = [  # (the headers of the first version, those of the second, what a resume of the first asks for)
-    ({"ETag": '"one"', "Last-Modified": MONDAY}, {"ETag": '"two"', "Last-Modified": MONDAY}, '"one"'),
+    (
+        {"ETag": '"one"', "Last-Modified": MONDAY},
+        {"ETag": '"two"', "Last-Modified": MONDAY},
+        '"one"',
+    ),
     ({"Last-Modified": MONDAY}, {"Last-Modified": TUESDAY}, MONDAY),
-    ({"ETag": 'W/"one"', "Last-Modified": MONDAY}, {"ETag": 'W/"two"', "Last-Modified": TUESDAY}, MONDAY),
+    (
+        {"ETag": 'W/"one"', "Last-Modified": MONDAY},
+        {"ETag": 'W/"two"', "Last-Modified": TUESDAY},
+        MONDAY,
+    ),
 ]
 
 
@@ -344,7 +390,7 @@ def test_a_file_replaced_between_two_runs_is_never_mixed(ranged, tmp_path, first
     fetcher, final = FileFetcher("r", resumable=True), tmp_path / row["relpath"]
 
     def place():
-        return transfer.place(row, tmp_path, fetcher, 1, threading.Event(), lambda *_: None)[0]
+        return placement.place(row, tmp_path, fetcher, 1, threading.Event(), lambda *_: None)[0]
 
     Ranged.mode = {"drop": True, "headers": first}
     assert place() == "failed"
@@ -353,7 +399,9 @@ def test_a_file_replaced_between_two_runs_is_never_mixed(ranged, tmp_path, first
     replaced = DATA[::-1]
     Ranged.mode = {"data": replaced, "headers": second}
     assert place() == "ok"
-    assert [p.read_bytes() for p in final.iterdir()] == [replaced]  # all of the second, and no other file
+    assert [p.read_bytes() for p in final.iterdir()] == [
+        replaced
+    ]  # all of the second, and no other file
     assert Ranged.seen[1:] == [f"bytes={len(DATA) // 2}-"] and Ranged.conditions[1:] == [asked]
 
 
@@ -387,7 +435,12 @@ def test_a_file_whose_version_note_a_crash_damaged_starts_over(ranged, tmp_path,
 def test_no_error_of_a_signed_url_shows_it(tmp_path):
     """A URL that cannot be asked for is named in full by Python's own error: its query is a credential."""
     with pytest.raises(SourceError) as e:
-        http.download("https://host.example/PATIENT FAKE.tsv?Signature=SECRET", tmp_path / "f", retries=1, signed=True)
+        http.download(
+            "https://host.example/PATIENT FAKE.tsv?Signature=SECRET",
+            tmp_path / "f",
+            retries=1,
+            signed=True,
+        )
     assert "host.example (a signed URL): InvalidURL" in str(e.value)
     assert "SECRET" not in str(e.value) and "FAKE" not in str(e.value)
 
@@ -434,8 +487,17 @@ def test_rate_limits_are_waited_for_as_long_as_asked(ranged):
 
 def file_row(url, path="/file"):
     oid = "00000000-0000-4000-8000-000000000003"
-    row = {"object_id": oid, "relpath": f"files/00/{oid}", "stored_name": f"{oid}.bin", "group": "files"}
-    return row | {"bytes": str(len(DATA)), "md5": hashlib.md5(DATA).hexdigest(), "url": f"{url}{path}"}
+    row = {
+        "object_id": oid,
+        "relpath": f"files/00/{oid}",
+        "stored_name": f"{oid}.bin",
+        "group": "files",
+    }
+    return row | {
+        "bytes": str(len(DATA)),
+        "md5": hashlib.md5(DATA).hexdigest(),
+        "url": f"{url}{path}",
+    }
 
 
 def test_a_zenodo_style_fetch_resumes_inside_the_transfer_loop(ranged, tmp_path, monkeypatch):
@@ -444,8 +506,13 @@ def test_a_zenodo_style_fetch_resumes_inside_the_transfer_loop(ranged, tmp_path,
     Ranged.mode = {"drop": True}
     row = file_row(url)
     placed = []
-    status, got, err = transfer.place(
-        row, tmp_path, FileFetcher("r", resumable=True), 2, threading.Event(), lambda r, p: placed.append(p)
+    status, got, err = placement.place(
+        row,
+        tmp_path,
+        FileFetcher("r", resumable=True),
+        2,
+        threading.Event(),
+        lambda r, p: placed.append(p),
     )
     assert (status, err) == ("ok", "") and got.sha256 == hashlib.sha256(DATA).hexdigest()
     assert (tmp_path / row["relpath"] / row["stored_name"]).read_bytes() == DATA
@@ -460,10 +527,17 @@ def test_a_stalled_file_transfer_is_given_up_and_tried_again(ranged, tmp_path, m
     Ranged.mode = {"stall": 1.5}
     row = file_row(url)
     began = time.monotonic()
-    status, _, err = transfer.place(row, tmp_path, FileFetcher("r", resumable=True), 2, threading.Event(), print)
-    assert (status, err) == ("ok", "") and time.monotonic() - began < 1.2  # not the 1.5 s of the stall
+    status, _, err = placement.place(
+        row, tmp_path, FileFetcher("r", resumable=True), 2, threading.Event(), print
+    )
+    assert (status, err) == (
+        "ok",
+        "",
+    ) and time.monotonic() - began < 1.2  # not the 1.5 s of the stall
     assert (tmp_path / row["relpath"] / row["stored_name"]).read_bytes() == DATA
-    assert len(Ranged.seen) == 2  # the block in flight when it stalled is lost, so the file starts over
+    assert (
+        len(Ranged.seen) == 2
+    )  # the block in flight when it stalled is lost, so the file starts over
 
 
 def test_a_reset_connection_is_tried_again_within_one_attempt(ranged, tmp_path):
@@ -478,7 +552,7 @@ def test_a_reset_connection_is_tried_again_within_one_attempt(ranged, tmp_path):
 def test_a_missing_file_is_asked_for_once_per_attempt(ranged, tmp_path):
     url, waits = ranged
     (tmp_path / "p").mkdir()
-    with pytest.raises(transfer.TransferFailed, match="HTTP 404"):
+    with pytest.raises(placement.TransferFailed, match="HTTP 404"):
         FileFetcher("r").fetch(file_row(url, "/missing"), tmp_path / "p")
     assert len(Ranged.seen) == 1 and waits == []
 
@@ -488,6 +562,6 @@ def test_a_signed_url_is_asked_for_once_per_attempt(ranged, tmp_path):
     url, _ = ranged
     Ranged.mode = {"reset": 1}
     (tmp_path / "p").mkdir()
-    with pytest.raises(transfer.TransferFailed, match="reset"):
+    with pytest.raises(placement.TransferFailed, match="reset"):
         FileFetcher("r", resolve=lambda row: row["url"]).fetch(file_row(url), tmp_path / "p")
     assert len(Ranged.seen) == 1

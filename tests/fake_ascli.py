@@ -13,7 +13,8 @@ paths = json.load(sys.stdin) if "--sources=@json:@stdin:" in args else []
 with open({log!r}, "a+") as fh:
     fh.write(json.dumps([args, paths]) + "\\n")
     fh.seek(0)
-    run = sum(json.loads(line)[0][2] == args[2] for line in fh)
+    # A run made at the same moment may still be writing its line: count only whole lines.
+    run = sum(json.loads(line)[0][2] == args[2] for line in fh if line.endswith("\\n"))
 if spec["error"] and args[2] in spec["fails"] and run <= spec["times"]:
     sys.exit(spec["error"])
 files = spec["files"]
@@ -60,7 +61,10 @@ class FakeAscli:
     def __init__(self, folder, monkeypatch):
         self.bin, self.monkeypatch = folder / "bin", monkeypatch
         self.log = self.bin / "calls.jsonl"
-        self.files = {"/slides/made-up one.svs": "first slide", "/slides/two.svs": "the second slide"}
+        self.files = {
+            "/slides/made-up one.svs": "first slide",
+            "/slides/two.svs": "the second slide",
+        }
         self.sizes, self.lost, self.broken = {}, [], []
         self.error, self.fails, self.times = "", ["browse", "receive"], 1000
 

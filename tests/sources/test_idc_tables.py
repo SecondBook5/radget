@@ -10,12 +10,15 @@ import pandas as pd
 import pyarrow.parquet as pq
 import pytest
 
-from radget import deps, http
+from radget import deps
 from radget.errors import RadgetError, SourceError
-from radget.sources import idc
+from radget.fetching import http
+from radget.sources import idc_tables
 from tests import fake_index, http_fakes
 
-pytestmark = pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+pytestmark = pytest.mark.skipif(
+    fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"
+)
 
 
 def annotated():
@@ -50,14 +53,16 @@ def bundled(tmp_path, monkeypatch):
     platformdirs = pytest.importorskip("platformdirs")
     fx = annotated()
     fx.index().to_parquet(tmp_path / "idc_index.parquet")
-    monkeypatch.setattr(idc_index_data, "IDC_INDEX_PARQUET_FILEPATH", tmp_path / "idc_index.parquet")
+    monkeypatch.setattr(
+        idc_index_data, "IDC_INDEX_PARQUET_FILEPATH", tmp_path / "idc_index.parquet"
+    )
     monkeypatch.setattr(platformdirs, "user_data_dir", lambda *a, **k: str(tmp_path / "data"))
 
     def no_idc_client(self):
         raise AssertionError("idc-index's IDCClient was built")
 
-    monkeypatch.setattr(idc.BundledIndex, "_full", no_idc_client)
-    return idc.BundledIndex(), fx, tmp_path
+    monkeypatch.setattr(idc_tables.BundledIndex, "_full", no_idc_client)
+    return idc_tables.BundledIndex(), fx, tmp_path
 
 
 def table_of(fx, name):
@@ -74,11 +79,13 @@ def test_bundled_index_queries_a_fetched_table(bundled):
 
     got = c.sql_query('select count(*) n from seg_index join "index" using (SeriesInstanceUID)')
     assert int(got["n"][0]) == 1
-    assert "seg_index" not in vars(c)  # not read into pandas until it is used: radget find never uses it
+    assert "seg_index" not in vars(
+        c
+    )  # not read into pandas until it is used: radget find never uses it
     assert isinstance(c.seg_index, pd.DataFrame)  # build_manifest reads it
     assert vars(c)["seg_index"] is c.seg_index  # read once
     assert list(c.seg_index["segmented_SeriesInstanceUID"]) == [fx.rows[0]["SeriesInstanceUID"]]
-    assert idc.table_files(c, ("seg_index",)) == {"seg_index": path}
+    assert idc_tables.table_files(c, ("seg_index",)) == {"seg_index": path}
 
 
 def test_bundled_index_downloads_a_missing_table_without_idc_client(bundled, monkeypatch):
@@ -93,7 +100,9 @@ def test_bundled_index_downloads_a_missing_table_without_idc_client(bundled, mon
     pq.write_table(table_of(fx, "rtstruct_index"), source)
     server = http_fakes.FakeHTTP().install(monkeypatch)
     server.files[url] = source.read_bytes()
-    path = tmp_path / "data" / "rtstruct_index.parquet"  # where idc-index keeps the indices it downloads
+    path = (
+        tmp_path / "data" / "rtstruct_index.parquet"
+    )  # where idc-index keeps the indices it downloads
 
     c.fetch_index("rtstruct_index")
 
@@ -101,7 +110,7 @@ def test_bundled_index_downloads_a_missing_table_without_idc_client(bundled, mon
     assert path.is_file()
     assert not path.with_name(path.name + ".part").exists()
     assert c.indices_overview["rtstruct_index"]["installed"] is True
-    assert idc.table_files(c, ("rtstruct_index",)) == {"rtstruct_index": path}
+    assert idc_tables.table_files(c, ("rtstruct_index",)) == {"rtstruct_index": path}
     got = c.sql_query("select list_contains(ROINames, 'Thymus') as thymus from rtstruct_index")
     assert list(got["thymus"]) == [True]
 
@@ -121,8 +130,12 @@ def test_a_failed_download_leaves_no_table_behind(bundled, monkeypatch, failure)
     elif failure == "not a table":
         server.files[url] = b"<html>a page, not a table</html>"
     elif failure == "other host":
-        url = c.indices_overview["contrast_index"]["url"] = "https://elsewhere.example/contrast_index.parquet"
-        pq.write_table(table_of(fx, "contrast_index"), tmp_path / "served.parquet")  # a good table, but not GitHub's
+        url = c.indices_overview["contrast_index"]["url"] = (
+            "https://elsewhere.example/contrast_index.parquet"
+        )
+        pq.write_table(
+            table_of(fx, "contrast_index"), tmp_path / "served.parquet"
+        )  # a good table, but not GitHub's
         server.files[url] = (tmp_path / "served.parquet").read_bytes()
     path = tmp_path / "data" / "contrast_index.parquet"
 
@@ -148,14 +161,20 @@ def test_a_cached_table_is_not_downloaded_again(bundled, monkeypatch):
     c.fetch_index("contrast_index")
 
     assert server.calls == []
-    got = c.sql_query('select count(*) n from contrast_index join "index" using (SeriesInstanceUID)')
+    got = c.sql_query(
+        'select count(*) n from contrast_index join "index" using (SeriesInstanceUID)'
+    )
     assert int(got["n"][0]) == 1
 
 
 def test_a_table_that_is_not_one_of_the_three_is_idc_indexs(bundled, monkeypatch):
     c, _, _ = bundled
     asked = []
-    monkeypatch.setattr(idc.BundledIndex, "_full", lambda self: types.SimpleNamespace(fetch_index=asked.append))
+    monkeypatch.setattr(
+        idc_tables.BundledIndex,
+        "_full",
+        lambda self: types.SimpleNamespace(fetch_index=asked.append),
+    )
 
     c.fetch_index("clinical_index")
 
@@ -166,7 +185,7 @@ def test_the_fake_client_serves_all_three_tables():
     fx = annotated()
     c = fake_index.FakeClient(fx)
 
-    for name in idc.ANNOTATION_TABLES:
+    for name in idc_tables.ANNOTATION_TABLES:
         c.fetch_index(name)
 
     got = c.sql_query(
@@ -179,15 +198,17 @@ def test_the_fake_client_serves_all_three_tables():
                where list_contains(r.ROINames, 'Thymus') and i.PatientAge = '012Y') thymus_on_the_child"""
     )
     assert got.iloc[0].tolist() == [1, 1, 1, 1]
-    assert idc.table_files(c, idc.ANNOTATION_TABLES) == dict.fromkeys(idc.ANNOTATION_TABLES)
-    assert c.fetched == list(idc.ANNOTATION_TABLES)
+    assert idc_tables.table_files(c, idc_tables.ANNOTATION_TABLES) == dict.fromkeys(
+        idc_tables.ANNOTATION_TABLES
+    )
+    assert c.fetched == list(idc_tables.ANNOTATION_TABLES)
 
 
 def test_the_fake_client_types_the_columns_no_row_fills():
     fx = fake_index.FakeIndex()
     fx.add("tablefake", "CT")  # no age, no sex, no annotation of any kind
     c = fake_index.FakeClient(fx)
-    for name in idc.ANNOTATION_TABLES:
+    for name in idc_tables.ANNOTATION_TABLES:
         c.fetch_index(name)
 
     got = c.sql_query(
@@ -210,7 +231,7 @@ def test_setup_idc_reports_which_tables_are_cached(monkeypatch):
         "contrast_index": {"installed": False},
     }
     c = types.SimpleNamespace(get_idc_version=lambda: "v25", indices_overview=overview)
-    monkeypatch.setattr(idc, "client", lambda: c)
+    monkeypatch.setattr(idc_tables, "client", lambda: c)
     monkeypatch.setattr(deps.importlib.util, "find_spec", lambda name: object())
 
     assert deps.status("idc")["annotation_tables"] == {

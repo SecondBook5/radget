@@ -4,6 +4,33 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- An overview figure in the README and the manual: eight modules, each with one command, its Python form and what it returns. `docs/figures/overview.py` draws it, and a test checks every command in it against radget.
+- A twice-weekly GitHub workflow that runs the live tests against Zenodo and TCIA, forms for reporting a problem or asking for a dataset, and a workflow, started by hand, that publishes the manual with GitHub Pages.
+- `examples/quickstart.ipynb`, to try radget in Google Colab or Jupyter: find a dataset, download a CT series, check it, look at it and cite it.
+- Test runs on macOS and Windows, which do not yet fail the build.
+- The manual's front page lists the modules by the question each answers.
+- The README now opens with installation and the quick start.
+
+### Fixed
+
+- A space after a comma dropped a data type, category or file name (`--data-types "A, B"` fetched only A), and a mistyped one was ignored; spaces are now removed and a name that matches nothing is refused.
+- `--sha256` in capitals was rejected only after the download; a `--link-pattern` without exactly one group, an address without `https://`, a web page in place of an answer and a selection file that is not text each ended in a traceback. Each is now one line.
+- Two runs fetching the same object at once could join their bytes in one file and record it as checked. Each object is now locked while it is fetched (where the filesystem has locks), and a folder is placed only if it holds exactly what was fetched.
+- An object folder that was emptied (by a scratch purge, say) is fetched again, and fails a verification even without `--deep`.
+- `radget direct` could pass a file against a `--sha256` it was never compared with.
+- `radget verify --release` with a release that was never listed passed on the companions alone; it is now refused.
+- A series description holding two excluding words ("MIPSERIES", "scout topogram") could give a different reason on each run; the longer word is now always the one named.
+- `radget.search(..., andor=...)` refuses any value but "or" and "and"; a value such as "AND" used to search with "or" without saying so.
+
+### Changed
+
+- `radget download <dataset>` now works on a dataset that has no manifest yet: it builds it first, as `radget manifest` would, and says the number of objects and GB before fetching (companions' manifests likewise, with `--companions`). A run with `--shard` or `--release` builds none, so the Slurm wrappers behave as before.
+- The code is reorganised for reading, with no change to commands, output or the functions of `radget`: modules grouped by purpose (`api`, `cli`, `cohort`, `fetching`, `discovery`, `curation`, `registry`, `sources`), shorter functions, and citation records in a data file. Code that imports modules other than through `radget` needs their new paths.
+
 ## [0.2.0] - 2026-12-09
 
 radget fetches what TCIA serves only through IBM Aspera, and registers two lung cancer collections that pair imaging with pathology slides: 82 datasets.
@@ -151,6 +178,7 @@ Every download follows a versioned manifest, is checked file by file, and lands 
 - `slurm/submit.sh` refuses a manifest whose `summary.json` gives no shard count; before, bash evaluated the value.
 - `slurm/setup_env.sh` installs `requirements.lock`, so that pip checks the hash of every package, and the checkout itself.
 
-[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/SecondBook5/radget/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/SecondBook5/radget/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/SecondBook5/radget/releases/tag/v0.1.0

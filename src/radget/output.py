@@ -1,8 +1,9 @@
 """How results leave radget: JSON or CSV on the command line, DataFrames or dicts in Python.
 
-Progress goes to stderr through the "radget" logger (silenced by -q / verbose=False), so that stdout carries
-only the machine-readable result. A note, a line that qualifies a result (how a search read its words, a caveat on
-its counts), goes to stderr too but survives -q: a caller who parses stdout still gets it.
+Progress goes to stderr through the "radget" logger (silenced by -q / verbose=False), so that
+stdout carries only the machine-readable result. A note, a line that qualifies a result (how a
+search read its words, a caveat on its counts), goes to stderr too but survives -q: a caller who
+parses stdout still gets it.
 """
 
 from __future__ import annotations
@@ -15,12 +16,16 @@ import logging
 import os
 import stat
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from radget import provenance
 
 logger = logging.getLogger("radget")
+
+PathLike = str | Path | None
+Log = Callable[[str], None]  # takes one progress line
 
 
 def configure(verbose: bool = True) -> None:
@@ -34,7 +39,7 @@ def configure(verbose: bool = True) -> None:
 
 
 def log(message: str) -> None:
-    """One progress line on stderr (unless quiet)."""
+    """One progress line on stderr, unless quiet."""
     logger.info(message)
 
 
@@ -44,16 +49,20 @@ def note(message: str) -> None:
 
 
 def records_to_csv(records: list[dict[str, Any]]) -> str:
-    """A list of flat dicts as CSV text (lists joined with ';')."""
-    buf = io.StringIO()
+    """Flat dicts as CSV text. A list value is joined with ';'."""
+    buffer = io.StringIO()
     fields: list[str] = []
-    for r in records:
-        fields.extend(k for k in r if k not in fields)
-    w = csv.DictWriter(buf, fieldnames=fields or ["empty"], lineterminator="\n")
-    w.writeheader()
-    for r in records:
-        w.writerow({k: ";".join(map(str, v)) if isinstance(v, list | tuple) else v for k, v in r.items()})
-    return buf.getvalue()
+    for record in records:
+        fields.extend(key for key in record if key not in fields)
+    writer = csv.DictWriter(buffer, fieldnames=fields or ["empty"], lineterminator="\n")
+    writer.writeheader()
+    for record in records:
+        writer.writerow({key: _cell(value) for key, value in record.items()})
+    return buffer.getvalue()
+
+
+def _cell(value: Any) -> Any:
+    return ";".join(map(str, value)) if isinstance(value, list | tuple) else value
 
 
 def render(result: Any, as_csv: bool = False) -> str:
@@ -66,10 +75,18 @@ def render(result: Any, as_csv: bool = False) -> str:
 
 
 def save(text: str, out: str | Path) -> None:
-    """Write text to the file the user names, replacing what it holds: whole, or not at all if the write fails.
+    """Write text to a file the user names, replacing what it holds: whole, or not at all.
 
-    A link is followed, a file that is there keeps its mode, and a pipe or a device (/dev/stdout) is written to
-    as it is. A file that cannot be written to, as everything radget downloads, is refused: PermissionError.
+    A link is followed, a file that is there keeps its mode, and a pipe or a device (/dev/stdout)
+    is written to as it is.
+
+    Args:
+        text: what to write.
+        out: the file.
+
+    Raises:
+        PermissionError: the file cannot be written to, as everything radget downloads.
+        OSError: the write fails.
     """
     path = Path(out)
     if path.exists() and not path.is_file():
@@ -79,9 +96,9 @@ def save(text: str, out: str | Path) -> None:
     if not path.exists():
         provenance.write_text(path, text)
         return
-    if not os.access(path, os.W_OK):  # a rename over it would succeed all the same
+    if not os.access(path, os.W_OK):  # a rename over it would still succeed, so ask first
         raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
-    if not os.access(path.parent, os.W_OK):  # no room for a temporary file beside it
+    if not os.access(path.parent, os.W_OK):  # no temporary file can be made beside it
         path.write_text(text, encoding="utf-8")
         return
     mode = stat.S_IMODE(path.stat().st_mode)
@@ -99,11 +116,18 @@ def emit(result: Any, out: str | Path | None = None, as_csv: bool = False) -> No
         sys.stdout.write(text)
 
 
-def table(records: list[dict[str, Any]], as_json: bool, out: str | Path | None = None) -> Any:
-    """Python API return for tabular results: a DataFrame, or the records when as_json; saved to out."""
+def save_result(result: dict[str, Any], out: PathLike) -> dict[str, Any]:
+    """Also write a run's result to out (JSON), as -o does on the command line."""
     if out:
-        p = Path(out)
-        emit(records, p, as_csv=p.suffix.lower() == ".csv")
+        emit(result, out)
+    return result
+
+
+def table(records: list[dict[str, Any]], as_json: bool, out: str | Path | None = None) -> Any:
+    """The Python API's table: a DataFrame, or the records when as_json; also saved to out."""
+    if out:
+        path = Path(out)
+        emit(records, path, as_csv=path.suffix.lower() == ".csv")
     if as_json:
         return records
     import pandas as pd

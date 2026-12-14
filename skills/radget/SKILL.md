@@ -13,7 +13,7 @@ radget turns "get me dataset X" into a pinned, checked, citable copy: one comman
 If `radget --version` fails, ask the user before installing anything, then install radget into an environment of its own (Python 3.12 or later):
 
 ```bash
-python3 -m venv ~/.venvs/radget && ~/.venvs/radget/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.2.0"
+python3 -m venv ~/.venvs/radget && ~/.venvs/radget/bin/python -m pip install "git+https://github.com/SecondBook5/radget@v0.3.0"
 source ~/.venvs/radget/bin/activate
 export RADGET_ROOT=/path/with/room        # datasets land in $RADGET_ROOT/<dataset_id>/ (default ~/radget_data)
 ```

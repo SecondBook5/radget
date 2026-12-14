@@ -1,4 +1,4 @@
-"""The dataset registry (src/radget/registry.py and data/datasets.toml)."""
+"""The dataset registry (src/radget/registry/ and data/datasets.toml)."""
 
 import re
 import textwrap
@@ -68,8 +68,15 @@ def write(tmp_path):
 
 
 def test_nlst_entry_reproduces_the_original_settings(site):
-    d = rg.get("nlst")  # at a site that downloaded NLST before radget had one layout (its site file says so)
-    assert (d.release, d.layout, d.shards, d.download) == ("v25", "legacy_nlst", 40, ("ct", "pathology", "expert"))
+    d = rg.get(
+        "nlst"
+    )  # at a site that downloaded NLST before radget had one layout (its site file says so)
+    assert (d.release, d.layout, d.shards, d.download) == (
+        "v25",
+        "legacy_nlst",
+        40,
+        ("ct", "pathology", "expert"),
+    )
     assert {g.name: g.condition() for g in d.groups} == OLD_NLST_GROUPS
     assert d.group_names == list(OLD_NLST_GROUPS)  # CASE order
     assert d.analysis_groups == {"expert", "ai"}
@@ -80,9 +87,17 @@ def test_nlst_entry_reproduces_the_original_settings(site):
 def test_the_bundled_registry_names_no_site():
     datasets = rg.load()
     assert {str(d.default_root) for d in datasets.values()} == {str(Path.home() / "radget_data")}
-    assert {d.layout for d in datasets.values()} == {"standard"} and not any(d.legacy for d in datasets.values())
-    nlst = datasets["nlst"]  # the same dataset as at a site that keeps its older folders, in the standard layout
-    assert (nlst.shards, nlst.download, nlst.group_names) == (40, ("ct", "pathology", "expert"), list(OLD_NLST_GROUPS))
+    assert {d.layout for d in datasets.values()} == {"standard"} and not any(
+        d.legacy for d in datasets.values()
+    )
+    nlst = datasets[
+        "nlst"
+    ]  # the same dataset as at a site that keeps its older folders, in the standard layout
+    assert (nlst.shards, nlst.download, nlst.group_names) == (
+        40,
+        ("ct", "pathology", "expert"),
+        list(OLD_NLST_GROUPS),
+    )
     assert rg.settings()[0] == Path.home() / "radget_data"
 
 
@@ -100,7 +115,9 @@ def test_a_site_file_sets_the_root_and_the_folders_of_a_dataset_it_already_holds
     monkeypatch.setenv("RADGET_ROOT", "/elsewhere")  # one run's root still wins over the site's
     assert str(rg.get("tcga_luad").default_root) == "/elsewhere"
     monkeypatch.delenv("RADGET_SITE")
-    assert rg.get("tcga_luad").registry_sha256 != with_site  # a card records that a site file was in force
+    assert (
+        rg.get("tcga_luad").registry_sha256 != with_site
+    )  # a card records that a site file was in force
 
 
 @pytest.mark.parametrize(
@@ -113,7 +130,9 @@ def test_a_site_file_sets_the_root_and_the_folders_of_a_dataset_it_already_holds
         ("not toml at all [", "cannot read the site file"),
     ],
 )
-def test_a_site_file_can_only_place_data_not_redefine_datasets(tmp_path, monkeypatch, text, fragment):
+def test_a_site_file_can_only_place_data_not_redefine_datasets(
+    tmp_path, monkeypatch, text, fragment
+):
     monkeypatch.setenv("RADGET_SITE", str(site_helpers.write(tmp_path / "site.toml", text)))
     with pytest.raises(ConfigError) as e:
         rg.load()
@@ -130,7 +149,9 @@ def test_lung_collections_keep_their_groups_and_turn_slides_on():
         d = datasets[did]
         assert d.source == "idc" and d.layout == "standard"
         originals = {g.name for g in d.groups if not g.is_analysis}
-        assert set(d.download) == originals, did  # every original modality, slides included where present
+        assert set(d.download) == originals, (
+            did
+        )  # every original modality, slides included where present
         assert ("pathology" in d.download) == (did in WITH_SLIDES)
         assert not any(d.group(g).is_analysis for g in d.download)
         assert 1 <= d.shards <= 4
@@ -147,7 +168,16 @@ SLIDES_ONLY = {"tcga_" + x for x in TCGA_SLIDES_ONLY.split()}
 CPTAC_NAMES = "aml brca ccrcc cm coad gbm hnscc lscc luad ov pda sar stad ucec"
 CPTAC = {"cptac_" + x for x in CPTAC_NAMES.split()}
 SLIDES_ONLY |= {"cptac_brca", "cptac_coad", "cptac_gbm", "cptac_hnscc", "cptac_ov"}
-NOT_FETCHED = {"tcga_gbm", "tcga_lgg", "tcga_hnsc", "cptac_gbm", "cptac_hnscc", "cptac_lscc", "cptac_stad", "cptac_cm"}
+NOT_FETCHED = {
+    "tcga_gbm",
+    "tcga_lgg",
+    "tcga_hnsc",
+    "cptac_gbm",
+    "cptac_hnscc",
+    "cptac_lscc",
+    "cptac_stad",
+    "cptac_cm",
+}
 COHORTS = TCGA | CPTAC
 
 
@@ -160,7 +190,9 @@ def test_cohorts_are_registered_like_the_lung_ones():
         originals = [g for g in d.groups if not g.is_analysis]
         for g in originals:
             assert len(g.modalities) == 1, did
-            assert g.name == ("pathology" if g.modalities == ("SM",) else g.modalities[0].lower()), did
+            assert g.name == (
+                "pathology" if g.modalities == ("SM",) else g.modalities[0].lower()
+            ), did
         assert list(d.download) == [g.name for g in originals], did
         assert list(d.modalities) == [g.modalities[0] for g in originals], did
         assert (did in SLIDES_ONLY) == (d.download == ("pathology",)), did
@@ -177,19 +209,25 @@ def test_every_tcga_cohort_has_its_gdc_project():
     assert len(types) == 7
     for did in sorted(TCGA):
         gdc = [c for c in datasets[did].companions if c.source == "gdc"]
-        assert [(c.accession, c.data_types) for c in gdc] == [("TCGA-" + did[5:].upper(), types)], did
+        assert [(c.accession, c.data_types) for c in gdc] == [("TCGA-" + did[5:].upper(), types)], (
+            did
+        )
         assert datasets[did].companions[0].source == "gdc", did
         assert gdc[0].papers == datasets["tcga_luad"].companions[0].papers, did
 
 
 def test_cptac_cohorts_link_to_the_gdc_and_the_pdc():
     datasets = rg.load()
-    assert "pathology" not in datasets["cptac_stad"].group_names  # its slides are only an Aspera package at TCIA
+    assert (
+        "pathology" not in datasets["cptac_stad"].group_names
+    )  # its slides are only an Aspera package at TCIA
     types = datasets["cptac_luad"].companions[0].data_types
     for did in sorted(CPTAC):
         gdc = [c for c in datasets[did].companions if c.source == "gdc"]
         pdc = [c for c in datasets[did].companions if c.source == "pdc"]
-        if did == "cptac_sar":  # none of its imaging patients is a GDC case, and the PDC has no study of it
+        if (
+            did == "cptac_sar"
+        ):  # none of its imaging patients is a GDC case, and the PDC has no study of it
             assert not gdc and not pdc
             continue
         assert len(gdc) == 1 and gdc[0].accession in ("CPTAC-2", "CPTAC-3"), did
@@ -198,7 +236,9 @@ def test_cptac_cohorts_link_to_the_gdc_and_the_pdc():
         assert all(c.papers and c.papers == pdc[0].papers == gdc[0].papers for c in pdc), did
     filters = [c.filters for d in CPTAC for c in datasets[d].companions if c.source == "gdc"]
     assert len(set(filters)) == len(filters)  # no two cohorts select the same cases
-    assert not [c for c in datasets["cptac_cm"].companions if c.source == "pdc"]  # its PDC study names no paper
+    assert not [
+        c for c in datasets["cptac_cm"].companions if c.source == "pdc"
+    ]  # its PDC study names no paper
 
 
 # The collections of IDC v25 that carry bamf_aimi_annotations, as the IDC index lists them (2026-12-08).
@@ -281,7 +321,9 @@ def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
     for did in found:
         comps = datasets[did].companions
         assert comps[-1].source == "tcia_files", did  # after the cohort's GDC and PDC companions
-        assert all(c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"), did
+        assert all(
+            c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"
+        ), did
     # 24 cohort + 3 RICORD + 28 of the collections BAMF-AIMI annotates + 2 of the collections with Aspera packages
     assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 57
 
@@ -290,7 +332,9 @@ def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
     datasets = rg.load()
     for did, files in (("midrc_ricord_1a", 2), ("midrc_ricord_1b", 1)):
         d = datasets[did]
-        assert d.source == "idc" and d.accession == did and d.confirm and tuple(d.download) == ("ct",)
+        assert (
+            d.source == "idc" and d.accession == did and d.confirm and tuple(d.download) == ("ct",)
+        )
         (comp,) = d.companions
         assert comp.source == "tcia_files" and comp.accession == did.replace("_", "-")
         assert comp.confirm and comp.dois and len(comp.files) == files
@@ -300,12 +344,18 @@ def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
 def test_every_collection_bamf_aimi_annotates_is_registered_with_it_off():
     datasets = rg.load()
     with_bamf = {
-        did for did, d in datasets.items() if any("bamf_aimi_annotations" in g.analysis_results for g in d.groups)
+        did
+        for did, d in datasets.items()
+        if any("bamf_aimi_annotations" in g.analysis_results for g in d.groups)
     }
-    assert with_bamf == BAMF_COLLECTIONS and len(BAMF_ADDED) == 13 and BAMF_ADDED <= BAMF_COLLECTIONS
+    assert (
+        with_bamf == BAMF_COLLECTIONS and len(BAMF_ADDED) == 13 and BAMF_ADDED <= BAMF_COLLECTIONS
+    )
     for did in with_bamf:
         d = datasets[did]
-        assert not any("bamf_aimi_annotations" in d.group(g).analysis_results for g in d.download), did
+        assert not any(
+            "bamf_aimi_annotations" in d.group(g).analysis_results for g in d.download
+        ), did
         assert "bamf_aimi_annotations" in d.group("ai").analysis_results, did
 
 
@@ -317,32 +367,47 @@ def test_the_collections_bamf_aimi_annotates_are_registered_like_the_lung_ones()
         originals = [g for g in d.groups if not g.is_analysis]
         for g in originals:
             assert len(g.modalities) == 1 and g.name == g.modalities[0].lower(), did
-        assert list(d.download) == [g.name for g in originals], did  # every original modality, nothing else
+        assert list(d.download) == [g.name for g in originals], (
+            did
+        )  # every original modality, nothing else
         assert list(d.modalities) == [g.modalities[0] for g in originals], did
         assert d.body_regions and any(doi.lower() in d.citation.lower() for doi in d.dois), did
         assert 1 <= d.shards <= 2, did
         assert bool(d.confirm) == (did == "duke_breast_cancer_mri"), did
-        assert bool(d.not_fetched) == (did in ASPERA_ONLY), did  # parts TCIA publishes only as Aspera packages
+        assert bool(d.not_fetched) == (did in ASPERA_ONLY), (
+            did
+        )  # parts TCIA publishes only as Aspera packages
         comps = d.companions
         if did not in BAMF_WITH_TCIA_FILES:
             assert comps == (), did
             continue
         (comp,) = comps
         assert comp.source == "tcia_files" and comp.accession == did.replace("_", "-"), did
-        assert len(comp.files) == BAMF_WITH_TCIA_FILES[did] and all(len(f.sha256) == 64 for f in comp.files), did
+        assert len(comp.files) == BAMF_WITH_TCIA_FILES[did] and all(
+            len(f.sha256) == 64 for f in comp.files
+        ), did
         assert bool(comp.confirm) == bool(d.confirm) and comp.dois == d.dois[:1], did
 
 
 def test_two_lung_collections_bring_their_slides_as_aspera_packages():
     fused, mets = rg.get("lung_fused_ct_pathology"), rg.get("brain_mets_lung_mri_path_segs")
-    assert (fused.source, fused.accession, fused.release) == ("idc", "lung_fused_ct_pathology", "v25")
+    assert (fused.source, fused.accession, fused.release) == (
+        "idc",
+        "lung_fused_ct_pathology",
+        "v25",
+    )
     assert list(fused.download) == ["ct", "fusion", "seg"] == fused.group_names
     tables, slides = fused.companions
     assert (tables.source, slides.source) == ("tcia_files", "tcia_aspera")
-    assert slides.packages == (rg.Package("Annotated Whole Slide Pathology Images", 319, 23198072797),)
+    assert slides.packages == (
+        rg.Package("Annotated Whole Slide Pathology Images", 319, 23198072797),
+    )
     assert (mets.source, mets.accession) == ("tcia_aspera", "brain-mets-lung-mri-path-segs")
     assert list(mets.download) == ["mri", "pathology"] == mets.group_names
-    assert [(p.files, p.bytes) for g in mets.groups for p in g.packages] == [(422, 651423559), (111, 19984681802)]
+    assert [(p.files, p.bytes) for g in mets.groups for p in g.packages] == [
+        (422, 651423559),
+        (111, 19984681802),
+    ]
     (table,) = mets.companions
     assert table.source == "tcia_files" and table.accession == mets.accession
     for d in (fused, mets):
@@ -351,12 +416,14 @@ def test_two_lung_collections_bring_their_slides_as_aspera_packages():
 
 
 def test_every_dataset_has_licence_citation_and_verified_papers():
-    from radget.cite import REFERENCES
+    from radget.citations import REFERENCES
 
     for d in rg.load().values():
         assert d.licence and d.citation
         for pmid in [*d.papers, *[p for c in d.companions for p in c.papers]]:
-            assert f"pubmed:{pmid}" in REFERENCES, f"{d.dataset_id}: PubMed {pmid} has no verified record"
+            assert f"pubmed:{pmid}" in REFERENCES, (
+                f"{d.dataset_id}: PubMed {pmid} has no verified record"
+            )
 
 
 def test_restrictive_licences_ask_for_confirmation():
@@ -380,7 +447,10 @@ def test_companions():
     for did, comps in want.items():
         assert {(c.source, c.accession) for c in datasets[did].companions} == comps
     geo = datasets["nsclc_radiomics_genomics"].companions[0]
-    assert (geo.link_field, geo.link_pattern) == ("supplementary_file", r"_([A-Za-z0-9-]+)\.CEL\.gz$")
+    assert (geo.link_field, geo.link_pattern) == (
+        "supplementary_file",
+        r"_([A-Za-z0-9-]+)\.CEL\.gz$",
+    )
 
 
 def test_coltea_and_msk_mind():
@@ -407,7 +477,9 @@ def test_defaults_and_settings(write):
     assert (str(root), releases) == ("/data/cohorts", {"idc": "v25"})
 
 
-WITH_NOT_FETCHED = 'download = ["ct", "pt"]\nnot_fetched = ["Slides: only at TCIA, as an Aspera package."]'
+WITH_NOT_FETCHED = (
+    'download = ["ct", "pt"]\nnot_fetched = ["Slides: only at TCIA, as an Aspera package."]'
+)
 
 
 def test_not_fetched_is_a_list_of_sentences(write):
@@ -426,7 +498,12 @@ def test_root_from_the_environment(write, monkeypatch):
 
 
 def test_several_modalities_in_one_group(write):
-    g = rg.get("lungfake", write(MINIMAL.replace('pt = { modalities = ["PT"] }', 'pt = { modalities = ["PT", "NM"] }')))
+    g = rg.get(
+        "lungfake",
+        write(
+            MINIMAL.replace('pt = { modalities = ["PT"] }', 'pt = { modalities = ["PT", "NM"] }')
+        ),
+    )
     assert g.groups[1].condition() == "Modality IN ('PT', 'NM') AND analysis_result_id IS NULL"
 
 
@@ -434,22 +511,42 @@ def test_several_modalities_in_one_group(write):
     ("old", "new", "fragment"),
     [
         ("expert = {", "derived = {", "expert or ai"),
-        ('pt = { modalities = ["PT"] }', 'ai = { modalities = ["PT"] }', "kept for analysis results"),
-        ('pathology = { modalities = ["SM"] }', 'pathology = { modalities = ["SM", "XC"] }', "group of its own"),
-        ('pt = { modalities = ["PT"] }', 'pt = { modalities = ["PT", "CT"] }', "CT is in both ct and pt"),
+        (
+            'pt = { modalities = ["PT"] }',
+            'ai = { modalities = ["PT"] }',
+            "kept for analysis results",
+        ),
+        (
+            'pathology = { modalities = ["SM"] }',
+            'pathology = { modalities = ["SM", "XC"] }',
+            "group of its own",
+        ),
+        (
+            'pt = { modalities = ["PT"] }',
+            'pt = { modalities = ["PT", "CT"] }',
+            "CT is in both ct and pt",
+        ),
         ('download = ["ct", "pt"]', 'download = ["ct", "mr"]', "not defined: ['mr']"),
         ("download =", 'downlaod = ["ct"]\ndownload =', "unknown keys ['downlaod']"),
         ('root = "/data/cohorts"', 'root = "cohorts"', "absolute path"),
         ('idc = "v25"', 'idc = "v 25"', "[releases]"),
         ("shards = 2", "shards = 0", "shards"),
-        ('ct = { modalities = ["CT"] }', 'ct = { modalities = ["CT"], analysis_results = ["x"] }', "exactly one of"),
+        (
+            'ct = { modalities = ["CT"] }',
+            'ct = { modalities = ["CT"], analysis_results = ["x"] }',
+            "exactly one of",
+        ),
         ('"dicom_fake_nodules"', '"x\'; DROP"', "malformed"),
         ('["PT"] }', '["pt"] }', "malformed"),
         ('source = "idc"', 'source = "ftp"', "source must be one of"),
         ('licence = "CC BY 4.0"', 'licence = ""', "needs licence"),
         ("schema_version = 1", "schema_version = 2", "schema_version"),
         ('body_regions = ["chest"]\n', "", "needs body_regions"),
-        ('ct = { modalities = ["CT"] }', 'ct = { modalities = ["CT"], files = ["*"] }', "exactly one of"),
+        (
+            'ct = { modalities = ["CT"] }',
+            'ct = { modalities = ["CT"], files = ["*"] }',
+            "exactly one of",
+        ),
     ],
 )
 def test_rejects(write, old, new, fragment):
@@ -493,14 +590,20 @@ def test_tcia_files_companions_pin_their_files(write):
     c = rg.get("lungfake", write(MINIMAL + TCIA_FILES)).companions[0]
     assert (c.source, c.accession, c.patterns) == ("tcia_files", "lungfake-radiogenomics", ())
     assert c.files == (rg.PinnedFile("features.xlsx", 12, SHA),)
-    with_terms = rg.get("lungfake", write(MINIMAL + TCIA_FILES + 'confirm = "non-commercial use only"\n'))
+    with_terms = rg.get(
+        "lungfake", write(MINIMAL + TCIA_FILES + 'confirm = "non-commercial use only"\n')
+    )
     assert with_terms.companions[0].confirm == "non-commercial use only"
 
 
 @pytest.mark.parametrize(
     ("old", "new", "fragment"),
     [
-        (f'files = [{{ name = "features.xlsx", bytes = 12, sha256 = "{SHA}" }}]\n', "", "lists files"),
+        (
+            f'files = [{{ name = "features.xlsx", bytes = 12, sha256 = "{SHA}" }}]\n',
+            "",
+            "lists files",
+        ),
         ('name = "features.xlsx"', 'name = "a/b.xlsx"', "plain file name"),
         ('name = "features.xlsx"', 'name = "a\\\\b.xlsx"', "plain file name"),
         ("bytes = 12", "bytes = 0", "bytes"),
@@ -511,7 +614,11 @@ def test_tcia_files_companions_pin_their_files(write):
             "twice",
         ),
         ('accession = "lungfake-radiogenomics"', 'accession = "Lungfake-Radiogenomics"', "slug"),
-        ('source = "tcia_files"', 'source = "gdc"\ndata_types = ["x"]', "only goes with source = 'tcia_files'"),
+        (
+            'source = "tcia_files"',
+            'source = "gdc"\ndata_types = ["x"]',
+            "only goes with source = 'tcia_files'",
+        ),
     ],
 )
 def test_rejects_malformed_tcia_files_companions(write, old, new, fragment):
@@ -536,6 +643,11 @@ def test_zenodo_groups_take_file_names_or_patterns(write):
     assert [(g.name, g.files) for g in d.groups] == [("ct", ("*.zip",)), ("pt", ("README.md",))]
     with pytest.raises(ConfigError, match="needs files"):
         rg.load(write(zen.replace('{ files = ["*.zip"] }', '{ modalities = ["CT"] }')))
-    assert rg.get("lungfake", write(zen.replace('body_regions = ["chest"]', "body_regions = []"))).body_regions == ()
+    assert (
+        rg.get(
+            "lungfake", write(zen.replace('body_regions = ["chest"]', "body_regions = []"))
+        ).body_regions
+        == ()
+    )
     with pytest.raises(ConfigError, match="record id of one version"):
         rg.load(write(zen.replace('accession = "123"', 'accession = "zenodo.123"')))

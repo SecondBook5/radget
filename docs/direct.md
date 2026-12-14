@@ -53,9 +53,16 @@ radget direct gdrive:<file id> --download --sha256 <hex> --size 1234 --file-name
 import radget
 
 radget.download("coltea")
-radget.direct("https://example.org/data.zip", download=True, sha256="<hex>", size=1234, file_name="data.zip")
 radget.direct(
-    "gdrive:<file id>", download=True, sha256="<hex>", size=1234, file_name="data.zip", dataset_id="my_archive"
+    "https://example.org/data.zip", download=True, sha256="<hex>", size=1234, file_name="data.zip"
+)
+radget.direct(
+    "gdrive:<file id>",
+    download=True,
+    sha256="<hex>",
+    size=1234,
+    file_name="data.zip",
+    dataset_id="my_archive",
 )
 ```
 &rarr; Returns `url`, `bytes`; with `--download`, the manifest, download and verification results.
@@ -64,7 +71,7 @@ radget.direct(
 
 If you use `radget direct` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 - Coltea: Ristea N-C, et al. CyTran: A cycle-consistent transformer with multi-level consistency for non-contrast to contrast CT translation. Neurocomputing. 2023;538:126211. doi:10.1016/j.neucom.2023.03.072.
 
 and the datasets you used (`radget cite <dataset>`).

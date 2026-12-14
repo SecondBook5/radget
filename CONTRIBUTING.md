@@ -5,31 +5,40 @@ Thank you for helping. This page holds the repository's conventions; it applies 
 ## Layout
 
 ```
-src/radget/          the package: one module per concern (about 500 lines at most)
-  cli.py             the command line
-  api.py, source_api.py   the Python API: generic modules, and source modules (same names, same arguments)
-  pipeline.py        manifest, download and verify for any dataset and its companions
-  imports.py, archives.py   radget import (files the owner downloaded) and radget unpack (on pipeline)
-  registry.py        datasets.toml          layout.py   layout.toml (where everything lands)
-  manifests.py, transfer.py, verify.py, card.py, links.py, provenance.py, hashing.py, http.py, output.py
-  catalog.py, filters.py, cite.py, deps.py, migrate.py, extract.py (safe ZIP extraction)
-  curate.py, mine.py, pubmed.py   radget catalog: update and promote; mine, on PubMed (adapted, BSD 2-Clause)
-  find.py, words.py, terms.py   radget find: the query over IDC's annotation tables, the word reader, the term table
-  termdraft.py, termpromote.py, ncit.py   radget terms: draft and promote the term table, from the NCI Thesaurus
-  sources/           one module per source: idc, tcia, synapse, direct, zenodo, midrc, geo, gdc, pdc, tcia_files, tcia_aspera,
-                     and manual (files the user downloads and copies in with radget import)
-  data/              datasets.toml, layout.toml, the catalog (its lock, its additions), NLST's TCIA pins,
-                     radget find's term table (idc_terms.tsv, its synonyms, patterns and lock) and word lists
-tests/               pytest, mirroring the package; synthetic fixtures only
-docs/                one page per module and the common options, plus layout, IRIS, NLST, design
-.github/             CI
-local/               one site's own settings (its folders, its env); a site adds it to its own copy, radget has none
-slurm/, config.sh    the IRIS wrappers
-examples/            a runnable synthetic example
-skills/radget/       the radget skill (SKILL.md, references/slurm.md); tests/test_skill.py keeps it in step
+src/radget/            the package: one module per concern (about 500 lines at most)
+  cli/                 the command line: the parser and output; one module of commands per group
+  api/                 the Python API, one function per command: datasets, lookup, curation,
+                       and the sources (sources, tcia_sources, molecular, adhoc for on-the-fly datasets)
+  cohort/              a dataset's folders: pipeline (manifest, download, verify), dataset_manifests,
+                       manifests, layout, card, links, licences, imports, archives, extract (safe
+                       ZIP), migration
+  fetching/            fetch and check each object: transfer, placement, ledger, refetch,
+                       locking, verification, http, partial_file, aspera
+  discovery/           radget search (catalog, search_options, series_kinds) and radget find
+                       (annotation_search, annotation_sql, find_filters, words, clauses, vocabulary)
+  curation/            maintainers' tools: the catalog (catalog_updates, catalog_checks,
+                       catalog_promotion, catalog_mining, pubmed) and the term table (term_drafting,
+                       term_matching, term_promotion, term_rows, term_synonyms, ncit)
+  registry/            datasets.toml, read and checked
+  sources/             one module per source: idc, tcia, synapse, direct, zenodo, midrc, geo, gdc,
+                       pdc, tcia_files, tcia_aspera and manual; helpers common, idc_tables,
+                       idc_transfers, tcia_series, tcia_nlst and tcia_site
+  citations.py         radget cite (the records are in data/references.toml)
+  errors.py, output.py, provenance.py, hashing.py, deps.py   small shared helpers
+  data/                datasets.toml, layout.toml, references.toml, the catalog (its lock, its
+                       additions), NLST's TCIA pins, radget find's term table and word lists
+tests/                 pytest; synthetic fixtures only
+docs/                  one page per module and the common options, plus layout, IRIS, NLST, design
+.github/               CI
+local/                 one site's own settings (its folders, its env); a site adds it to its own copy,
+                       radget has none
+slurm/, config.sh      the IRIS wrappers
+examples/              a runnable synthetic example
+skills/radget/         the radget skill (SKILL.md, references/slurm.md); tests/test_skill.py keeps it
+                       in step
 ```
 
-Dependencies flow one way: `cli` → `api` / `source_api` → `imports` / `archives` → `pipeline` → library modules and `sources/`. Sources never import `pipeline` or the API; what differs between sources is declared in each source module (`pinned_release`, `FETCHED`, `LINKS`; see `sources/__init__.py`), never tested by name in the pipeline.
+`cli` calls `api`, which does its work through `cohort`, `discovery` and `curation`; those use `fetching`, `sources` and `registry` underneath. Sources never import `cohort.pipeline` or the API; what differs between sources is declared in each source module (`pinned_release`, `FETCHED`, `LINKS`; see `sources/__init__.py`), never tested by name in the pipeline.
 
 ## Development
 
@@ -43,12 +52,13 @@ python examples/synthetic_dataset.py
 
 The privacy guards in `.pre-commit-config.yaml` run the `repo-guards` command. Until repo-guards is published, install it once into an environment of its own that is on your `PATH` (for example `pipx install <path to a repo_guards clone>`); without it, commits stop with "Executable `repo-guards` not found". CI runs every other hook.
 
+- **Short and plain.** Lint holds lines to 100 characters and rejects long or complex functions; split them by what they do rather than silencing the rule. Comments say why, without dates or history.
 - **Tests first.** New behaviour comes with tests; a refactor starts with a golden test of current behaviour. One commit either moves code or changes behaviour, never both.
 - **Golden files** (`tests/golden/`) pin the IDC and NLST formats that downloaded NLST on IRIS. Rewrite them (`WRITE_GOLDEN=1 pytest ...`) only for a deliberate format change, and say so in the commit and the CHANGELOG.
 - **No network in tests.** Sources are tested against `tests/http_fakes.py` (and `tests/test_http.py` against a server on localhost), the made-up IDC index in `tests/fake_index.py`, and recorded API answers in `tests/fixtures/` (Zenodo records; PubMed and iCite answers, see `tests/fixtures/pubmed/README.md`; answers of TCIA's site API, see `tests/fixtures/tcia/README.md`; all trimmed to the fields radget reads). Checks against the real IDC index run only with `IDC_REAL_INDEX=1`, against the live Zenodo API (the registered records, unchanged) only with `RADGET_LIVE_ZENODO=1`, against TCIA's live site API (every registered page still holds exactly its pinned files and, where `ascli` is installed, its IBM Aspera packages) only with `RADGET_LIVE_TCIA=1`, and against the live MIDRC commons (a token, one known object, a signed URL and a ranged read of its first bytes) only with `RADGET_LIVE_MIDRC=1` and `MIDRC_CREDENTIALS`.
 - **Docs follow the parser.** `tests/test_docs.py` fails when an option is undocumented or has no worked example (shared options: `docs/options.md`), when a page is missing from the navigation, or when a public page names a site path.
 - **New sources and endpoints** are checked against the provider's current documentation before any code is written; never guess an endpoint. What cannot be verified is written down for the maintainers' release checklist, never assumed.
-- **Citations** are added to `src/radget/cite.py` only after checking them in PubMed (or Crossref when PubMed does not index the paper).
+- **Citations** are added to `src/radget/data/references.toml` only after checking them in PubMed (or Crossref when PubMed does not index the paper).
 - **Registry entries are read, not remembered.** A licence, citation, DOI, GDC project or filter, PDC study or pinned file enters `datasets.toml` from the source's own record on the day it is written (the IDC index, TCIA's citation record, a Zenodo record, the GDC, the PDC), and the commit says how each kind of value was read. A script that drafts entries from those records is a throwaway and is not committed; every draft is read before it is.
 - **The catalog** changes only through `radget catalog update --execute` (then name the new commit and row count where its `next` says; the tests check them against the lock) and `radget catalog promote --execute`, never by editing `radiology_db.csv`, `radiology_db_additions.csv` or `radiology_db_rejected.csv`. Like the upstream file, the two files promote writes hold only PubMed fields and a reviewer's cells, and are excluded from the identifier and attribution guards (their PubMed ids look MRN-shaped, and some paper titles look like attribution labels).
 - **The term table** behind `radget find` (`idc_terms.tsv`, `idc_term_synonyms.tsv`, `idc_terms.lock.json` and the acceptance lines of `idc_term_patterns.toml`) changes only through `radget terms promote --execute`, never by editing the files. At a new IDC release: `radget terms draft review.tsv` (needs `pip install -e ".[terms]"`; add `--semantic` only to look at SapBERT's drafts, which need the same review), fill in the `accept` column, `radget terms promote review.tsv` to see what would be accepted and every problem, then `radget terms promote review.tsv --reviewer <name> --execute`, and commit the files with the lock. Every accepted row is reviewed by a person, or is an exact NCI Thesaurus name that `draft` marks `auto`. The lock pins idc-index-data and the NCI Thesaurus release; `NOTICE`, `src/radget/data/README.md` and `docs/terms.md` name that release (CC BY 4.0), so change them with it. The word lists in `find_words.toml` are edited by hand, reviewed, and tested in `tests/test_words.py`.

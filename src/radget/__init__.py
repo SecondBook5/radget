@@ -1,6 +1,6 @@
 """radget: efficient retrieval of public medical imaging datasets.
 
-Every command-line module is a function here with the same name and arguments:
+Every command is a function here with the same name and arguments:
 
     import radget
     radget.search(["lung"], modality="CT")
@@ -8,13 +8,14 @@ Every command-line module is a function here with the same name and arguments:
     radget.info("tcga_luad")
     radget.download("tcga_luad")
 
-`radget catalog <action>` is radget.catalog_<action> (catalog_update, catalog_mine, catalog_promote), and
-`radget terms <action>` is radget.terms_<action> (terms_draft, terms_promote).
+radget catalog <action> is radget.catalog_<action> (catalog_update, catalog_mine and
+catalog_promote), and radget terms <action> is radget.terms_<action> (terms_draft and
+terms_promote). help(radget.api) describes the arguments that many functions share.
 """
 
 from __future__ import annotations
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from radget.api import (
     catalog_mine,
@@ -35,11 +36,13 @@ from radget.api import (
     unpack,
     verify,
 )
+from radget.api.sources import direct, gdc, geo, idc, midrc, pdc, synapse, tcia, zenodo
 from radget.errors import RadgetError
-from radget.source_api import direct, gdc, geo, idc, midrc, pdc, synapse, tcia, zenodo
 
-list = list_  # radget.list mirrors `radget list`; left out of __all__ so `import *` keeps the built-in
-globals()["import"] = import_  # `radget import`: getattr(radget, "import") works; in code, radget.import_
+# radget.list mirrors `radget list`. It is left out of __all__ so `import *` keeps the built-in.
+list = list_
+# import is a Python keyword, so code calls radget.import_. getattr(radget, "import") also works.
+globals()["import"] = import_
 
 __all__ = [
     "RadgetError",

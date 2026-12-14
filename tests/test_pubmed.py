@@ -7,7 +7,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from radget import catalog, pubmed
+from radget.curation import pubmed
+from radget.discovery import catalog
 from radget.errors import RadgetError, SourceError
 from tests.http_fakes import FakeHTTP
 
@@ -26,7 +27,10 @@ PUBMED_COLUMNS = [
 
 def test_every_term_the_catalog_matched_is_a_term_of_the_query():
     """The bundled catalog's pubmed_matches were computed with this query: each matched term is one of its terms."""
-    blocks = [pubmed._split(b.strip()[1:-1], "OR") for b in pubmed._split(pubmed._positive(pubmed.QUERY), "AND")]
+    blocks = [
+        pubmed._split(b.strip()[1:-1], "OR")
+        for b in pubmed._split(pubmed._positive(pubmed.QUERY), "AND")
+    ]
     df = pd.read_csv(catalog.CATALOG, dtype=str, keep_default_na=False)
     for cell in df["pubmed_matches"]:
         matched = ast.literal_eval(cell)
@@ -44,7 +48,9 @@ def test_records_reproduce_the_pubmed_columns_of_catalog_rows():
         row = df.loc[r["pmid"]]
         got = pubmed.catalog_row(r, int(row["paper_citation_count"]), pubmed.QUERY)
         assert {c: got[c] for c in PUBMED_COLUMNS} == {c: row[c] for c in PUBMED_COLUMNS}, r["pmid"]
-    assert any("<sub>1</sub>" in r["title"] for r in records)  # inline tags kept, as Biopython keeps them
+    assert any(
+        "<sub>1</sub>" in r["title"] for r in records
+    )  # inline tags kept, as Biopython keeps them
 
 
 MATHML = """<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>1</PMID><Article>
@@ -63,7 +69,10 @@ def test_nested_markup_is_kept_as_biopython_keeps_it():
         'A <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi mathvariant="bold">T</mi><mn>2</mn></msub>'
         "</math> map & T<sub>1</sub> <i>maps</i> <b>x</b><u>y</u><sup>z</sup>"
     )
-    assert r["abstract"] == 'We measure <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> values <5.'
+    assert (
+        r["abstract"]
+        == 'We measure <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> values <5.'
+    )
 
 
 def test_the_matcher_follows_the_query_fields():
@@ -74,7 +83,12 @@ def test_the_matcher_follows_the_query_fields():
         [],
     ]
     assert pubmed.match_query(q, "mice", "CTA only", ["Radiology Information Systems"]) == [[], []]
-    for bad in ("dataset[ti] AND CT[tiab]", "(data sharing[ti]) AND (CT[tiab])", "(dataset) AND (CT[tiab])", "(a[ti]"):
+    for bad in (
+        "dataset[ti] AND CT[tiab]",
+        "(data sharing[ti]) AND (CT[tiab])",
+        "(dataset) AND (CT[tiab])",
+        "(a[ti]",
+    ):
         with pytest.raises(ValueError):
             pubmed.match_query(bad, "title")
     with pytest.raises(ValueError):
@@ -84,7 +98,12 @@ def test_the_matcher_follows_the_query_fields():
 def test_a_query_the_matcher_cannot_read_records_no_matches():
     record = pubmed.records((FIXTURES / "efetch.xml").read_text())[0]
     row = pubmed.catalog_row(record, None, "lung[tiab] AND dataset[ti]")
-    assert row["pubmed_matches"] == row["mesh_terms_in_pubmed_matches"] == row["paper_citation_count"] == ""
+    assert (
+        row["pubmed_matches"]
+        == row["mesh_terms_in_pubmed_matches"]
+        == row["paper_citation_count"]
+        == ""
+    )
 
 
 @pytest.mark.parametrize(
@@ -92,7 +111,12 @@ def test_a_query_the_matcher_cannot_read_records_no_matches():
     [(25, 1, ["old_cited", "recent", "unknown"]), (25, 0, ["old_cited", "unknown"]), (0, 0, None)],
 )
 def test_the_citation_filter(min_citations, grace_years, kept):
-    found = {"old_cited": (30, 2020), "old_uncited": (3, 2020), "recent": (0, 2025), "unknown": (None, None)}
+    found = {
+        "old_cited": (30, 2020),
+        "old_uncited": (3, 2020),
+        "recent": (0, 2025),
+        "unknown": (None, None),
+    }
     pmids = [*found, "absent"]
     expected = pmids if kept is None else [*kept, "absent"]
     assert pubmed.keep_cited(pmids, found, min_citations, grace_years, 2026) == expected
@@ -106,7 +130,9 @@ def test_search_asks_esearch_as_radget_with_no_email(monkeypatch):
     count, ids = pubmed.search(mindate="2020")
     _, url, params, _ = fake.calls[0]
     assert url == f"{pubmed.EUTILS}/esearch.fcgi" and count == 5 and len(ids) == 5
-    assert params["db"] == "pubmed" and params["tool"] == "radget" and params["term"] == pubmed.QUERY
+    assert (
+        params["db"] == "pubmed" and params["tool"] == "radget" and params["term"] == pubmed.QUERY
+    )
     assert params["datetype"] == "pdat" and params["mindate"] == "2020" and params["maxdate"]
     assert "email" not in params and "api_key" not in params
     monkeypatch.setenv(pubmed.KEY_VAR, "made-up-key")
@@ -125,11 +151,16 @@ def test_dates_go_in_pairs_and_must_be_read_by_pubmed():
 def test_more_than_ten_thousand_papers_need_dates_or_a_limit(monkeypatch):
     fake = FakeHTTP().install(monkeypatch)
     monkeypatch.setattr("time.sleep", lambda _: None)
-    fake.get = lambda url, params, headers: {"esearchresult": {"count": "12000", "idlist": ["1"] * 10_000}}
+    fake.get = lambda url, params, headers: {
+        "esearchresult": {"count": "12000", "idlist": ["1"] * 10_000}
+    }
     with pytest.raises(RadgetError, match=r"12000 papers match.*--mindate"):
         pubmed.search()
     assert len(pubmed.search(limit=10)[1]) == 10
-    for limit in (0, -5):  # 0 would ask for 10,000 ids without the message; -5 would drop the last five
+    for limit in (
+        0,
+        -5,
+    ):  # 0 would ask for 10,000 ids without the message; -5 would drop the last five
         with pytest.raises(RadgetError, match="limit must be 1 or more"):
             pubmed.search(limit=limit)
     fake.get = lambda url, params, headers: {"esearchresult": {"ERROR": "Invalid query"}}
@@ -140,7 +171,11 @@ def test_more_than_ten_thousand_papers_need_dates_or_a_limit(monkeypatch):
 def test_requests_to_ncbi_are_spaced(monkeypatch):
     clock, waits = [100.0], []
     monkeypatch.setattr(pubmed.time, "monotonic", lambda: clock[0])
-    monkeypatch.setattr(pubmed.time, "sleep", lambda s: (waits.append(round(s, 2)), clock.__setitem__(0, clock[0] + s)))
+    monkeypatch.setattr(
+        pubmed.time,
+        "sleep",
+        lambda s: (waits.append(round(s, 2)), clock.__setitem__(0, clock[0] + s)),
+    )
     monkeypatch.setattr(pubmed, "_last", 0.0)
     monkeypatch.delenv(pubmed.KEY_VAR, raising=False)
     pubmed._pace()

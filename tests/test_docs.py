@@ -10,12 +10,22 @@ from pathlib import Path
 
 import pytest
 
-from radget import cli, terms, words
+from radget import cli
+from radget.discovery import vocabulary, words
 from radget.errors import RadgetError
 
 REPO = Path(__file__).resolve().parent.parent
 DOCS = REPO / "docs"
-SHARED = {"--out", "--csv", "--quiet", "--root", "--data-root", "--manifest-root", "--config", "--release"}
+SHARED = {
+    "--out",
+    "--csv",
+    "--quiet",
+    "--root",
+    "--data-root",
+    "--manifest-root",
+    "--config",
+    "--release",
+}
 SUBPARSERS = next(a for a in cli.build_parser()._actions if a.dest == "module").choices
 
 
@@ -46,9 +56,9 @@ def test_every_option_is_documented_and_shown(module):
         long = next(s for s in strings if s.startswith("--"))
         assert f"`{long}`" in page, f"docs/{module}.md does not document {long}"
         if long not in SHARED:
-            assert any(re.search(rf"(?<![\w-]){re.escape(s)}(?![\w-])", examples) for s in strings), (
-                f"docs/{module}.md has no example using {long}"
-            )
+            assert any(
+                re.search(rf"(?<![\w-]){re.escape(s)}(?![\w-])", examples) for s in strings
+            ), f"docs/{module}.md has no example using {long}"
     assert "(options.md)" in page, f"docs/{module}.md does not link the common options"
 
 
@@ -56,7 +66,9 @@ def test_shared_options_have_examples_on_one_page():
     examples = bash_blocks((DOCS / "options.md").read_text())
     for long in SHARED:
         short = {"--out": "-o", "--quiet": "-q"}.get(long)
-        assert long in examples or (short and re.search(rf"(?<![\w-]){short}(?![\w-])", examples)), long
+        assert long in examples or (
+            short and re.search(rf"(?<![\w-]){short}(?![\w-])", examples)
+        ), long
 
 
 def test_every_page_is_in_the_navigation():
@@ -76,10 +88,14 @@ def test_public_pages_name_no_site_paths():
             assert site not in text, f"{path.name} names a site path ({site})"
 
 
-@pytest.mark.skipif(not shutil.which("git") or not (REPO / ".git").exists(), reason="not a git checkout")
+@pytest.mark.skipif(
+    not shutil.which("git") or not (REPO / ".git").exists(), reason="not a git checkout"
+)
 def test_no_tracked_file_names_a_site_path():
     """A site's folders belong in its own local/ folder, which is not part of radget: nothing else names them."""
-    tracked = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
+    tracked = subprocess.run(
+        ["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=True
+    ).stdout.split()
     found = []
     for name in tracked:
         if name.startswith("local/"):
@@ -109,8 +125,12 @@ def test_the_tcga_and_cptac_guide_lists_every_cohort_and_what_it_leaves_out():
 def dataset_row(d):
     """A registered dataset's row of docs/datasets.md."""
     source = d.source if d.accession == d.dataset_id else f"{d.source} {d.accession}"
-    asks = (["yes"] if d.confirm else []) + [f"its {c.source} companion" for c in d.companions if c.confirm]
-    return f"| `{d.dataset_id}` | {d.title} | {source} | {d.licence} | {', and '.join(asks) or 'no'} |"
+    asks = (["yes"] if d.confirm else []) + [
+        f"its {c.source} companion" for c in d.companions if c.confirm
+    ]
+    return (
+        f"| `{d.dataset_id}` | {d.title} | {source} | {d.licence} | {', and '.join(asks) or 'no'} |"
+    )
 
 
 def test_the_list_of_datasets_is_the_registrys():
@@ -118,7 +138,9 @@ def test_the_list_of_datasets_is_the_registrys():
 
     datasets = registry.load().values()
     page = (DOCS / "datasets.md").read_text()
-    assert [line for line in page.splitlines() if line.startswith("| `")] == [dataset_row(d) for d in datasets]
+    assert [line for line in page.splitlines() if line.startswith("| `")] == [
+        dataset_row(d) for d in datasets
+    ]
     assert f"The {len(datasets)} datasets" in page
     readme = (REPO / "README.md").read_text()
     assert "(docs/datasets.md)" in readme and f"{len(datasets)} datasets" in readme
@@ -133,7 +155,17 @@ def test_the_readme_names_every_dataset_that_asks_for_a_confirmation():
 
 
 # What words.read takes of radget find's options; the others (limit, out, collection...) do not change the reading.
-READ_OPTIONS = ("exact", "andor", "modality", "method", "age_min", "age_max", "sex", "contrast", "registered")
+READ_OPTIONS = (
+    "exact",
+    "andor",
+    "modality",
+    "method",
+    "age_min",
+    "age_max",
+    "sex",
+    "contrast",
+    "registered",
+)
 
 
 def find_examples(page):
@@ -141,17 +173,23 @@ def find_examples(page):
     text, and radget.find calls in its Python blocks."""
     text = (DOCS / page).read_text()
     parser = cli.build_parser()
-    commands = [(line, True) for line in bash_blocks(text).splitlines() if line.startswith("radget find")]
+    commands = [
+        (line, True) for line in bash_blocks(text).splitlines() if line.startswith("radget find")
+    ]
     commands += [(command, False) for command in re.findall(r"`(radget find [^`]+)`", text)]
     for command, block in commands:
         a = parser.parse_args(shlex.split(command, comments=True)[1:])
-        if block or a.words:  # the text also names the command alone ("radget find --exact"), which is no example
+        if (
+            block or a.words
+        ):  # the text also names the command alone ("radget find --exact"), which is no example
             yield command, a.words, {name: getattr(a, name) for name in READ_OPTIONS}
     for block in re.findall(r"```python\n(.*?)```", text, re.S):
         for node in ast.walk(ast.parse(block)):
             if isinstance(node, ast.Call) and ast.unparse(node.func) == "radget.find":
                 typed = ast.literal_eval(node.args[0]) if node.args else []
-                options = {k.arg: ast.literal_eval(k.value) for k in node.keywords if k.arg in READ_OPTIONS}
+                options = {
+                    k.arg: ast.literal_eval(k.value) for k in node.keywords if k.arg in READ_OPTIONS
+                }
                 yield ast.unparse(node), [typed] if isinstance(typed, str) else typed, options
 
 
@@ -186,7 +224,7 @@ def test_the_words_and_terms_find_md_cites_are_those_of_the_bundled_table():
     """Each word in "How words are read" is one radget find knows, each near miss is as it prints, each IDC term is in
     the table, and a term a structure's bullet cites is reached by that bullet's words; so is each `--exact` finding."""
     page = (DOCS / "find.md").read_text()
-    known = {t.term for t in terms.table()}
+    known = {t.term for t in vocabulary.table()}
     for typed, found in re.findall(r"`--exact (\w+)` finds ([^.]+)\.", page):
         reached = _reached(words.read([typed], exact=True))
         assert set(re.findall(r"`([^`]+)`", found)) <= reached, typed
@@ -195,7 +233,9 @@ def test_the_words_and_terms_find_md_cites_are_those_of_the_bundled_table():
         cited, reached = set(), set()
         for item in re.findall(r"`([^`]+)`", line):
             if item.startswith("--exact "):
-                assert words.read([item.removeprefix("--exact ").strip('"')], exact=True).clauses, item
+                assert words.read([item.removeprefix("--exact ").strip('"')], exact=True).clauses, (
+                    item
+                )
             elif item.startswith("-"):
                 continue  # another option
             elif " → " in item:
@@ -207,7 +247,22 @@ def test_the_words_and_terms_find_md_cites_are_those_of_the_bundled_table():
             else:
                 try:
                     reached |= _reached(words.read([item]))
-                except RadgetError as e:  # some words stop the search on purpose (neck, carcinoma); none is unknown
+                except (
+                    RadgetError
+                ) as e:  # some words stop the search on purpose (neck, carcinoma); none is unknown
                     assert "does not know" not in str(e), (item, str(e))
         if line.startswith("  - "):  # a structure's bullet: its words reach the terms it cites
             assert cited <= reached, (line[:40], cited - reached)
+
+
+@pytest.mark.parametrize("page", ["README.md", "docs/index.md"])
+def test_a_quick_start_downloads_only_pilots(page):
+    """A visitor pastes the whole block: a download with no limit can be gigabytes."""
+    text = (REPO / page).read_text()
+    quick = re.split(r"(?m)^## ", text[text.index("\n## Quick start\n") + 1 :])[1]
+    downloads = [
+        line
+        for line in quick.splitlines()
+        if line.startswith(("radget download", "radget.download"))
+    ]
+    assert downloads and all("limit" in line for line in downloads), downloads

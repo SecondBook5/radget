@@ -30,7 +30,9 @@ def test_one_known_object_is_listed_signed_and_served_in_ranges():
     assert midrc.MD5.match(rec["md5sum"]) and midrc.is_open(rec)
     url = midrc.Signer()({"object_id": midrc.uuid_of(KNOWN), "midrc_object_id": KNOWN})
     assert urllib.parse.urlsplit(url).hostname in midrc.STORAGE_HOSTS
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"Range": "bytes=0-3"}), timeout=60) as r:
+    with urllib.request.urlopen(
+        urllib.request.Request(url, headers={"Range": "bytes=0-3"}), timeout=60
+    ) as r:
         assert r.status == 206 and r.headers["Content-Range"] == "bytes 0-3/526804"
         assert r.read() == b"PK\x03\x04"  # a ZIP archive, kept packed
 

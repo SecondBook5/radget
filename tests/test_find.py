@@ -2,15 +2,26 @@
 
 import pytest
 
-from radget import registry, words
+from radget import registry
+from radget.discovery import words
+from radget.discovery.annotation_search import (
+    CONTRAST_NOTE,
+    METHOD_NOTE,
+    PAIRS_NOTE,
+    RTSTRUCT_NOTE,
+    collections,
+    notes,
+    search,
+)
+from radget.discovery.words import Clause, Query
 from radget.errors import RadgetError
-from radget.find import CONTRAST_NOTE, METHOD_NOTE, PAIRS_NOTE, RTSTRUCT_NOTE, collections, notes, search
-from radget.words import Clause, Query
 from tests import fake_index, registry_helpers
 from tests.fake_index import NO_SOURCE, FakeClient, FakeIndex, contoured
 
 pytestmark = [
-    pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"),
+    pytest.mark.skipif(
+        fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"
+    ),
     pytest.mark.usefixtures("idc_terms"),
 ]
 
@@ -43,7 +54,9 @@ KEYS = [
 @pytest.fixture
 def datasets(tmp_path):
     """A registry that registers pedfake alone."""
-    return registry.load(registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.PEDFAKE))
+    return registry.load(
+        registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.PEDFAKE)
+    )
 
 
 def found(fx, query, datasets, client=None, **kwargs):
@@ -61,8 +74,17 @@ def test_a_structure_finds_its_collections_with_counts(datasets):
     fx = FakeIndex()
     for p in (1, 2):
         ct = fx.add("pedfake", "CT", patient=p, size_mb=500.0)
-        fx.add("pedfake", "RTSTRUCT", patient=p, referenced=ct, roi_names=["Thymus", "Heart"], size_mb=10.0)
-    fx.add("pedfake", "RTSTRUCT", patient=2, referenced=ct, roi_names=["Thymus"], size_mb=10.0)  # the same CT again
+        fx.add(
+            "pedfake",
+            "RTSTRUCT",
+            patient=p,
+            referenced=ct,
+            roi_names=["Thymus", "Heart"],
+            size_mb=10.0,
+        )
+    fx.add(
+        "pedfake", "RTSTRUCT", patient=2, referenced=ct, roi_names=["Thymus"], size_mb=10.0
+    )  # the same CT again
     contoured(fx, patient=3, roi_names=["Heart"])  # names no thymus
 
     rows = run(fx, words.read(["thymus"]), datasets)
@@ -77,7 +99,9 @@ def test_a_structure_finds_its_collections_with_counts(datasets):
     assert row["matched_terms"] == ["Thymus"]
     assert row["method"] == "unknown"
     assert (row["patients"], row["annotation_series"], row["image_series"]) == (2, 3, 2)
-    assert row["gb"] == 1.03  # three structure sets of 10 MB and two CTs of 500 MB, each counted once
+    assert (
+        row["gb"] == 1.03
+    )  # three structure sets of 10 MB and two CTs of 500 MB, each counted once
     assert row["licence"] == "CC BY 4.0"
 
 
@@ -88,7 +112,9 @@ def test_a_term_nobody_mapped_is_found_with_exact(datasets):
 
     rows = run(fx, words.read(["cork"], exact=True), datasets)
 
-    assert [(r["collection_id"], r["matched_terms"], r["patients"]) for r in rows] == [("phantomfake", ["cork_03"], 1)]
+    assert [(r["collection_id"], r["matched_terms"], r["patients"]) for r in rows] == [
+        ("phantomfake", ["cork_03"], 1)
+    ]
 
 
 def test_method_is_per_series_and_unknown_is_never_manual(datasets):
@@ -97,9 +123,13 @@ def test_method_is_per_series_and_unknown_is_never_manual(datasets):
     contoured(fx, patient=2)  # the structure set does not say
     contoured(fx, patient=3, roi_algorithms=[])
     ct = fx.add("pedfake", "CT", patient=4)
-    fx.add("pedfake", "SEG", patient=4, segmented=ct, seg_types=["Liver"], algorithm="SEMIAUTOMATED")
+    fx.add(
+        "pedfake", "SEG", patient=4, segmented=ct, seg_types=["Liver"], algorithm="SEMIAUTOMATED"
+    )
     ct = fx.add("pedfake", "CT", patient=5)
-    fx.add("pedfake", "SEG", patient=5, segmented=ct, seg_types=["Liver"], algorithm="MANUAL,AUTOMATIC")
+    fx.add(
+        "pedfake", "SEG", patient=5, segmented=ct, seg_types=["Liver"], algorithm="MANUAL,AUTOMATIC"
+    )
 
     every = run(fx, Query(clauses=(THYMUS, LIVER)), datasets)
     manual = run(fx, Query(clauses=(THYMUS, LIVER), method="manual"), datasets)
@@ -125,11 +155,16 @@ def test_ages_in_days_weeks_months_and_missing(datasets):
         contoured(fx, patient=p, age=age)
 
     children = run(fx, Query(clauses=(THYMUS,), age_max=17), datasets)
-    infants = run(fx, Query(clauses=(THYMUS,), age_min=0.05, age_max=0.5), datasets)  # 3 weeks, 5 months
+    infants = run(
+        fx, Query(clauses=(THYMUS,), age_min=0.05, age_max=0.5), datasets
+    )  # 3 weeks, 5 months
     adults = run(fx, Query(clauses=(THYMUS,), age_min=18), datasets)
     unfiltered = run(fx, Query(clauses=(THYMUS,)), datasets)
 
-    assert [(r["patients"], r["annotation_series"], r["image_series"], r["age_unknown"]) for r in children] == [
+    assert [
+        (r["patients"], r["annotation_series"], r["image_series"], r["age_unknown"])
+        for r in children
+    ] == [
         (4, 4, 4, 3)  # "000Y" is unknown, as "" and None are
     ]
     assert list(children[0]) == [*KEYS[:10], "age_unknown", *KEYS[10:]]
@@ -169,12 +204,16 @@ def test_filters_alone_search_every_annotation(datasets):
     mri = run(fx, Query(modality="MRI"), datasets)  # an alias, as catalog search reads it
     one = run(fx, Query(modality="CT", age_max=17, collections=("otherfake",)), datasets)
 
-    assert sorted((r["collection_id"], r["annotation"], r["patients"], r["matched_terms"]) for r in rows) == [
+    assert sorted(
+        (r["collection_id"], r["annotation"], r["patients"], r["matched_terms"]) for r in rows
+    ) == [
         ("otherfake", "SEG", 1, []),
         ("pedfake", "RTSTRUCT", 1, []),
         ("pedfake", "SEG", 1, []),
     ]
-    assert [(r["collection_id"], r["image_modality"], r["patients"]) for r in mri] == [("pedfake", "MR", 1)]
+    assert [(r["collection_id"], r["image_modality"], r["patients"]) for r in mri] == [
+        ("pedfake", "MR", 1)
+    ]
     assert [r["collection_id"] for r in one] == ["otherfake"]
 
 
@@ -184,11 +223,18 @@ def test_collections_are_read_as_idc_names_them():
     contoured(fx, collection="otherfake")
 
     with fake_index.installed(FakeClient(fx)):
-        assert collections(["Ped-CT-Fake", "ped ct fake", "OTHERFAKE"]) == ("ped_ct_fake", "otherfake")
+        assert collections(["Ped-CT-Fake", "ped ct fake", "OTHERFAKE"]) == (
+            "ped_ct_fake",
+            "otherfake",
+        )
         assert collections([]) == ()
-        with pytest.raises(RadgetError, match=r"^IDC has no collection 'ped_ct_fak' \(closest: ped_ct_fake\)$"):
+        with pytest.raises(
+            RadgetError, match=r"^IDC has no collection 'ped_ct_fak' \(closest: ped_ct_fake\)$"
+        ):
             collections(["otherfake", "ped_ct_fak"])
-        with pytest.raises(RadgetError) as err:  # what `--collection ped_ct_fake thymus` gives: the word is swallowed
+        with pytest.raises(
+            RadgetError
+        ) as err:  # what `--collection ped_ct_fake thymus` gives: the word is swallowed
             collections(["ped_ct_fake", "thymus"])
 
     assert str(err.value) == (
@@ -200,14 +246,17 @@ def test_collections_are_read_as_idc_names_them():
 def test_annotations_without_their_image_in_idc(datasets):
     fx = FakeIndex()
     fx.add("pedfake", "SEG", patient=1, segmented=NO_SOURCE, seg_types=["Liver"], size_mb=20.0)
-    fx.add("pedfake", "SEG", patient=2, segmented="1.2.3.4.999999", seg_types=["Liver"], size_mb=20.0)
+    fx.add(
+        "pedfake", "SEG", patient=2, segmented="1.2.3.4.999999", seg_types=["Liver"], size_mb=20.0
+    )
 
     rows = run(fx, Query(clauses=(LIVER,)), datasets)
     on_ct = run(fx, Query(clauses=(LIVER,), modality="CT"), datasets)
 
-    assert [(r["image_modality"], r["patients"], r["annotation_series"], r["image_series"]) for r in rows] == [
-        (None, 2, 2, 0)
-    ]
+    assert [
+        (r["image_modality"], r["patients"], r["annotation_series"], r["image_series"])
+        for r in rows
+    ] == [(None, 2, 2, 0)]
     assert rows[0]["gb"] == 0.04
     assert rows[0]["fetch"] == "radget manifest pedfake -g seg && radget download pedfake"
     assert on_ct == []
@@ -229,9 +278,18 @@ def test_and_needs_every_clause_in_one_series(datasets):
 def test_seg_pairs_match_lesion_with_its_region(datasets):
     fx = FakeIndex()
     ct = fx.add("pedfake", "CT", patient=1)
-    fx.add("pedfake", "SEG", patient=1, segmented=ct, seg_types=["Background", "Neoplasm"], seg_regions=["Liver"])
+    fx.add(
+        "pedfake",
+        "SEG",
+        patient=1,
+        segmented=ct,
+        seg_types=["Background", "Neoplasm"],
+        seg_regions=["Liver"],
+    )
     fx.add("pedfake", "SEG", patient=2, segmented=ct, seg_types=["Liver"])  # the organ, no lesion
-    fx.add("pedfake", "SEG", patient=3, segmented=ct, seg_types=["Neoplasm"], seg_regions=["Kidney"])
+    fx.add(
+        "pedfake", "SEG", patient=3, segmented=ct, seg_types=["Neoplasm"], seg_regions=["Kidney"]
+    )
     fx.add("pedfake", "SEG", patient=4, segmented=ct, seg_types=["Kidney"], seg_regions=["Liver"])
     contoured(fx, patient=5, roi_names=["1 - LIVER - 1", "Heart"])
 
@@ -262,9 +320,13 @@ def test_contrast_that_records_only_none_is_not_contrast(datasets):
     fx = FakeIndex()
     contoured(fx, patient=1, contrast=["Iohexol"])
     contoured(fx, patient=2, contrast=["None"])
-    contoured(fx, patient=3, contrast=["NONE", " w/o iv  contrast "])  # case and spaces aside, IDC v25's values
+    contoured(
+        fx, patient=3, contrast=["NONE", " w/o iv  contrast "]
+    )  # case and spaces aside, IDC v25's values
     contoured(fx, patient=4, contrast=["C-", ""])
-    contoured(fx, patient=5, contrast=["No"], contrast_route=["IV"])  # the route records contrast: v25's DCE series
+    contoured(
+        fx, patient=5, contrast=["No"], contrast_route=["IV"]
+    )  # the route records contrast: v25's DCE series
     contoured(fx, patient=6, contrast_route=["Oral & IV"])
 
     rows = run(fx, Query(clauses=(THYMUS,), contrast=True), datasets)
@@ -277,10 +339,21 @@ def test_registered_rows_name_their_groups_and_fetch_command(datasets):
     for p in (1, 2, 3):
         contoured(fx, patient=p, license="CC BY 4.0")
     nc = fx.add("otherfake", "CT", patient=1, license="CC BY-NC 4.0")
-    fx.add("otherfake", "RTSTRUCT", patient=1, referenced=nc, roi_names=["Thymus"], license="CC BY 4.0")
+    fx.add(
+        "otherfake", "RTSTRUCT", patient=1, referenced=nc, roi_names=["Thymus"], license="CC BY 4.0"
+    )
     ct = fx.add("pedfake", "CT", patient=4)
-    fx.add("pedfake", "RTSTRUCT", ar="ped_expert_masks", patient=4, referenced=ct, roi_names=["Thymus"])
-    fx.add("pedfake", "RTSTRUCT", ar="someone_elses_masks", patient=4, referenced=ct, roi_names=["Thymus"])
+    fx.add(
+        "pedfake", "RTSTRUCT", ar="ped_expert_masks", patient=4, referenced=ct, roi_names=["Thymus"]
+    )
+    fx.add(
+        "pedfake",
+        "RTSTRUCT",
+        ar="someone_elses_masks",
+        patient=4,
+        referenced=ct,
+        roi_names=["Thymus"],
+    )
 
     rows = run(fx, Query(clauses=(THYMUS,)), datasets)
     registered = run(fx, Query(clauses=(THYMUS,), registered=True), datasets)
@@ -343,7 +416,9 @@ def test_tables_that_differ_from_the_lock_stop_the_search(datasets, tmp_path):
     other.write_bytes(b"another release of the table")
     c.indices_overview["seg_index"]["file_path"] = str(other)
 
-    with pytest.raises(RadgetError, match="IDC's seg_index differs from the one radget's term table was built from"):
+    with pytest.raises(
+        RadgetError, match="IDC's seg_index differs from the one radget's term table was built from"
+    ):
         run(fx, Query(clauses=(THYMUS,)), datasets, client=c)
 
 
@@ -356,7 +431,8 @@ def test_a_table_that_did_not_arrive_stops_the_search(datasets):
     contoured(fx)
 
     with pytest.raises(
-        RadgetError, match=r"could not fetch IDC's seg_index \(.*\): run radget find once with network access"
+        RadgetError,
+        match=r"could not fetch IDC's seg_index \(.*\): run radget find once with network access",
     ):
         run(fx, Query(clauses=(THYMUS,)), datasets, client=SilentClient(fx))
 
@@ -366,16 +442,20 @@ def test_quotes_in_what_the_user_gives_are_text(datasets):
     contoured(fx, patient=1, roi_names=["Surgeon's mark"])
     contoured(fx, patient=2, roi_names=["Thymus"])
     quoted = Clause(frozenset({("rtstruct", "Surgeon's mark")}), None, 'text "Surgeon\'s"')
-    injected = Clause(frozenset({("rtstruct", "x') OR TRUE OR list_contains(rtstruct, '")}), None, "text")
+    injected = Clause(
+        frozenset({("rtstruct", "x') OR TRUE OR list_contains(rtstruct, '")}), None, "text"
+    )
 
     found = run(fx, Query(clauses=(quoted,)), datasets)
     nothing = run(fx, Query(clauses=(injected,)), datasets)
-    no_collection = run(fx, Query(clauses=(THYMUS,), collections=("o'pedfake",), modality="C'T"), datasets)
+    no_collection = run(
+        fx, Query(clauses=(THYMUS,), collections=("o'pedfake",), modality="C'T"), datasets
+    )
 
     assert [(r["patients"], r["matched_terms"]) for r in found] == [(1, ["Surgeon's mark"])]
     assert nothing == []
     assert no_collection == []
-    with pytest.raises(RadgetError, match="-ao must be"):
+    with pytest.raises(RadgetError, match=r"andor \(-ao\) must be"):
         run(fx, Query(clauses=(THYMUS, quoted), andor="or TRUE or"), datasets)
 
 
@@ -383,7 +463,15 @@ def test_notes_carry_the_caveats(datasets):
     fx = FakeIndex()
     contoured(fx, patient=1, roi_algorithms=["MANUAL"])
     ct = fx.add("pedfake", "CT", patient=2, contrast=["Iohexol"])
-    fx.add("pedfake", "SEG", patient=2, segmented=ct, seg_types=["Neoplasm"], seg_regions=["Liver"], algorithm="MANUAL")
+    fx.add(
+        "pedfake",
+        "SEG",
+        patient=2,
+        segmented=ct,
+        seg_types=["Neoplasm"],
+        seg_regions=["Liver"],
+        algorithm="MANUAL",
+    )
     ct = fx.add("pedfake", "CT", patient=3)
     fx.add("pedfake", "SEG", patient=3, segmented=ct, seg_types=["Liver"])
 
@@ -414,17 +502,23 @@ def test_patients_without_a_usable_age_are_counted_where_their_rows_vanish(datas
     contoured(fx, patient=3, age="045Y")
     contoured(fx, patient=3)  # an adult whose other CT has no age: the age is known
     for p, age in ((1, None), (2, ""), (3, "000Y")):
-        contoured(fx, collection="agelessfake", patient=p, age=age)  # no patient with a usable age: no row
+        contoured(
+            fx, collection="agelessfake", patient=p, age=age
+        )  # no patient with a usable age: no row
     contoured(fx, collection="otherfake", patient=1, age="050Y")
 
     children = Query(clauses=(THYMUS,), age_max=17)
     every = found(fx, children, datasets)
     registered = found(fx, Query(clauses=(THYMUS,), age_max=17, registered=True), datasets)
-    ageless = found(fx, Query(clauses=(THYMUS,), age_max=17, collections=("agelessfake",)), datasets)
+    ageless = found(
+        fx, Query(clauses=(THYMUS,), age_max=17, collections=("agelessfake",)), datasets
+    )
     unfiltered = found(fx, Query(clauses=(THYMUS,)), datasets)
     first = found(fx, children, datasets, limit=0)
 
-    assert [(r["collection_id"], r["patients"], r["age_unknown"]) for r in every.rows] == [("pedfake", 1, 1)]
+    assert [(r["collection_id"], r["patients"], r["age_unknown"]) for r in every.rows] == [
+        ("pedfake", 1, 1)
+    ]
     assert (every.age_unknown, every.age_unknown_collections) == (4, 2)
     assert notes(every, children)[-1] == (
         "age filter: 4 patients in 2 collections have no usable age (missing, or recorded as zero) and were left out"
@@ -435,5 +529,7 @@ def test_patients_without_a_usable_age_are_counted_where_their_rows_vanish(datas
     )
     assert (ageless.rows, ageless.age_unknown, ageless.age_unknown_collections) == ([], 3, 1)
     assert (unfiltered.age_unknown, unfiltered.age_unknown_collections) == (0, 0)
-    assert not [n for n in notes(unfiltered, Query(clauses=(THYMUS,))) if n.startswith("age filter")]
+    assert not [
+        n for n in notes(unfiltered, Query(clauses=(THYMUS,))) if n.startswith("age filter")
+    ]
     assert (first.rows, first.age_unknown) == ([], 4)  # limit cuts rows, not the totals

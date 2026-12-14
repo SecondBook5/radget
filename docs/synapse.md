@@ -55,7 +55,14 @@ import radget
 
 radget.synapse("syn26722571")
 radget.download("msk_mind")
-radget.synapse("syn26722571", download=True, extensions=".nii.gz,.mha", limit=3, workers=4, dataset_id="mind_pilot")
+radget.synapse(
+    "syn26722571",
+    download=True,
+    extensions=".nii.gz,.mha",
+    limit=3,
+    workers=4,
+    dataset_id="mind_pilot",
+)
 ```
 &rarr; Returns one row per extension: `entity`, `extension`, `files`.
 
@@ -63,6 +70,6 @@ radget.synapse("syn26722571", download=True, extensions=".nii.gz,.mha", limit=3,
 
 If you use `radget synapse` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

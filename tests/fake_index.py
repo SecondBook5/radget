@@ -146,7 +146,11 @@ class FakeIndex:
             )
         if contrast is not None or contrast_route is not None:
             self.contrast.append(
-                {"SeriesInstanceUID": uid, "ContrastBolusAgent": contrast, "ContrastBolusRoute": contrast_route}
+                {
+                    "SeriesInstanceUID": uid,
+                    "ContrastBolusAgent": contrast,
+                    "ContrastBolusRoute": contrast_route,
+                }
             )
         return uid
 
@@ -165,7 +169,11 @@ class FakeIndex:
         A pandas frame loses the type of a list column that is empty or all NULL, and duckdb then cannot
         apply list functions to it; an Arrow table keeps it.
         """
-        rows = {"seg_index": self.seg, "rtstruct_index": self.rtstruct, "contrast_index": self.contrast}[name]
+        rows = {
+            "seg_index": self.seg,
+            "rtstruct_index": self.rtstruct,
+            "contrast_index": self.contrast,
+        }[name]
         return pa.Table.from_pylist(rows, schema=SCHEMAS[name])
 
     def _frame(self, name):
@@ -179,11 +187,20 @@ class FakeIndex:
         return self._frame("seg_index")
 
 
-def contoured(fx, collection="pedfake", patient=1, roi_names=("Thymus",), roi_algorithms=None, **image):
+def contoured(
+    fx, collection="pedfake", patient=1, roi_names=("Thymus",), roi_algorithms=None, **image
+):
     """A CT of the patient (image: its age, sex, contrast, size...) with an RTSTRUCT on it; the CT's UID."""
     ct = fx.add(collection, "CT", patient=patient, **image)
     algorithms = None if roi_algorithms is None else list(roi_algorithms)
-    fx.add(collection, "RTSTRUCT", patient=patient, referenced=ct, roi_names=list(roi_names), roi_algorithms=algorithms)
+    fx.add(
+        collection,
+        "RTSTRUCT",
+        patient=patient,
+        referenced=ct,
+        roi_names=list(roi_names),
+        roi_algorithms=algorithms,
+    )
     return ct
 
 
@@ -445,7 +462,13 @@ def lung(fx):
         bucket="idc-open-data-two",
     )
     fx.add(
-        "lungfake", "RTSTRUCT", patient=1, files=1, size_mb=0.250001, doi="10.0000/fake.lungfake", license="CC BY 3.0"
+        "lungfake",
+        "RTSTRUCT",
+        patient=1,
+        files=1,
+        size_mb=0.250001,
+        doi="10.0000/fake.lungfake",
+        license="CC BY 3.0",
     )
     fx.add(
         "lungfake",
@@ -457,7 +480,15 @@ def lung(fx):
         doi="10.0000/fake.lungfake",
         license="CC BY 3.0",
     )
-    fx.add("lungfake", "MR", patient=3, files=30, size_mb=12.000001, doi="10.0000/fake.lungfake", license="CC BY 3.0")
+    fx.add(
+        "lungfake",
+        "MR",
+        patient=3,
+        files=30,
+        size_mb=12.000001,
+        doi="10.0000/fake.lungfake",
+        license="CC BY 3.0",
+    )
     fx.add(
         "lungfake",
         "SM",
@@ -541,7 +572,10 @@ class FakeClient:
         self.index = fx.index()
         self._fx = fx
         self._idc_version = idc_version
-        self.indices_overview = {"index": {"url": None}, **{name: {"url": INDEX_URL.format(name)} for name in SCHEMAS}}
+        self.indices_overview = {
+            "index": {"url": None},
+            **{name: {"url": INDEX_URL.format(name)} for name in SCHEMAS},
+        }
         self.fetched = []
 
     def get_idc_version(self):

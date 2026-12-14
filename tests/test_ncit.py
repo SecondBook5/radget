@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from radget import ncit
+from radget.curation import ncit
 from radget.errors import HostNotAllowed, RadgetError
 from tests.http_fakes import FakeHTTP
 
@@ -40,7 +40,11 @@ def test_parse_reads_names_synonyms_parents_and_types():
     assert thymus.semantic_types == ("Body Part, Organ, or Organ Component",)
     assert found["C12427"].name == "Parotid"
     assert found["C12427"].parents == ("C33539", "C12999")
-    assert found["C1389"].semantic_types == ("Antibiotic", "Organic Chemical", "Pharmacologic Substance")
+    assert found["C1389"].semantic_types == (
+        "Antibiotic",
+        "Organic Chemical",
+        "Pharmacologic Substance",
+    )
     assert found["C32965"].name == "Left Lobe of the Liver"  # no display name: the preferred name
     assert found["C22188"].parents == ()  # a root
     assert "C23327" not in found  # retired

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "radget"
-version = "0.2.0"
+version = "0.3.0"
 description = "radget enables efficient retrieval of public medical imaging datasets"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -68,12 +68,16 @@ where = ["src"]
 radget = ["py.typed", "data/*.toml", "data/*.csv", "data/*.tsv", "data/*.json", "data/README.md"]
 
 [tool.ruff]
-line-length = 120
+line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "C4", "D"]
+# C901 and the PLR09 rules keep functions short and simple.
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "C4", "D",
+    "C901", "PLR0911", "PLR0912", "PLR0915",
+]
 ignore = [
     "D203",  # one blank line before class (conflicts with D211)
     "D213",  # multi-line summary on second line (conflicts with D212)
@@ -83,8 +87,14 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["D", "B011"]
+# Long test data reads better on one line, and stand-in servers branch on every request.
+"tests/**" = ["D", "B011", "E501", "C901", "PLR0911"]
 "examples/**" = ["D"]
+# Arguments that many API functions share are described once, in radget.api.
+"src/radget/api/**" = ["D417"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

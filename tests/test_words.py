@@ -1,10 +1,10 @@
-"""The rule reader (radget.words): plain words into a Query, against the made-up terms of tests/fixtures/terms/."""
+"""The rule reader (radget.discovery.words): plain words into a Query, against the made-up terms of tests/fixtures/terms/."""
 
 import re
 
 import pytest
 
-from radget import terms, words
+from radget.discovery import vocabulary, words
 from radget.errors import RadgetError
 
 pytestmark = pytest.mark.usefixtures("idc_terms")
@@ -48,7 +48,9 @@ def test_a_histology_word_reads_as_any_lesion_with_a_note_and_never_alone():
             words.read(alone)
 
 
-def test_a_structure_whose_name_holds_a_histology_word_is_read_as_that_structure(tmp_path, monkeypatch, idc_terms):
+def test_a_structure_whose_name_holds_a_histology_word_is_read_as_that_structure(
+    tmp_path, monkeypatch, idc_terms
+):
     table = (idc_terms / "idc_terms.tsv").read_text(encoding="utf-8")
     table += "rtstruct\tEwing sarcoma\tEwing Sarcoma\t\tlesion\tCT010\tncit_exact\tncit_exact\t2026-12-01\n"
     synonyms = (idc_terms / "idc_term_synonyms.tsv").read_text(
@@ -57,8 +59,8 @@ def test_a_structure_whose_name_holds_a_histology_word_is_read_as_that_structure
     for attr, text in (("TABLE", table), ("SYNONYMS", synonyms)):
         path = tmp_path / f"{attr}.tsv"
         path.write_text(text, encoding="utf-8")
-        monkeypatch.setattr(terms, attr, path)
-    for read in (terms.table, terms.synonyms):
+        monkeypatch.setattr(vocabulary, attr, path)
+    for read in (vocabulary.table, vocabulary.synonyms):
         read.cache_clear()
     q = words.read(["ewing sarcoma"])
     assert [c.terms for c in q.clauses] == [{("rtstruct", "Ewing sarcoma")}] and q.notes == ()
@@ -66,7 +68,11 @@ def test_a_structure_whose_name_holds_a_histology_word_is_read_as_that_structure
 
 def test_a_lesion_word_alone_finds_every_lesion():
     (clause,) = words.read(["cancer", "lesions"]).clauses
-    assert clause.terms == {("seg_type", "Neoplasm"), ("seg_type", "Mass"), ("rtstruct", "1 - LIVER - 1")}
+    assert clause.terms == {
+        ("seg_type", "Neoplasm"),
+        ("seg_type", "Mass"),
+        ("rtstruct", "1 - LIVER - 1"),
+    }
     assert clause.seg_pairs is None
 
 
@@ -85,7 +91,10 @@ def test_a_structure_named_only_as_a_lesion_site_asks_for_a_lesion_word():
         words.read(["ilium"])
     assert '"ilium tumour"' in str(err.value) and "no reviewed IDC term" not in str(err.value)
     (clause,) = words.read(["ilium tumour"]).clauses  # the words it suggests read
-    assert clause.terms == frozenset() and clause.seg_pairs == ({"Neoplasm", "Mass"}, {"Left iliac bone"})
+    assert clause.terms == frozenset() and clause.seg_pairs == (
+        {"Neoplasm", "Mass"},
+        {"Left iliac bone"},
+    )
     assert clause.label == "structure lesion in ilium"
 
 
@@ -126,7 +135,9 @@ def test_a_word_with_several_meanings_asks_which_with_the_words_for_each():
 ORGAN_OR_FOOD = '[ambiguous.liver]\n"the organ" = "left lobe of liver"\n"a food" = ""\n'
 
 
-def test_a_word_with_several_meanings_is_asked_about_before_synonyms_and_near_misses(tmp_path, monkeypatch):
+def test_a_word_with_several_meanings_is_asked_about_before_synonyms_and_near_misses(
+    tmp_path, monkeypatch
+):
     path = tmp_path / "find_words.toml"
     path.write_text(MINIMAL.replace("[spellings]", ORGAN_OR_FOOD + "[spellings]"))
     monkeypatch.setattr(words, "WORDS", path)
@@ -136,10 +147,18 @@ def test_a_word_with_several_meanings_is_asked_about_before_synonyms_and_near_mi
             said = r'can mean the organ \("left lobe of liver"\) or a food \(no structure'
             with pytest.raises(RadgetError, match=said):
                 words.read([typed])
-        assert words.read(["left lobe of liver"]).clauses[0].terms == {("rtstruct", "Left lobe of liver")}
-        assert words.read(["thymous"]).clauses[0].terms == {("rtstruct", "Thymus")}  # near misses still read
-        with pytest.raises(RadgetError, match=r"^livr → liver \(near miss\): 'liver' can mean the organ"):
-            words.read(["livr"])  # a near miss of the word asks its question, not the synonym's structure
+        assert words.read(["left lobe of liver"]).clauses[0].terms == {
+            ("rtstruct", "Left lobe of liver")
+        }
+        assert words.read(["thymous"]).clauses[0].terms == {
+            ("rtstruct", "Thymus")
+        }  # near misses still read
+        with pytest.raises(
+            RadgetError, match=r"^livr → liver \(near miss\): 'liver' can mean the organ"
+        ):
+            words.read(
+                ["livr"]
+            )  # a near miss of the word asks its question, not the synonym's structure
     finally:
         words._words.cache_clear()
 
@@ -155,11 +174,13 @@ def test_a_word_that_is_part_of_a_longer_name_keeps_to_that_name(tmp_path, monke
     for attr, text in (("TABLE", table), ("SYNONYMS", synonyms)):
         path = tmp_path / f"{attr}.tsv"
         path.write_text(text, encoding="utf-8")
-        monkeypatch.setattr(terms, attr, path)
-    for read in (terms.table, terms.synonyms):
+        monkeypatch.setattr(vocabulary, attr, path)
+    for read in (vocabulary.table, vocabulary.synonyms):
         read.cache_clear()
     (artery,) = words.read(["renal artery"]).clauses
-    assert artery.terms == {("rtstruct", "Renal artery")} and artery.label == "structure renal artery"
+    assert (
+        artery.terms == {("rtstruct", "Renal artery")} and artery.label == "structure renal artery"
+    )
     (kidney,) = words.read(["renal"]).clauses
     assert kidney.terms == {("seg_type", "Kidney")}
 
@@ -173,7 +194,9 @@ def test_unreviewed_terms_only_with_exact():
 
 
 def test_a_term_nobody_mapped_is_reached_by_its_text_alone():
-    with pytest.raises(RadgetError, match="'cork'"):  # no structure, no synonym: plain words never reach it
+    with pytest.raises(
+        RadgetError, match="'cork'"
+    ):  # no structure, no synonym: plain words never reach it
         words.read(["cork"])
     q = words.read(["cork"], exact=True)
     assert [c.terms for c in q.clauses] == [frozenset({("rtstruct", "cork_03")})]
@@ -206,7 +229,10 @@ def test_explicit_options_win_over_words():
 
 def test_the_modality_is_an_image_modality_and_its_aliases_are_one():
     for wrong in ("SEG", "rtstruct", "CTT"):
-        with pytest.raises(RadgetError, match=rf"^-m must be the modality .*: one of CT, MR, .*, SM, not '{wrong}'$"):
+        with pytest.raises(
+            RadgetError,
+            match=rf"^-m must be the modality .*: one of CT, MR, .*, SM, not '{wrong}'$",
+        ):
             words.read(["liver"], modality=wrong)
     q = words.read(["mri", "liver"], modality="mr")
     assert (q.modality, q.notes) == ("MR", ())  # one modality: no override noted
@@ -239,7 +265,13 @@ def test_options_are_reported_and_passed_on():
     )
     assert (q.modality, q.method, q.age_min, q.sex, q.contrast) == ("CT", "manual", 18, "F", True)
     assert q.collections == ("tcga_lihc",) and q.registered
-    for line in ("image modality CT", "method manual", "age >= 18", "sex F", "collection tcga_lihc"):
+    for line in (
+        "image modality CT",
+        "method manual",
+        "age >= 18",
+        "sex F",
+        "collection tcga_lihc",
+    ):
         assert line in q.understood
     assert any("contrast" in line for line in q.understood)
     assert any("registered" in line for line in q.understood)
@@ -253,12 +285,23 @@ def test_filter_words():
 
 
 def test_sex_words_set_the_sex_and_an_explicit_option_wins():
-    for word, sex in (("women", "F"), ("girls", "F"), ("female", "F"), ("men", "M"), ("boys", "M"), ("males", "M")):
+    for word, sex in (
+        ("women", "F"),
+        ("girls", "F"),
+        ("female", "F"),
+        ("men", "M"),
+        ("boys", "M"),
+        ("males", "M"),
+    ):
         q = words.read([word, "liver"])
         assert q.sex == sex and f"sex {sex}" in q.understood, word
-        assert q.age_max == (17 if word in ("girls", "boys") else None), word  # boys and girls are children too
+        assert q.age_max == (17 if word in ("girls", "boys") else None), (
+            word
+        )  # boys and girls are children too
     q = words.read(["boys", "liver"], age_max=10)
-    assert (q.sex, q.age_max) == ("M", 10) and q.notes == ("'boys' (age <= 17) is overridden by --age-max",)
+    assert (q.sex, q.age_max) == ("M", 10) and q.notes == (
+        "'boys' (age <= 17) is overridden by --age-max",
+    )
     q = words.read(["women", "liver"], sex="m")
     assert q.sex == "M" and "sex M" in q.understood
     assert q.notes == ("'women' (sex F) is overridden by --sex",)
@@ -269,17 +312,33 @@ def test_sex_words_set_the_sex_and_an_explicit_option_wins():
 def test_a_listed_word_is_read_only_as_listed_and_a_plural_only_for_a_structure():
     # Plurals of filter words are listed; any other is not read as its singular ("pets" is not "pet"), nor is "us"
     # read as ultrasound.
-    for typed, word in (("ais liver", "ais"), ("mans liver", "mans"), ("pets liver", "pets"), ("ins liver", "ins")):
+    for typed, word in (
+        ("ais liver", "ais"),
+        ("mans liver", "mans"),
+        ("pets liver", "pets"),
+        ("ins liver", "ins"),
+    ):
         with pytest.raises(RadgetError, match=rf"does not know '{word}'"):
             words.read([typed])
-    with pytest.raises(RadgetError, match=r"does not know 'us' \(for the image modality, give -m US\)"):
+    with pytest.raises(
+        RadgetError, match=r"does not know 'us' \(for the image modality, give -m US\)"
+    ):
         words.read(["show us liver tumours"])
-    assert words.read(["pet liver"]).modality == "PET" and words.read(["PET", "liver"]).modality == "PET"
+    assert (
+        words.read(["pet liver"]).modality == "PET"
+        and words.read(["PET", "liver"]).modality == "PET"
+    )
     said = "the words say 'pet' (image modality PET) and 'ct' (image modality CT), but a search takes one image"
     with pytest.raises(RadgetError, match=re.escape(said + " modality: keep the word you mean")):
         words.read(["pet ct liver"])
-    assert words.read(["ultrasound liver"]).modality == "US" and words.read(["pet scans liver"]).modality == "PET"
-    assert words.read(["CTs", "liver"]).modality == "CT" and words.read(["experts", "liver"]).method == "manual"
+    assert (
+        words.read(["ultrasound liver"]).modality == "US"
+        and words.read(["pet scans liver"]).modality == "PET"
+    )
+    assert (
+        words.read(["CTs", "liver"]).modality == "CT"
+        and words.read(["experts", "liver"]).method == "manual"
+    )
     assert words.read(["liver sarcomas"]).clauses == words.read(["liver", "tumour"]).clauses
     assert words.read(["livers"]).clauses == words.read(["liver"]).clauses
 
@@ -291,7 +350,9 @@ def test_a_near_miss_of_a_lesion_word_reads_as_that_word():
 
 
 def test_british_spellings_and_plurals_read_as_american_singulars():
-    assert words.read(["paediatric", "tumour"]).clauses == words.read(["pediatric", "tumor"]).clauses
+    assert (
+        words.read(["paediatric", "tumour"]).clauses == words.read(["pediatric", "tumor"]).clauses
+    )
     assert words.read(["livers"]).clauses == words.read(["liver"]).clauses
     assert words.read(["Thymus Gland"]).clauses == words.read(["thymus"]).clauses
 
@@ -358,17 +419,28 @@ ct = "CT"
         (MINIMAL.replace('["manual"]', '["manual", "child"]'), "'child' twice"),
         (MINIMAL.replace("[spellings]", ""), "cannot read"),
         (MINIMAL.replace("[ambiguous]", "[ambiguous]\nneck = {}"), "one meaning or more"),
-        (MINIMAL.replace("[ambiguous]", '[ambiguous]\nneck = ["neck", "cervix"]'), "one meaning or more"),
+        (
+            MINIMAL.replace("[ambiguous]", '[ambiguous]\nneck = ["neck", "cervix"]'),
+            "one meaning or more",
+        ),
         (MINIMAL.replace('F = ["women"]', 'F = ["women"]\nM = ["women"]'), "'women' twice"),
         (MINIMAL.replace('words = ["with"]', 'words = ["with", "women"]'), "'women' twice"),
-        (MINIMAL.replace("[ambiguous]", '[ambiguous]\nchild = { a = "", b = "" }'), "'child' twice"),
+        (
+            MINIMAL.replace("[ambiguous]", '[ambiguous]\nchild = { a = "", b = "" }'),
+            "'child' twice",
+        ),
         (MINIMAL.replace('F = ["women"]', 'X = ["women"]'), "must be F or M"),
-        (MINIMAL.replace('ct = "CT"', 'seg = "SEG"'), r"\[modality\] 'seg' must give one of CT, MR"),
+        (
+            MINIMAL.replace('ct = "CT"', 'seg = "SEG"'),
+            r"\[modality\] 'seg' must give one of CT, MR",
+        ),
         (MINIMAL.replace('ct = "CT"', 'ct = "CT"\nwomen = "MR"'), "'women' twice"),
         ("not toml", "cannot read"),
     ],
 )
-def test_a_phrase_listed_twice_or_a_broken_word_file_is_refused(tmp_path, monkeypatch, text, complaint):
+def test_a_phrase_listed_twice_or_a_broken_word_file_is_refused(
+    tmp_path, monkeypatch, text, complaint
+):
     path = tmp_path / "find_words.toml"
     path.write_text(text)
     monkeypatch.setattr(words, "WORDS", path)

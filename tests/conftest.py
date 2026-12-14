@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from radget import catalog, terms
+from radget.discovery import catalog, vocabulary
 from tests import site_helpers
 
 TERM_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "terms"
@@ -40,15 +40,15 @@ def bundle(tmp_path, monkeypatch):
 
 @pytest.fixture
 def idc_terms(monkeypatch):
-    """The made-up term table, synonyms and lock of tests/fixtures/terms/ in force as radget.terms reads them."""
+    """The made-up term table, synonyms and lock of tests/fixtures/terms/ in force as radget.discovery.vocabulary reads them."""
     for attr, name in (
         ("TABLE", "idc_terms.tsv"),
         ("SYNONYMS", "idc_term_synonyms.tsv"),
         ("LOCK", "idc_terms.lock.json"),
     ):
-        monkeypatch.setattr(terms, attr, TERM_FIXTURES / name)
-    for read in (terms.table, terms.synonyms, terms.lock):
+        monkeypatch.setattr(vocabulary, attr, TERM_FIXTURES / name)
+    for read in (vocabulary.table, vocabulary.synonyms, vocabulary.lock):
         read.cache_clear()
     yield TERM_FIXTURES
-    for read in (terms.table, terms.synonyms, terms.lock):
+    for read in (vocabulary.table, vocabulary.synonyms, vocabulary.lock):
         read.cache_clear()

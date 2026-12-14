@@ -14,9 +14,10 @@ from pathlib import Path
 import pytest
 
 import radget
-from radget import api, cli, deps, output, pipeline
+from radget import api, cli, deps, output
+from radget.cohort import pipeline
+from radget.discovery.annotation_search import METHOD_NOTE, RTSTRUCT_NOTE
 from radget.errors import RadgetError
-from radget.find import METHOD_NOTE, RTSTRUCT_NOTE
 from tests import fake_index, registry_helpers, site_helpers
 from tests.fake_index import FakeClient, FakeIndex, contoured
 
@@ -49,7 +50,18 @@ ACTIONS = {  # radget catalog <action> is radget.catalog_<action>
     "catalog": ["update", "mine", "promote"],
     "terms": ["draft", "promote"],
 }
-CLI_ONLY = {"out", "csv", "quiet", "shell", "help", "module", "action", "no_images", "no_companions", "download"}
+CLI_ONLY = {
+    "out",
+    "csv",
+    "quiet",
+    "shell",
+    "help",
+    "module",
+    "action",
+    "no_images",
+    "no_companions",
+    "download",
+}
 RENAMED = {"no_images": "images", "no_companions": "companions", "no_check_links": "check_links"}
 REPO = Path(__file__).resolve().parent.parent
 
@@ -91,7 +103,9 @@ def test_options_are_function_arguments(command):
         name = RENAMED.get(dest, dest)
         if dest in CLI_ONLY and name not in params:
             continue
-        assert name in params, f"radget {command} --{dest} has no argument {name!r} in {fn.__name__}()"
+        assert name in params, (
+            f"radget {command} --{dest} has no argument {name!r} in {fn.__name__}()"
+        )
 
 
 def test_tcia_takes_no_name_and_an_optional_value_for_files():
@@ -113,9 +127,14 @@ def test_list_info_shell_and_cite_from_the_command_line(
     assert r.returncode == 0 and r.stdout.splitlines()[1].startswith("nlst,")
     r = run("info", "tcga_luad", "-q")
     info = json.loads(r.stdout)[0]
-    assert info["companions"][0]["accession"] == "TCGA-LUAD" and info["paths"]["images"].endswith("tcga_luad/images")
+    assert info["companions"][0]["accession"] == "TCGA-LUAD" and info["paths"]["images"].endswith(
+        "tcga_luad/images"
+    )
     r = run("info", "nlst", "--shell")
-    assert f"COLL_DATA={site_helpers.NLST}/inputs/dicom" in r.stdout and "COLL_LAYOUT=legacy_nlst" in r.stdout
+    assert (
+        f"COLL_DATA={site_helpers.NLST}/inputs/dicom" in r.stdout
+        and "COLL_LAYOUT=legacy_nlst" in r.stdout
+    )
     r = run("cite", "coltea", "--format", "bibtex")
     assert "@article{ristea2023cytran" in r.stdout
 
@@ -139,11 +158,14 @@ def test_cite_without_datasets_cites_radget_and_gget():
     bib = run("cite", "--format", "bibtex").stdout
     assert "@software{radget," in bib and "@article{luebbert2023gget" in bib
     with_data = run("cite", "coltea").stdout
-    assert with_data.index("Coltea") < with_data.index("radget (the software)") and "luebbert" not in with_data.lower()
+    assert (
+        with_data.index("Coltea") < with_data.index("radget (the software)")
+        and "luebbert" not in with_data.lower()
+    )
 
 
 def test_radgets_citation_matches_citation_cff():
-    cite = importlib.import_module("radget.cite")  # radget.cite is also the API function
+    cite = importlib.import_module("radget.citations")
 
     cff = (REPO / "CITATION.cff").read_text()
 
@@ -164,8 +186,13 @@ def test_radgets_citation_matches_citation_cff():
 
 def test_the_changelog_opens_with_the_release_citation_cff_dates():
     text = (REPO / "CHANGELOG.md").read_text()
-    released = re.search(r"^date-released: (\S+)$", (REPO / "CITATION.cff").read_text(), re.M).group(1)
-    assert re.findall(r"^## (.*)$", text, re.M)[:2] == ["[Unreleased]", f"[{radget.__version__}] - {released}"]
+    released = re.search(
+        r"^date-released: (\S+)$", (REPO / "CITATION.cff").read_text(), re.M
+    ).group(1)
+    assert re.findall(r"^## (.*)$", text, re.M)[:2] == [
+        "[Unreleased]",
+        f"[{radget.__version__}] - {released}",
+    ]
     for link in re.findall(r"^## \[(.*?)\]", text, re.M):
         assert f"\n[{link}]: https://github.com/SecondBook5/radget/" in text, link
 
@@ -178,7 +205,12 @@ def test_the_version_is_pyprojects():
 def test_install_lines_name_the_release_and_only_github():
     """radget is not on PyPI, where its name is free: anyone could publish something there under it."""
     installs = 0
-    for path in [*REPO.glob("*.md"), *REPO.glob("docs/*.md"), *REPO.glob("skills/**/*.md"), *REPO.glob("src/**/*.py")]:
+    for path in [
+        *REPO.glob("*.md"),
+        *REPO.glob("docs/*.md"),
+        *REPO.glob("skills/**/*.md"),
+        *REPO.glob("src/**/*.py"),
+    ]:
         text = path.read_text()
         if path.name == "CHANGELOG.md":
             continue
@@ -194,7 +226,15 @@ def test_a_folder_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
     locked.mkdir(mode=0o500)
     try:
         r = subprocess.run(
-            [sys.executable, "-m", "radget", "manifest", "coltea", "--root", str(locked / "cohorts")],
+            [
+                sys.executable,
+                "-m",
+                "radget",
+                "manifest",
+                "coltea",
+                "--root",
+                str(locked / "cohorts"),
+            ],
             capture_output=True,
             text=True,
         )
@@ -204,7 +244,11 @@ def test_a_folder_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
         pytest.skip("root can write anywhere")
     assert r.returncode == 2 and r.stdout == ""
     assert len(r.stderr.strip().splitlines()) == 1, r.stderr
-    assert "Permission denied" in r.stderr and "RADGET_ROOT" in r.stderr and "Traceback" not in r.stderr
+    assert (
+        "Permission denied" in r.stderr
+        and "RADGET_ROOT" in r.stderr
+        and "Traceback" not in r.stderr
+    )
 
 
 def test_run_modules_also_write_their_result_with_out(tmp_path, site):
@@ -220,7 +264,9 @@ def test_search_writes_csv_to_a_file(tmp_path):
     assert out.read_text().splitlines()[0].startswith("name,radget_dataset,radget_source")
 
 
-@pytest.mark.parametrize("write", [lambda out: api.cite(["nlst"], out=out), lambda out: api.info("nlst", out=out)])
+@pytest.mark.parametrize(
+    "write", [lambda out: api.cite(["nlst"], out=out), lambda out: api.info("nlst", out=out)]
+)
 def test_out_replaces_a_file_whole_or_not_at_all(tmp_path, monkeypatch, write):
     out, link = tmp_path / "r.json", tmp_path / "link.json"
     out.write_text("old")
@@ -234,7 +280,9 @@ def test_out_replaces_a_file_whole_or_not_at_all(tmp_path, monkeypatch, write):
     assert out.read_text() == "old"
     write(link)
     assert "nlst" in out.read_text().lower() and link.is_symlink()
-    assert out.stat().st_mode & 0o777 == 0o600 and len(list(tmp_path.iterdir())) == 2  # a private file stays so
+    assert (
+        out.stat().st_mode & 0o777 == 0o600 and len(list(tmp_path.iterdir())) == 2
+    )  # a private file stays so
 
 
 def test_out_never_replaces_a_read_only_file(tmp_path):
@@ -269,7 +317,9 @@ def test_out_replaces_a_file_in_a_folder_it_cannot_write_to(tmp_path):
 def test_an_out_that_cannot_be_written_is_one_line_and_exit_2(tmp_path):
     (tmp_path / "file").write_text("")
     r = run("cite", "nlst", "-q", "-o", str(tmp_path / "file" / "r.txt"))
-    assert r.returncode == 2 and r.stderr.startswith(f"radget cite: cannot write {tmp_path}/file/r.txt: ")
+    assert r.returncode == 2 and r.stderr.startswith(
+        f"radget cite: cannot write {tmp_path}/file/r.txt: "
+    )
     assert len(r.stderr.splitlines()) == 1
 
 
@@ -277,14 +327,18 @@ def test_out_may_be_a_pipe(tmp_path):
     r = run("cite", "nlst", "-q", "-o", "/dev/stdout")
     assert r.returncode == 0 and "NLST" in r.stdout
     with open(tmp_path / "r.txt", "w") as fh:
-        subprocess.run([sys.executable, "-m", "radget", "cite", "nlst", "-q", "-o", "/dev/stdout"], stdout=fh)
+        subprocess.run(
+            [sys.executable, "-m", "radget", "cite", "nlst", "-q", "-o", "/dev/stdout"], stdout=fh
+        )
     assert "NLST" in (tmp_path / "r.txt").read_text()
 
 
 def test_python_api_returns_dataframes_or_records():
     df = radget.list()
     assert "dataset_id" in df.columns and len(df) == len(radget.list(json=True))
-    assert radget.search("lidc", limit=1, json=True, verbose=False)[0]["radget_dataset"] == "lidc_idri"
+    assert (
+        radget.search("lidc", limit=1, json=True, verbose=False)[0]["radget_dataset"] == "lidc_idri"
+    )
 
 
 def test_status_codes():
@@ -297,11 +351,15 @@ def test_status_codes():
 def test_setup_check_reports_without_installing(monkeypatch):
     called = []
     monkeypatch.setattr(deps.subprocess, "run", lambda *a, **k: called.append(a))
-    monkeypatch.setattr(deps.importlib.util, "find_spec", lambda name: None if name == "gdown" else object())
+    monkeypatch.setattr(
+        deps.importlib.util, "find_spec", lambda name: None if name == "gdown" else object()
+    )
     out = deps.setup("direct", check=True)
     assert out["missing_modules"] == ["gdown"] and out["ready"] is False and not called
     monkeypatch.setattr(
-        deps.subprocess, "run", lambda cmd, **kw: called.append(cmd) or type("R", (), {"returncode": 0})
+        deps.subprocess,
+        "run",
+        lambda cmd, **kw: called.append(cmd) or type("R", (), {"returncode": 0}),
     )
     deps.setup("direct")
     assert called[0][-1] == "gdown==6.5.1"
@@ -327,8 +385,12 @@ def test_setup_runs_no_pip_py_planted_in_the_current_folder(tmp_path, monkeypatc
     monkeypatch.setattr(deps.importlib.util, "find_spec", lambda name: None)
     real, ran = subprocess.run, []
 
-    def run(cmd, **kw):  # the interpreter as radget starts it, with --version in place of what it would install
-        ran.append(real([*cmd[: cmd.index("install")], "--version"], capture_output=True, text=True, **kw))
+    def run(
+        cmd, **kw
+    ):  # the interpreter as radget starts it, with --version in place of what it would install
+        ran.append(
+            real([*cmd[: cmd.index("install")], "--version"], capture_output=True, text=True, **kw)
+        )
         return ran[-1]
 
     monkeypatch.setattr(deps.subprocess, "run", run)
@@ -376,12 +438,16 @@ def test_migrate_plans_then_moves_with_verification(tmp_path, monkeypatch):
     from tests.test_idc_golden import tiny_index
 
     base = tmp_path / "old"
-    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base))
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base)
+    )
     monkeypatch.setenv("RADGET_CONFIG", str(config))
     client = fake_index.FakeClient(tiny_index())
     fake_index.build("oldtoy", client)
     mdir = base / "manifest" / "idc_v25"
-    for shard in sorted(mdir.glob("shard_*.csv")):  # put every series in place, as a finished download would
+    for shard in sorted(
+        mdir.glob("shard_*.csv")
+    ):  # put every series in place, as a finished download would
         for row in __import__("csv").DictReader(shard.open()):
             folder = base / "inputs" / "dicom" / row["relpath"]
             folder.mkdir(parents=True)
@@ -404,41 +470,56 @@ def test_migrate_plans_then_moves_with_verification(tmp_path, monkeypatch):
 def test_a_migration_whose_files_fail_the_verification_after_it_exits_1(tmp_path, monkeypatch):
     from tests.test_idc_golden import tiny_index
 
-    migrate = importlib.import_module("radget.migrate")  # radget.migrate is also the API function
+    migrate = importlib.import_module("radget.cohort.migration")
     base = tmp_path / "old"
-    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base))
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base)
+    )
     fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()), config=config)
     for shard in sorted((base / "manifest" / "idc_v25").glob("shard_*.csv")):
         for row in __import__("csv").DictReader(shard.open()):
             (base / "inputs" / "dicom" / row["relpath"]).mkdir(parents=True)
+            (base / "inputs" / "dicom" / row["relpath"] / "1.dcm").write_bytes(b"x")
     real = migrate.move
 
     def losing_one(pairs):  # a series folder vanishes during the move
         real(pairs)
-        next((tmp_path / "cohorts" / "oldtoy" / "images").glob("*/*/*")).rmdir()
+        shutil.rmtree(next((tmp_path / "cohorts" / "oldtoy" / "images").glob("*/*/*")))
 
     monkeypatch.setattr(migrate, "move", losing_one)
     out = tmp_path / "result.json"
-    assert cli.main(["migrate", "oldtoy", "--execute", "--config", str(config), "-q", "-o", str(out)]) == 1
+    assert (
+        cli.main(["migrate", "oldtoy", "--execute", "--config", str(config), "-q", "-o", str(out)])
+        == 1
+    )
     done = json.loads(out.read_text())
     assert done["passed"] is done["verified_after"] is False and done["verified_before"] is True
     assert "did not pass" in done["next_step"] and "incomplete.csv" in done["next_step"]
 
 
 @pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
-@pytest.mark.parametrize("when", ["verify_manifest", "check"])  # during the verification, or after the checks
-@pytest.mark.parametrize("target", ["images", "DATASET.json"])  # rename replaces an empty folder, or any file
-def test_a_target_that_appears_during_a_migration_is_never_replaced(tmp_path, monkeypatch, when, target):
+@pytest.mark.parametrize(
+    "when", ["verify_manifest", "check"]
+)  # during the verification, or after the checks
+@pytest.mark.parametrize(
+    "target", ["images", "DATASET.json"]
+)  # rename replaces an empty folder, or any file
+def test_a_target_that_appears_during_a_migration_is_never_replaced(
+    tmp_path, monkeypatch, when, target
+):
     from tests.test_idc_golden import tiny_index
 
-    migrate = importlib.import_module("radget.migrate")
+    migrate = importlib.import_module("radget.cohort.migration")
     base, new = tmp_path / "old", tmp_path / "cohorts" / "oldtoy"
-    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base))
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", LEGACY.format(base=base)
+    )
     monkeypatch.setenv("RADGET_CONFIG", str(config))
     fake_index.build("oldtoy", fake_index.FakeClient(tiny_index()))
     for shard in sorted((base / "manifest" / "idc_v25").glob("shard_*.csv")):
         for row in __import__("csv").DictReader(shard.open()):
             (base / "inputs" / "dicom" / row["relpath"]).mkdir(parents=True)
+            (base / "inputs" / "dicom" / row["relpath"] / "1.dcm").write_bytes(b"x")
     card = base / "manifest" / "DATASET.json"
     card.write_text("the dataset's card")
     before = sorted(base.rglob("*"))
@@ -449,7 +530,9 @@ def test_a_target_that_appears_during_a_migration_is_never_replaced(tmp_path, mo
         calls.append(when)
         if len(calls) == (2 if when == "check" else 1):
             new.mkdir(parents=True)
-            (new / target).write_text("theirs") if target == "DATASET.json" else (new / target).mkdir()
+            (new / target).write_text("theirs") if target == "DATASET.json" else (
+                new / target
+            ).mkdir()
         return result
 
     monkeypatch.setattr(migrate, when, and_then)
@@ -509,14 +592,20 @@ def test_migrate_moves_a_collection_from_the_previous_layout(tmp_path, monkeypat
 
 
 def test_migrate_checks_every_pair_first_and_undoes_a_failed_move(tmp_path, monkeypatch):
-    migrate = importlib.import_module("radget.migrate")  # radget.migrate is also the API function
+    migrate = importlib.import_module("radget.cohort.migration")
 
     a1, a2, a3 = (tmp_path / "old" / n for n in ("one", "two", "three"))
     for a in (a1, a3):
         a.mkdir(parents=True)
     a2.symlink_to(a1)  # a folder kept elsewhere
-    pairs = [(a1, tmp_path / "new" / "x" / "one"), (a2, tmp_path / "new" / "two"), (a3, tmp_path / "new" / "three")]
-    migrate.check(pairs)  # targets whose parents do not exist yet are checked against their nearest parent
+    pairs = [
+        (a1, tmp_path / "new" / "x" / "one"),
+        (a2, tmp_path / "new" / "two"),
+        (a3, tmp_path / "new" / "three"),
+    ]
+    migrate.check(
+        pairs
+    )  # targets whose parents do not exist yet are checked against their nearest parent
     devices = {a3: -1}
     monkeypatch.setattr(migrate, "_device", lambda p: devices.get(p, 0))
     with pytest.raises(RadgetError, match="different file systems"):
@@ -549,7 +638,10 @@ def test_status_of_a_manifest_result_whose_shards_is_a_count():
 
     assert _status({"dataset": "x", "images": {"manifest_dir": "m", "shards": 2}}) == 0
     assert _status({"dataset": "x", "images": {"shards": [{"failed": 1}]}}) == 1
-    assert _status({"dataset": "x", "download": {"images": {"shards": [{"stopped": 0, "failed": 0}]}}}) == 0
+    assert (
+        _status({"dataset": "x", "download": {"images": {"shards": [{"stopped": 0, "failed": 0}]}}})
+        == 0
+    )
 
 
 def test_import_is_reachable_by_its_command_name():
@@ -580,19 +672,32 @@ def test_terms_are_asked_for_on_a_terminal_only(monkeypatch, tmp_path):
             return self.answer
 
     monkeypatch.setattr(sys, "stdin", Terminal("yes\n"))
-    assert cli.main(["download", "x", "-q", "-o", str(tmp_path / "r.json")]) == 0 and seen == [False, True]
+    assert cli.main(["download", "x", "-q", "-o", str(tmp_path / "r.json")]) == 0 and seen == [
+        False,
+        True,
+    ]
     seen.clear()
     monkeypatch.setattr(sys, "stdin", Terminal("no\n"))
     assert cli.main(["download", "x", "-q"]) == 2 and seen == [False]
     seen.clear()
-    monkeypatch.setattr(sys, "stdin", Terminal("yes\n", tty=False))  # a Slurm job: no question, the error stands
+    monkeypatch.setattr(
+        sys, "stdin", Terminal("yes\n", tty=False)
+    )  # a Slurm job: no question, the error stands
     assert cli.main(["download", "x", "-q"]) == 2 and seen == [False]
-    assert cli.main(["download", "x", "-q", "--accept-licence", "-o", str(tmp_path / "r.json")]) == 0
+    assert (
+        cli.main(["download", "x", "-q", "--accept-licence", "-o", str(tmp_path / "r.json")]) == 0
+    )
 
 
 def test_status_of_an_import():
-    assert cli._status({"import": {"ok": 1, "failed": 0, "stopped": 0}, "verify": {"passed": True}}) == 0
-    assert cli._status({"import": {"ok": 0, "failed": 1, "stopped": 0}, "verify": {"passed": False}}) == 1
+    assert (
+        cli._status({"import": {"ok": 1, "failed": 0, "stopped": 0}, "verify": {"passed": True}})
+        == 0
+    )
+    assert (
+        cli._status({"import": {"ok": 0, "failed": 1, "stopped": 0}, "verify": {"passed": False}})
+        == 1
+    )
 
 
 @pytest.fixture
@@ -612,7 +717,9 @@ def pedfake(tmp_path, monkeypatch, idc_terms, capsys):
     contoured(fx, patient=5, age="007Y", roi_names=["Left lobe of liver"])
     monkeypatch.setattr(output.logger, "handlers", [])
     output.configure()  # the log goes to the stderr capsys holds, not to the one of the first test that logged
-    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.PEDFAKE)
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.PEDFAKE
+    )
     with fake_index.installed(FakeClient(fx)):
         yield config
 
@@ -644,26 +751,54 @@ def test_find_prints_how_it_read_the_words_on_stderr(pedfake, capsys):
 
     assert "understood: image modality CT · structure thymus" in printed.err
     assert f"note: {RTSTRUCT_NOTE}" in printed.err and "2 matches" in printed.err
-    assert printed.err.index("understood:") < printed.err.index(RTSTRUCT_NOTE) < printed.err.index("2 matches")
+    assert (
+        printed.err.index("understood:")
+        < printed.err.index(RTSTRUCT_NOTE)
+        < printed.err.index("2 matches")
+    )
     assert patients(json.loads(printed.out)) == 3  # stdout holds only the rows
     assert "understood" not in printed.out and "matches" not in printed.out
 
 
 def test_find_reads_plain_english_and_says_what_it_made_of_it(pedfake, capsys):
-    assert cli.main(["find", "pediatric CT with hand-drawn thymus contours", "--config", str(pedfake)]) == 0
+    assert (
+        cli.main(["find", "pediatric CT with hand-drawn thymus contours", "--config", str(pedfake)])
+        == 0
+    )
     printed = capsys.readouterr()
 
-    assert "understood: age <= 17 · image modality CT · method manual · structure thymus" in printed.err
+    assert (
+        "understood: age <= 17 · image modality CT · method manual · structure thymus"
+        in printed.err
+    )
     assert METHOD_NOTE in printed.err and "1 matches" in printed.err
     [row] = json.loads(printed.out)
     assert (row["method"], row["patients"], row["age_unknown"]) == ("manual", 1, 0)
 
 
 def test_find_quiet_hides_the_count_but_not_how_the_words_were_read_or_the_caveats(pedfake, capsys):
-    assert cli.main(["find", "pediatric thymus", "-m", "CT", "--method", "manual", "--config", str(pedfake), "-q"]) == 0
+    assert (
+        cli.main(
+            [
+                "find",
+                "pediatric thymus",
+                "-m",
+                "CT",
+                "--method",
+                "manual",
+                "--config",
+                str(pedfake),
+                "-q",
+            ]
+        )
+        == 0
+    )
     printed = capsys.readouterr()
 
-    assert "understood: age <= 17 · image modality CT · method manual · structure thymus" in printed.err
+    assert (
+        "understood: age <= 17 · image modality CT · method manual · structure thymus"
+        in printed.err
+    )
     assert f"note: {RTSTRUCT_NOTE}" in printed.err and f"note: {METHOD_NOTE}" in printed.err
     assert "matches" not in printed.err
     assert [r["patients"] for r in json.loads(printed.out)] == [1]  # stdout holds only the rows
@@ -704,13 +839,41 @@ def test_a_word_after_collection_is_named_in_the_error(pedfake, capsys):
     assert cli.main(["find", "--collection", "pedfake", "thymus", "--config", str(pedfake)]) == 2
     printed = capsys.readouterr()
 
-    assert "IDC has no collection 'thymus'" in printed.err and "give the words before --collection" in printed.err
+    assert (
+        "IDC has no collection 'thymus'" in printed.err
+        and "give the words before --collection" in printed.err
+    )
     assert printed.out == ""
 
 
 def test_find_parser_takes_what_the_synopsis_gives():
-    args = ["find", "liver", "tumour", "-m", "CT", "--method", "manual", "--age-min", "1.5", "--age-max", "17"]
-    args += ["--sex", "F", "--contrast", "--collection", "a", "b", "--registered", "--exact", "-ao", "and", "-l", "5"]
+    args = [
+        "find",
+        "liver",
+        "tumour",
+        "-m",
+        "CT",
+        "--method",
+        "manual",
+        "--age-min",
+        "1.5",
+        "--age-max",
+        "17",
+    ]
+    args += [
+        "--sex",
+        "F",
+        "--contrast",
+        "--collection",
+        "a",
+        "b",
+        "--registered",
+        "--exact",
+        "-ao",
+        "and",
+        "-l",
+        "5",
+    ]
     args += ["--config", "r.toml", "-o", "rows.csv", "--csv", "-q"]
 
     a = cli.build_parser().parse_args(args)
@@ -736,10 +899,16 @@ def numbers():
     for name, parser, _ in commands():
         for action in parser._actions:
             if action.type is not None and action.type is not float:
-                yield name.split(), action.option_strings[-1], least.get(action.option_strings[-1], 1)
+                yield (
+                    name.split(),
+                    action.option_strings[-1],
+                    least.get(action.option_strings[-1], 1),
+                )
 
 
-@pytest.mark.parametrize(("command", "option", "least"), [pytest.param(*n, id=f"{n[0]} {n[1]}") for n in numbers()])
+@pytest.mark.parametrize(
+    ("command", "option", "least"), [pytest.param(*n, id=f"{n[0]} {n[1]}") for n in numbers()]
+)
 def test_a_count_below_its_least_is_refused_on_the_command_line(command, option, least, capsys):
     """--limit 0 was once no limit at all (a pilot that fetched everything), and -w 0 a traceback."""
     for value in (str(least - 1), "-5", "1.5"):
@@ -752,7 +921,16 @@ def test_a_count_below_its_least_is_refused_on_the_command_line(command, option,
 
 def test_the_options_that_take_a_number_are_found():
     found = {option for _, option, _ in numbers()}
-    assert {"--workers", "--limit", "--shards", "--shard", "--retries", "--s5-workers", "--timeout", "--size"} <= found
+    assert {
+        "--workers",
+        "--limit",
+        "--shards",
+        "--shard",
+        "--retries",
+        "--s5-workers",
+        "--timeout",
+        "--size",
+    } <= found
 
 
 @pytest.mark.parametrize(
@@ -772,11 +950,19 @@ def test_the_options_that_take_a_number_are_found():
         (lambda: api.migrate("nlst", workers=0, verbose=False), "workers"),
         (
             lambda: radget.direct(
-                "https://example.invalid/f", download=True, sha256="0" * 64, size=-1, file_name="f", verbose=False
+                "https://example.invalid/f",
+                download=True,
+                sha256="0" * 64,
+                size=-1,
+                file_name="f",
+                verbose=False,
             ),
             "size",
         ),
-        (lambda: pipeline.Options(workers=8, limit=0), "limit"),  # what the source modules pass theirs to
+        (
+            lambda: pipeline.Options(workers=8, limit=0),
+            "limit",
+        ),  # what the source modules pass theirs to
     ],
 )
 def test_a_count_below_its_least_is_refused_in_python(call, name, tmp_path, monkeypatch):

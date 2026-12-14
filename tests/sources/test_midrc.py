@@ -11,11 +11,12 @@ import urllib.parse
 
 import pytest
 
-from radget import cli, provenance, registry, source_api
+from radget import cli, provenance, registry
+from radget.api import sources as source_api
+from radget.cohort.layout import bucket
 from radget.errors import AccessRefused, ConfigError, LicenceNotAccepted, RadgetError
-from radget.layout import bucket
+from radget.fetching.placement import TransferFailed
 from radget.sources import midrc
-from radget.transfer import TransferFailed
 from tests.http_fakes import FakeHTTP
 from tests.registry_helpers import write as write_registry
 
@@ -28,7 +29,9 @@ def oid(k):
     return f"dg.MD1R/fa4ef00d-aaaa-4bbb-8ccc-fa4ef00d{k:04x}"
 
 
-def record(k, data, project="Open-R1", path="/programs/Open/projects/R1", modality="CT", licence=None):
+def record(
+    k, data, project="Open-R1", path="/programs/Open/projects/R1", modality="CT", licence=None
+):
     """An index record of the shape guppy answers with, for an object holding data."""
     return {
         "object_id": oid(k),
@@ -106,7 +109,11 @@ def written(tmp_path):
     """Every text file under tmp_path except the private manifest shards, and the credentials file."""
     out = []
     for p in tmp_path.rglob("*"):
-        if p.is_file() and not re.match(r"shard_\d+\.csv$", p.name) and p.name != "midrc_credentials.json":
+        if (
+            p.is_file()
+            and not re.match(r"shard_\d+\.csv$", p.name)
+            and p.name != "midrc_credentials.json"
+        ):
             out.append(p.read_text(errors="ignore"))
     return "\n".join(out)
 
@@ -119,7 +126,9 @@ def test_a_selection_is_its_sorted_unique_object_ids(tmp_path):
     path.write_text(f"﻿object_id\n {oid(2)} \n{oid(1)}\n\n{oid(2)}\n")
     assert midrc.read_selection(path) == [oid(1), oid(2)]
     reordered = selection(tmp_path, [oid(1), oid(2)], "other.csv", extra="kept for me")
-    assert midrc.default_dataset_id(midrc.read_selection(reordered)) == midrc.default_dataset_id([oid(2), oid(1)])
+    assert midrc.default_dataset_id(midrc.read_selection(reordered)) == midrc.default_dataset_id(
+        [oid(2), oid(1)]
+    )
     digest = hashlib.sha256(f"{oid(1)}\n{oid(2)}".encode()).hexdigest()
     assert midrc.default_dataset_id([oid(2), oid(1)]) == f"midrc_{digest[:12]}"
 
@@ -186,7 +195,9 @@ def test_listing_shows_the_objects_without_file_names_case_ids_or_uids(tmp_path,
         "licence",
     }
     assert (rows[0]["modality"], rows[0]["file_size"], rows[0]["md5"]) == ("CT", len(DATA[1]), True)
-    assert rows[0]["licence"] == midrc.LICENCE  # the index states none: the data use agreement applies
+    assert (
+        rows[0]["licence"] == midrc.LICENCE
+    )  # the index states none: the data use agreement applies
     assert "FAKE-CASE" not in json.dumps(rows) and "1.2.3.4" not in json.dumps(rows)
 
 
@@ -200,10 +211,15 @@ def test_a_licence_the_index_states_is_kept(monkeypatch, tmp_path):
 def test_unknown_and_closed_objects_are_refused_by_object_id(monkeypatch, tmp_path):
     closed = record(3, b"x", project="Closed-X", path="/programs/Sequestered/projects/X")
     Commons(monkeypatch, tmp_path, [(record(1, DATA[1]), DATA[1]), (closed, b"x")])
-    with pytest.raises(RadgetError, match=re.escape(f"1 object id(s) are not in MIDRC's index: {oid(9)}")):
+    with pytest.raises(
+        RadgetError, match=re.escape(f"1 object id(s) are not in MIDRC's index: {oid(9)}")
+    ):
         source_api.midrc(selection(tmp_path, [oid(1), oid(9)]), json=True, verbose=False)
     with pytest.raises(
-        AccessRefused, match=re.escape(f"not in MIDRC's open commons, and radget fetches open data only: {oid(3)}")
+        AccessRefused,
+        match=re.escape(
+            f"not in MIDRC's open commons, and radget fetches open data only: {oid(3)}"
+        ),
     ):
         source_api.midrc(
             selection(tmp_path, [oid(1), oid(3)]),
@@ -227,16 +243,24 @@ def test_a_record_without_md5_is_refused(monkeypatch, tmp_path):
 
 def test_the_terms_are_confirmed_before_any_request(tmp_path, commons):
     with pytest.raises(LicenceNotAccepted, match="MIDRC Data Use Agreement") as e:
-        source_api.midrc(selection(tmp_path, [oid(1)]), download=True, root=tmp_path / "c", verbose=False)
+        source_api.midrc(
+            selection(tmp_path, [oid(1)]), download=True, root=tmp_path / "c", verbose=False
+        )
     assert "Non-Commercial Research Purposes" in e.value.terms and "re-identify" in e.value.terms
     assert commons.fake.calls == [] and not (tmp_path / "c").exists()
 
 
 def test_download_lands_in_the_standard_layout_checked_and_recorded(tmp_path, commons):
     sel = selection(tmp_path, [oid(2), oid(1)])
-    out = source_api.midrc(sel, download=True, accept_licence=True, root=tmp_path / "c", verbose=False)
+    out = source_api.midrc(
+        sel, download=True, accept_licence=True, root=tmp_path / "c", verbose=False
+    )
     did = midrc.default_dataset_id([oid(1), oid(2)])
-    assert out["dataset"] == did and out["verify"]["passed"] and out["download"]["shards"][0]["ok"] == 2
+    assert (
+        out["dataset"] == did
+        and out["verify"]["passed"]
+        and out["download"]["shards"][0]["ok"] == 2
+    )
     for k, data in DATA.items():
         u = midrc.uuid_of(oid(k))
         stored = tmp_path / "c" / did / "images" / "ct" / bucket(u) / u / f"{u}.zip"
@@ -247,7 +271,10 @@ def test_download_lands_in_the_standard_layout_checked_and_recorded(tmp_path, co
     assert summary["release"] == today and "no numbered releases" in summary["release_note"]
     assert summary["selection_file_sha256"] == hashlib.sha256(sel.read_bytes()).hexdigest()
     assert summary["selection_objects"] == 2 and summary["objects"] == 2
-    assert summary["selection_object_ids_sha256"] == hashlib.sha256(f"{oid(1)}\n{oid(2)}".encode()).hexdigest()
+    assert (
+        summary["selection_object_ids_sha256"]
+        == hashlib.sha256(f"{oid(1)}\n{oid(2)}".encode()).hexdigest()
+    )
     assert summary["terms"] == midrc.TERMS and summary["projects"] == ["Open-R1"]
     shard = (mdir / "shard_000.csv").read_text()
     assert "FAKE-CASE-1" in shard and oid(1) in shard  # the private mapping lives in the shard only
@@ -256,21 +283,36 @@ def test_download_lands_in_the_standard_layout_checked_and_recorded(tmp_path, co
     card = json.loads((tmp_path / "c" / did / "DATASET.json").read_text())
     assert card["source"] == "midrc" and card["licence"] == midrc.LICENCE
     assert card["licence_confirmations"][did]["terms"] == midrc.TERMS
-    assert card["citation"].startswith("The imaging and associated clinical data downloaded from MIDRC")
+    assert card["citation"].startswith(
+        "The imaging and associated clinical data downloaded from MIDRC"
+    )
     downloads = [c for c in commons.fake.calls if c[0] == "DOWNLOAD"]
     assert len(downloads) == 2 and all(c[1].startswith(STORAGE) for c in downloads)
-    assert commons.tokens == 2  # one for the index, one for the transfers: never stored between runs
-    again = source_api.midrc(sel, download=True, accept_licence=True, root=tmp_path / "c", verbose=False)
+    assert (
+        commons.tokens == 2
+    )  # one for the index, one for the transfers: never stored between runs
+    again = source_api.midrc(
+        sel, download=True, accept_licence=True, root=tmp_path / "c", verbose=False
+    )
     assert again["manifest"]["reused"] is True and again["download"]["shards"][0]["skipped"] == 2
 
 
 def test_another_selection_under_the_same_dataset_id_rebuilds_the_manifest(tmp_path, commons):
-    kw = {"download": True, "accept_licence": True, "dataset_id": "my_midrc", "root": tmp_path / "c", "verbose": False}
+    kw = {
+        "download": True,
+        "accept_licence": True,
+        "dataset_id": "my_midrc",
+        "root": tmp_path / "c",
+        "verbose": False,
+    }
     first = source_api.midrc(selection(tmp_path, [oid(1)], "a.csv"), **kw)
     assert first["download"]["shards"][0]["ok"] == 1
     second = source_api.midrc(selection(tmp_path, [oid(1), oid(2)], "b.csv"), **kw)
     assert second["manifest"]["rebuilt_for_new_selection"] is True
-    assert (second["download"]["shards"][0]["ok"], second["download"]["shards"][0]["skipped"]) == (1, 1)
+    assert (second["download"]["shards"][0]["ok"], second["download"]["shards"][0]["skipped"]) == (
+        1,
+        1,
+    )
     assert second["verify"]["passed"]
 
 
@@ -287,7 +329,9 @@ def test_an_expired_token_is_renewed_once(tmp_path, commons):
 
 
 def test_a_file_whose_md5_differs_is_not_placed(tmp_path, commons):
-    commons.fake.files[commons.url(oid(1))] = b"PK\x03\x04 tampered series on"  # same size, other bytes
+    commons.fake.files[commons.url(oid(1))] = (
+        b"PK\x03\x04 tampered series on"  # same size, other bytes
+    )
     row = {
         "object_id": midrc.uuid_of(oid(1)),
         "midrc_object_id": oid(1),
@@ -305,7 +349,12 @@ def test_a_file_whose_md5_differs_is_not_placed(tmp_path, commons):
 
 def test_a_signed_url_on_another_host_is_not_followed(tmp_path, commons):
     commons.signed_host = "https://elsewhere.example"
-    row = {"object_id": midrc.uuid_of(oid(1)), "midrc_object_id": oid(1), "stored_name": "o.zip", "group": "ct"}
+    row = {
+        "object_id": midrc.uuid_of(oid(1)),
+        "midrc_object_id": oid(1),
+        "stored_name": "o.zip",
+        "group": "ct",
+    }
     with pytest.raises(TransferFailed, match="not allowed"):
         midrc.fetcher("2026-12-07", None).fetch({**row, "bytes": "1", "md5": ""}, tmp_path)
 
@@ -315,7 +364,9 @@ def test_the_command_line_lists_and_downloads(tmp_path, commons, capsys):
     assert cli.main(["midrc", sel, "-q"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["object_id"] == oid(1)
     root = str(tmp_path / "c")
-    assert cli.main(["midrc", sel, "--download", "--root", root, "-q"]) == 2  # no terminal: the terms are not asked
+    assert (
+        cli.main(["midrc", sel, "--download", "--root", root, "-q"]) == 2
+    )  # no terminal: the terms are not asked
     assert "--accept-licence" in capsys.readouterr().err
     code = cli.main(
         [
@@ -359,10 +410,14 @@ ct = {}
     with pytest.raises(ConfigError, match="a midrc dataset is a selection file"):
         registry.load(config)
     with pytest.raises(ConfigError, match="built from a selection file"):
-        midrc.build_manifest(registry.get("nlst"), tmp_path, groups=["ct"], shards=1, release="2026-12-07")
+        midrc.build_manifest(
+            registry.get("nlst"), tmp_path, groups=["ct"], shards=1, release="2026-12-07"
+        )
 
 
 def test_only_the_last_suffix_of_a_file_name_is_kept():
     assert midrc.suffix("FAKE-CASE-1/1.2.3.4.1/1.2.3.4.1.1.zip") == ".zip"
-    assert midrc.suffix("FAKE-CASE-1/1.2.3.4.1/1.2.3.4.1.1") == ".zip"  # a UID fragment never becomes a suffix
+    assert (
+        midrc.suffix("FAKE-CASE-1/1.2.3.4.1/1.2.3.4.1.1") == ".zip"
+    )  # a UID fragment never becomes a suffix
     assert midrc.suffix("") == ".zip"

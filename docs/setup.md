@@ -46,6 +46,6 @@ radget.setup("synapse", check=True, reach=True)
 
 If you use `radget setup` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

@@ -160,7 +160,7 @@ It can carry a page's IBM Aspera packages too (`source = "tcia_aspera"`), as a c
 
 If you use `radget tcia` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 - Clark K, et al. The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository. J Digit Imaging. 2013;26(6):1045-57. doi:10.1007/s10278-013-9622-7. PMID: 23884657.
 
 and the datasets you used (`radget cite <dataset>`).

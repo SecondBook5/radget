@@ -7,9 +7,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from radget import catalog, curate, filters, hashing, registry
-from radget.cite import REFERENCES, bibtex_authors, bibtex_entry, cite
-from radget.errors import ConfigError
+from radget import api, hashing, registry
+from radget.citations import REFERENCES, bibtex_authors, bibtex_entry, cite
+from radget.curation import catalog_updates
+from radget.discovery import catalog, series_kinds
+from radget.errors import ConfigError, RadgetError
 
 DATASETS = registry.load()
 REPO = Path(__file__).resolve().parent.parent
@@ -17,33 +19,44 @@ REPO = Path(__file__).resolve().parent.parent
 
 def test_catalog_is_the_upstream_file_its_lock_names():
     lock = catalog.lock()
-    assert lock["sha256"] == hashing.sha256(catalog.CATALOG) and lock["bytes"] == catalog.CATALOG.stat().st_size
+    assert (
+        lock["sha256"] == hashing.sha256(catalog.CATALOG)
+        and lock["bytes"] == catalog.CATALOG.stat().st_size
+    )
     df = catalog.load()
     assert len(df[df["catalog"] == "radiology_dataset_db"]) == lock["rows"]
     assert set(df["verified"].dropna().unique()) == {0.0, 1.0}
     assert tuple(pd.read_csv(catalog.CATALOG).columns) == catalog.COLUMNS
     assert tuple(pd.read_csv(catalog.ADDITIONS).columns) == catalog.COLUMNS
     assert tuple(pd.read_csv(catalog.REJECTED).columns) == catalog.REJECTED_COLUMNS
-    assert curate.check(df) == []  # the upstream rows and the promoted ones, together, meet update's rules
+    assert (
+        catalog_updates.check(df) == []
+    )  # the upstream rows and the promoted ones, together, meet update's rules
 
 
 def test_the_files_that_name_the_bundled_commit_and_row_count_agree_with_the_lock():
     lock = catalog.lock()
     commit, date, rows = lock["commit"][:7], lock["committed"][:10], str(lock["rows"])
     notice = (REPO / "NOTICE").read_text()
-    csv_paragraph = r"radiology_db\.csv is data/radiology_db\.csv of\s+\S+ \(commit (\w+), ([\d-]+)\)"
+    csv_paragraph = (
+        r"radiology_db\.csv is data/radiology_db\.csv of\s+\S+ \(commit (\w+), ([\d-]+)\)"
+    )
     assert re.search(csv_paragraph, notice).groups() == (commit, date)
     data_readme = (catalog.DATA / "README.md").read_text()
     row = r"\| `radiology_db\.csv` \| Catalog of (\d+) public radiology datasets, unchanged .*?, commit (\w+)\)"
     assert re.search(row, data_readme).groups() == (rows, commit)
-    assert set(curate.NAMES_COMMIT) == {"NOTICE", "src/radget/data/README.md"}
-    for path in curate.NAMES_ROWS:
-        assert set(re.findall(r"(\d+) public radiology datasets", (REPO / path).read_text())) == {rows}, path
+    assert set(catalog_updates.NAMES_COMMIT) == {"NOTICE", "src/radget/data/README.md"}
+    for path in catalog_updates.NAMES_ROWS:
+        assert set(re.findall(r"(\d+) public radiology datasets", (REPO / path).read_text())) == {
+            rows
+        }, path
 
 
 def test_notice_and_pubmed_reproduce_upstreams_licence_alike():
-    notice = curate.licence_texts((REPO / "NOTICE").read_text())
-    ported = curate.licence_texts((REPO / "src" / "radget" / "pubmed.py").read_text())
+    notice = catalog_updates.licence_texts((REPO / "NOTICE").read_text())
+    ported = catalog_updates.licence_texts(
+        (REPO / "src" / "radget" / "curation" / "pubmed.py").read_text()
+    )
     assert len(notice) == len(ported) == 1 and notice == ported
     assert "Copyright (c) 2026, Pachter Lab" in next(iter(notice))
 
@@ -59,9 +72,17 @@ def test_rows_matching_more_keywords_come_first():
     """ "CHAOS abdominal segmentation" lists CHAOS first, not every dataset with "segmentation" in registry order."""
     rows = catalog.search(DATASETS, ["CHAOS", "abdominal", "segmentation"])
     assert rows[0]["radget_dataset"] == "chaos"
-    assert [r["origin"] for r in rows] == sorted((r["origin"] for r in rows), key=["registry", "catalog"].index)
-    found = [r["name"] for r in catalog.search(DATASETS, ["segmentation", "LIDC"]) if r["origin"] == "catalog"]
-    assert found[0] == "LIDC/IDRI Database"  # in catalog order, a TCIA row with "segmentation" only came first
+    assert [r["origin"] for r in rows] == sorted(
+        (r["origin"] for r in rows), key=["registry", "catalog"].index
+    )
+    found = [
+        r["name"]
+        for r in catalog.search(DATASETS, ["segmentation", "LIDC"])
+        if r["origin"] == "catalog"
+    ]
+    assert (
+        found[0] == "LIDC/IDRI Database"
+    )  # in catalog order, a TCIA row with "segmentation" only came first
     limited = catalog.search(DATASETS, ["CHAOS", "abdominal", "segmentation"], limit=1)
     assert [r["radget_dataset"] for r in limited] == ["chaos"]
 
@@ -70,7 +91,9 @@ def test_filters_combine():
     chest_ct = catalog.search(DATASETS, modality="CT", region="chest")
     assert chest_ct and all("CT" in r["modalities"] for r in chest_ct)
     mri = catalog.search(DATASETS, modality="MR", region="brain", verified=True)
-    assert mri and all(r["verified"] is True and "MRI" in r["modalities"] for r in mri if r["origin"] == "catalog")
+    assert mri and all(
+        r["verified"] is True and "MRI" in r["modalities"] for r in mri if r["origin"] == "catalog"
+    )
     assert len(catalog.search(DATASETS, ["lung"], limit=3)) == 3
     both = catalog.search(DATASETS, ["lung", "nodule"], andor="and")
     either = catalog.search(DATASETS, ["lung", "nodule"])
@@ -100,7 +123,7 @@ def test_source_rules():
     ],
 )
 def test_region(description, body, region):
-    assert filters.region(description, body) == region
+    assert series_kinds.region(description, body) == region
 
 
 @pytest.mark.parametrize(
@@ -118,17 +141,22 @@ def test_region(description, body, region):
     ],
 )
 def test_region_applies_a_tcga_projects_rules(description, project, want):
-    assert filters.region(description, None, project) == want
+    assert series_kinds.region(description, None, project) == want
 
 
 def test_project_of_names_only_the_tcga_cohorts_that_have_rules():
-    assert [filters.project_of(c) for c in ("tcga_brca", "tcga_kirc", "tcga_ov", "tcga_blca")] == [
+    assert [
+        series_kinds.project_of(c) for c in ("tcga_brca", "tcga_kirc", "tcga_ov", "tcga_blca")
+    ] == [
         "BRCA",
         "KIRC",
         "OV",
         "BLCA",
     ]
-    assert filters.project_of("tcga_luad") is None and filters.project_of("cptac_brca") is None
+    assert (
+        series_kinds.project_of("tcga_luad") is None
+        and series_kinds.project_of("cptac_brca") is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -144,14 +172,27 @@ def test_project_of_names_only_the_tcga_cohorts_that_have_rules():
     ],
 )
 def test_phase(description, phase):
-    assert filters.phase(description) == phase
+    assert series_kinds.phase(description) == phase
+
+
+def test_a_description_with_two_excluding_words_names_the_longer_one_every_run():
+    pairs = {
+        "MIPSERIES": "mipseries",
+        "scout topogram": "topogram",
+        "survey localizer": "localizer",
+        "asset cal": "asset",
+        "mip summary series": "summary series",
+        "pjn smart prep": "smart prep",
+    }
+    named = {text: series_kinds.viable(text, 120).reason for text in pairs}
+    assert named == {text: f"description says {word}" for text, word in pairs.items()}
 
 
 def test_viable():
-    assert filters.viable("CHEST 1.25", 120) == (True, "series appears viable")
-    assert filters.viable("LOCALIZER", 120)[0] is False
-    assert filters.viable("CHEST", 3)[0] is False
-    assert filters.viable("CHEST", 120, slice_thickness_mm=12.0)[0] is False
+    assert series_kinds.viable("CHEST 1.25", 120) == (True, "series appears viable")
+    assert series_kinds.viable("LOCALIZER", 120)[0] is False
+    assert series_kinds.viable("CHEST", 3)[0] is False
+    assert series_kinds.viable("CHEST", 120, slice_thickness_mm=12.0)[0] is False
 
 
 def test_cite_text_has_licence_dois_papers_and_archives():
@@ -165,7 +206,11 @@ def test_cite_text_has_licence_dois_papers_and_archives():
 
 def test_cite_bibtex():
     bib = cite([DATASETS["tcga_luad"], DATASETS["coltea"]], "bibtex")
-    assert "@misc{tcga_luad," in bib and "@article{fedorov2023idc," in bib and "@article{grossman2016gdc," in bib
+    assert (
+        "@misc{tcga_luad," in bib
+        and "@article{fedorov2023idc," in bib
+        and "@article{grossman2016gdc," in bib
+    )
     assert "@article{ristea2023cytran," in bib and "doi = {10.1016/j.neucom.2023.03.072}" in bib
     with pytest.raises(ConfigError):
         cite([DATASETS["tcga_luad"]], "ris")
@@ -177,7 +222,9 @@ def test_the_bibtex_of_several_datasets_has_each_entry_once():
     bib = cite(every, "bibtex")
     keys = re.findall(r"^@\w+\{(.+),$", bib, re.M)
     assert sorted(keys) == sorted(set(keys)) and "fedorov2023idc" in keys
-    for ds in DATASETS.values():  # nothing is lost: each entry of each dataset alone, as it is there
+    for (
+        ds
+    ) in DATASETS.values():  # nothing is lost: each entry of each dataset alone, as it is there
         alone = re.split(r"\n\n(?=@)", cite([ds], "bibtex").strip())
         assert all(entry in bib for entry in alone)
     assert "\n\n\n" not in bib
@@ -187,7 +234,9 @@ def test_the_bibtex_of_several_datasets_has_each_entry_once():
 
 def test_two_bibtex_entries_that_differ_never_share_a_key():
     """A dataset's second DOI is keyed <id>2, which may be another dataset's id."""
-    one = dataclasses.replace(DATASETS["coltea"], dataset_id="toy", dois=("10.1/a", "10.1/b"), papers=())
+    one = dataclasses.replace(
+        DATASETS["coltea"], dataset_id="toy", dois=("10.1/a", "10.1/b"), papers=()
+    )
     other = dataclasses.replace(one, dataset_id="toy2", dois=("10.1/c",))
     bib = cite([one, other], "bibtex")
     assert re.findall(r"@misc\{(.+),", bib) == ["toy", "toy2", "toy2_2"]
@@ -203,7 +252,10 @@ def test_two_bibtex_entries_that_differ_never_share_a_key():
         ("Armato SG 3rd, et al.", "Armato, 3rd, S. G. and others"),
         ("Ristea N-C, Miron A-I, Savencu O.", "Ristea, N.-C. and Miron, A.-I. and Savencu, O."),
         ("Akinci D'Antonoli T, et al.", "Akinci D'Antonoli, T. and others"),
-        ("National Lung Screening Trial Research Team.", "{National Lung Screening Trial Research Team}"),
+        (
+            "National Lung Screening Trial Research Team.",
+            "{National Lung Screening Trial Research Team}",
+        ),
     ],
 )
 def test_bibtex_names_are_last_comma_first(authors, bib):
@@ -212,8 +264,13 @@ def test_bibtex_names_are_last_comma_first(authors, bib):
 
 
 def test_bibtex_escapes_what_latex_reads_as_commands():
-    entry = bibtex_entry("misc", "k", {"title": "A & B 100%", "doi": "10.1/x_y", "note": "", "journal": "C_D"})
-    assert entry == "@misc{k,\n  title = {{A \\& B 100\\%}},\n  doi = {10.1/x_y},\n  journal = {C\\_D}\n}"
+    entry = bibtex_entry(
+        "misc", "k", {"title": "A & B 100%", "doi": "10.1/x_y", "note": "", "journal": "C_D"}
+    )
+    assert (
+        entry
+        == "@misc{k,\n  title = {{A \\& B 100\\%}},\n  doi = {10.1/x_y},\n  journal = {C\\_D}\n}"
+    )
     bib = "\n".join(r.bibtex() for r in REFERENCES.values())
     assert "Imaging \\& Visualization" in bib and " & " not in bib
 
@@ -221,8 +278,14 @@ def test_bibtex_escapes_what_latex_reads_as_commands():
 def test_bibtex_keeps_the_capitals_of_titles():
     """Styles lower-case a title outside braces ("(LIDC)" became "(lidc)"); a braced title keeps its case."""
     bib = cite([DATASETS["chaos"], DATASETS["lidc_idri"]], "bibtex")
-    assert "  title = {{CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data}}," in bib
-    assert "  title = {{The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative" in bib
+    assert (
+        "  title = {{CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data}},"
+        in bib
+    )
+    assert (
+        "  title = {{The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative"
+        in bib
+    )
 
 
 def test_every_reference_has_bibtex_names():
@@ -237,7 +300,10 @@ def test_a_tcia_files_companion_cites_tcia():
     ds = registry.Dataset(**{**DATASETS["coltea"].__dict__, "companions": (page,)})
     lines = cite([ds]).splitlines()
     block = lines[lines.index("  Companion tcia_files:x-page (t)") :]
-    assert any(line.startswith("    Archive:") and "The Cancer Imaging Archive (TCIA)" in line for line in block)
+    assert any(
+        line.startswith("    Archive:") and "The Cancer Imaging Archive (TCIA)" in line
+        for line in block
+    )
     assert "The Cancer Imaging Archive (TCIA)" not in cite([DATASETS["coltea"]])
     assert "@article{clark2013tcia," in cite([ds], "bibtex")
 
@@ -261,17 +327,28 @@ def test_cite_shows_zenodo_datasets_and_the_manual_companion():
     text = cite([DATASETS["synthrad2025_train"], DATASETS["ct_lymph_nodes"]])
     assert "Licence: CC BY-NC 4.0" in text and "https://doi.org/10.5281/zenodo.15373853" in text
     assert "Companion manual:CT_NIH_Annotations" in text and "Origin: Google Drive file" in text
-    assert "https://doi.org/10.1080/21681163.2022.2043778" in text and "unverified - see notes" in text
+    assert (
+        "https://doi.org/10.1080/21681163.2022.2043778" in text and "unverified - see notes" in text
+    )
     bib = cite([DATASETS["ct_lymph_nodes"], DATASETS["totalsegmentator_mri"]], "bibtex")
-    assert "@article{bouget2023mediastinal," in bib and "@article{akinci2025totalsegmentatormri," in bib
+    assert (
+        "@article{bouget2023mediastinal," in bib
+        and "@article{akinci2025totalsegmentatormri," in bib
+    )
     assert "@misc{totalsegmentator_mri," in bib and "doi = {10.5281/zenodo.22688334}" in bib
 
 
 def test_bamf_aimi_cites_its_record_and_both_papers_and_a_collection_its_own():
     ds = DATASETS["bamf_aimi"]
-    assert ds.papers == ()  # the papers' titles read as AI labels to the commit guards, so they are cited by DOI
+    assert (
+        ds.papers == ()
+    )  # the papers' titles read as AI labels to the commit guards, so they are cited by DOI
     text = cite([ds])
-    for doi in ("10.5281/zenodo.13244892", "10.1038/s41597-024-03977-8", "10.1038/s41597-025-05666-6"):
+    for doi in (
+        "10.5281/zenodo.13244892",
+        "10.1038/s41597-024-03977-8",
+        "10.1038/s41597-025-05666-6",
+    ):
         assert f"DOI: https://doi.org/{doi}" in text
     upenn = cite([DATASETS["upenn_gbm"]])
     assert "https://doi.org/10.7937/TCIA.709X-DN49" in upenn and "PMID: 35906241" in upenn
@@ -310,3 +387,10 @@ def test_zenodo_datasets_cite_their_papers_and_link_their_catalog_rows(did, pmid
     rows = catalog.search(DATASETS, [ds.title.split(":")[0]])
     linked = [r for r in rows if r["origin"] == "catalog" and r["pubmed"] == [pmid]]
     assert linked and all(r["radget_dataset"] == did for r in linked)
+
+
+@pytest.mark.parametrize("andor", ["AND", "both", ""])
+def test_search_refuses_an_andor_it_does_not_know(andor):
+    """Anything but "and" used to mean "or", so a typo widened the search without a word."""
+    with pytest.raises(RadgetError, match=r"andor \(-ao\) must be 'or' or 'and'"):
+        api.search(["lung", "pediatric"], andor=andor, verbose=False)

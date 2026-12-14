@@ -1,0 +1,30 @@
+name: Something does not work
+description: A command failed, or gave a wrong result
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Do not paste patient, study or series identifiers, manifests, ledgers,
+        link tables, tokens or API keys. Counts, dataset ids and error messages are enough.
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: radget download rider_lung_ct --limit 5
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what you expected
+      description: Include the error message, with any identifier removed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: radget version, Python version and operating system
+      placeholder: radget 0.2.0, Python 3.12, Ubuntu 24.04
+    validations:
+      required: true

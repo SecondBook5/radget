@@ -2,7 +2,7 @@
 
 These pin the behaviour of the scripts that downloaded and verified NLST (commit 82905d7): the manifest
 format, the ledger and failed-series files, read-only series folders, and refusal of an edited shard.
-The verification record moved to the uniform radget.verification/1 schema on purpose (docs/verify.md
+The verification record moved to the uniform radget.fetching.verification/1 schema on purpose (docs/verify.md
 maps the old keys to the new ones); its golden file was rewritten then. Everything runs on a made-up
 index and a made-up S3 bucket served by a stand-in s5cmd; nothing is downloaded.
 
@@ -26,7 +26,9 @@ from radget.errors import IntegrityError, RadgetError
 from tests import fake_index, registry_helpers
 
 GOLDEN = Path(__file__).resolve().parent / "golden"
-pytestmark = pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+pytestmark = pytest.mark.skipif(
+    fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"
+)
 
 FAKE_S5CMD = """#!{python}
 import os, shutil, sys
@@ -55,7 +57,15 @@ def tiny_index():
         )
         for p in (1, 2, 3)
     ]
-    fx.add("tinyfake", "SEG", patient=1, files=1, size_mb=0.000050, segmented=ct[0], doi="10.0000/fake.tiny")
+    fx.add(
+        "tinyfake",
+        "SEG",
+        patient=1,
+        files=1,
+        size_mb=0.000050,
+        segmented=ct[0],
+        doi="10.0000/fake.tiny",
+    )
     fx.add(
         "tinyfake",
         "SEG",
@@ -76,7 +86,9 @@ def compare_golden(got_dir, case, names):
         for name in names:
             shutil.copy(got_dir / name, want / name.replace("/", "__"))
     for name in names:
-        assert (got_dir / name).read_bytes() == (want / name.replace("/", "__")).read_bytes(), f"{case}/{name} differs"
+        assert (got_dir / name).read_bytes() == (want / name.replace("/", "__")).read_bytes(), (
+            f"{case}/{name} differs"
+        )
 
 
 class Env:
@@ -85,7 +97,10 @@ class Env:
     def __init__(self, tmp: Path):
         self.tmp = tmp
         self.config = registry_helpers.write(
-            tmp / "datasets.toml", tmp / "cohorts", registry_helpers.TINYFAKE, registry_helpers.LUNGFAKE
+            tmp / "datasets.toml",
+            tmp / "cohorts",
+            registry_helpers.TINYFAKE,
+            registry_helpers.LUNGFAKE,
         )
         self.mroot = tmp / "m"
         self.mdir = self.mroot / "idc" / "v25"
@@ -107,7 +122,10 @@ class Env:
                     b, u = row["series_aws_url"][len("s3://") :].split("/")[:2]
                     folder = bucket / b / u
                     folder.mkdir(parents=True)
-                    n, total = int(row["instanceCount"]), round(float(row["series_size_MB"]) * 1_000_000)
+                    n, total = (
+                        int(row["instanceCount"]),
+                        round(float(row["series_size_MB"]) * 1_000_000),
+                    )
                     sizes = [total // n] * n
                     sizes[-1] += total - sum(sizes)
                     for k, size in enumerate(sizes):
@@ -116,7 +134,11 @@ class Env:
         tools.mkdir()
         (tools / "s5cmd").write_text(FAKE_S5CMD.format(python=sys.executable))
         (tools / "s5cmd").chmod(0o755)
-        self.env = {"PATH": f"{tools}:{os.environ['PATH']}", "FAKE_S3_ROOT": str(bucket), "SLURM_ARRAY_JOB_ID": "777"}
+        self.env = {
+            "PATH": f"{tools}:{os.environ['PATH']}",
+            "FAKE_S3_ROOT": str(bucket),
+            "SLURM_ARRAY_JOB_ID": "777",
+        }
 
     def download(self, shard, **env):
         with (
@@ -125,7 +147,9 @@ class Env:
             fake_index.installed(self.client),
             fake_index.fixed_provenance(),
         ):
-            return api.download("tinyfake", shard=shard, workers=1, retries=1, verbose=False, **self.where())
+            return api.download(
+                "tinyfake", shard=shard, workers=1, retries=1, verbose=False, **self.where()
+            )
 
     def verify(self, deep=False):
         with fake_index.installed(self.client), fake_index.fixed_provenance():
@@ -139,16 +163,23 @@ def env(tmp_path):
 
 def test_manifest_of_another_collection_matches_golden(env):
     fake_index.build(
-        "lungfake", fake_index.FakeClient(fake_index.standard()), config=env.config, manifest_root=env.tmp / "lung"
+        "lungfake",
+        fake_index.FakeClient(fake_index.standard()),
+        config=env.config,
+        manifest_root=env.tmp / "lung",
     )
     compare_golden(
-        env.tmp / "lung" / "idc" / "v25", "lungfake_default", ["shard_000.csv", "shard_001.csv", "summary.json"]
+        env.tmp / "lung" / "idc" / "v25",
+        "lungfake_default",
+        ["shard_000.csv", "shard_001.csv", "summary.json"],
     )
 
 
 def test_tiny_manifest_matches_golden(env):
     env.build()
-    compare_golden(env.mdir, "tinyfake_manifest", ["shard_000.csv", "shard_001.csv", "summary.json"])
+    compare_golden(
+        env.mdir, "tinyfake_manifest", ["shard_000.csv", "shard_001.csv", "summary.json"]
+    )
     assert stat.S_IMODE((env.mdir / "shard_000.csv").stat().st_mode) == 0o600
 
 
@@ -159,11 +190,15 @@ def test_download_ledger_layout_and_verification(env):
         result = env.download(shard)
         assert result["images"]["shards"][0]["failed"] == 0
     compare_golden(env.mdir, "tinyfake_download", ["ledger/shard_000.tsv", "ledger/shard_001.tsv"])
-    folders = sorted(str(p.relative_to(env.dest)) for p in env.dest.glob("**/*-*-*-*-*") if p.is_dir())
+    folders = sorted(
+        str(p.relative_to(env.dest)) for p in env.dest.glob("**/*-*-*-*-*") if p.is_dir()
+    )
     assert len(folders) == 5
     assert any(f.startswith("expert/tiny_expert_masks/") for f in folders)
     for f in folders:
-        assert not (env.dest / f).stat().st_mode & (stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH), f"{f} is writable"
+        assert not (env.dest / f).stat().st_mode & (stat.S_IWUSR | stat.S_IWGRP | stat.S_IWOTH), (
+            f"{f} is writable"
+        )
     again = env.download(0)  # a rerun skips finished series and keeps the ledger
     assert again["images"]["shards"][0]["skipped"] > 0
     compare_golden(env.mdir, "tinyfake_download", ["ledger/shard_000.tsv"])
@@ -223,7 +258,9 @@ def test_verify_reports_missing_series(env):
 def test_existing_manifest_needs_force(env):
     env.build()
     first = (env.mdir / "shard_000.csv").read_bytes()
-    with pytest.raises(RadgetError, match=r"`radget download \w+` fetches what it lists; --force REPLACES it"):
+    with pytest.raises(
+        RadgetError, match=r"`radget download \w+` fetches what it lists; --force REPLACES it"
+    ):
         env.build()
     env.build(force=True)
     assert (env.mdir / "shard_000.csv").read_bytes() == first

@@ -31,7 +31,8 @@ def commands(text):
         for line in chunk.replace("\\\n", " ").splitlines():
             line = re.sub(r"(^|\s)#(?!SBATCH).*", "", line)  # a shell comment is prose
             for m in re.finditer(
-                r"(?:(?<=/bin/)|(?<![\w./-]))radget ([a-z][a-z_]*|-[-\w]+)(.*?)(?=\||&&|;|\)|$)", line
+                r"(?:(?<=/bin/)|(?<![\w./-]))radget ([a-z][a-z_]*|-[-\w]+)(.*?)(?=\||&&|;|\)|$)",
+                line,
             ):
                 yield m.group(1), re.findall(r"(?<![\w-])(--?[a-z][\w-]*)", m.group(2))
 

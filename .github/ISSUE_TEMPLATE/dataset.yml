@@ -1,0 +1,25 @@
+name: Ask for a dataset or a source
+description: A public medical imaging dataset radget should register, or a provider it cannot fetch from
+labels: [enhancement]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Dataset or source
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Where the provider publishes it
+      description: The dataset's own page (TCIA, IDC, Zenodo, Synapse, ...).
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence or terms, as the provider states them
+  - type: textarea
+    id: why
+    attributes:
+      label: What you would use it for

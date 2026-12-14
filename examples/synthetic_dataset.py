@@ -1,11 +1,14 @@
-"""radget end to end on synthetic data, offline: search, info, a pinned download, verification, citation.
+"""radget end to end on synthetic data, offline.
+
+Covers search, info, a pinned download, verification and citation.
 
 Run from the repository root (no network, no real data; everything happens in a temporary folder):
 
     python examples/synthetic_dataset.py
 
-It makes a small ZIP archive, fetches it with `radget direct` (pinned by sha256 and size, like the Coltea
-archive), shows the standard on-disk layout, verifies the download deeply, and prints the dataset card.
+It makes a small ZIP archive and fetches it with `radget direct`, pinned by sha256 and size like the
+Coltea archive. It then shows the standard on-disk layout, verifies the download deeply and prints
+the dataset card.
 """
 
 import hashlib

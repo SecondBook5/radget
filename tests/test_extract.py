@@ -6,11 +6,17 @@ import zipfile
 
 import pytest
 
-from radget import api, extract
+from radget import api
+from radget.cohort import extract
 from radget.errors import IntegrityError, RadgetError
 from tests.sources.test_manual import config_with, make_zip
 
-MEMBERS = {"case_a/": b"", "case_a/labels.nii.gz": b"mask a", "case_b/labels.nii.gz": b"mask b", "stations.csv": b"s"}
+MEMBERS = {
+    "case_a/": b"",
+    "case_a/labels.nii.gz": b"mask a",
+    "case_b/labels.nii.gz": b"mask b",
+    "stations.csv": b"s",
+}
 
 
 @pytest.fixture
@@ -45,7 +51,12 @@ def test_unpack_refuses_a_folder_that_is_not_empty_or_inside_the_dataset(tmp_pat
         api.unpack("lungfake", busy, config=imported, verbose=False)
     assert (busy / "keep.txt").read_text() == "mine"
     with pytest.raises(RadgetError, match="hold its downloads only"):
-        api.unpack("lungfake", tmp_path / "cohorts" / "lungfake" / "unpacked", config=imported, verbose=False)
+        api.unpack(
+            "lungfake",
+            tmp_path / "cohorts" / "lungfake" / "unpacked",
+            config=imported,
+            verbose=False,
+        )
     empty = tmp_path / "empty"
     empty.mkdir()
     assert api.unpack("lungfake", empty, config=imported, verbose=False)["files"] == 3
@@ -58,7 +69,9 @@ def test_unpack_checks_the_archive_first(tmp_path, imported):
     data = bytearray(stored.read_bytes())
     data[-30] ^= 0xFF  # same size, different content
     stored.write_bytes(bytes(data))
-    with pytest.raises(IntegrityError, match=r"Fake_Annotations\.zip does not check out \(md5 differs\)"):
+    with pytest.raises(
+        IntegrityError, match=r"Fake_Annotations\.zip does not check out \(md5 differs\)"
+    ):
         api.unpack("lungfake", tmp_path / "out", config=imported, verbose=False)
     assert not (tmp_path / "out").exists()
 
@@ -68,7 +81,9 @@ def test_unpack_needs_an_archive_and_names_the_choices(tmp_path):
     with pytest.raises(RadgetError, match="manifests list no ZIP archive"):
         api.unpack("lungfake", tmp_path / "out", config=config, verbose=False)
     api.import_("lungfake", make_zip(tmp_path / "a.zip", {"x": b"1"}), config=config, verbose=False)
-    with pytest.raises(RadgetError, match=r"lists no archive 'nope.zip'; it lists \['Fake_Annotations.zip'\]"):
+    with pytest.raises(
+        RadgetError, match=r"lists no archive 'nope.zip'; it lists \['Fake_Annotations.zip'\]"
+    ):
         api.unpack("lungfake", tmp_path / "out", file_name="nope.zip", config=config, verbose=False)
     assert api.unpack("lungfake", tmp_path / "out", config=config, verbose=False)["files"] == 1
 
@@ -82,7 +97,9 @@ def test_an_imported_archive_that_went_missing_says_to_import_it(tmp_path):
     for f in stored.iterdir():
         f.chmod(0o644)
         f.unlink()
-    with pytest.raises(RadgetError, match=r"Fake_Annotations\.zip is not downloaded yet: download .* radget import"):
+    with pytest.raises(
+        RadgetError, match=r"Fake_Annotations\.zip is not downloaded yet: download .* radget import"
+    ):
         api.unpack("lungfake", tmp_path / "out", config=config, verbose=False)
 
 
@@ -118,7 +135,10 @@ def test_symbolic_links_and_duplicates_are_refused(tmp_path):
     with pytest.raises(IntegrityError, match="symbolic link"):
         extract.extract(archive, tmp_path / "d1", {})
     dup = tmp_path / "dup.zip"
-    with pytest.warns(UserWarning), zipfile.ZipFile(dup, "w") as z:  # zipfile itself warns about duplicates
+    with (
+        pytest.warns(UserWarning),
+        zipfile.ZipFile(dup, "w") as z,
+    ):  # zipfile itself warns about duplicates
         z.writestr("a.txt", b"1")
         z.writestr("a.txt", b"2")
     with pytest.raises(IntegrityError, match="duplicate"):
@@ -132,9 +152,13 @@ def test_a_damaged_member_leaves_nothing_behind(tmp_path):
     raw = bytearray(archive.read_bytes())
     raw[raw.index(b"A" * 64)] = ord("B")  # the stored bytes no longer match their CRC
     archive.write_bytes(bytes(raw))
-    with pytest.raises(IntegrityError, match=r"published\.zip is damaged: member 1 of 1 does not read back") as e:
+    with pytest.raises(
+        IntegrityError, match=r"published\.zip is damaged: member 1 of 1 does not read back"
+    ) as e:
         extract.extract(archive, tmp_path / "out", {}, "published.zip")
-    assert "data.bin" not in str(e.value) and e.value.__cause__ is None  # member names stay out of messages
+    assert (
+        "data.bin" not in str(e.value) and e.value.__cause__ is None
+    )  # member names stay out of messages
     assert not (tmp_path / "out").exists() and not (tmp_path / "out.unpacking").exists()
 
 
@@ -195,12 +219,26 @@ def test_names_that_collide_once_normalised_are_refused(tmp_path, names, why):
 @pytest.mark.parametrize(
     ("error", "kind", "fragment"),
     [
-        (RuntimeError("File 'FAKE-001/mask.nii' is encrypted"), IntegrityError, "does not read back"),
-        (NotImplementedError("That compression method is not supported"), IntegrityError, "does not read back"),
-        (OSError(28, "No space left on device", "/x/FAKE-001/mask.nii"), RadgetError, "No space left on device"),
+        (
+            RuntimeError("File 'FAKE-001/mask.nii' is encrypted"),
+            IntegrityError,
+            "does not read back",
+        ),
+        (
+            NotImplementedError("That compression method is not supported"),
+            IntegrityError,
+            "does not read back",
+        ),
+        (
+            OSError(28, "No space left on device", "/x/FAKE-001/mask.nii"),
+            RadgetError,
+            "No space left on device",
+        ),
     ],
 )
-def test_failures_while_writing_name_no_member_and_leave_nothing(tmp_path, monkeypatch, error, kind, fragment):
+def test_failures_while_writing_name_no_member_and_leave_nothing(
+    tmp_path, monkeypatch, error, kind, fragment
+):
     archive = make_zip(tmp_path / "x.zip", {"FAKE-001/mask.nii": b"m"})
 
     def fail(*_a, **_k):

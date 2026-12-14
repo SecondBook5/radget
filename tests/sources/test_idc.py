@@ -8,11 +8,13 @@ import os
 import pytest
 
 from radget.errors import RadgetError
-from radget.sources import idc
+from radget.sources import idc, idc_tables, idc_transfers
 from tests import fake_index, registry_helpers
 
 UU_UUID = r"[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-pytestmark = pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+pytestmark = pytest.mark.skipif(
+    fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"
+)
 
 
 def rows(mdir):
@@ -25,7 +27,9 @@ def rows(mdir):
 
 @pytest.fixture
 def lung(tmp_path):
-    config = registry_helpers.write(tmp_path / "datasets.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE)
+    config = registry_helpers.write(
+        tmp_path / "datasets.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE
+    )
     fx = fake_index.standard()
 
     def build(*, dataset="lungfake", **kw):
@@ -71,7 +75,11 @@ def test_summary(lung):
     got = rows(mdir)
     assert s["series"] == len(got) and s["files"] == sum(int(r["instanceCount"]) for r in got)
     assert s["by_group"]["ct"]["series"] == 6
-    assert (s["licenses"], s["source_DOIs"], s["analysis_results"]) == (["CC BY 3.0"], ["10.0000/fake.lungfake"], {})
+    assert (s["licenses"], s["source_DOIs"], s["analysis_results"]) == (
+        ["CC BY 3.0"],
+        ["10.0000/fake.lungfake"],
+        {},
+    )
     assert s["seg_masks"]["series"] == 1 and s["seg_masks"]["source_series_in_this_download"] == 1
     assert "FROM index WHERE collection_id = 'lungfake'" in s["query"]
     shards = sorted(mdir.glob("shard_*.csv"))
@@ -85,8 +93,8 @@ def test_sizes_are_exact_bytes_and_decimal_terabytes(lung):
     mdir = lung()
     s = json.loads((mdir / "summary.json").read_text())
     got = rows(mdir)
-    exact = sum(idc.expected_bytes(r) for r in got)
-    ct = sum(idc.expected_bytes(r) for r in got if r["group"] == "ct")
+    exact = sum(idc_transfers.expected_bytes(r) for r in got)
+    ct = sum(idc_transfers.expected_bytes(r) for r in got if r["group"] == "ct")
     assert (s["bytes"], s["by_group"]["ct"]["bytes"]) == (exact, ct)
     assert s["size_TB"] == round(exact / 10**12, 3) == 1.001  # MB taken as 1024^2 bytes gave 0.954
     assert s["by_group"]["ct"]["size_TB"] == round(ct / 10**12, 3)
@@ -133,10 +141,14 @@ def test_collection_missing_from_the_index(tmp_path):
     config = registry_helpers.write(
         tmp_path / "d.toml",
         tmp_path,
-        registry_helpers.LUNGFAKE.replace('accession = "noncommercial"', 'accession = "not_in_idc"'),
+        registry_helpers.LUNGFAKE.replace(
+            'accession = "noncommercial"', 'accession = "not_in_idc"'
+        ),
     )
     with pytest.raises(RadgetError, match="no series"):
-        fake_index.build("noncommercial", fake_index.FakeClient(fake_index.standard()), config=config)
+        fake_index.build(
+            "noncommercial", fake_index.FakeClient(fake_index.standard()), config=config
+        )
 
 
 def test_listing_counts_without_identifiers():
@@ -179,12 +191,14 @@ def test_listing_rejects_unsafe_ids():
         idc.listing("x'; DROP")
 
 
-@pytest.mark.skipif(os.environ.get("IDC_REAL_INDEX") != "1", reason="set IDC_REAL_INDEX=1 with idc-index installed")
+@pytest.mark.skipif(
+    os.environ.get("IDC_REAL_INDEX") != "1", reason="set IDC_REAL_INDEX=1 with idc-index installed"
+)
 def test_every_series_of_every_registered_collection_fits_a_group():
     """Against the installed index (loads ~3 GB): every series of every IDC dataset fits one of its groups."""
     from radget import registry
 
-    c = idc.client()
+    c = idc_tables.client()
     for ds in registry.load().values():
         if ds.source != "idc":
             continue

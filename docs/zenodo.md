@@ -61,7 +61,14 @@ import radget
 
 radget.zenodo("22688334")
 radget.zenodo("17788162", download=True, files="README.md", dataset_id="recist_readme")
-radget.zenodo("15373853", download=True, files="synthRAD2025_Task1_Train.zip", accept_licence=True, limit=1, workers=1)
+radget.zenodo(
+    "15373853",
+    download=True,
+    files="synthRAD2025_Task1_Train.zip",
+    accept_licence=True,
+    limit=1,
+    workers=1,
+)
 radget.download("synthrad2025_train", accept_licence=True)
 ```
 &rarr; Returns one row per file: `record`, `title`, `version`, `latest_version`, `doi`, `concept_doi`, `licence`, `access`, `terms_to_confirm`, `file`, `bytes`, `md5`; with `--download`, the manifest, download and verification results.
@@ -84,6 +91,6 @@ RAD-ChestCT's files are restricted: `radget manifest rad_chestct` stops with the
 
 If you use `radget zenodo` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

@@ -1,29 +1,43 @@
-"""A stand-in for radget.http: answers from Python callables and in-memory files, records every call."""
+"""A stand-in for radget.fetching.http: answers from Python callables and in-memory files, records every call."""
 
 import hashlib
 import urllib.parse
 from pathlib import Path
 
-from radget import http
 from radget.errors import AccessRefused, HostNotAllowed, SourceError
+from radget.fetching import http
 
 
 class FakeHTTP:
     def __init__(self):
         self.get = None  # callable(url, params, headers) -> JSON
-        self.headers = lambda url, params: {}  # the answer's headers (lower-case names), for get_json_headers
+        self.headers = (
+            lambda url, params: {}
+        )  # the answer's headers (lower-case names), for get_json_headers
         self.post = None  # callable(url, payload, headers) -> JSON
         self.text = {}  # url -> str, or callable(url, params) -> str
         self.files = {}  # url -> bytes (download and HEAD)
         self.statuses = {}  # url -> {"HEAD": status, "GET": status} for status(); a missing url does not answer
         self.refuse = set()  # urls that answer 403
-        self.not_public = set()  # urls whose host public() finds not public (other http(s) urls are public)
-        self.off_host = set()  # urls that redirect to another host: asked with hosts, they raise HostNotAllowed
+        self.not_public = (
+            set()
+        )  # urls whose host public() finds not public (other http(s) urls are public)
+        self.off_host = (
+            set()
+        )  # urls that redirect to another host: asked with hosts, they raise HostNotAllowed
         self.gone = {}  # url -> the HTTP status (404, 403, ...) it answers to HEAD and GET instead of a file
         self.calls = []
 
     def install(self, monkeypatch):
-        names = ("get_json", "get_json_headers", "post_json", "get_text", "content_length", "download", "status")
+        names = (
+            "get_json",
+            "get_json_headers",
+            "post_json",
+            "get_text",
+            "content_length",
+            "download",
+            "status",
+        )
         for name in (*names, "public"):
             monkeypatch.setattr(http, name, getattr(self, name))
         return self
@@ -79,4 +93,6 @@ class FakeHTTP:
             raise SourceError(f"{url.split('?')[0]}: HTTP 404")
         data = self.files[url]
         Path(dest).write_bytes(data)
-        return http.Fetched(len(data), hashlib.md5(data).hexdigest(), hashlib.sha256(data).hexdigest())
+        return http.Fetched(
+            len(data), hashlib.md5(data).hexdigest(), hashlib.sha256(data).hexdigest()
+        )

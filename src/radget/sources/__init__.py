@@ -1,18 +1,20 @@
-"""One module per data source.
+"""One module per data source, all with the same interface.
 
-Images: idc, tcia, synapse, direct, zenodo, tcia_aspera. Companions: geo, gdc, pdc, tcia_files,
-tcia_aspera, manual.
+The pipeline calls them without knowing which source it has:
 
-Every module has build_manifest and fetcher (and, except manual, listing); one that is both an image and a companion
-source (tcia_aspera) builds its images manifest with build_images. Each also declares what the pipeline needs to
-know about it, so the pipeline never compares source names:
-
-    image sources       pinned_release(ds): the release the registry pins (IDC's data release, an archive's
-                        sha256, a Zenodo record version), or None when manifests are named by build date
-    companion sources   FETCHED (False for manual: the owner imports the file, and imported(folder, accession)
-                        lists a companion's manifests), current_release() when FETCHED, and LINKS (whether
-                        its manifests carry cases.csv for the link tables)
-    every source        PUBLIC_NAMES: whether the names its files are published under may be shown. Where they
-                        can carry identifiers, messages, logs and results give an object's id instead (see
-                        pipeline.identity), and the names stay in the private files (shards, UNPACKED.json)
+- build_manifest(ds, out, groups=, shards=, release=, force=) writes the manifest of a dataset's
+  images. It is called build_images in tcia_aspera. Image sources are idc, tcia, synapse, direct,
+  zenodo, midrc and tcia_aspera. Each has pinned_release(ds): the release the registry pins, or
+  None when the build date names a manifest.
+- build_manifest(ds, comps, out, release=, force=) writes the manifest of companions. Companion
+  sources are geo, gdc, pdc, tcia_files, tcia_aspera and manual. Each has FETCHED, and LINKS,
+  which says whether manifests carry cases.csv. Fetched ones have current_release(). manual,
+  whose files the owner imports, has imported(folder, accession) instead.
+- ds is the Dataset, comps its companions of this source and out the manifest folder. release
+  names the manifest, and force replaces one that exists. The result is summary.json as written.
+- fetcher(release, opts) gives the object that downloads a manifest's files. listing(...) shows
+  what a source holds and writes nothing. manual has no listing.
+- PUBLIC_NAMES says whether published file names may be shown. Where names can carry identifiers,
+  output gives an object's id instead (dataset_manifests.identity), and the names stay in private
+  files (shards, UNPACKED.json).
 """

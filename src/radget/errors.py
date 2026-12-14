@@ -1,10 +1,10 @@
-"""Errors that radget reports to the user: each carries a message that says what to do next."""
+"""Errors that radget reports to the user. Each message says what to do next."""
 
 from __future__ import annotations
 
 
 class RadgetError(Exception):
-    """A failure the user can act on; the command line prints the message and exits with status 2."""
+    """A failure the user can act on: the command line prints it and exits with status 2."""
 
 
 class ConfigError(RadgetError):
@@ -12,7 +12,7 @@ class ConfigError(RadgetError):
 
 
 class SourceError(RadgetError):
-    """A data source answered with an error or an unexpected response (code: the HTTP status, if any)."""
+    """A data source sent an error or an unexpected response. code is the HTTP status, if any."""
 
     def __init__(self, message: str, code: int | None = None) -> None:
         super().__init__(message)
@@ -20,7 +20,7 @@ class SourceError(RadgetError):
 
 
 class RateLimited(SourceError):
-    """The source asked radget to slow down (HTTP 429, or 503) and kept asking; wait retry_after seconds."""
+    """The source kept asking radget to slow down (HTTP 429 or 503)."""
 
     def __init__(self, message: str, code: int, retry_after: float) -> None:
         super().__init__(message, code)
@@ -32,11 +32,11 @@ class HostNotAllowed(SourceError):
 
 
 class AccessRefused(RadgetError):
-    """The data is controlled-access, or the credentials do not grant access; radget does not fetch it."""
+    """The data is controlled-access, or the credentials give no access: it is not fetched."""
 
 
 class Stopped(RadgetError):
-    """The run was told to stop (SIGTERM, Ctrl-C, an access refusal) before this object was started."""
+    """The run was told to stop (SIGTERM, Ctrl-C, access refusal) before this object started."""
 
 
 class IntegrityError(RadgetError):
@@ -44,12 +44,13 @@ class IntegrityError(RadgetError):
 
 
 class LicenceNotAccepted(RadgetError):
-    """Data under restrictive or unclear terms, whose terms the user has not confirmed yet."""
+    """The user has not confirmed the restrictive or unclear terms that data is under."""
 
     def __init__(self, subject: str, terms: str) -> None:
         super().__init__(
             f"{subject} is under terms that need your explicit confirmation ({terms}): rerun with "
-            "--accept-licence once your use complies (Python: accept_licence=True; Slurm: IDC_ACCEPT_LICENCE=1)"
+            "--accept-licence once your use complies (Python: accept_licence=True; "
+            "Slurm: IDC_ACCEPT_LICENCE=1)"
         )
         self.subject = subject
         self.terms = terms

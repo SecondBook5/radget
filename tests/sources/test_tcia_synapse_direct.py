@@ -11,12 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from radget import layout, source_api
+from radget.api import sources as source_api
+from radget.cohort import layout, manifests
 from radget.errors import AccessRefused, RadgetError
+from radget.fetching.placement import TransferFailed
 from radget.registry import Archive, Dataset, Group
-from radget.sources import direct, manual, synapse, tcia
+from radget.sources import direct, manual, synapse, tcia, tcia_nlst
 from radget.sources.common import FileFetcher
-from radget.transfer import TransferFailed
 from tests import fake_index
 from tests.http_fakes import FakeHTTP
 
@@ -89,13 +90,16 @@ def tcia_http(monkeypatch):
 
 def test_tcia_manifest_uses_uuid5_folders_and_keeps_identifiers_private(tmp_path, tcia_http):
     ds = dataset(
-        "tcia", "Toy Collection", (Group("ct", modalities=("CT",)), Group("seg", modalities=("SEG",))), ("ct", "seg")
+        "tcia",
+        "Toy Collection",
+        (Group("ct", modalities=("CT",)), Group("seg", modalities=("SEG",))),
+        ("ct", "seg"),
     )
     with fake_index.fixed_provenance():
         s = tcia.build_manifest(ds, tmp_path, groups=["ct", "seg"], shards=1, release="2026-01-02")
     assert tcia_http.calls[0][2] == {"Collection": "Toy Collection"}
     assert (s["objects"], s["files"], s["bytes"]) == (2, 3, 14)
-    rows = list(__import__("radget").manifests.rows(tmp_path, s))
+    rows = list(manifests.rows(tmp_path, s))
     oid = str(uuid.uuid5(uuid.NAMESPACE_OID, "1.2.3.4.10"))
     ct = next(r for r in rows if r["group"] == "ct")
     assert ct["object_id"] == oid and ct["relpath"] == layout.object_relpath("ct", oid)
@@ -139,7 +143,9 @@ def test_a_series_zip_with_two_members_of_one_name_fails(tmp_path, tcia_http, se
 
 def test_a_name_without_public_series_points_to_the_files_of_its_page(tcia_http):
     tcia_http.get = lambda url, params, headers: []
-    with pytest.raises(RadgetError, match=r'no public series .*radget tcia "tcga-kirc-radiogenomics" --files'):
+    with pytest.raises(
+        RadgetError, match=r'no public series .*radget tcia "tcga-kirc-radiogenomics" --files'
+    ):
         tcia.listing("tcga-kirc-radiogenomics")
 
 
@@ -157,14 +163,20 @@ def test_nlst_pinned_file_that_changed_is_kept_aside(tmp_path, monkeypatch):
         "# c\nname\tbytes\tsha256\turl\tnote\n"
         f"a.csv\t3\t{hashlib.sha256(b'old').hexdigest()}\thttps://example.invalid/a.csv\tx\n"
     )
-    out = tcia.fetch_nlst_extras(tmp_path / "dest", "v25", pins=pins, skip_series=True, log=lambda _: None)
+    out = tcia_nlst.fetch_nlst_extras(
+        tmp_path / "dest", "v25", pins=pins, skip_series=True, log=lambda _: None
+    )
     assert out["passed"] is False
     assert (tmp_path / "dest" / "tcia" / "files" / "a.csv.unexpected").exists()
 
 
 # --- Synapse ------------------------------------------------------------------------------------------
 
-FILES = {"syn100": ("vol_1.2.840.99.nii.gz", b"volume!"), "syn101": ("seg.mha", b"mask"), "syn102": ("seg.yml", b"y")}
+FILES = {
+    "syn100": ("vol_1.2.840.99.nii.gz", b"volume!"),
+    "syn101": ("seg.mha", b"mask"),
+    "syn102": ("seg.yml", b"y"),
+}
 
 
 @pytest.fixture
@@ -178,7 +190,13 @@ def syn(monkeypatch):
             if payload["parentId"] == "syn1":
                 if "nextPageToken" not in payload:
                     return {
-                        "page": [{"id": "syn2", "type": "org.sagebionetworks.repo.model.Folder", "name": "f"}],
+                        "page": [
+                            {
+                                "id": "syn2",
+                                "type": "org.sagebionetworks.repo.model.Folder",
+                                "name": "f",
+                            }
+                        ],
                         "nextPageToken": "p2",
                     }
                 return {
@@ -206,7 +224,11 @@ def syn(monkeypatch):
             fh = payload["requestedFiles"][0]
             if fh["associateObjectId"] == "syn102":
                 return {"requestedFiles": [{"failureCode": "UNAUTHORIZED"}]}
-            return {"requestedFiles": [{"preSignedURL": f"https://s3.example.invalid/{fh['associateObjectId']}"}]}
+            return {
+                "requestedFiles": [
+                    {"preSignedURL": f"https://s3.example.invalid/{fh['associateObjectId']}"}
+                ]
+            }
         raise AssertionError(url)
 
     def get(url, params, headers):
@@ -232,7 +254,8 @@ def syn(monkeypatch):
 
 def syn_dataset(exts=((".nii.gz",), (".mha",), (".yml",))):
     groups = tuple(
-        Group(n, parent="syn1", extensions=e) for n, e in zip(("volumes", "segs", "meta"), exts, strict=True)
+        Group(n, parent="syn1", extensions=e)
+        for n, e in zip(("volumes", "segs", "meta"), exts, strict=True)
     )
     return dataset("synapse", "syn1", groups, ("volumes", "segs", "meta"))
 
@@ -245,33 +268,51 @@ def test_synapse_token_is_required(tmp_path, monkeypatch):
 
 def test_synapse_manifest_files_by_extension_under_synapse_ids(tmp_path, syn):
     with fake_index.fixed_provenance():
-        s = synapse.build_manifest(syn_dataset(), tmp_path, groups=["volumes", "segs", "meta"], shards=1, release="r")
-    rows = {r["object_id"]: r for r in __import__("radget").manifests.rows(tmp_path, s)}
+        s = synapse.build_manifest(
+            syn_dataset(), tmp_path, groups=["volumes", "segs", "meta"], shards=1, release="r"
+        )
+    rows = {r["object_id"]: r for r in manifests.rows(tmp_path, s)}
     assert set(rows) == {"syn100", "syn101", "syn102"}
     assert rows["syn100"]["stored_name"] == "syn100.nii.gz" and rows["syn100"]["version"] == "3"
-    assert rows["syn100"]["file_name"] == FILES["syn100"][0]  # the original name stays in the private manifest
+    assert (
+        rows["syn100"]["file_name"] == FILES["syn100"][0]
+    )  # the original name stays in the private manifest
     assert "1.2.840" not in rows["syn100"]["relpath"]
-    assert not any("not-a-real-token" in json.dumps(c) for c in syn.calls if c[0] != "POST" and c[0] != "GET")
+    assert not any(
+        "not-a-real-token" in json.dumps(c) for c in syn.calls if c[0] != "POST" and c[0] != "GET"
+    )
 
 
 def test_synapse_unknown_extension_is_named_but_not_the_file(tmp_path, syn):
     with pytest.raises(RadgetError) as e:
         synapse.build_manifest(
-            syn_dataset(((".nii.gz",), (".mha",), (".json",))), tmp_path, groups=["volumes"], shards=1, release="r"
+            syn_dataset(((".nii.gz",), (".mha",), (".json",))),
+            tmp_path,
+            groups=["volumes"],
+            shards=1,
+            release="r",
         )
     assert ".yml" in str(e.value) and "seg.yml" not in str(e.value)
 
 
-def test_synapse_extensions_choose_files_from_a_folder_that_holds_others(tmp_path, syn, monkeypatch):
+def test_synapse_extensions_choose_files_from_a_folder_that_holds_others(
+    tmp_path, syn, monkeypatch
+):
     said: list[str] = []
     monkeypatch.setattr(source_api, "log", said.append)
-    got = source_api.synapse("syn1", download=True, extensions=".NII.gz, .mha", root=tmp_path, verbose=False)
+    got = source_api.synapse(
+        "syn1", download=True, extensions=".NII.gz, .mha", root=tmp_path, verbose=False
+    )
     assert got["download"]["shards"][0]["ok"] == 2 and got["verify"]["passed"]
     assert got["manifest"]["objects"] == 2 and got["manifest"]["files_left_out"] == 1
     assert "1 file(s) under syn1 have another extension and are left out" in said
     assert "seg.yml" not in json.dumps(got) and not any("seg.yml" in line for line in said)
-    with fake_index.fixed_provenance():  # a registered dataset's groups not asked for are counted too
-        s = synapse.build_manifest(syn_dataset(), tmp_path / "m", groups=["segs"], shards=1, release="r")
+    with (
+        fake_index.fixed_provenance()
+    ):  # a registered dataset's groups not asked for are counted too
+        s = synapse.build_manifest(
+            syn_dataset(), tmp_path / "m", groups=["segs"], shards=1, release="r"
+        )
     assert (s["objects"], s["files_left_out"]) == (1, 2)
 
 
@@ -300,11 +341,18 @@ def test_synapse_fetch_checks_md5_and_refusal(tmp_path, syn):
 
 def test_direct_manifest_and_fetch_against_the_pin(tmp_path, monkeypatch):
     data = b"archive bytes"
-    a = Archive("toy.zip", hashlib.sha256(data).hexdigest(), len(data), url="https://example.invalid/toy.zip")
+    a = Archive(
+        "toy.zip",
+        hashlib.sha256(data).hexdigest(),
+        len(data),
+        url="https://example.invalid/toy.zip",
+    )
     ds = dataset("direct", "toy", (Group("archive"),), ("archive",), archive=a)
     with fake_index.fixed_provenance():
-        s = direct.build_manifest(ds, tmp_path / "m", groups=["archive"], shards=1, release="sha256-x")
-    r = next(iter(__import__("radget").manifests.rows(tmp_path / "m", s)))
+        s = direct.build_manifest(
+            ds, tmp_path / "m", groups=["archive"], shards=1, release="sha256-x"
+        )
+    r = next(iter(manifests.rows(tmp_path / "m", s)))
     assert r["object_id"] == str(uuid.uuid5(uuid.NAMESPACE_URL, a.url)) and r["sha256"] == a.sha256
     fake = FakeHTTP().install(monkeypatch)
     fake.files[a.url] = data
@@ -318,7 +366,17 @@ def test_direct_manifest_and_fetch_against_the_pin(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(
     "name",
-    ["../../outside.txt", "/nowhere/outside.txt", "a/b.zip", "a\\b.zip", ".bashrc", ".", "..", "a\0b.zip", "a\nb.zip"],
+    [
+        "../../outside.txt",
+        "/nowhere/outside.txt",
+        "a/b.zip",
+        "a\\b.zip",
+        ".bashrc",
+        ".",
+        "..",
+        "a\0b.zip",
+        "a\nb.zip",
+    ],
 )
 def test_a_direct_download_takes_one_plain_file_name(tmp_path, name):
     """A name that is a path would have written the file there, and removed what is there when the transfer failed."""
@@ -326,7 +384,9 @@ def test_a_direct_download_takes_one_plain_file_name(tmp_path, name):
     payload.write_bytes(b"bytes")
     for url in (payload.as_uri(), (tmp_path / "missing.zip").as_uri()):
         with pytest.raises(RadgetError, match="plain file name"):
-            source_api.direct(url, True, "0" * 64, 5, name, dataset_id="toy", root=tmp_path / "c", verbose=False)
+            source_api.direct(
+                url, True, "0" * 64, 5, name, dataset_id="toy", root=tmp_path / "c", verbose=False
+            )
     assert sorted(p.name for p in tmp_path.iterdir()) == ["toy.zip"]  # no folder, no file
 
 
@@ -342,9 +402,18 @@ def test_a_fetcher_writes_only_in_its_part_folder(tmp_path, monkeypatch, name):
     part = tmp_path / "part"
     part.mkdir()
     local = manual.inspect(victim)
-    row = {"object_id": "o", "url": "https://example.invalid/f", "stored_name": name.format(absolute=victim)}
+    row = {
+        "object_id": "o",
+        "url": "https://example.invalid/f",
+        "stored_name": name.format(absolute=victim),
+    }
     row |= {"bytes": "5", "md5": "", "sha256": "", "group": "g", "file_handle_id": "h"}
-    for fetcher in (FileFetcher("r"), direct.Fetcher("r"), synapse.Fetcher("r"), manual.Fetcher("r", local)):
+    for fetcher in (
+        FileFetcher("r"),
+        direct.Fetcher("r"),
+        synapse.Fetcher("r"),
+        manual.Fetcher("r", local),
+    ):
         with pytest.raises(TransferFailed, match="not a plain file name") as e:
             fetcher.fetch(row, part)
         assert not e.value.retry
@@ -373,7 +442,9 @@ def test_direct_google_drive_uses_gdown(tmp_path, monkeypatch):
     assert direct.Fetcher("x").fetch(row, part).bytes == 5 and seen["id"] == "abc"
 
 
-def test_direct_drive_errors_are_transfer_failures_and_a_changed_file_is_not_retried(tmp_path, monkeypatch):
+def test_direct_drive_errors_are_transfer_failures_and_a_changed_file_is_not_retried(
+    tmp_path, monkeypatch
+):
     class QuotaExceeded(Exception):  # gdown raises its own exception types
         pass
 
@@ -381,7 +452,12 @@ def test_direct_drive_errors_are_transfer_failures_and_a_changed_file_is_not_ret
         raise QuotaExceeded("too many users have viewed or downloaded this file")
 
     monkeypatch.setitem(sys.modules, "gdown", types.SimpleNamespace(download=refuse))
-    row = {"object_id": "o", "url": direct.DRIVE_URL.format(id="abc"), "stored_name": "c.zip", "group": "archive"}
+    row = {
+        "object_id": "o",
+        "url": direct.DRIVE_URL.format(id="abc"),
+        "stored_name": "c.zip",
+        "group": "archive",
+    }
     part = tmp_path / "p"
     part.mkdir()
     with pytest.raises(TransferFailed, match="QuotaExceeded") as e:
@@ -396,7 +472,9 @@ def test_direct_drive_errors_are_transfer_failures_and_a_changed_file_is_not_ret
     with pytest.raises(TransferFailed, match="bytes=5/6") as e:  # cut off: retried
         direct.Fetcher("x").fetch({**row, "bytes": "6", "sha256": "0" * 64}, part)
     assert e.value.retry
-    with pytest.raises(TransferFailed, match="sha256 differs") as e:  # a different file: not retried
+    with pytest.raises(
+        TransferFailed, match="sha256 differs"
+    ) as e:  # a different file: not retried
         direct.Fetcher("x").fetch({**row, "bytes": "5", "sha256": "0" * 64}, part)
     assert not e.value.retry
 

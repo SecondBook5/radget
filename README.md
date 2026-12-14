@@ -1,22 +1,119 @@
 # radget
 
 [![CI](https://github.com/SecondBook5/radget/actions/workflows/ci.yml/badge.svg)](https://github.com/SecondBook5/radget/actions/workflows/ci.yml)
+[![Live sources](https://github.com/SecondBook5/radget/actions/workflows/live.yml/badge.svg)](https://github.com/SecondBook5/radget/actions/workflows/live.yml)
 [![License: BSD-2-Clause](https://img.shields.io/badge/license-BSD--2--Clause-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
-[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-informational.svg)](CHANGELOG.md)
+[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-informational.svg)](CHANGELOG.md)
 [![IDC data release v25](https://img.shields.io/badge/IDC-v25-lightgrey.svg)](src/radget/data/datasets.toml)
 
 `radget` is a free, open-source command-line tool and Python package that enables efficient retrieval of public medical imaging datasets. `radget` consists of separate but interoperable modules, each designed to find, download, verify or cite one dataset source in a single line of code.
 
 radget's design follows [gget](https://github.com/scverse/gget), by Laura Luebbert and Lior Pachter ([Acknowledgments](#acknowledgments)).
 
+![radget's modules, each with one command, its Python form and what it returns](docs/figures/overview.svg)
+
 If you use `radget` in a publication, please cite it, and the datasets you download (`radget cite <dataset>`):
 
 ```
-Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
+Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
 ```
 
-Public imaging collections change: series are revised, annotation sets are added, and counts drift between archives. For an analysis to be reproducible, its input has to be named exactly. Every `radget` download is pinned to one data release, lands in the same folder layout whatever the source, is checked file by file (exact bytes, or the provider's checksum), and leaves a manifest, a ledger and a dataset card that say what was fetched, from where, under which licence and when. Molecular data that belongs to the same patients (GEO, the NCI Genomic Data Commons, the Proteomic Data Commons) comes along on request, with a table that links each imaging patient to their molecular case. It is fast where it matters: NLST (209,147 series, 12.0 TB) downloaded on a Slurm cluster (MSK's IRIS) in about 50 minutes ([design](docs/design.md)).
+## Installation
+
+```bash
+uv pip install "git+https://github.com/SecondBook5/radget@v0.3.0"
+```
+
+or
+
+```bash
+python -m pip install "git+https://github.com/SecondBook5/radget@v0.3.0"
+```
+
+radget needs Python 3.12 or later, and is developed and tested on Linux. From source:
+
+```bash
+git clone https://github.com/SecondBook5/radget.git
+cd radget
+python -m pip install .
+```
+
+For the exact tested versions (Python 3.13; `requirements.lock` also installs the development tools): `python -m pip install --require-hashes -r requirements.lock && python -m pip install --no-deps -e .`
+
+`radget setup direct` installs gdown, which only Google Drive archives such as Coltea need. On a Slurm cluster, `slurm/setup_env.sh` builds a dedicated, pinned conda environment instead ([below](#running-on-a-slurm-cluster)).
+
+## [Manual](docs/index.md)
+
+One page per module, with every option and an example in the shell and in Python. Also: [common options](docs/options.md), [layout](docs/layout.md), [running on a Slurm cluster](docs/slurm.md), [NLST](docs/nlst.md), [design and validation](docs/design.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md).
+
+## Quick start
+
+Command line:
+
+```bash
+# Find public lung CT datasets, in the registry and the literature catalog
+radget search lung --modality CT
+
+# Find collections that have kidney tumours annotated
+radget find kidney tumor
+
+# Read a dataset's card: licence, citation, groups, molecular data
+radget info nsclc_radiogenomics
+
+# See what the Imaging Data Commons holds for TCGA-LUAD, by modality
+radget idc tcga_luad
+
+# Try a dataset: 5 of the 936 series of RIDER Lung CT (43 GB in all), each checked and made read-only
+radget download rider_lung_ct --limit 5
+
+# Count what is on disk against the manifest (after this pilot it reports the rest as missing and exits 1)
+radget verify rider_lung_ct
+
+# See the molecular files of a GDC project and of a GEO series
+radget gdc TCGA-LUAD
+radget geo GSE103584
+
+# Get the citations and licences
+radget cite rider_lung_ct --format bibtex
+```
+
+Python:
+
+```python
+import radget
+
+radget.search("lung", modality="CT")
+radget.find(["kidney", "tumor"])
+radget.info("nsclc_radiogenomics")
+radget.idc("tcga_luad")
+radget.download("rider_lung_ct", limit=5)
+radget.verify("rider_lung_ct")
+radget.gdc("TCGA-LUAD")
+radget.geo("GSE103584")
+radget.cite("rider_lung_ct", format="bibtex")
+```
+
+Datasets land in `~/radget_data` unless `RADGET_ROOT` or `--root` says otherwise. Whole datasets are large (TCGA-LUAD with slides 666 GB, NLST 12 TB): run them as [Slurm jobs](#running-on-a-slurm-cluster). `radget download tcga_luad --companions --no-images` fetches the cohort's molecular files (8 GB). `python examples/synthetic_dataset.py` runs search, info, a pinned download, deep verification and a citation offline, on synthetic data.
+
+#### Try it in your browser
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SecondBook5/radget/blob/main/examples/quickstart.ipynb) [`examples/quickstart.ipynb`](examples/quickstart.ipynb): find a dataset, download a CT series, check it, look at it and cite it.
+
+### Use with Claude Code <!-- guard: allow no-ai-attribution -->
+
+[`skills/radget/`](skills/radget/SKILL.md) is a skill that teaches Claude Code radget's workflow: find, size, settle the scope, confirm licence terms with the user, pilot, download (as Slurm arrays on a cluster), verify and cite. Install it as a plugin: <!-- guard: allow no-ai-attribution -->
+
+```text
+/plugin marketplace add SecondBook5/radget
+/plugin install radget@radget
+```
+
+Or copy the folder to `~/.claude/skills/radget/`. If radget is missing, the skill asks before installing it into an environment of its own. <!-- guard: allow no-ai-attribution -->
+
+## Why radget
+
+Public imaging collections change: series are revised, annotation sets are added, and counts drift between archives. For an analysis to be reproducible, its input has to be named exactly. Every `radget` download is pinned to one data release, lands in the same folder layout whatever the source, is checked file by file (exact bytes, or the provider's checksum), and leaves a manifest, a ledger and a dataset card that say what was fetched, from where, under which licence and when. Molecular data that belongs to the same patients (GEO, the NCI Genomic Data Commons, the Proteomic Data Commons) comes along on request, with a table that links each imaging patient to their molecular case. It is fast where it matters: the pipeline radget grew from downloaded NLST (209,147 series, 12.0 TB) on a Slurm cluster (MSK's IRIS) in about 50 minutes ([design](docs/design.md)).
 
 ## Modules
 
@@ -57,6 +154,8 @@ Every module is also a Python function with the same name and arguments (`radget
 - **Deleting or overwriting:** finished objects are read-only, and moving a dataset (`radget migrate --execute`) happens only on request, by renaming, with verification before and after.
 - **Hosting data:** every object comes from its provider, under the provider's licence.
 
+Missing a dataset or a source, or something does not work? [Open an issue](https://github.com/SecondBook5/radget/issues/new/choose).
+
 ## How it works
 
 ```mermaid
@@ -76,66 +175,6 @@ flowchart LR
   img --> unp["radget unpack<br/>checked, into a new folder"]
   ver --> rep["verification_&lt;UTC&gt;.json<br/>counts only"]
 ```
-
-## Installation
-
-```bash
-python -m pip install "git+https://github.com/SecondBook5/radget@v0.2.0"
-
-# Or a clone, with the exact tested versions (Python 3.13); requirements.lock also installs the development tools
-git clone https://github.com/SecondBook5/radget.git
-cd radget
-python -m pip install --require-hashes -r requirements.lock && python -m pip install --no-deps -e .
-
-radget setup direct    # optional: gdown, for Google Drive archives such as Coltea
-```
-
-On a Slurm cluster, `slurm/setup_env.sh` builds a dedicated, pinned conda environment instead (below).
-
-## Quick start
-
-```bash
-export RADGET_ROOT=~/radget_data           # where datasets land (this folder is also the default)
-
-radget search lung --modality CT           # public lung CT datasets: the registry and the literature catalog
-radget info nsclc_radiogenomics            # its card: licence, citation, groups, GEO companion, folders
-radget idc tcga_luad                       # what IDC holds for TCGA-LUAD, by modality (counts only)
-
-radget manifest rider_lung_ct              # the pinned list of RIDER Lung CT's 936 series (IDC v25)
-radget download rider_lung_ct --limit 5    # a pilot: 5 series, each checked and made read-only
-radget verify rider_lung_ct                # counts what is there (5 of 936 after the pilot)
-
-radget gdc TCGA-LUAD                       # open-access files of a GDC project, by data type
-radget geo GSE103584                       # a GEO series' files and sizes
-radget cite rider_lung_ct --format bibtex  # citations and licences, then radget's own
-```
-
-Python:
-
-```python
-import radget
-
-radget.search("lung", modality="CT")
-radget.info("nsclc_radiogenomics")
-radget.manifest("rider_lung_ct")
-radget.download("rider_lung_ct", limit=5)
-radget.verify("rider_lung_ct")
-radget.download("tcga_luad", companions=True, images=False)  # GDC files and the link table
-radget.cite(["tcga_luad", "nsclc_radiogenomics"], format="bibtex")
-```
-
-Whole datasets are large (TCGA-LUAD with slides 666 GB, NLST 12 TB): run them as Slurm jobs, as below. `python examples/synthetic_dataset.py` runs search, info, a pinned download, deep verification and a citation offline, on synthetic data.
-
-### Use with Claude Code <!-- guard: allow no-ai-attribution -->
-
-[`skills/radget/`](skills/radget/SKILL.md) is a skill that teaches Claude Code radget's workflow: find, size, settle the scope, confirm licence terms with the user, pilot, download (as Slurm arrays on a cluster), verify and cite. Install it as a plugin: <!-- guard: allow no-ai-attribution -->
-
-```text
-/plugin marketplace add SecondBook5/radget
-/plugin install radget@radget
-```
-
-Or copy the folder to `~/.claude/skills/radget/`. If radget is missing, the skill asks before installing it into an environment of its own. <!-- guard: allow no-ai-attribution -->
 
 ## Running on a Slurm cluster
 
@@ -261,10 +300,6 @@ Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transpa
 ## License
 
 radget is released under the [BSD 2-Clause License](LICENSE). It bundles and adapts BSD 2-Clause code and data from the Pachter Lab, and `radget find`'s term table is derived from the NCI Thesaurus (CC BY 4.0) with IDC's annotation names from idc-index-data (MIT); see [NOTICE](NOTICE). Each dataset keeps its own licence ([docs/datasets.md](docs/datasets.md), `radget cite`).
-
-## Documentation
-
-One page per module, with every option and an example in the shell and in Python, in [docs/](docs/index.md) (MkDocs Material: `pip install -e ".[docs]" && mkdocs serve`). Also: [common options](docs/options.md), [layout](docs/layout.md), [running on a Slurm cluster](docs/slurm.md), [NLST](docs/nlst.md), [design and validation](docs/design.md), [contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md).
 
 ## Acknowledgments
 

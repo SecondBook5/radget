@@ -4,26 +4,50 @@
 
 radget's design follows [gget](https://github.com/scverse/gget), developed by Laura Luebbert in the lab of Lior Pachter; these pages follow the format of gget's manual. We thank Dr. Lior Pachter for the inspiration.
 
+![radget's modules, each with one command, its Python form and what it returns](figures/overview.svg)
+
 If you use radget in a publication, please cite it, and the datasets you download (`radget cite <dataset>`):
 
 ```
-Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.2.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
+Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
 ```
 
 `radget cite` prints this citation (`--format bibtex` for BibTeX), together with gget's: Luebbert L, Pachter L. Efficient querying of genomic reference databases with gget. *Bioinformatics*. 2023;39(1):btac836. [doi:10.1093/bioinformatics/btac836](https://doi.org/10.1093/bioinformatics/btac836). PMID: 36610989.
 
-## Modules
+## What do you want to do?
 
-| Find and describe | Fetch and check | Sources |
-|---|---|---|
-| [search](search.md): datasets by keyword, modality and region | [manifest](manifest.md): the pinned list of what to fetch | [idc](idc.md): NCI Imaging Data Commons |
-| [find](find.md): IDC collections by annotated structure, method, age and contrast | [download](download.md): resumable, checked, read-only | [tcia](tcia.md): The Cancer Imaging Archive |
-| [catalog](catalog.md): update, mine and promote the search catalog | [verify](verify.md): file counts, bytes and checksums | [synapse](synapse.md): Synapse (token) |
-| [terms](terms.md): draft and promote find's term table (maintainers) | [import](import.md): a file you downloaded yourself, pinned | [direct](direct.md): pinned archives, Google Drive |
-| [info](info.md): the dataset card | [unpack](unpack.md): a checked archive, into a new folder | [zenodo](zenodo.md): one version of a Zenodo record |
-| [list](list.md): registered datasets | [migrate](migrate.md): older layouts into the standard one | [midrc](midrc.md): MIDRC data commons, by object id (API key) |
-| [cite](cite.md): citations and licences | | [geo](geo.md) · [gdc](gdc.md) · [pdc](pdc.md): molecular companions |
-| [setup](setup.md): what a source needs | | |
+| Question | Module |
+|---|---|
+| Which public datasets match my topic? | [`radget search`](search.md) |
+| Which collections have this structure annotated? | [`radget find`](find.md) |
+| What is in this dataset, under which licence? | [`radget info`](info.md) |
+| Which datasets can radget fetch by name? | [`radget list`](list.md) |
+| How do I cite what I used? | [`radget cite`](cite.md) |
+
+| Fetch and check | Module |
+|---|---|
+| Get a dataset | [`radget download`](download.md) |
+| See exactly what a download would fetch | [`radget manifest`](manifest.md) |
+| Is everything here, and unchanged? | [`radget verify`](verify.md) |
+| I downloaded a file myself; take it in | [`radget import`](import.md) |
+| Open an archive safely | [`radget unpack`](unpack.md) |
+| Move an older download into the standard layout | [`radget migrate`](migrate.md) |
+
+| Go to one source | Module |
+|---|---|
+| NCI Imaging Data Commons | [`radget idc`](idc.md) |
+| The Cancer Imaging Archive | [`radget tcia`](tcia.md) |
+| Synapse (token) | [`radget synapse`](synapse.md) |
+| A Zenodo record | [`radget zenodo`](zenodo.md) |
+| MIDRC data commons (API key) | [`radget midrc`](midrc.md) |
+| A pinned archive or Google Drive file | [`radget direct`](direct.md) |
+| The same patients' molecular data | [`radget geo`](geo.md), [`radget gdc`](gdc.md), [`radget pdc`](pdc.md) |
+
+| Set up and maintain | Module |
+|---|---|
+| What does a source need installed? | [`radget setup`](setup.md) |
+| Keep the search catalog current | [`radget catalog`](catalog.md) |
+| Keep `find`'s term table current (maintainers) | [`radget terms`](terms.md) |
 
 Every module is also a Python function with the same name and arguments (`radget catalog <action>` is `radget.catalog_<action>`, and `radget terms <action>` is `radget.terms_<action>`). Results are JSON on the command line (CSV with `--csv`) and DataFrames or dicts in Python. The options every module shares are on one page: [Common options](options.md).
 
@@ -42,8 +66,7 @@ Every module is also a Python function with the same name and arguments (`radget
 export RADGET_ROOT=~/radget_data                      # where datasets land
 radget search lung --modality CT                      # find datasets (registry and literature catalog)
 radget info nsclc_radiogenomics                       # the dataset card
-radget manifest rider_lung_ct                         # the pinned list of its series (seconds)
-radget download rider_lung_ct --limit 5               # a pilot: 5 of its 936 series (43 GB in all)
+radget download rider_lung_ct --limit 5               # a pilot: 5 of its 936 series (43 GB in all), each checked
 radget verify rider_lung_ct                           # counts what is there: 5 of 936 series after the pilot
 radget cite rider_lung_ct --format bibtex             # citations and licences
 ```

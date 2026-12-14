@@ -1,0 +1,451 @@
+# The publications radget cites: radget.citations reads them as REFERENCES, in this order.
+# One table per record, named by its BibTeX key. A record is filed under its PubMed id, or
+# under its DOI when it has none. Every record was checked against PubMed (or, for papers
+# PubMed does not index, against Crossref) before it was written here.
+#
+# Checked in PubMed on 2026-11-16 and 2026-11-17 (Ristea et al. and Bouget et al. against Crossref).
+
+[luebbert2023gget]
+authors = "Luebbert L, Pachter L."
+title = "Efficient querying of genomic reference databases with gget."
+journal = "Bioinformatics"
+year = 2023
+volume = "39"
+pages = "btac836"
+doi = "10.1093/bioinformatics/btac836"
+pubmed = 36610989
+issue = "1"
+
+[fedorov2023idc]
+authors = "Fedorov A, et al."
+title = "National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence."
+journal = "Radiographics"
+year = 2023
+volume = "43"
+pages = "e230180"
+doi = "10.1148/rg.230180"
+pubmed = 37999984
+issue = "12"
+
+[clark2013tcia]
+authors = "Clark K, et al."
+title = "The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository."
+journal = "J Digit Imaging"
+year = 2013
+volume = "26"
+pages = "1045-57"
+doi = "10.1007/s10278-013-9622-7"
+pubmed = 23884657
+issue = "6"
+
+[armato2011lidc]
+authors = "Armato SG 3rd, et al."
+title = "The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans."
+journal = "Med Phys"
+year = 2011
+volume = "38"
+pages = "915-31"
+doi = "10.1118/1.3528204"
+pubmed = 21452728
+issue = "2"
+
+[hugo2017fourdlung]
+authors = "Hugo GD, et al."
+title = "A longitudinal four-dimensional computed tomography and cone beam computed tomography dataset for image-guided radiation therapy research in lung cancer."
+journal = "Med Phys"
+year = 2017
+volume = "44"
+pages = "762-771"
+doi = "10.1002/mp.12059"
+pubmed = 27991677
+issue = "2"
+
+[tsai2021ricord]
+authors = "Tsai EB, et al."
+title = "The RSNA International COVID-19 Open Radiology Database (RICORD)."
+journal = "Radiology"
+year = 2021
+volume = "299"
+pages = "E204-E213"
+doi = "10.1148/radiol.2021203957"
+pubmed = 33399506
+issue = "1"
+
+[bakr2018radiogenomic]
+authors = "Bakr S, et al."
+title = "A radiogenomic dataset of non-small cell lung cancer."
+journal = "Sci Data"
+year = 2018
+volume = "5"
+pages = "180202"
+doi = "10.1038/sdata.2018.202"
+pubmed = 30325352
+
+[aerts2014radiomics]
+authors = "Aerts HJWL, et al."
+title = "Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach."
+journal = "Nat Commun"
+year = 2014
+volume = "5"
+pages = "4006"
+doi = "10.1038/ncomms5006"
+pubmed = 24892406
+
+[vanguri2022mind]
+authors = "Vanguri RS, et al."
+title = "Multimodal integration of radiology, pathology and genomics for prediction of response to PD-(L)1 blockade in patients with non-small cell lung cancer."
+journal = "Nat Cancer"
+year = 2022
+volume = "3"
+pages = "1151-1164"
+doi = "10.1038/s43018-022-00416-8"
+pubmed = 36038778
+issue = "10"
+
+[gillette2020luad]
+authors = "Gillette MA, et al."
+title = "Proteogenomic Characterization Reveals Therapeutic Vulnerabilities in Lung Adenocarcinoma."
+journal = "Cell"
+year = 2020
+volume = "182"
+pages = "200-225.e35"
+doi = "10.1016/j.cell.2020.06.013"
+pubmed = 32649874
+issue = "1"
+
+[satpathy2021lscc]
+authors = "Satpathy S, et al."
+title = "A proteogenomic portrait of lung squamous cell carcinoma."
+journal = "Cell"
+year = 2021
+volume = "184"
+pages = "4348-4371.e40"
+doi = "10.1016/j.cell.2021.07.016"
+pubmed = 34358469
+issue = "16"
+
+# The CPTAC cohorts' proteogenomic papers, as their PDC studies name them; checked in PubMed on 2026-12-01.
+[chu2026aml]
+authors = "Chu SA, et al."
+title = "Integrated proteogenomic and metabolomic profiling of acute myeloid leukemias to identify molecular subtypes and associated therapy targets."
+journal = "Nat Cancer"
+year = 2026
+volume = "7"
+pages = "993-1015"
+doi = "10.1038/s43018-026-01175-6"
+pubmed = 42286338
+issue = "6"
+
+[krug2020brca]
+authors = "Krug K, et al."
+title = "Proteogenomic Landscape of Breast Cancer Tumorigenesis and Targeted Therapy."
+journal = "Cell"
+year = 2020
+volume = "183"
+pages = "1436-1456.e31"
+doi = "10.1016/j.cell.2020.10.036"
+pubmed = 33212010
+issue = "5"
+
+[clark2019ccrcc]
+authors = "Clark DJ, et al."
+title = "Integrated Proteogenomic Characterization of Clear Cell Renal Cell Carcinoma."
+journal = "Cell"
+year = 2019
+volume = "179"
+pages = "964-983.e31"
+doi = "10.1016/j.cell.2019.10.007"
+pubmed = 31675502
+issue = "4"
+
+[vasaikar2019coad]
+authors = "Vasaikar S, et al."
+title = "Proteogenomic Analysis of Human Colon Cancer Reveals New Therapeutic Opportunities."
+journal = "Cell"
+year = 2019
+volume = "177"
+pages = "1035-1049.e19"
+doi = "10.1016/j.cell.2019.03.030"
+pubmed = 31031003
+issue = "4"
+
+[wang2021gbm]
+authors = "Wang LB, et al."
+title = "Proteogenomic and metabolomic characterization of human glioblastoma."
+journal = "Cancer Cell"
+year = 2021
+volume = "39"
+pages = "509-528.e20"
+doi = "10.1016/j.ccell.2021.01.006"
+pubmed = 33577785
+issue = "4"
+
+[huang2021hnscc]
+authors = "Huang C, et al."
+title = "Proteogenomic insights into the biology and treatment of HPV-negative head and neck squamous cell carcinoma."
+journal = "Cancer Cell"
+year = 2021
+volume = "39"
+pages = "361-379.e16"
+doi = "10.1016/j.ccell.2020.12.007"
+pubmed = 33417831
+issue = "3"
+
+[mcdermott2020ov]
+authors = "McDermott JE, et al."
+title = "Proteogenomic Characterization of Ovarian HGSC Implicates Mitotic Kinases, Replication Stress in Observed Chromosomal Instability."
+journal = "Cell Rep Med"
+year = 2020
+volume = "1"
+pages = "100004"  # PubMed gives no pages: the article number its DOI ends in
+doi = "10.1016/j.xcrm.2020.100004"
+pubmed = 32529193
+issue = "1"
+
+[cao2021pda]
+authors = "Cao L, et al."
+title = "Proteogenomic characterization of pancreatic ductal adenocarcinoma."
+journal = "Cell"
+year = 2021
+volume = "184"
+pages = "5031-5052.e26"
+doi = "10.1016/j.cell.2021.08.023"
+pubmed = 34534465
+issue = "19"
+
+[wang2026stad]
+authors = "Wang Y, et al."
+title = "A 15-layer multi-omics analysis of gastric cancer ecotypes provides therapeutic insights."
+journal = "Cell Rep Med"
+year = 2026
+volume = "7"
+pages = "102756"
+doi = "10.1016/j.xcrm.2026.102756"
+pubmed = 42013851
+issue = "5"
+
+[dou2020ucec]
+authors = "Dou Y, et al."
+title = "Proteogenomic Characterization of Endometrial Carcinoma."
+journal = "Cell"
+year = 2020
+volume = "180"
+pages = "729-748.e26"
+doi = "10.1016/j.cell.2020.01.026"
+pubmed = 32059776
+issue = "4"
+
+[grossman2016gdc]
+authors = "Grossman RL, et al."
+title = "Toward a Shared Vision for Cancer Genomic Data."
+journal = "N Engl J Med"
+year = 2016
+volume = "375"
+pages = "1109-12"
+doi = "10.1056/NEJMp1607591"
+pubmed = 27653561
+issue = "12"
+
+[barrett2013geo]
+authors = "Barrett T, et al."
+title = "NCBI GEO: archive for functional genomics data sets--update."
+journal = "Nucleic Acids Res"
+year = 2013
+volume = "41"
+pages = "D991-5"
+doi = "10.1093/nar/gks1193"
+pubmed = 23193258
+issue = "Database issue"
+
+[draelos2021radchestct]
+authors = "Draelos RL, Dov D, Mazurowski MA, Lo JY, Henao R, Rubin GD, Carin L."
+title = "Machine-learning-based multiple abnormality prediction with large-scale chest computed tomography volumes."
+journal = "Med Image Anal"
+year = 2021
+volume = "67"
+pages = "101857"
+doi = "10.1016/j.media.2020.101857"
+pubmed = 33129142
+
+[akinci2025totalsegmentatormri]
+authors = "Akinci D'Antonoli T, et al."
+title = "TotalSegmentator MRI: Robust Sequence-independent Segmentation of Multiple Anatomic Structures in MRI."
+journal = "Radiology"
+year = 2025
+volume = "314"
+pages = "e241613"
+doi = "10.1148/radiol.241613"
+pubmed = 39964271
+issue = "2"
+
+[thummerer2025synthrad]
+authors = "Thummerer A, et al."
+title = "SynthRAD2025 Grand Challenge dataset: Generating synthetic CTs for radiotherapy from head to abdomen."
+journal = "Med Phys"
+year = 2025
+volume = "52"
+pages = "e17981"
+doi = "10.1002/mp.17981"
+pubmed = 40665582
+issue = "7"
+
+[rojaspizarro2026recist]
+authors = "Rojas-Pizarro R, et al."
+title = "A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes."
+journal = "Sci Data"
+year = 2026
+volume = "13"
+pages = "270"
+doi = "10.1038/s41597-026-06597-6"
+pubmed = 41559108
+issue = "1"
+
+[bartnik2024wawtace]  # checked in PubMed on 2026-12-01
+authors = "Bartnik K, et al."
+title = "WAW-TACE: A Hepatocellular Carcinoma Multiphase CT Dataset with Segmentations, Radiomics Features, and Clinical Data."
+journal = "Radiol Artif Intell"
+year = 2024
+volume = "6"
+pages = "e240296"
+doi = "10.1148/ryai.240296"
+pubmed = 39441110
+issue = "6"
+
+[kavur2021chaos]  # checked in PubMed on 2026-12-01
+authors = "Kavur AE, et al."
+title = "CHAOS Challenge - combined (CT-MR) healthy abdominal organ segmentation."
+journal = "Med Image Anal"
+year = 2021
+volume = "69"
+pages = "101950"
+doi = "10.1016/j.media.2020.101950"
+pubmed = 33421920
+
+[machtay2013acrin6668]  # checked in PubMed on 2026-12-08
+authors = "Machtay M, et al."
+title = "Prediction of survival by [18F]fluorodeoxyglucose positron emission tomography in patients with locally advanced non-small-cell lung cancer undergoing definitive chemoradiation therapy: results of the ACRIN 6668/RTOG 0235 trial."
+journal = "J Clin Oncol"
+year = 2013
+volume = "31"
+pages = "3823-30"
+doi = "10.1200/JCO.2012.47.5947"
+pubmed = 24043740
+issue = "30"
+
+[simpson2024crlm]  # checked in PubMed on 2026-12-08
+authors = "Simpson AL, et al."
+title = "Preoperative CT and survival data for patients undergoing resection of colorectal liver metastases."
+journal = "Sci Data"
+year = 2024
+volume = "11"
+pages = "172"
+doi = "10.1038/s41597-024-02981-2"
+pubmed = 38321027
+issue = "1"
+
+[saha2018duke]  # checked in PubMed on 2026-12-08
+authors = "Saha A, et al."
+title = "A machine learning approach to radiogenomics of breast cancer: a study of 922 subjects and 529 DCE-MRI features."
+journal = "Br J Cancer"
+year = 2018
+volume = "119"
+pages = "508-516"
+doi = "10.1038/s41416-018-0185-8"
+pubmed = 30033447
+issue = "4"
+
+[morshid2019hcctace]  # checked in PubMed on 2026-12-08 (article number e180021, from TCIA's record)
+authors = "Morshid A, et al."
+title = "A machine learning model to predict hepatocellular carcinoma response to transcatheter arterial chemoembolization."
+journal = "Radiol Artif Intell"
+year = 2019
+volume = "1"
+pages = "e180021"
+doi = "10.1148/ryai.2019180021"
+pubmed = 31858078
+issue = "5"
+
+[litjens2014prostatex]  # checked in PubMed on 2026-12-08
+authors = "Litjens G, Debats O, Barentsz J, Karssemeijer N, Huisman H."
+title = "Computer-aided detection of prostate cancer in MRI."
+journal = "IEEE Trans Med Imaging"
+year = 2014
+volume = "33"
+pages = "1083-92"
+doi = "10.1109/TMI.2014.2303821"
+pubmed = 24770913
+issue = "5"
+
+[li2015qinbreast]  # checked in PubMed on 2026-12-08
+authors = "Li X, et al."
+title = "Multiparametric magnetic resonance imaging for predicting pathological response after the first cycle of neoadjuvant chemotherapy in breast cancer."
+journal = "Invest Radiol"
+year = 2015
+volume = "50"
+pages = "195-204"
+doi = "10.1097/RLI.0000000000000100"
+pubmed = 25360603
+issue = "4"
+
+[armato2016lungx]  # checked in PubMed on 2026-12-08
+authors = "Armato SG, et al."
+title = "LUNGx Challenge for computerized lung nodule classification."
+journal = "J Med Imaging (Bellingham)"
+year = 2016
+volume = "3"
+pages = "044506"
+doi = "10.1117/1.JMI.3.4.044506"
+pubmed = 28018939
+issue = "4"
+
+[bakas2022upenngbm]  # checked in PubMed on 2026-12-08
+authors = "Bakas S, et al."
+title = "The University of Pennsylvania glioblastoma (UPenn-GBM) cohort: advanced MRI, clinical, genomics, & radiomics."
+journal = "Sci Data"
+year = 2022
+volume = "9"
+pages = "453"
+doi = "10.1038/s41597-022-01560-7"
+pubmed = 35906241
+issue = "1"
+
+[rusu2017lungfused]  # checked in PubMed on 2026-12-09
+authors = "Rusu M, Rajiah P, Gilkeson R, Yang M, Donatelli C, Thawani R, Jacono FJ, Linden P, Madabhushi A."
+title = "Co-registration of pre-operative CT with ex vivo surgically excised ground glass nodules to define spatial extent of invasive adenocarcinoma on in vivo imaging: a proof-of-concept study."
+journal = "Eur Radiol"
+year = 2017
+volume = "27"
+pages = "4209-4217"
+doi = "10.1007/s00330-017-4813-0"
+pubmed = 28386717
+issue = "10"
+
+[chadha2026brainmets]  # checked in PubMed on 2026-12-09
+authors = "Chadha S, Sritharan DV, Dolezal D, Chande S, Hager T, Bousabarah K, Aboian MS, Chiang V, Lin M, Nguyen DX, Aneja S."
+title = "Matched MRI, Segmentations, and Histopathologic Images of Brain Metastases from Primary Lung Cancer."
+journal = "Sci Data"
+year = 2026
+volume = "13"
+pages = "40"
+doi = "10.1038/s41597-025-06353-2"
+pubmed = 41513658
+issue = "1"
+
+[bouget2023mediastinal]
+authors = "Bouget D, Pedersen A, Vanel J, Leira HO, Langø T."
+title = "Mediastinal lymph nodes segmentation using 3D convolutional neural network ensembles and anatomical priors guiding."
+journal = "Computer Methods in Biomechanics and Biomedical Engineering: Imaging & Visualization"
+year = 2023
+volume = "11"
+pages = "44-58"
+doi = "10.1080/21681163.2022.2043778"
+issue = "1"
+
+[ristea2023cytran]
+authors = "Ristea N-C, Miron A-I, Savencu O, Georgescu M-I, Verga N, Khan FS, Ionescu RT."
+title = "CyTran: A cycle-consistent transformer with multi-level consistency for non-contrast to contrast CT translation."
+journal = "Neurocomputing"
+year = 2023
+volume = "538"
+pages = "126211"
+doi = "10.1016/j.neucom.2023.03.072"

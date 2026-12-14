@@ -1,5 +1,6 @@
 """The transfer loop's failure paths: interruption, refusals, unexpected errors, lost ledger lines."""
 
+import errno
 import hashlib
 import os
 import signal
@@ -8,10 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from radget import manifests, pipeline, provenance, transfer
+from radget import provenance
+from radget.cohort import manifests, pipeline
 from radget.errors import AccessRefused, Stopped
-from radget.transfer import Placed, TransferFailed
-from radget.verify import ledger_checksums, verify_manifest
+from radget.fetching import locking, placement, transfer
+from radget.fetching.placement import Placed, TransferFailed
+from radget.fetching.verification import ledger_checksums, verify_manifest
 from tests import fake_index
 
 PAYLOADS = [f"object {k}\n".encode() * (k + 1) for k in range(6)]
@@ -37,7 +40,15 @@ def row(k, payload):
 class Fetcher:
     """Writes each payload; behaviour per row index: an exception to raise, or a callable to run first."""
 
-    ledger_header = ("object_id", "release", "files", "bytes", "completed_utc", "slurm_job", "sha256")
+    ledger_header = (
+        "object_id",
+        "release",
+        "files",
+        "bytes",
+        "completed_utc",
+        "slurm_job",
+        "sha256",
+    )
     failed_header = ("object_id", "group", "error")
 
     def __init__(self, rows, actions=None):
@@ -93,7 +104,9 @@ def shard_rows(mdir, k):
 
 
 def run(mdir, area, fetcher, k=0, **kw):
-    return transfer.run_shard(mdir / manifests.shard_name(k), area, fetcher, log=lambda _: None, **kw)
+    return transfer.run_shard(
+        mdir / manifests.shard_name(k), area, fetcher, log=lambda _: None, **kw
+    )
 
 
 def ledger_ids(mdir, k=0):
@@ -105,7 +118,9 @@ def test_an_access_refusal_stops_the_shard_and_keeps_the_ledger(shards):
     mdir, rows, area = shards
     mine = shard_rows(mdir, 0)
     second = rows.index(next(r for r in rows if r["object_id"] == mine[1]["object_id"]))
-    fetcher = Fetcher(rows, {second: AccessRefused("https://example.invalid refused access (HTTP 403)")})
+    fetcher = Fetcher(
+        rows, {second: AccessRefused("https://example.invalid refused access (HTTP 403)")}
+    )
     result = run(mdir, area, fetcher, workers=1, retries=3)
     assert (result["ok"], result["failed"], result["stopped"]) == (1, 1, len(mine) - 2)
     assert fetcher.calls[second] == 1  # not retried
@@ -126,7 +141,11 @@ def test_any_other_error_fails_only_that_object(shards):
     assert "OSError: disk hiccup" in (mdir / "ledger" / "shard_000.failed.tsv").read_text()
     report = verify_manifest(mdir, area, dataset="toy", deep=True, log=lambda _: None)
     done = len(mine) - 1  # shard 1 has not run yet
-    assert (report["complete"], report["missing"], report["mismatch"]) == (done, len(rows) - done, 0)
+    assert (report["complete"], report["missing"], report["mismatch"]) == (
+        done,
+        len(rows) - done,
+        0,
+    )
 
 
 def test_a_failure_that_would_repeat_is_not_retried(shards):
@@ -148,11 +167,17 @@ def test_a_run_over_part_of_a_shard_keeps_the_rest_of_its_failed_list(shards):
         return Fetcher(rows, {index[mine[k]]: OSError(f"try {k}") for k in which})
 
     def listed():
-        return [line.split("\t")[0] for line in path.read_text().splitlines()[1:]] if path.exists() else []
+        return (
+            [line.split("\t")[0] for line in path.read_text().splitlines()[1:]]
+            if path.exists()
+            else []
+        )
 
     assert run(mdir, area, failing(0, 2), workers=1, retries=1)["failed"] == 2
     assert listed() == [mine[0], mine[2]]
-    result = run(mdir, area, failing(1, 2), workers=1, retries=1, limit=1)  # a pilot of the first object, which works
+    result = run(
+        mdir, area, failing(1, 2), workers=1, retries=1, limit=1
+    )  # a pilot of the first object, which works
     assert result["ok"] == 1 and listed() == [mine[2]] and result["failed_list"] == str(path)
     run(mdir, area, failing(), workers=1, retries=1, limit=2)  # nothing new to say about the third
     assert listed() == [mine[2]]
@@ -161,9 +186,13 @@ def test_a_run_over_part_of_a_shard_keeps_the_rest_of_its_failed_list(shards):
     run(mdir, area, failing(), workers=1, retries=1, stop=stop)  # stopped before it tried the third
     assert listed() == [mine[2]]
     (again,) = [r for r in shard_rows(mdir, 0) if r["object_id"] == mine[2]]
-    run(mdir, area, failing(2), workers=1, retries=1, only={again["object_id"]})  # as an import places one file
+    run(
+        mdir, area, failing(2), workers=1, retries=1, only={again["object_id"]}
+    )  # as an import places one file
     assert listed() == [mine[2]]  # once, with this run's error
-    path.write_text(path.read_text() + "not-in-this-shard\tfiles\told\n")  # as after a rebuild of the manifest
+    path.write_text(
+        path.read_text() + "not-in-this-shard\tfiles\told\n"
+    )  # as after a rebuild of the manifest
     run(mdir, area, failing(), workers=1, retries=1, only={mine[2]})
     assert not path.exists()
 
@@ -191,13 +220,23 @@ def test_sigterm_finishes_running_objects_starts_no_new_one_and_a_rerun_resumes(
     assert sorted(ledger_ids(mdir)) == sorted(r["object_id"] for r in mine)
 
 
-def test_ctrl_c_finishes_running_objects_and_starts_no_new_one(shards):
+def test_ctrl_c_finishes_running_objects_and_starts_no_new_one(shards, monkeypatch):
     mdir, rows, area = shards
     mine = shard_rows(mdir, 0)
     first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
     stop = threading.Event()
+    waiting = threading.Event()
+    as_completed = transfer.as_completed
+
+    def as_completed_after_the_threads_start(futures):
+        waiting.set()
+        return as_completed(futures)
+
+    monkeypatch.setattr(transfer, "as_completed", as_completed_after_the_threads_start)
 
     def interrupt():
+        # A person's Ctrl-C arrives while objects download, not while their threads are starting.
+        assert waiting.wait(10), "the run never waited for its objects"
         os.kill(os.getpid(), signal.SIGINT)
         assert stop.wait(10), "the run was not told to stop"
 
@@ -238,7 +277,9 @@ def test_a_stopped_shard_ends_the_run(shards, monkeypatch):
     mdir, rows, area = shards
     k = rows.index(next(r for r in rows if r["object_id"] == shard_rows(mdir, 0)[0]["object_id"]))
     fetcher = Fetcher(rows, {k: AccessRefused("refused (HTTP 401)")})
-    results = pipeline._run(mdir, area, fetcher, pipeline.Options(workers=1, retries=1), None, lambda _: None)
+    results = pipeline._run(
+        mdir, area, fetcher, pipeline.Options(workers=1, retries=1), None, lambda _: None
+    )
     assert len(results) == 1  # shard 1 never started
     assert not (mdir / "ledger" / "shard_001.tsv").exists()
 
@@ -248,7 +289,9 @@ def test_a_lost_ledger_line_is_recorded_late(shards):
     run(mdir, area, Fetcher(rows), workers=2, retries=1)
     path = mdir / "ledger" / "shard_000.tsv"
     lines = path.read_text().splitlines()
-    path.write_text("\n".join(lines[:-1]) + "\n")  # as if killed between the rename and the ledger write
+    path.write_text(
+        "\n".join(lines[:-1]) + "\n"
+    )  # as if killed between the rename and the ledger write
     lost = lines[-1].split("\t")[0]
     assert lost not in ledger_checksums(mdir)
     result = run(mdir, area, Fetcher(rows), workers=2, retries=1)
@@ -261,7 +304,15 @@ def test_a_lost_ledger_line_is_recorded_late(shards):
 class Resumable:
     """A fetcher of one file that serves byte ranges: each attempt adds one chunk and fails until it is whole."""
 
-    ledger_header = ("object_id", "release", "files", "bytes", "completed_utc", "slurm_job", "sha256")
+    ledger_header = (
+        "object_id",
+        "release",
+        "files",
+        "bytes",
+        "completed_utc",
+        "slurm_job",
+        "sha256",
+    )
     failed_header = ("object_id", "group", "error")
     resumable = True
 
@@ -284,17 +335,93 @@ class Resumable:
         return (r["object_id"], r["group"], error)
 
 
-def test_a_resumable_file_is_kept_between_attempts_and_runs_and_waits_are_honoured(tmp_path, monkeypatch):
+def test_a_resumable_file_is_kept_between_attempts_and_runs_and_waits_are_honoured(
+    tmp_path, monkeypatch
+):
     waits = []
     monkeypatch.setattr(transfer.time, "sleep", waits.append)
     r = row(0, PAYLOADS[5])
     fetcher = Resumable(PAYLOADS[5], 20)
-    status, _, err = transfer.place(r, tmp_path, fetcher, 2, threading.Event(), lambda *_: None)
-    assert (status, err, waits) == ("failed", "cut off", [60.0])  # the source's wait, not 5 s; none after the last
+    status, _, err = placement.place(r, tmp_path, fetcher, 2, threading.Event(), lambda *_: None)
+    assert (status, err, waits) == (
+        "failed",
+        "cut off",
+        [60.0],
+    )  # the source's wait, not 5 s; none after the last
     part = tmp_path / (r["relpath"] + ".partial")
     assert (part / r["stored_name"]).stat().st_size == 40  # kept for the next run
     (part / "stray.tmp").write_bytes(b"not ours")
-    status, _, _ = transfer.place(r, tmp_path, fetcher, 3, threading.Event(), lambda *_: None)
-    assert status == "ok" and (tmp_path / r["relpath"] / r["stored_name"]).read_bytes() == PAYLOADS[5]
-    assert fetcher.seen[2] == (40, [r["stored_name"]])  # resumed at 40 bytes, the stray file removed
+    status, _, _ = placement.place(r, tmp_path, fetcher, 3, threading.Event(), lambda *_: None)
+    assert (
+        status == "ok" and (tmp_path / r["relpath"] / r["stored_name"]).read_bytes() == PAYLOADS[5]
+    )
+    assert fetcher.seen[2] == (
+        40,
+        [r["stored_name"]],
+    )  # resumed at 40 bytes, the stray file removed
     assert not part.exists()
+
+
+def test_an_object_another_run_is_fetching_is_left_alone(shards):
+    """Two runs writing one .partial can join their bytes, and each would check only what it had received."""
+    mdir, rows, area = shards
+    first = shard_rows(mdir, 0)[0]
+    final = area / first["relpath"]
+    part = final.with_name(final.name + ".partial")
+    part.mkdir(parents=True)
+    (part / "theirs").write_text("half a file")
+    fetcher = Fetcher(rows)
+    with locking.held(final.with_name(final.name + ".lock")) as ours:
+        assert ours
+        result = run(mdir, area, fetcher)
+    assert (
+        result["failed"] == 1
+        and (part / "theirs").read_text() == "half a file"
+        and not final.exists()
+    )
+    assert fetcher.index[first["object_id"]] not in fetcher.calls
+    assert (
+        run(mdir, area, fetcher)["failed"] == 0 and final.is_dir()
+    )  # once the other run has ended
+    assert not list(area.rglob("*.lock"))
+
+
+def test_a_folder_that_holds_other_than_was_fetched_is_not_placed(shards):
+    mdir, rows, area = shards
+    fetcher = Fetcher(rows)
+    fetch = fetcher.fetch
+
+    def and_then_something_else_writes(r, part):
+        placed = fetch(r, part)
+        with open(part / r["stored_name"], "ab") as fh:
+            fh.write(b"more")
+        return placed
+
+    fetcher.fetch = and_then_something_else_writes
+    result = run(mdir, area, fetcher)
+    assert result["ok"] == 0 and result["failed"] == len(shard_rows(mdir, 0))
+    assert not list(area.rglob("*.txt"))
+
+
+def test_an_empty_object_folder_is_not_taken_for_the_object(shards):
+    """A scratch purge removes files and leaves folders."""
+    mdir, rows, area = shards
+    fetcher = Fetcher(rows)
+    run(mdir, area, fetcher)
+    first = shard_rows(mdir, 0)[0]
+    folder = area / first["relpath"]
+    os.chmod(folder, 0o755)
+    (folder / first["stored_name"]).unlink()
+    os.chmod(folder, 0o555)
+    again = run(mdir, area, fetcher)
+    assert again["ok"] == 1 and (folder / first["stored_name"]).is_file()
+
+
+def test_a_filesystem_without_locks_is_still_downloaded_to(shards, monkeypatch):
+    mdir, rows, area = shards
+
+    def no_locks(fd):
+        raise OSError(errno.ENOSYS, "Function not implemented")
+
+    monkeypatch.setattr(locking, "_lock", no_locks)
+    assert run(mdir, area, Fetcher(rows))["failed"] == 0

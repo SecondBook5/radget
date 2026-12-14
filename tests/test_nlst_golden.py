@@ -22,7 +22,9 @@ CASES = {
     "nlst_default": {"shards": 3},  # default groups: ct, pathology, expert
     "nlst_all": {"shards": 2, "groups": "all"},
 }
-pytestmark = pytest.mark.skipif(fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing")
+pytestmark = pytest.mark.skipif(
+    fake_index.duckdb is None, reason="duckdb (an idc-index dependency) is missing"
+)
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +52,8 @@ def test_manifests_match_golden(tmp_path, case):
 
 
 def test_nlst_folders_are_the_ones_the_site_file_names():
-    from radget import layout, registry
+    from radget import registry
+    from radget.cohort import layout
 
     ds = registry.get("nlst")
     paths = layout.paths_for(ds)

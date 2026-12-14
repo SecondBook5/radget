@@ -5,15 +5,19 @@ import re
 
 import pytest
 
-from radget import api, card, pipeline, registry
-from radget.layout import paths_for
+from radget import api, registry
+from radget.api import datasets as api_datasets
+from radget.cohort import card, dataset_manifests
+from radget.cohort.layout import paths_for
 from tests import fake_index, registry_helpers
 
 SHA = re.compile(r"^[0-9a-f]{64}$")
 
 
 def test_card_records_the_registry_and_dataset_digests(tmp_path):
-    config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE)
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE
+    )
     ds = registry.get("lungfake", config)
     written = card.write(ds, paths_for(ds))
     on_disk = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
@@ -48,7 +52,9 @@ def test_digests_of_unchanged_entries_are_stable():
         assert card.dataset_sha256(registry.get(did)) == digest, did
     ds = registry.get("nsclc_radiogenomics")
     confirmed = registry.Dataset(**{**ds.__dict__, "confirm": "non-commercial use only"})
-    assert card.dataset_sha256(confirmed) != BEFORE["nsclc_radiogenomics"]  # a setting in use counts
+    assert (
+        card.dataset_sha256(confirmed) != BEFORE["nsclc_radiogenomics"]
+    )  # a setting in use counts
 
 
 LEFT_OUT = "Slides: only at TCIA, as an Aspera package."
@@ -56,16 +62,22 @@ LEFT_OUT = "Slides: only at TCIA, as an Aspera package."
 
 def test_the_card_info_and_a_download_say_what_is_not_fetched(tmp_path, monkeypatch):
     said: list[str] = []
-    monkeypatch.setattr(api, "log", said.append)  # the radget logger keeps the stderr of its first use
+    monkeypatch.setattr(
+        api_datasets, "log", said.append
+    )  # the radget logger keeps the stderr of its first use
     download = 'download = ["ct", "pt", "mr", "rtstruct", "seg"]'
     table = registry_helpers.LUNGFAKE.replace(download, f'{download}\nnot_fetched = ["{LEFT_OUT}"]')
     config = registry_helpers.write(tmp_path / "d.toml", tmp_path / "cohorts", table)
     ds = registry.get("lungfake", config)
     assert card.write(ds, paths_for(ds))["not_fetched"] == [LEFT_OUT]
-    assert api.info("lungfake", config=config, json=True, verbose=False)[0]["not_fetched"] == [LEFT_OUT]
+    assert api.info("lungfake", config=config, json=True, verbose=False)[0]["not_fetched"] == [
+        LEFT_OUT
+    ]
     assert api.download("lungfake", images=False, config=config)["not_fetched"] == [LEFT_OUT]
     assert said == [f"lungfake: not fetched: {LEFT_OUT}"]
-    assert "not_fetched" not in api.download("noncommercial", images=False, config=config, verbose=False)
+    assert "not_fetched" not in api.download(
+        "noncommercial", images=False, config=config, verbose=False
+    )
 
 
 def test_info_shows_the_terms_of_a_tcia_files_companion(tmp_path):
@@ -94,22 +106,28 @@ def test_release_and_groups_are_those_of_the_manifest_downloads_use(tmp_path):
     fx = fake_index.FakeIndex()
     fx.add("tinyfake", "CT", files=2, size_mb=0.0002)
     fx.add("tinyfake", "SEG", files=1, size_mb=0.0001)
-    v25 = registry_helpers.write(tmp_path / "v25.toml", tmp_path / "cohorts", registry_helpers.TINYFAKE)
+    v25 = registry_helpers.write(
+        tmp_path / "v25.toml", tmp_path / "cohorts", registry_helpers.TINYFAKE
+    )
     v26 = tmp_path / "v26.toml"
     v26.write_text(v25.read_text().replace('idc = "v25"', 'idc = "v26"'))
 
     def shown():
         written = json.loads((tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text())
-        assert len(written["manifests"]) == len(list((tmp_path / "cohorts").glob("tinyfake/manifests/idc/*")))
+        assert len(written["manifests"]) == len(
+            list((tmp_path / "cohorts").glob("tinyfake/manifests/idc/*"))
+        )
         return written["release"], sorted(written["groups"])
 
     def build(release, config, **kw):
-        fake_index.build("tinyfake", fake_index.FakeClient(fx, release), config=config, shards=1, **kw)
+        fake_index.build(
+            "tinyfake", fake_index.FakeClient(fx, release), config=config, shards=1, **kw
+        )
 
     build("v25", v25)
     assert shown() == ("v25", ["ct", "seg"])
     ds = registry.get("tinyfake", v26)
-    pipeline.write_card(ds, paths_for(ds))
+    dataset_manifests.write_card(ds, paths_for(ds))
     assert shown() == ("v25", ["ct", "seg"])  # the registry moved on, but v25 is all there is
     build("v26", v26, groups="ct")
     assert shown() == ("v26", ["ct"])
