@@ -7,6 +7,7 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 ### Fixed
 
 - On Windows with Python 3.12 or 3.13, Ctrl-C during a download was not noticed until an object had finished.
+- On macOS, `radget unpack` let its listing replace a member named `unpacked.json`; such an archive is now refused.
 
 ## [0.3.1] - 2026-12-14
 

@@ -287,12 +287,17 @@ def test_names_windows_cannot_store_as_written_refuse_the_archive_there(tmp_path
     assert not dest.exists() and not (tmp_path / "dest.unpacking").exists()
 
 
-def test_a_member_cannot_take_the_listings_place(tmp_path):
-    """Where names differ by case only they are one file, and the listing would replace the member."""
+@pytest.mark.parametrize("platform", ["win32", "darwin"])
+def test_a_member_cannot_take_the_listings_place(tmp_path, monkeypatch, platform):
+    """On Windows and macOS names differing by case only are one file, which the listing replaces."""
+    monkeypatch.setattr(sys, "platform", platform)
     archive = make_zip(tmp_path / "x.zip", {extract.LISTING.lower(): b"mask"})
-    if sys.platform != "win32":
-        extract.extract(archive, tmp_path / "dest", {})
-        assert (tmp_path / "dest" / extract.LISTING.lower()).read_bytes() == b"mask"
-        return
     with pytest.raises(IntegrityError, match="which radget writes"):
         extract.extract(archive, tmp_path / "dest", {})
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Windows and macOS take the two names as one")
+def test_where_case_counts_a_member_named_like_the_listing_is_kept(tmp_path):
+    archive = make_zip(tmp_path / "x.zip", {extract.LISTING.lower(): b"mask"})
+    extract.extract(archive, tmp_path / "dest", {})
+    assert (tmp_path / "dest" / extract.LISTING.lower()).read_bytes() == b"mask"

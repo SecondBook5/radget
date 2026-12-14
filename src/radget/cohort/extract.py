@@ -153,6 +153,16 @@ def _count_problems(members: list[zipfile.ZipInfo]) -> dict[str, int]:
     return problems
 
 
+def _is_the_listing(key: str) -> bool:
+    """Whether a member would be the same file as the listing that radget writes.
+
+    Windows and macOS take names that differ by case only as one file.
+    """
+    if sys.platform in ("win32", "darwin"):
+        return key.casefold() == LISTING.casefold()
+    return key == LISTING
+
+
 def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: set[int]) -> str:
     """The first reason one member refuses the archive, or "" when it has none.
 
@@ -167,7 +177,7 @@ def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: s
         why = f"a compression method Python cannot read ({info.compress_type})"
     if not why and key in seen:
         why = "a duplicate name"
-    if not why and os.path.normcase(key) == os.path.normcase(LISTING):  # one file on Windows
+    if not why and _is_the_listing(key):
         why = f"the name {LISTING}, which radget writes"
     return why
 
