@@ -19,6 +19,7 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 - On Windows with Python 3.12 or 3.13, Ctrl-C during a download was not noticed until an object had finished.
 - On macOS, `radget unpack` let its listing replace a member named `unpacked.json`; such an archive is now refused.
+- `radget tcia` counted the images of S0819, CALGB50303 and eight other NCTN trials as DICOM series lists, not as limited, because TCIA marks them Public although they are under NIH controlled access or an NCTN/NCORP Data Archive License. A download under such a licence, TCIA Restricted or TCIA Limited is now limited, whatever TCIA marks it.
 
 ## [0.3.1] - 2026-12-14
 

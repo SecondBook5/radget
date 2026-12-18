@@ -161,6 +161,30 @@ def test_limited_aspera_and_series_lists_are_named_and_not_fetched(site):
     assert all(tcia_site.with_size(d) == (d, None) for d in found if not d.fetched)
 
 
+@pytest.mark.parametrize(
+    "licence",
+    [
+        "NIH Controlled Data Access Policy",  # S0819's images, marked Public (2026-12-17)
+        "NIH Controlled Data Access Policy with No Commercial Use",
+        "NCTN/NCORP Data Archive License (Without Collaborative Agreement)",  # CALGB50303's
+        "NCTN/NCORP Data Archive License (With Collaborative Agreement)",
+        "TCIA Restricted",
+        "TCIA Limited",
+    ],
+)
+def test_a_download_marked_public_under_a_controlled_licence_is_limited(licence):
+    record = {"download_access": "Public", "data_license": licence}
+    assert tcia_site.download_kind(record) == "limited"
+
+
+@pytest.mark.parametrize(
+    "licence", ["CC BY 3.0", "CC BY 4.0", "CC BY-NC 4.0", "TCIA No Commercial Limited", False]
+)
+def test_a_public_download_under_an_open_or_unstated_licence_is_not_limited(licence):
+    record = {"download_access": "Public", "data_license": licence}
+    assert tcia_site.download_kind(record) != "limited"
+
+
 def test_an_attachment_on_another_host_is_not_fetched(site):
     attachment = site.download_of(RADIOGENOMICS)["download_file"]["ID"]
     site.media[attachment] = "https://files.example/x.csv"

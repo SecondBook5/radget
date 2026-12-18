@@ -9,6 +9,7 @@ TCIA's host only, redirects included.
 from __future__ import annotations
 
 import difflib
+import re
 import urllib.parse
 from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
@@ -42,7 +43,14 @@ MEDIA = f"{SITE}/api/wp/v2/media"
 UPLOADS = f"{SITE}/wp-content/uploads/"
 ASPERA_HOST = "faspex.cancerimagingarchive.net"
 PER_PAGE = 100
-LIMITED = "limited access: needs a TCIA account and a signed licence agreement"
+LIMITED = "limited access: needs a TCIA licence agreement or NIH controlled-access approval"
+# Licences under which TCIA serves nothing openly, whatever a record's download_access says: on
+# 2026-12-17 TCIA marked the images of S0819, CALGB50303 and eight other NCTN trials "Public" under
+# the first two. The TCIA ones are matched whole, so "TCIA No Commercial Limited" (one record,
+# marked Public) is left to its marking.
+CONTROLLED_LICENCE = re.compile(
+    r"NIH Controlled Data Access|NCTN/NCORP Data Archive|^TCIA Restricted$|^TCIA Limited$"
+)
 ASPERA = "IBM Aspera package: fetched only with --aspera, through IBM's ascli"
 SERIES_LIST = "DICOM series list: fetch its series with radget tcia <collection> or from IDC"
 OFF_HOST = "attachment is not on TCIA's host"
@@ -228,10 +236,14 @@ def _attachment_url(attachment: dict[str, Any]) -> str:
 def download_kind(record: dict[str, Any]) -> str:
     """What a download record says it is: limited, aspera, nothing, series_list or file.
 
+    Limited when TCIA marks it so or its licence is a controlled-access one (CONTROLLED_LICENCE).
+
     For an attachment only the record is read: its guid, or "Requires TCIA Data Retriever".
     The attachment's own URL, which _classify asks for, settles it.
     """
     if str(record.get("download_access") or "") != "Public":
+        return "limited"
+    if CONTROLLED_LICENCE.search(str(record.get("data_license") or "")):
         return "limited"
     attachment = record.get("download_file")
     if not isinstance(attachment, dict):

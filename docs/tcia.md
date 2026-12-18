@@ -146,7 +146,7 @@ Everything else is listed with its reason and not fetched:
 
 | Reason | What it is |
 |---|---|
-| limited access | Needs a TCIA account and a signed licence agreement (for example the radiology of TCGA-GBM). |
+| limited access | Needs a TCIA licence agreement (for example the radiology of TCGA-GBM) or NIH controlled-access approval through dbGaP (for example the images of the NCTN trials S0819 and CALGB50303). A download is limited when TCIA marks it so or when its licence is the NIH Controlled Data Access Policy, an NCTN/NCORP Data Archive License, TCIA Restricted or TCIA Limited, since TCIA marks some of those Public. |
 | IBM Aspera package | Served through IBM's transfer software, not over HTTPS (for example CPTAC's whole-slide images): fetched only with `--aspera`. |
 | DICOM series list | A `.tcia` file naming DICOM series: fetch the series themselves with `radget tcia <collection> --download`, or from IDC. |
 | attachment is not on TCIA's host, or redirects to another host | radget fetches TCIA's files from TCIA only. |
