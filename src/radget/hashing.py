@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import stat
 from collections.abc import Iterator
 from pathlib import Path
@@ -55,3 +56,14 @@ def make_read_only(folder: Path) -> None:
         for entry in entries:
             os.chmod(entry.path, entry.stat(follow_symlinks=False).st_mode & NO_WRITE)
     os.chmod(folder, os.stat(folder).st_mode & NO_WRITE)
+
+
+def remove_read_only(folder: Path) -> None:
+    """Give back write permission inside a placed folder, then remove it.
+
+    Links are neither followed nor changed: only the link itself is removed.
+    """
+    for entry in [folder, *folder.rglob("*")]:
+        if not entry.is_symlink():
+            os.chmod(entry, entry.stat().st_mode | stat.S_IWUSR)
+    shutil.rmtree(folder)

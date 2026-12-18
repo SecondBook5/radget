@@ -84,7 +84,10 @@ def test_nlst_entry_reproduces_the_original_settings(site):
     assert d.group_names == list(OLD_NLST_GROUPS)  # CASE order
     assert d.analysis_groups == {"expert", "ai"}
     assert d.legacy["data_root"].as_posix() == f"{site_helpers.NLST}/inputs/dicom"
-    assert d.extras == {"tcia_pins": "nlst_tcia_files.tsv"}
+    assert d.extras == {
+        "tcia_pins": "nlst_tcia_files.tsv",
+        "clinical": "package-nlst-780.2021-05-28.zip",
+    }
 
 
 def test_the_bundled_registry_names_no_site():
@@ -302,6 +305,13 @@ COHORT_TCIA_PAGES = {
     "tcga_lgg": {"tcga-lgg-mask"},
     "tcga_ov": {"tcga-ov-proteogenomics", "tcga-ov-radiogenomics"},
 }
+LUNG_CLINICAL = (
+    "nsclc_radiomics",
+    "nsclc_radiomics_genomics",
+    "nsclc_radiogenomics",
+    "lidc_idri",
+    "mediastinal_lymph_node_seg",
+)
 TCIA_PAGES = {
     **COHORT_TCIA_PAGES,
     "midrc_ricord_1a": {"midrc-ricord-1a"},
@@ -309,6 +319,8 @@ TCIA_PAGES = {
     **{did: {did.replace("_", "-")} for did in BAMF_WITH_TCIA_FILES},
     "lung_fused_ct_pathology": {"lung-fused-ct-pathology"},
     "brain_mets_lung_mri_path_segs": {"brain-mets-lung-mri-path-segs"},
+    # the clinical tables of five lung collections (2026-12-17)
+    **{did: {did.replace("_", "-")} for did in LUNG_CLINICAL},
 }
 
 
@@ -329,7 +341,8 @@ def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
             c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"
         ), did
     # 24 cohort + 3 RICORD + 28 of the collections BAMF-AIMI annotates + 2 of the collections with Aspera packages
-    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 57
+    # + the clinical tables of 5 lung collections and the 3 other files of their pages
+    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 65
 
 
 def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
@@ -441,8 +454,11 @@ def test_restrictive_licences_ask_for_confirmation():
 def test_companions():
     datasets = rg.load()
     want = {
-        "nsclc_radiogenomics": {("geo", "GSE103584")},
-        "nsclc_radiomics_genomics": {("geo", "GSE58661")},
+        "nsclc_radiogenomics": {("geo", "GSE103584"), ("tcia_files", "nsclc-radiogenomics")},
+        "nsclc_radiomics_genomics": {
+            ("geo", "GSE58661"),
+            ("tcia_files", "nsclc-radiomics-genomics"),
+        },
         "tcga_luad": {("gdc", "TCGA-LUAD")},
         "tcga_lusc": {("gdc", "TCGA-LUSC")},
         "cptac_luad": {("gdc", "CPTAC-3"), ("pdc", "PDC000153"), ("pdc", "PDC000149")},
@@ -637,6 +653,89 @@ def test_rejects_malformed_tcia_files_companions(write, old, new, fragment):
     with pytest.raises(ConfigError) as e:
         rg.load(write(MINIMAL + TCIA_FILES.replace(old, new, 1)))
     assert fragment in str(e.value)
+
+
+TWO_PINS = TCIA_FILES.replace(
+    f'files = [{{ name = "features.xlsx", bytes = 12, sha256 = "{SHA}" }}]',
+    f'files = [{{ name = "a.csv", bytes = 12, sha256 = "{SHA}" }}, '
+    f'{{ name = "b.csv", bytes = 5, sha256 = "{SHA}" }}]',
+)
+MANUAL = """
+[[datasets.lungfake.companions]]
+source = "manual"
+accession = "lungfake-table"
+title = "t"
+licence = "CC BY 4.0"
+citation = "c"
+origin = "ask the authors"
+file_name = "a.csv"
+"""
+GDC = """
+[[datasets.lungfake.companions]]
+source = "gdc"
+accession = "TCGA-X"
+title = "t"
+licence = "l"
+citation = "c"
+data_types = ["Clinical Supplement"]
+"""
+
+
+def test_clinical_names_the_files_of_a_companion(write):
+    def clinical(extra, source=TWO_PINS):
+        return rg.get("lungfake", write(MINIMAL + source + extra)).companions[0].clinical
+
+    assert clinical('clinical = ["b.csv"]\n') == ("b.csv",)
+    assert clinical("") is None  # the source's own rule
+    assert clinical("clinical = []\n") == ()  # none of its files
+    assert clinical('clinical = ["*.csv"]\n') == ("*.csv",)
+    assert clinical('clinical = ["a.csv", "b.*"]\n') == ("a.csv", "b.*")
+    assert clinical('clinical = ["a.csv"]\n', MANUAL) == ("a.csv",)
+
+
+def test_a_companion_without_pinned_files_takes_any_clinical_name(write):
+    for source in (GDC, GDC.replace('"gdc"', '"pdc"').replace("data_types", "data_categories")):
+        got = rg.get("lungfake", write(MINIMAL + source + 'clinical = ["x.txt", "*.tsv"]\n'))
+        assert got.companions[0].clinical == ("x.txt", "*.tsv")
+
+
+@pytest.mark.parametrize(
+    ("source", "clinical", "fragment"),
+    [
+        (TWO_PINS, '["c.csv"]', "not one of its pinned files"),
+        (TWO_PINS, '["a.csv", "c.csv"]', "not one of its pinned files"),  # every entry must match
+        (TWO_PINS, '["*.tsv"]', "not one of its pinned files"),  # a glob that matches none
+        (TWO_PINS, '["A.csv"]', "not one of its pinned files"),  # case-sensitive
+        (TWO_PINS, '["dir/a.csv"]', "malformed"),
+        (MANUAL, '["b.csv"]', "not one of its pinned files"),
+        (GDC, '["dir/a.txt"]', "malformed"),  # no folders, with or without pins
+        (GDC, '[""]', "malformed"),
+        (GDC, '["a.txt\\n"]', "malformed"),
+        (GDC, '["a.txt", "a.txt"]', "twice"),
+        (GDC, '"a.txt"', "list of strings"),
+        (GDC, "[1]", "list of strings"),
+    ],
+)
+def test_a_clinical_name_that_matches_no_pinned_file_is_refused(write, source, clinical, fragment):
+    with pytest.raises(ConfigError, match="clinical") as e:
+        rg.load(write(MINIMAL + source + f"clinical = {clinical}\n"))
+    assert "[[datasets.lungfake.companions]] #1" in str(e.value)
+    assert fragment in str(e.value)
+
+
+def test_a_clinical_name_may_have_characters_a_glob_reads_as_a_class(write):
+    pins = TCIA_FILES.replace("features.xlsx", "a[1].csv")
+    got = rg.get("lungfake", write(MINIMAL + pins + 'clinical = ["a[1].csv"]\n'))
+    assert got.companions[0].clinical == ("a[1].csv",)  # the exact name is enough
+
+
+def test_nlsts_clinical_package_is_one_of_its_pins():
+    from radget.sources import tcia_nlst
+
+    package = rg.get("nlst").extras["clinical"]
+    pins = tcia_nlst.read_pins(tcia_nlst.DATA / rg.get("nlst").extras["tcia_pins"])
+    assert package == "package-nlst-780.2021-05-28.zip"
+    assert package in {row["name"] for row in pins}
 
 
 def test_unknown_dataset(write):

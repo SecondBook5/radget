@@ -1,7 +1,7 @@
-"""The Python API for datasets: manifest, download, verify, migrate, setup, import and unpack.
+"""The Python API for datasets: manifest, download, verify, import, unpack and clinical.
 
-Each function is the command of the same name (import_ is radget import). Arguments that many
-of them take, such as root and out, are described in radget.api.
+migrate and setup are here too. Each function is the command of the same name (import_ is radget
+import). Arguments that many of them take, such as root and out, are described in radget.api.
 """
 
 from __future__ import annotations
@@ -11,13 +11,14 @@ from typing import Any
 
 from radget import deps, registry
 from radget.cohort import archives, dataset_manifests, imports, licences, pipeline
+from radget.cohort import clinical as clinical_folder
 from radget.cohort.layout import Paths
 from radget.cohort.migration import migrate as run_migration
 from radget.errors import RadgetError
 from radget.output import PathLike, configure, log, save_result
 from radget.registry import Dataset
 
-__all__ = ["download", "import_", "manifest", "migrate", "setup", "unpack", "verify"]
+__all__ = ["clinical", "download", "import_", "manifest", "migrate", "setup", "unpack", "verify"]
 
 # Folders checked in parallel, unless the caller says otherwise.
 CHECK_WORKERS = 16
@@ -160,7 +161,7 @@ def _download_companions(
 
 
 def _download_extras(ds: Dataset, paths: Paths) -> Any:
-    """Fetch NLST's TCIA extras: what TCIA has and IDC lacks."""
+    """Fetch NLST's TCIA extras: what TCIA has and IDC lacks, then build the clinical folder."""
     if "tcia_pins" not in ds.extras:
         raise RadgetError(f"{ds.dataset_id} has no extras")
     # The extras are written beside the legacy folders: inputs/tcia, dicom/ct_tcia.
@@ -170,9 +171,18 @@ def _download_extras(ds: Dataset, paths: Paths) -> Any:
         )
     from radget.sources.tcia_nlst import DATA, fetch_nlst_extras
 
-    return fetch_nlst_extras(
+    fetched = fetch_nlst_extras(
         paths.images.parent, ds.release, DATA / ds.extras["tcia_pins"], log=log
     )
+    # The folder's result is kept apart from the fetch's own "passed", which the exit status reads.
+    folder = clinical_folder.after_download(ds, paths, log)
+    try:  # the extras are fetched: a card that cannot be written does not undo them
+        dataset_manifests.write_card(ds, paths)
+    except RadgetError as e:
+        log(f"{ds.dataset_id}: the card was not updated: {e}")
+    except OSError as e:
+        log(f"{ds.dataset_id}: the card was not updated: {e.strerror or type(e).__name__}")
+    return {**fetched, "clinical": folder}
 
 
 def download(
@@ -223,7 +233,9 @@ def download(
 
     Returns:
         The dataset id and the results of what was fetched. What the registry says a download
-        leaves out is logged and listed under not_fetched.
+        leaves out is logged and listed under not_fetched. After the companions, or the extras, the
+        clinical folder is built (see clinical); its result, or its error, is under their
+        "clinical" key and never changes the others or the exit status.
 
     Raises:
         RadgetError: the request cannot be carried out.
@@ -269,7 +281,7 @@ def download(
 
 
 # ----------------------------------------------------------------------
-# Verify, import and unpack
+# Verify, import, unpack and clinical
 # ----------------------------------------------------------------------
 
 
@@ -426,6 +438,59 @@ def unpack(
         dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root
     )
     result = archives.unpack(ds, paths, dest, file_name=file_name, release=release, log=log)
+    return save_result(result, out)
+
+
+def clinical(
+    dataset: str | Dataset,
+    force: bool = False,
+    release: str | None = None,
+    root: PathLike = None,
+    data_root: PathLike = None,
+    manifest_root: PathLike = None,
+    config: PathLike = None,
+    out: PathLike = None,
+    verbose: bool = True,
+) -> dict[str, Any]:
+    """Make a dataset's clinical folder from its downloaded clinical files, or check it.
+
+    A download of the companions ends with this. The folder holds each clinical file that matches
+    its checksum under its published name (an archive extracted, one inside another too), with a
+    README.txt and a CLINICAL.json. A file that is not downloaded or does not match is left out and
+    reported, with what to run. A folder that is there and holds what a build would make now is
+    left alone. One that radget did not make is never removed.
+
+    root, data_root, manifest_root, config, out and verbose are described in radget.api.
+
+    Args:
+        dataset: the registered dataset.
+        force: build the folder again even when it is current.
+        release: not used. The folder is always built from the newest companion manifests, and
+            a release is refused so that no folder is built from some sources' files only. It
+            is a parameter so that this function takes the options of radget clinical.
+
+    Returns:
+        The dataset, the folder, its state ("built", "current", or "none" when the dataset has no
+        clinical file), how many files were placed, those left out (name, source, reason) and
+        passed, which is False when any was left out.
+
+    Raises:
+        RadgetError: a release is given, the folder was not made by radget, a leftover of an
+            interrupted build lies beside it, a manifest was changed, or the system failed as the
+            folder was written (the message gives its reason, never a path).
+    """
+    configure(verbose)
+    if release is not None:
+        raise RadgetError(
+            "radget clinical builds from the newest companion manifests; "
+            "--release is not used by it"
+        )
+    ds, paths = dataset_manifests.resolve(
+        dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root
+    )
+    result = clinical_folder.build(ds, paths, force=force, log=log)
+    if result["state"] == "built":  # the card names the folder and the checksum of its record
+        dataset_manifests.write_card(ds, paths)
     return save_result(result, out)
 
 

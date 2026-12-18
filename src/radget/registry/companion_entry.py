@@ -23,6 +23,7 @@ from radget.registry.schema import (
     TCIA_SLUG,
 )
 from radget.registry.values import (
+    clinical_matches,
     is_whole_number,
     plain_file_name,
     read_pubmed_ids,
@@ -46,6 +47,7 @@ def parse_companion(did: str, k: int, entry: object) -> Companion:
     check = _SOURCE_CHECKS.get(source)
     if check:
         check(companion, where)
+    _check_clinical_names(companion, where)
     return companion
 
 
@@ -106,7 +108,20 @@ def _read_companion(table: dict[str, Any], *, source: str, accession: str, where
         confirm=read_text(table, "confirm", where, required=False),
         files=_read_pinned_files(table.get("files"), where),
         packages=read_packages(table.get("packages"), where),
+        clinical=_read_clinical(table, where),
     )
+
+
+# A file name or a glob of one: no "/" (no folder) and no line break (\Z, since $ lets a name
+# end with one)
+_CLINICAL_NAME = re.compile(r"^[^/\n]+\Z")
+
+
+def _read_clinical(table: dict[str, Any], where: str) -> tuple[str, ...] | None:
+    """The names or globs that say which files are clinical: None when the key is absent."""
+    if "clinical" not in table:
+        return None
+    return read_strings(table["clinical"], f"{where} clinical", _CLINICAL_NAME, empty=True)
 
 
 def _read_pinned_files(value: object, where: str) -> tuple[PinnedFile, ...]:
@@ -151,6 +166,26 @@ def _check_keys_go_with_source(table: dict[str, Any], source: str, where: str) -
         raise ConfigError(f"{where}: files only goes with source = 'tcia_files'")
     if source != "tcia_aspera" and "packages" in table:
         raise ConfigError(f"{where}: packages only goes with source = 'tcia_aspera'")
+
+
+def _pinned_names(companion: Companion) -> tuple[str, ...]:
+    """The names of the files a companion pins, none for a source that pins no file name."""
+    if companion.source == "manual":
+        return (companion.file_name,) if companion.file_name else ()
+    return tuple(file.name for file in companion.files)
+
+
+def _check_clinical_names(companion: Companion, where: str) -> None:
+    """Where the companion pins its files, each clinical entry is one of them or matches one."""
+    pinned = _pinned_names(companion)
+    if not pinned:
+        return
+    for entry in companion.clinical or ():
+        if not any(clinical_matches(name, entry) for name in pinned):
+            raise ConfigError(
+                f"{where}: clinical entry {entry!r} is not one of its pinned files "
+                "(a name, or a glob that matches one)"
+            )
 
 
 def _check_page_slug(companion: Companion, where: str) -> None:

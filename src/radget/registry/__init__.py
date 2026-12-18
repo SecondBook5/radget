@@ -45,7 +45,7 @@ from radget.registry.schema import (
     ZENODO_RECORD,
 )
 from radget.registry.site_settings import cohort_root, site_file
-from radget.registry.values import plain_file_name
+from radget.registry.values import clinical_matches, plain_file_name
 
 __all__ = [
     "ACCESSION",
@@ -77,6 +77,7 @@ __all__ = [
     "Group",
     "Package",
     "PinnedFile",
+    "clinical_matches",
     "config_path",
     "get",
     "load",

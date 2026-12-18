@@ -4,6 +4,17 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- `radget clinical <dataset>` (`radget.clinical()`): a dataset's clinical tables, ready to open. `radget download <dataset> --companions` and `radget download nlst --extras` now end by making a `clinical/` folder: the dataset's clinical files (TCIA's files typed as Clinical Data, the GDC's clinical supplement tables, NLST's clinical package), under the names their source published, archives extracted, nested archives too (three levels), without the archivers' leftovers (`__MACOSX/`, `.DS_Store`, `Thumbs.db`, AppleDouble `._` files), each checked against the checksum of its download. It holds `README.txt` and a private `CLINICAL.json` (schema `radget.clinical/1`) that say where each file came from. A file that cannot be placed is left out with the reason and the others are placed; the command exits 1 then, and the exit status of a download never changes. A second run finds the folder current and writes nothing, `--force` builds it again, and a folder that radget did not make is never removed.
+- `tcia_files` companions for NSCLC-Radiomics (Lung1), NSCLC-Radiomics-Genomics (Lung3), NSCLC Radiogenomics, LIDC-IDRI and Mediastinal-Lymph-Node-SEG: their clinical tables on TCIA, pinned by size and sha256 (`radget download <dataset> --companions`). The NSCLC Radiogenomics companion also pins the page's AIM annotations, and the LIDC-IDRI one its radiologists' XML annotations and nodule counts. Lung1's and Lung3's are under CC BY-NC 3.0, so their download asks to confirm the terms (`--accept-licence`).
+- A companion in the registry may say which of its files are clinical: `clinical = ["<name or glob>", ...]`, or `clinical = []` for none.
+- The layouts have a `clinical` key (`<dataset>/clinical` in the standard layout, the cohort folder beside `dicoms/` or `original_files/` in the cohort-store layouts, `<root>/nlst/clinical` for NLST's legacy layout). `DATASET.json` has a `clinical` entry (path, number of files, sha256 of `CLINICAL.json`), and `radget info` lists the folder under `paths`.
+
+### Changed
+
+- `radget unpack` refuses a destination inside the clinical folder, and its result has `skipped` (members left out of the extraction: always 0).
+
 ### Fixed
 
 - On Windows with Python 3.12 or 3.13, Ctrl-C during a download was not noticed until an object had finished.

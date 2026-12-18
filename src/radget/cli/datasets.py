@@ -1,6 +1,7 @@
-"""The commands for a dataset's files: manifest, download, verify, import, unpack and migrate.
+"""The commands for a dataset's files: manifest, download, verify, import, unpack and clinical.
 
-setup, which installs what a source needs, is here too.
+migrate, which moves a dataset to the standard layout, and setup, which installs what a source
+needs, are here too.
 """
 
 from __future__ import annotations
@@ -157,7 +158,7 @@ def _download(args: argparse.Namespace) -> Any:
 
 
 # ----------------------------------------------------------------------
-# Verify, import and unpack
+# Verify, import, unpack and clinical
 # ----------------------------------------------------------------------
 
 
@@ -247,6 +248,27 @@ def _unpack(args: argparse.Namespace) -> Any:
         file_name=args.file_name,
         verbose=not args.quiet,
         **folder_arguments(args),
+    )
+
+
+def add_clinical(commands: Subcommands) -> None:
+    """Add radget clinical."""
+    parser = commands.add_parser(
+        "clinical",
+        help="make a dataset's clinical folder from its downloaded clinical files, or check it",
+    )
+    parser.add_argument("dataset", help="registered dataset id")
+    parser.add_argument(
+        "--force", action="store_true", help="build the folder again even when it is current"
+    )
+    add_folders(parser)
+    add_output(parser)
+    parser.set_defaults(handler=_clinical)
+
+
+def _clinical(args: argparse.Namespace) -> Any:
+    return api.clinical(
+        args.dataset, force=args.force, verbose=not args.quiet, **folder_arguments(args)
     )
 
 

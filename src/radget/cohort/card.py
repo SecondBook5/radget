@@ -10,11 +10,12 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import os
 from pathlib import Path
 from typing import Any
 
 from radget import provenance
-from radget.cohort import manifests
+from radget.cohort import clinical_build, manifests
 from radget.cohort.layout import Paths
 from radget.hashing import sha256
 from radget.registry import Dataset
@@ -81,9 +82,21 @@ OMITTED_WHEN_UNSET = {
 }
 
 
+# These are left out only while they are None: an empty list is a setting there (a companion's
+# clinical = [] says that none of its files is clinical)
+OMITTED_WHEN_NONE = {"companions": ("clinical",)}
+
+
 def _unset(value: object) -> bool:
     # False equals 0, but it is a setting
     return value in ("", 0, ()) and not isinstance(value, bool)
+
+
+def _left_out(part: str, key: str, value: object) -> bool:
+    """Whether a setting of a groups or companions entry is left out of the digest."""
+    if key in OMITTED_WHEN_NONE.get(part, ()):
+        return value is None
+    return key in OMITTED_WHEN_UNSET[part] and _unset(value)
 
 
 def dataset_sha256(ds: Dataset) -> str:
@@ -98,8 +111,7 @@ def dataset_sha256(ds: Dataset) -> str:
             del fields[key]
     for part in ("groups", "companions"):
         fields[part] = tuple(
-            {k: v for k, v in item.items() if not (k in OMITTED_WHEN_UNSET[part] and _unset(v))}
-            for item in fields[part]
+            {k: v for k, v in item.items() if not _left_out(part, k, v)} for item in fields[part]
         )
     return hashlib.sha256(json.dumps(fields, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -112,6 +124,26 @@ def dataset_sha256(ds: Dataset) -> str:
 def read(paths: Paths) -> dict[str, Any]:
     """The card on disk, or an empty dict."""
     return json.loads(paths.card.read_text(encoding="utf-8")) if paths.card.exists() else {}
+
+
+def _shown(folder: Path, base: Path) -> str:
+    """A folder as the card names it: relative to the dataset's folder where it lies under it.
+
+    The separators are forward slashes, so that the card reads the same on every system.
+    """
+    return (folder.relative_to(base) if folder.is_relative_to(base) else folder).as_posix()
+
+
+def _shown_relative(folder: Path, base: Path) -> str:
+    """A folder as the card names it, always relative to the dataset's folder (`../clinical`).
+
+    The card can be shared, so it never holds a path of this machine. Where there is no relative
+    path (another drive, on Windows), the card gives the folder's own name.
+    """
+    try:
+        return Path(os.path.relpath(folder, base)).as_posix()
+    except ValueError:
+        return folder.name
 
 
 def _built_manifests(
@@ -127,14 +159,11 @@ def _built_manifests(
     for manifest_dir in _manifest_folders(ds, paths):
         summary = manifests.read_summary(manifest_dir)
         source = manifests.source_of(summary)
-        shown = manifest_dir
-        if manifest_dir.is_relative_to(base):
-            shown = manifest_dir.relative_to(base)
         listed.append(
             {
                 "source": source,
                 "release": str(manifests.release_of(summary)),
-                "path": shown.as_posix(),
+                "path": _shown(manifest_dir, base),
                 "summary_sha256": sha256(manifest_dir / "summary.json"),
                 "created_utc": summary["created_utc"],
                 "objects": summary.get("series", summary.get("objects")),
@@ -171,6 +200,35 @@ def _companion_entries(ds: Dataset) -> list[dict[str, Any]]:
         }
         for companion in ds.companions
     ]
+
+
+def _clinical_entry(paths: Paths) -> dict[str, Any] | None:
+    """The clinical folder as the card lists it, or None while it has no readable CLINICAL.json.
+
+    The record is the folder's own and may have been changed by hand, so the card only reads
+    it: a record that cannot be read leaves the folder off the card, and never stops the card.
+
+    Returns:
+        The folder's path relative to the dataset's folder (POSIX, `../clinical` where it lies
+        beside it), how many files its CLINICAL.json lists (all of them but CLINICAL.json itself)
+        and the sha256 of CLINICAL.json.
+    """
+    if paths.clinical is None:
+        return None
+    record = paths.clinical / clinical_build.RECORD
+    try:
+        files = json.loads(record.read_text(encoding="utf-8"))["files"]
+        if not isinstance(files, list):
+            return None
+        digest = sha256(record)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    base = paths.dataset_dir or paths.manifests
+    return {
+        "path": _shown_relative(paths.clinical, base),
+        "files": len(files),
+        "clinical_json_sha256": digest,
+    }
 
 
 def verification_record(
@@ -245,6 +303,7 @@ def write(
         "groups": _groups(summary) if summary is not None else {},
         "manifests": listed,
         "companions": _companion_entries(ds),
+        "clinical": _clinical_entry(paths),
         "last_verification": verification or old.get("last_verification"),
         "registry_sha256": ds.registry_sha256 or None,
         "dataset_entry_sha256": dataset_sha256(ds),

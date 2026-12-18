@@ -70,6 +70,7 @@ COMPANION_KEYS = {
     "confirm",
     "files",
     "packages",
+    "clinical",
 }
 MANUAL_KEYS = {"origin", "file_name", "sha256", "bytes"}  # only manual companions take these
 # Companions whose terms a user may have to confirm.

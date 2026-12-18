@@ -3,7 +3,7 @@
 # radget download
 
 Download a dataset from its manifest: one shard (a Slurm array task) or all of them. With no manifest yet, it first builds one, as [`radget manifest`](manifest.md) would, and says how many objects and GB it lists before fetching (the companions' manifests likewise, with `--companions`). A run with `--shard` builds none, because the tasks of an array start together, and neither does one with `--release`. Safe to rerun: each object downloads into `<folder>.partial`, is checked (exact file count and bytes, or the provider's checksum), renamed into place and made read-only; finished objects are skipped; every completed object is appended to `ledger/shard_NNN.tsv`; failed ones are listed in `ledger/shard_NNN.failed.tsv` and retried on the next run. A shard whose sha256 differs from `summary.json` is refused. `DATASET.json` records the retrieval time. A dataset under restrictive or unclear terms (non-commercial, no licence stated; `radget info` shows them as `licence_terms_to_confirm`) is downloaded only after an explicit confirmation, which `DATASET.json` records. A dataset, or a companion, whose source is `tcia_aspera` needs IBM's `ascli`, which you install ([IBM Aspera packages](tcia.md#ibm-aspera-packages)). When a dataset's registry entry names parts that this download leaves out (`not_fetched`: restricted radiology, or a package another command fetches), the download says so on stderr before it starts, and the result and `DATASET.json` carry the same sentences.\
-Return format: JSON (counts per shard). Exit status 1 if any object failed, or if a companion source has no manifest (below).
+Return format: JSON (counts per shard). Exit status 1 if any object failed, or if a companion source has no manifest (below). With `--companions` (and with `--extras`) the run ends by making the dataset's clinical folder from the clinical files it has placed ([clinical](clinical.md)); that step never changes the result's other parts or the exit status.
 
 **Positional argument**\
 `dataset`\
@@ -49,7 +49,7 @@ Python: `out="path"`.
 
 **Flags**\
 `--companions`\
-Also download the companions, then write the link tables in `links/` (once the images manifest is built).\
+Also download the companions, then write the link tables in `links/` (once the images manifest is built), then make the clinical folder from their clinical files (a copy under their published names, archives extracted; [`radget clinical`](clinical.md)).\
 Python: `companions=True`.
 
 `--no-images`\
@@ -57,7 +57,7 @@ Skip the images (with `--companions` or `--extras`).\
 Python: `images=False`.
 
 `--extras`\
-NLST only, in its legacy layout: also fetch what TCIA has and IDC lacks (clinical tables and their dictionaries, annotation tables, 12 CT series), with pinned sha256s ([NLST](nlst.md)).\
+NLST only, in its legacy layout: also fetch what TCIA has and IDC lacks (clinical tables and their dictionaries, annotation tables, 12 CT series), with pinned sha256s ([NLST](nlst.md)), then make the clinical folder from its clinical package.\
 Python: `extras=True`.
 
 `--refetch-mismatched`\
@@ -97,6 +97,7 @@ radget.download("nlst", extras=True, images=False)
 radget.download("synthrad2025_train", accept_licence=True)
 radget.download("tcga_luad", refetch_mismatched=True)
 ```
+&rarr; With `--companions`, the clinical folder's result is under `companions.clinical` (with `--extras`, `extras.clinical`): its `state`, how many files it `placed` and those it left out, or `{"error": ...}` when the step could not run, which the run reports in one line with what to do. Once its cause is fixed, `radget clinical <dataset>` makes the folder, except where a folder that radget did not make is in its place (radget never removes one: move it away first); a dataset that a source command downloaded is not registered, and running that command again makes its folder. Neither changes the exit status. A `clinical/` folder that radget did not make is never removed ([clinical](clinical.md)).\
 &rarr; With `--companions`, a companion source whose manifest is not built (its build stopped, for example because a pinned TCIA page changed) is not skipped in silence: the run names it on stderr and under `"not_built"`, fetches the other companions, and exits 1.\
 &rarr; Returns `{"dataset": ..., "not_fetched": [...] (only when the entry has it), "images": {"manifest_dir", "data_root", "shards": [{"shard", "objects", "ok", "skipped", "failed", "stopped", "bytes", "seconds", "failed_list"}]}, "companions": {...}, "links": {...}}`
 

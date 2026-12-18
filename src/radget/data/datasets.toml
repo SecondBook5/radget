@@ -31,6 +31,11 @@
 #                           tcia_aspera companion is a page's IBM Aspera packages, each named with how
 #                           many files it holds and their bytes: packages = [{ title = "...", files = N,
 #                           bytes = N }] (a package's files can be named by subject, so none is named)
+#                           Any companion may say which of its files are clinical, for the clinical folder
+#                           a download builds: clinical = ["<name or glob>", ...] (these and only these;
+#                           names are case-sensitive and have no folder) or clinical = [] (none). Without
+#                           it the source's own rule applies. Where a companion pins its files (tcia_files,
+#                           and a manual file_name), every entry must be one of them or match one
 #
 # Zenodo groups file the record's files by name: <group> = { files = ["exact name", "*.zip", ...] }; the
 # first group that matches wins, and a file that matches none stops the manifest build. tcia_aspera groups
@@ -91,6 +96,7 @@ ai = { analysis_results = ["totalsegmentator_ct_segmentations", "nnu_net_bpr_ann
 # NLST files that IDC does not carry, fetched from TCIA by `radget download nlst --extras`.
 [datasets.nlst.extras]
 tcia_pins = "nlst_tcia_files.tsv"
+clinical = "package-nlst-780.2021-05-28.zip"  # the pinned file that is clinical (the clinical folder)
 
 # ---------------------------------------------------------------------------------------------------
 # Public lung collections in IDC. Default: every series of the original collection, i.e. all CT
@@ -1900,6 +1906,19 @@ rtstruct = { modalities = ["RTSTRUCT"] }
 seg = { modalities = ["SEG"] }
 ai = { analysis_results = ["nnu_net_bpr_annotations"] }  # nnU-Net-BPR: AI-derived SEG + SR (CC BY 4.0)
 
+# TCIA's collection nsclc-radiomics: its clinical table (2026-12-17).
+[[datasets.nsclc_radiomics.companions]]
+source = "tcia_files"
+accession = "nsclc-radiomics"
+title = "NSCLC-Radiomics (Lung1) clinical data"
+licence = "CC BY-NC 3.0 (as TCIA states for the file)"
+confirm = "CC BY-NC 3.0: non-commercial use only"
+citation = "NSCLC-Radiomics (Lung1) [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2015.pf0m9rei"]
+files = [
+    { name = "NSCLC-Radiomics-Lung1.clinical-version3-Oct-2019.csv", bytes = 23335, sha256 = "132f72b58b9660bf5e6b24b9817b335f1896360bc253e1f2034a3ffee593e6fd" },
+]
+
 # NSCLC-Radiomics-Genomics (Lung3). CC BY-NC 3.0: NON-COMMERCIAL use only.
 [datasets.nsclc_radiomics_genomics]
 title = "NSCLC-Radiomics-Genomics (Lung3)"
@@ -1929,6 +1948,19 @@ licence = "No licence stated in the GEO record; the dataset terms of NSCLC-Radio
 citation = "Aerts HJWL, et al. Decoding tumour phenotype by noninvasive imaging using a quantitative radiomics approach. Nat Commun. 2014;5:4006."
 dois = ["10.1038/ncomms5006"]
 pubmed = [24892406]
+
+# TCIA's collection nsclc-radiomics-genomics: its clinical table (2026-12-17).
+[[datasets.nsclc_radiomics_genomics.companions]]
+source = "tcia_files"
+accession = "nsclc-radiomics-genomics"
+title = "NSCLC-Radiomics-Genomics (Lung3) clinical data"
+licence = "CC BY-NC 3.0 (as TCIA states for the file)"
+confirm = "CC BY-NC 3.0: non-commercial use only"
+citation = "NSCLC-Radiomics-Genomics (Lung3) [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2015.l4fret6z"]
+files = [
+    { name = "Lung3.metadata.xls", bytes = 32256, sha256 = "96a5b42ceca2a6170e67cea4ae7dc7f0669b62126c71e4a4a138dcfcf8c64f23" },
+]
 
 # NSCLC Radiogenomics. SEG: the collection's own 144 segmentations (IDC's segment codes for them read
 # Heart (87), Tissue (56) or upper arm (1); look at them before use).
@@ -1965,6 +1997,19 @@ citation = "Bakr S, et al. A radiogenomic dataset of non-small cell lung cancer.
 dois = ["10.1038/sdata.2018.202"]
 pubmed = [30325352]
 
+# TCIA's collection nsclc-radiogenomics: its clinical table and AIM annotations (2026-12-17).
+[[datasets.nsclc_radiogenomics.companions]]
+source = "tcia_files"
+accession = "nsclc-radiogenomics"
+title = "NSCLC Radiogenomics clinical data and AIM annotations"
+licence = "CC BY 3.0 (as TCIA states for the file)"
+citation = "NSCLC Radiogenomics [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/k9/tcia.2017.7hs46erv"]
+files = [
+    { name = "AIM_files_updated-11-10-2020.zip", bytes = 446713, sha256 = "0e21665e687cc7900ea4e1e7fe596777642c558e3d5fcf8baf85945cc7fd0291" },
+    { name = "NSCLCR01Radiogenomic_DATA_LABELS_2018-05-22_1500-shifted.csv", bytes = 66643, sha256 = "0a1f7cdf02cef58450db17f116a3fb0ecfd4d737ca6843bb1939dbe421071476" },
+]
+
 # LIDC-IDRI; CR and DX are chest radiographs.
 [datasets.lidc_idri]
 title = "LIDC-IDRI"
@@ -1990,6 +2035,21 @@ dx = { modalities = ["DX"] }
 expert = { analysis_results = ["dicom_lidc_idri_nodules"] }
 # QIN-LungCT-Seg (10.7937/k9/tcia.2015.1buvfjr7): outputs of the QIN challenge segmentation algorithms
 ai = { analysis_results = ["qin_lungct_seg"] }
+
+# TCIA's collection lidc-idri: its patient diagnoses, radiologists' XML annotations and nodule counts
+# (2026-12-17).
+[[datasets.lidc_idri.companions]]
+source = "tcia_files"
+accession = "lidc-idri"
+title = "LIDC-IDRI patient diagnoses, radiologist annotations and nodule counts"
+licence = "CC BY 3.0 (as TCIA states for the file)"
+citation = "Armato SG 3rd, et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Med Phys. 2011;38(2):915-31."
+dois = ["10.7937/k9/tcia.2015.lo9ql9sx"]
+files = [
+    { name = "LIDC-XML-only.zip", bytes = 9034311, sha256 = "644557a3aa305602609c718b0cae33a93be762e8901a80bcd9df735b0ec6ab90" },
+    { name = "lidc-idri-nodule-counts-6-23-2015.xlsx", bytes = 41318, sha256 = "9860039cbd9af7a679c09fc239ca1553d351a969fa9a0acf50128e1210a2b5a5" },
+    { name = "tcia-diagnosis-data-2012-04-20.xls", bytes = 46080, sha256 = "5b7cdcb0fc016e976f5c65d8122bb93c3665432d44e1573bac1cc9573079868a" },
+]
 
 # RIDER Lung CT (repeat "coffee-break" CT). SEG: the collection's own lesion masks.
 [datasets.rider_lung_ct]
@@ -2085,6 +2145,18 @@ download = ["ct", "seg"]  # 1,026 series (513 CT, 513 SEG), 35.3 GB (IDC v25)
 [datasets.mediastinal_lymph_node_seg.groups]
 ct = { modalities = ["CT"] }
 seg = { modalities = ["SEG"] }
+
+# TCIA's collection mediastinal-lymph-node-seg: its clinical table (2026-12-17).
+[[datasets.mediastinal_lymph_node_seg.companions]]
+source = "tcia_files"
+accession = "mediastinal-lymph-node-seg"
+title = "Mediastinal-Lymph-Node-SEG clinical data"
+licence = "CC BY 4.0 (as TCIA states for the file)"
+citation = "Mediastinal-Lymph-Node-SEG [Data set]. The Cancer Imaging Archive."
+dois = ["10.7937/qvaz-ja09"]
+files = [
+    { name = "Mediastinal-Lymph-Node-SEG-VER1-CLINICAL-1.csv", bytes = 80788, sha256 = "e96943b7d181d36f7935f6f1f98ef8993177cd2e18cbecf7e6ebd277fdb6123f" },
+]
 
 # 4D-Lung: 4D fan-beam and cone-beam CT of 20 NSCLC patients during chemoradiotherapy; RTSTRUCT =
 # targets and organs at risk drawn by a radiation oncologist.

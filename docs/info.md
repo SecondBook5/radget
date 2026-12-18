@@ -56,7 +56,7 @@ import radget
 radget.info(["nsclc_radiogenomics", "tcga_luad"])
 radget.info("tcga_luad", release="v25", root="~/cohorts")
 ```
-&rarr; Returns one record per dataset: `dataset_id`, `title`, `summary`, `source`, `accession`, `release`, `modalities`, `body_regions`, `groups`, `download`, `not_fetched`, `shards`, `licence`, `licence_terms_to_confirm`, `citation`, `dois`, `pubmed`, `layout`, `companions`, `paths` (dataset_dir, card, images, manifests, manifest_dir, logs, companions, links) and `card` (the DATASET.json on disk, or null).
+&rarr; Returns one record per dataset: `dataset_id`, `title`, `summary`, `source`, `accession`, `release`, `modalities`, `body_regions`, `groups`, `download`, `not_fetched`, `shards`, `licence`, `licence_terms_to_confirm`, `citation`, `dois`, `pubmed`, `layout`, `companions`, `paths` (dataset_dir, card, images, manifests, manifest_dir, logs, companions, links, clinical) and `card` (the DATASET.json on disk, or null).
 
 # References
 

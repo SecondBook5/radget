@@ -3,7 +3,7 @@
 Table results are DataFrames and run results are dicts. Progress lines go to stderr, and every
 function raises RadgetError with a clear message. All the functions are also in radget.
 
-- datasets: manifest, download, verify, migrate, setup, import_, unpack
+- datasets: manifest, download, verify, migrate, setup, import_, unpack, clinical
 - lookup: search, find, info, list and cite
 - curation: the maintainers' catalog and term tools
 - sources, tcia_sources, molecular: one function per source
@@ -35,7 +35,16 @@ from radget.api.curation import (
     terms_draft,
     terms_promote,
 )
-from radget.api.datasets import download, import_, manifest, migrate, setup, unpack, verify
+from radget.api.datasets import (
+    clinical,
+    download,
+    import_,
+    manifest,
+    migrate,
+    setup,
+    unpack,
+    verify,
+)
 from radget.api.lookup import cite, find, info, list_, search, shell
 
 __all__ = [
@@ -43,6 +52,7 @@ __all__ = [
     "catalog_promote",
     "catalog_update",
     "cite",
+    "clinical",
     "download",
     "find",
     "import_",

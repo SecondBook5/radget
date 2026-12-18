@@ -11,13 +11,14 @@
     radget import ct_lymph_nodes <file>       radget midrc selection.csv
     radget unpack ct_lymph_nodes <folder>     radget catalog update --ref latest
     radget migrate nlst                       radget find "pediatric CT thymus"
+    radget clinical tcga_luad
     radget catalog mine candidates.csv        radget catalog promote candidates.csv --execute
     radget terms draft terms.tsv              radget terms promote terms.tsv --reviewer NAME \
 --execute
 
 Results go to stdout as JSON (or CSV with --csv); progress goes to stderr (silenced by -q).
-Exit status: 0 done, 1 a download or verification did not complete, 2 an error \
-(the message says why).
+Exit status: 0 done, 1 a download or verification did not complete (or radget clinical left a file \
+out), 2 an error (the message says why).
 """
 
 from __future__ import annotations
@@ -57,6 +58,7 @@ COMMANDS = (
     lookup.add_cite,
     datasets.add_import,
     datasets.add_unpack,
+    datasets.add_clinical,
     datasets.add_setup,
     datasets.add_migrate,
     sources.add_idc,
@@ -96,7 +98,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _status(result: Any) -> int:
-    """The exit status: 1 when a download or verification did not complete, else 0."""
+    """The exit status: 1 when a download or verification did not complete, else 0.
+
+    radget clinical is a report of its own, and 1 says that it left a file out. The clinical
+    folder that a download builds is nested in the download's result, which never reads it.
+    """
     if not isinstance(result, dict):
         return 0
     incomplete = (

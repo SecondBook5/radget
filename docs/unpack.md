@@ -2,7 +2,7 @@
 
 # radget unpack
 
-Extract one of a dataset's ZIP archives into a new, empty folder. Downloads and imports stay as delivered; extraction is a separate step, only on request, into a folder outside the dataset's (which holds downloads only). The archive is a single-file object of the dataset (a pinned archive, a Zenodo file, or a manual import), and its checksum is checked first; an archive that does not check out is not opened.
+Extract one of a dataset's ZIP archives into a new, empty folder. Downloads and imports stay as delivered; extraction is a separate step, only on request, into a folder outside the dataset's (which holds downloads only) and outside its clinical folder, which `radget clinical` writes ([clinical](clinical.md)). The archive is a single-file object of the dataset (a pinned archive, a Zenodo file, or a manual import), and its checksum is checked first; an archive that does not check out is not opened.
 
 Before anything is written, every member is checked: an absolute path, a `..` component, a backslash, a symbolic link, a duplicate name (also once `./` and `//` are normalised), a name that is both a file and a folder, an encrypted member, or a compression method Python cannot read (such as Deflate64, which Windows uses for large archives) refuses the whole archive ("zip slip" is impossible, and nothing is half-extracted). On Windows, so does a name that cannot be stored there as written: one with `<`, `>`, `:`, `"`, `|`, `?`, `*`, a control character or a last dot or space in a part of it, or a device name such as `NUL` or `COM1`, with or without a suffix. The members are extracted into `<dest>.unpacking`, each read back against its CRC, and the folder is renamed to `<dest>` only when all of them check out; on any failure, that incomplete folder is removed. Nothing extracted is made executable or run. Inner names can carry identifiers, so messages never name a member (they count them: "member 3 of 180"), and the member listing (names, sizes, CRCs), with the archive's object id and checksum, goes only to `<dest>/UNPACKED.json`, mode 600; the result reports counts only.
 
@@ -14,7 +14,7 @@ Return format: JSON.
 A registered dataset id.
 
 `dest`\
-A new folder, or an empty one, outside the dataset's folders.
+A new folder, or an empty one, outside the dataset's folders and its clinical folder.
 
 **Optional arguments**\
 `--file-name`\
@@ -68,7 +68,7 @@ radget.unpack(
     "synthrad2025_train", "~/work/synthrad_task1", file_name="synthRAD2025_Task1_Train.zip"
 )
 ```
-&rarr; Returns `dataset`, `object_id`, `file_name` (only where published names cannot carry identifiers), `members`, `files`, `folders`, `bytes`, `dest` and `listing` (the path of `UNPACKED.json`).
+&rarr; Returns `dataset`, `object_id`, `file_name` (only where published names cannot carry identifiers), `members`, `files`, `folders`, `bytes`, `skipped` (members left out of the extraction: always 0 here, as `radget unpack` writes every member), `dest` and `listing` (the path of `UNPACKED.json`).
 
 # References
 

@@ -6,15 +6,13 @@ Nothing else removes the files of a finished object. This module does so only on
 
 from __future__ import annotations
 
-import os
-import shutil
-import stat
 from pathlib import Path
 from typing import Any
 
 from radget.cohort import manifests
 from radget.fetching.ledger import record_removal
 from radget.fetching.verification import check, expect, recorded_checksums
+from radget.hashing import remove_read_only
 from radget.output import Log
 
 
@@ -65,7 +63,7 @@ def clear_mismatched(
         status, note = check(folder, expected, deep=True)
         if status != "mismatch":
             continue
-        _remove_read_only(folder)
+        remove_read_only(folder)
         record_removal(mdir, object_id=object_id, release=release, note=note)
         log(f"removed {object_id}: it does not match the manifest ({note}); it is placed again")
         removed.append(object_id)
@@ -81,11 +79,3 @@ def _rows_of(
     path = manifest_dir / manifests.shard_name(shard)
     manifests.check_shard(path, summary)
     return manifests.read_csv(path)
-
-
-def _remove_read_only(folder: Path) -> None:
-    """Give back write permission inside a placed folder, then remove it."""
-    for entry in [folder, *folder.rglob("*")]:
-        if not entry.is_symlink():
-            os.chmod(entry, entry.stat().st_mode | stat.S_IWUSR)
-    shutil.rmtree(folder)

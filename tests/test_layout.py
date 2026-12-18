@@ -28,6 +28,8 @@ def test_every_registered_dataset_follows_the_spec(did):
     p = layout.paths_for(ds, root=ROOT)
     if ds.layout == "legacy_nlst":
         assert p.dataset_dir is None and p.companions is None and p.links is None
+        assert p.clinical == ROOT / did / "clinical"
+        assert p.as_dict()["clinical"] == str(ROOT / did / "clinical")
         assert p.images == ds.legacy["data_root"]
         assert (
             p.manifest_dir(ds.source, ds.release)
@@ -42,9 +44,11 @@ def test_every_registered_dataset_follows_the_spec(did):
         ("companions", p.companions),
         ("manifests", p.manifests),
         ("links", p.links),
+        ("clinical", p.clinical),
         ("logs", p.logs),
     ):
         assert folder == p.dataset_dir / name and name in ENTRIES
+    assert p.as_dict()["clinical"] == str(p.clinical)
     m = p.manifest_dir(ds.source, release_of(ds))
     assert m == p.manifests / ds.source / release_of(ds)
     for c in ds.companions:
@@ -146,6 +150,7 @@ def test_a_site_can_keep_a_dataset_in_a_cohort_store(tmp_path, monkeypatch):
         folder / "logs",
     )
     assert p.manifest_dir("idc", "v25") == folder / "manifests" / "idc" / "v25"
+    assert p.clinical == Path(site_helpers.ROOT) / "lidc_idri" / "clinical"  # beside dicoms/
     assert (
         layout.paths_for(registry.get("rider_lung_ct")).dataset_dir
         == Path(site_helpers.ROOT) / "rider_lung_ct"
@@ -168,5 +173,6 @@ def test_a_dataset_of_files_sits_in_a_cohort_stores_original_files_folder(tmp_pa
         folder / "manifests",
         folder / "logs",
     )
+    assert p.clinical == Path(site_helpers.ROOT) / "synthrad2025_train" / "clinical"
     with pytest.raises(RadgetError, match="cohort store"):
         migrate_plan(ds)

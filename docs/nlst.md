@@ -56,12 +56,14 @@ IDC names DICOM instances by random UUID, so file names say nothing about slice 
 - **Pinned files:** every file must match the sha256 and size in `src/radget/data/nlst_tcia_files.tsv`, recorded 2026-11-15. If TCIA changes a file, the run fails and keeps the new copy as `<name>.unexpected` for review.
 - **The 12 series:** each is checked for exact file count and bytes against TCIA's metadata, then made read-only. Folders are named `uuid5(OID, SeriesInstanceUID)`, so no identifiers appear in paths, and `tcia/tcia_only_series.csv` holds the mapping. `tcia/PROVENANCE.tsv` logs every fetch.
 
-It writes next to the legacy folders (`tcia/` and `dicom/ct_tcia/`, beside `dicom/{ct,pathology,expert}/`); in the standard layout these extras have no folder yet, so `--extras` is refused there. On a machine with internet access but no access to the cluster's storage, stage them and copy them over through the cluster's transfer node:
+It writes next to the legacy folders (`tcia/` and `dicom/ct_tcia/`, beside `dicom/{ct,pathology,expert}/`); in the standard layout these extras have no folder yet, so `--extras` is refused there. The run ends by making `<root>/nlst/clinical/`: the clinical package (`package-nlst-780.2021-05-28.zip`, a zip that holds a zip whose tables are each zipped again) extracted under its published name, with `README.txt` and `CLINICAL.json` ([`radget clinical`](clinical.md)). Its result is under `extras.clinical` and never changes the exit status. On a machine with internet access but no access to the cluster's storage, stage them and copy them over through the cluster's transfer node:
 
 ```bash
 radget download nlst --extras --no-images --data-root ~/nlst_tcia_staging/dicom    # ~0.7 GB; safe to rerun
 rsync -av ~/nlst_tcia_staging/ <user>@<transfer node>:<the folder above data_root>/
 ```
+
+The clinical folder is made where the layout puts it, so on the staging machine it lands under that machine's root. Once the files are copied over, run `radget clinical nlst` on the cluster to make it there.
 
 ## Licences and citation
 

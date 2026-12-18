@@ -97,6 +97,9 @@ class Companion:
     confirm: str = ""  # manual, tcia_files, tcia_aspera: terms to confirm before fetching
     files: tuple[PinnedFile, ...] = ()  # tcia_files: the page's reviewed files, pinned
     packages: tuple[Package, ...] = ()  # tcia_aspera: the page's reviewed packages
+    # Which of its files are clinical: None = the source's own rule, () = none, else file names or
+    # globs (fnmatch, case-sensitive)
+    clinical: tuple[str, ...] | None = None
     # tcia_files and tcia_aspera, ad hoc only: names or globs that narrow the files
     patterns: tuple[str, ...] = ()
 

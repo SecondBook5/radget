@@ -130,6 +130,7 @@ Public imaging collections change: series are revised, annotation sets are added
 | [`radget verify`](docs/verify.md) | Check a download file by file; report link counts |
 | [`radget import`](docs/import.md) | Copy in a file you already have: a manual companion's (pinned by its sha256) or one of a download's (checked against the provider's checksum) |
 | [`radget unpack`](docs/unpack.md) | Extract a checked ZIP archive into a new, empty folder, refusing unsafe members |
+| [`radget clinical`](docs/clinical.md) | Make a dataset's clinical folder: its clinical tables under their published names, archives extracted, each checked against its download |
 | [`radget cite`](docs/cite.md) | Citations and licences, as text or BibTeX; with no dataset, radget's own |
 | [`radget setup`](docs/setup.md) | Install or check what one source needs |
 | [`radget migrate`](docs/migrate.md) | Move a dataset from an older layout into the standard one, on request |
@@ -148,7 +149,7 @@ Every module is also a Python function with the same name and arguments (`radget
 
 - **Controlled-access data:** it is counted and refused, never fetched; so are restricted Zenodo records and TCIA's limited-access collections (the radiology of TCGA-GBM, for example), which a cohort's entry names under `not_fetched`.
 - **Installing IBM Aspera:** TCIA serves some downloads only through IBM's transfer software. radget fetches them with IBM's `ascli`, which you [install yourself](docs/tcia.md#ibm-aspera-packages): for `brain_mets_lung_mri_path_segs`, for the slides of `lung_fused_ct_pathology` (`--companions`), and for any TCIA page with `radget tcia <name> --files --aspera`.
-- **Conversion or processing:** radget ends at a verified copy, as the provider delivers it (no DICOM-to-NIfTI conversion, segmentation or de-identification). Archives stay packed; `radget unpack` extracts one into a separate folder, only on request.
+- **Conversion or processing:** radget ends at a verified copy, as the provider delivers it (no DICOM-to-NIfTI conversion, segmentation or de-identification). Archives stay packed; `radget unpack` extracts one into a separate folder, only on request (the one exception is a dataset's clinical folder, a copy that `radget download --companions` and `radget clinical` make of its clinical tables, with their archives extracted).
 - **Fetching from unvetted shares:** a file published only on a personal share is downloaded by you and copied in with `radget import`, which pins and verifies it.
 - **Using data under terms you have not accepted:** a dataset with a non-commercial or unstated licence is downloaded only after an explicit confirmation (`--accept-licence`), which its card records.
 - **Deleting or overwriting:** finished objects are read-only, and moving a dataset (`radget migrate --execute`) happens only on request, by renaming, with verification before and after.

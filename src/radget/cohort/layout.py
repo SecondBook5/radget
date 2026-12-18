@@ -8,6 +8,7 @@ Standard layout, the same for every source:
         companions/<source>/<accession>/<group>/<uu>/<object_id>/
         manifests/<source>/<release>/       shards, summary.json, ledger/, verification_<UTC>.json
         links/<source>_<accession>.csv      imaging PatientID to molecular case (private)
+        clinical/                           clinical tables under their published names
         logs/
 
 No path holds a patient, study or series identifier: the private mapping lives only in the
@@ -110,6 +111,7 @@ class Paths:
     logs: Path
     companions: Path | None
     links: Path | None
+    clinical: Path | None
     _templates: tuple[tuple[str, str], ...]  # still to fill, per source and accession
 
     def _fill(self, key: str, **values: str) -> Path:
@@ -147,6 +149,7 @@ class Paths:
             "logs": str(self.logs),
             "companions": str(self.companions) if self.companions else None,
             "links": str(self.links) if self.links else None,
+            "clinical": str(self.clinical) if self.clinical else None,
         }
 
 
@@ -207,6 +210,7 @@ def paths_for(
         logs=Path(folders["logs"]),
         companions=_folder(folders, "companions"),
         links=_folder(folders, "links"),
+        clinical=_folder(folders, "clinical"),
         _templates=tuple(per_source.items()),
     )
 

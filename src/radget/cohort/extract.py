@@ -9,6 +9,8 @@ Downloads stay as delivered: this runs only on request (`radget unpack`). The ru
     back with its CRC checked, and removed if one fails. Nothing is made executable or run.
   * Inner names can carry identifiers, so messages only count members. Their names go only to
     <dest>/UNPACKED.json, mode 600.
+  * A caller may leave members out (`skip`). They are checked like the rest, so an unsafe one still
+    refuses the archive, but they are neither written nor listed.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ import shutil
 import stat
 import sys
 import zipfile
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -139,7 +142,7 @@ def _count_problems(members: list[zipfile.ZipInfo]) -> dict[str, int]:
     files: set[str] = set()
     folders: set[str] = set()
     for info in members:
-        key = posixpath.normpath(info.filename.rstrip("/")) if info.filename else ""
+        key = _key(info)
         why = _why_refused(info, key=key, seen=seen, readable=readable)
         seen.add(key)
         (folders if info.is_dir() else files).add(key)
@@ -191,18 +194,27 @@ def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: s
 class _Extraction:
     """One archive being extracted: its checked members and where they go."""
 
-    members: list[zipfile.ZipInfo]
+    members: list[zipfile.ZipInfo]  # all of the archive's, as checked
+    written: list[zipfile.ZipInfo]  # those of them that are written: all but the ones left out
     work: Path  # where the members are written
     dest: Path  # what work is renamed to once every member is written
     name: str  # what messages call the archive
+    where: str  # what the message about missing space calls the folder dest lies in
 
     @property
     def size(self) -> int:
-        """The bytes of all members, unpacked."""
-        return sum(info.file_size for info in self.members)
+        """The bytes of the members that are written, unpacked."""
+        return sum(info.file_size for info in self.written)
 
 
-def extract(archive: Path, dest: Path, record: dict[str, Any], label: str = "") -> dict[str, Any]:
+def extract(
+    archive: Path,
+    dest: Path,
+    record: dict[str, Any],
+    label: str = "",
+    skip: Callable[[str], bool] | None = None,
+    where: str = "",
+) -> dict[str, Any]:
     """Extract archive into dest (new, or an empty folder) and write the listing.
 
     Args:
@@ -211,20 +223,35 @@ def extract(archive: Path, dest: Path, record: dict[str, Any], label: str = "") 
         record: what UNPACKED.json says about the archive (dataset, object id, published
             file_name, checksum, ...). The file is private.
         label: what messages call the archive (default: the file's own name).
+        skip: says for a member's name, as the archive has it, whether to leave it out. A member
+            left out is still checked, so an unsafe one still refuses the archive, but it is
+            neither written nor listed, and nor is a folder that holds only members left out.
+        where: what the message about missing space calls the folder that dest lies in (default:
+            its path). A caller that extracts an archive found inside another passes a name
+            without a member's in it.
 
     Returns:
-        The counts (members, files, folders, bytes) and the paths of dest and the listing.
+        The counts of what was written (members, files, folders, bytes), how many members were
+        left out (skipped, 0 without skip) and the paths of dest and the listing.
 
     Raises:
-        RadgetError: dest is not empty, the file is not a ZIP archive, the space is short, or
-            writing failed.
+        RadgetError: dest is not empty, the file is not a ZIP archive or could not be read, the
+            space is short, or writing failed.
         IntegrityError: a member is unsafe or does not read back (its CRC, a damaged archive).
     """
     name = label or archive.name
     dest = Path(dest).expanduser()
     work = _work_folder(archive, dest=dest, name=name)
     with _open_archive(archive, name) as opened:
-        extraction = _Extraction(members=checked_members(opened), work=work, dest=dest, name=name)
+        members = checked_members(opened)
+        extraction = _Extraction(
+            members=members,
+            written=_written(members, skip),
+            work=work,
+            dest=dest,
+            name=name,
+            where=where or str(dest.parent),
+        )
         work.mkdir(parents=True)
         try:
             _write_members(opened, extraction)
@@ -233,6 +260,41 @@ def extract(archive: Path, dest: Path, record: dict[str, Any], label: str = "") 
             shutil.rmtree(work, ignore_errors=True)
             raise
     return _list_and_place(extraction, record)
+
+
+def _written(
+    members: list[zipfile.ZipInfo], skip: Callable[[str], bool] | None
+) -> list[zipfile.ZipInfo]:
+    """The members to write: all but those skip accepts and the folders that would stay empty.
+
+    A folder member is dropped when something is under it in the archive but nothing that is
+    written. A folder that is empty in the archive stays.
+    """
+    if skip is None:
+        return list(members)
+    kept = [info for info in members if not skip(info.filename)]
+    occupied = _parents(members)  # folders with a member under them, whether it is kept or not
+    leaves = [info for info in kept if not info.is_dir() or _key(info) not in occupied]
+    filled = _parents(leaves)  # folders with something written under them
+    return [
+        info
+        for info in kept
+        if not (info.is_dir() and _key(info) in occupied and _key(info) not in filled)
+    ]
+
+
+def _key(info: zipfile.ZipInfo) -> str:
+    """A member's normalised name, the one the checks compare."""
+    return posixpath.normpath(info.filename.rstrip("/")) if info.filename else ""
+
+
+def _parents(members: Iterable[zipfile.ZipInfo]) -> set[str]:
+    """The folders (normalised names) that at least one of the members is under."""
+    folders: set[str] = set()
+    for info in members:
+        parts = _key(info).split("/")
+        folders.update("/".join(parts[:k]) for k in range(1, len(parts)))
+    return folders
 
 
 def _work_folder(archive: Path, *, dest: Path, name: str) -> Path:
@@ -250,10 +312,22 @@ def _work_folder(archive: Path, *, dest: Path, name: str) -> Path:
 
 
 def _open_archive(archive: Path, name: str) -> zipfile.ZipFile:
-    """Open the archive and read its member list."""
+    """Open the archive and read its member list.
+
+    Raises:
+        IntegrityError: the member list is damaged.
+        RadgetError: the system could not read the file (a failing disk, a share gone stale). The
+            archive may be sound, so this is not called damaged; the message gives the system's
+            reason, never the path, which a member's name may be in.
+    """
     try:
         return zipfile.ZipFile(archive)
-    except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, ValueError):
+    except OSError as e:
+        raise RadgetError(
+            f"{name} could not be read ({e.strerror or type(e).__name__}); nothing was "
+            f"extracted{long_path_hint(e)}"
+        ) from None
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, ValueError):
         raise IntegrityError(
             f"{name} is damaged: its member list cannot be read; nothing was extracted"
         ) from None
@@ -264,14 +338,13 @@ def _write_members(opened: zipfile.ZipFile, extraction: _Extraction) -> None:
 
     An error says how many members were reached, never which, as names can carry identifiers.
     """
-    members, name = extraction.members, extraction.name
+    members, name = extraction.written, extraction.name
     number = 0
     try:
         need, free = extraction.size, shutil.disk_usage(extraction.work).free
         if need > free:
             raise RadgetError(
-                f"the archive holds {need} bytes, "
-                f"but only {free} are free under {extraction.dest.parent}"
+                f"the archive holds {need} bytes, but only {free} are free under {extraction.where}"
             )
         root = extraction.work.resolve()
         for info in members:
@@ -312,13 +385,14 @@ def _write_member(opened: zipfile.ZipFile, info: zipfile.ZipInfo, root: Path) ->
 
 def _list_and_place(extraction: _Extraction, record: dict[str, Any]) -> dict[str, Any]:
     """Write the listing into the work folder, rename it to dest and return the counts."""
-    work, dest, members = extraction.work, extraction.dest, extraction.members
-    files = [info for info in members if not info.is_dir()]
+    work, dest, written = extraction.work, extraction.dest, extraction.written
+    files = [info for info in written if not info.is_dir()]
     counts = {
-        "members": len(members),
+        "members": len(written),
         "files": len(files),
-        "folders": len(members) - len(files),
+        "folders": len(written) - len(files),
         "bytes": extraction.size,
+        "skipped": len(extraction.members) - len(written),
     }
     listing = {
         "schema": SCHEMA,

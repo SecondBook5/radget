@@ -17,6 +17,7 @@ Every dataset, from every source, lands in the same structure under one root. Co
 │   ├── incomplete.csv         the last verification's missing or mismatched objects (ids and statuses)
 │   └── verification_<UTC>.json
 ├── links/<source>_<accession>.csv   imaging PatientID ↔ molecular case and samples (private, mode 600 in a mode 700 folder)
+├── clinical/                        the clinical tables under their published names, derived from companions/ (below)
 └── logs/                            Slurm job logs
 ```
 
@@ -35,16 +36,18 @@ Every dataset, from every source, lands in the same structure under one root. Co
 
 **Write once.** Objects are downloaded (or, for manual imports, copied) into `<object_id>.partial`, checked, renamed into place in one step and made read-only. A finished folder is never altered; a later release's revised series land in new folders beside the old ones.
 
-**Archives stay packed.** An archive is kept as delivered. `radget unpack` extracts one, on request, into a new folder outside the dataset's folders, after checking its checksum and every member's path ([unpack](unpack.md)).
+**Archives stay packed.** An archive is kept as delivered. `radget unpack` extracts one, on request, into a new folder outside the dataset's folders, after checking its checksum and every member's path ([unpack](unpack.md)). The one exception is the clinical folder (below): it is derived from the downloads and rebuilt, and holds the clinical archives extracted, while the archives themselves stay packed in `companions/`.
 
 ## The cohort-store layout
 
-A site that keeps each cohort in one folder, with the download beside what is made from it, selects the cohort-store layout for that dataset in its site file (`layout = "cohort_store"` under `[datasets.<id>]`). The download then sits one level down, in `<root>/<dataset>/dicoms/`, with exactly the entries of the standard layout (`DATASET.json`, `images/`, `companions/`, `manifests/`, `links/`, `logs/`); the cohort folder itself holds the site's own outputs. `radget migrate` never moves such a dataset. A dataset of image files rather than DICOM (`layout = "cohort_store_files"`) sits in `<root>/<dataset>/original_files/` instead, with the same entries.
+A site that keeps each cohort in one folder, with the download beside what is made from it, selects the cohort-store layout for that dataset in its site file (`layout = "cohort_store"` under `[datasets.<id>]`). The download then sits one level down, in `<root>/<dataset>/dicoms/`, with the entries of the standard layout (`DATASET.json`, `images/`, `companions/`, `manifests/`, `links/`, `logs/`) except `clinical/`, which sits in the cohort folder beside `dicoms/`; the rest of the cohort folder holds the site's own outputs. `radget migrate` never moves such a dataset. A dataset of image files rather than DICOM (`layout = "cohort_store_files"`) sits in `<root>/<dataset>/original_files/` instead, with the same entries.
 
 ```
 <root>/<dataset>/
     dicoms/          the radget dataset: DATASET.json, images/, manifests/, ...
-    ...              the site's outputs (radget never writes here)
+    clinical/        the clinical folder (radget writes it, below)
+    ...              the site's outputs (radget writes nowhere else here, but clinical.building/
+                     and clinical.replaced/ beside clinical/ while it builds it)
 ```
 
 ## The legacy NLST layout
@@ -60,10 +63,22 @@ NLST was first downloaded and verified on 2026-11-16, on the IRIS cluster at Mem
 
 `radget migrate nlst` shows how it would move into `<root>/nlst/`; `radget migrate nlst --execute` does it, with verification before and after, only when asked ([migrate](migrate.md)).
 
+## The clinical folder
+
+A download keeps a dataset's clinical tables under object ids, archives still packed, in `companions/` (and for NLST's extras beside its legacy folders). The clinical folder is a derived copy of them under the names their source published, archives extracted, that a person can open. `radget download <dataset> --companions` (and `radget download nlst --extras`) ends by making it, and `radget clinical <dataset>` makes it on request. Each layout names it with the key `clinical`, so a site decides where it goes:
+
+| Layout | `clinical` |
+|---|---|
+| `standard` | `<root>/<dataset>/clinical/` (one of the dataset folder's entries) |
+| `cohort_store`, `cohort_store_files` | `<root>/<dataset>/clinical/`: in the cohort folder, beside `dicoms/` or `original_files/` |
+| `legacy_nlst` | `<root>/nlst/clinical/`; the older folders stay where they are |
+
+It holds `README.txt`, `CLINICAL.json` (private, for its owner only) and the files, copied and read-only; nothing in the downloaded folders is changed, moved or renamed. radget chooses no name there but `README.txt`, `CLINICAL.json`, an archive's folder (its name without `.zip`), the `UNPACKED.json` in each extracted archive's folder, and the `<stem>.<ext>` that a nested `<stem>.<ext>.zip` holding one file becomes: the files keep the names their source published (never one with a case barcode, where the source's names can carry identifiers), and the members of an extracted archive keep the names the archive gives them, which are listed only in the private `CLINICAL.json` and `UNPACKED.json`. radget never removes a clinical folder that it did not make. See [clinical](clinical.md) for which files count, what the folder holds and how it is rebuilt.
+
 ## The previous layout of other IDC collections
 
 Before radget, the code it grew from put the other IDC collections in `<root>/source_dicom/<id>/`, `<root>/manifests/idc/<id>/idc_<release>/` and `<root>/logs/idc/<id>/` (`[previous.nlst_download]` in `layout.toml`). radget never writes there. A collection downloaded that way is moved into the standard layout with `radget migrate <id> --execute` (the same checks as for NLST); `radget manifest <id> --force` then adds any group the registry now fetches by default, such as the TCGA and CPTAC slides, and the series already downloaded are skipped.
 
 ## The dataset card
 
-`DATASET.json` holds counts only, never identifiers: source, release, retrieval time (the last object placed, set by the first verification that passes), licence, citation, DOIs, counts per group, the sha256 of every manifest's `summary.json`, the configuration it was written under (`registry_sha256`, the registry file; `dataset_entry_sha256`, the dataset's own settings), the radget version and commit, and the last verification.
+`DATASET.json` holds counts only, never identifiers: source, release, retrieval time (the last object placed, set by the first verification that passes), licence, citation, DOIs, counts per group, the sha256 of every manifest's `summary.json`, the configuration it was written under (`registry_sha256`, the registry file; `dataset_entry_sha256`, the dataset's own settings), the radget version and commit, and the last verification. Its `clinical` entry holds the clinical folder's `path`, how many files the folder's `CLINICAL.json` lists and that file's sha256, and is `null` while there is no folder.

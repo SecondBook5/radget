@@ -51,8 +51,8 @@ The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by 
 | `cptac_sar` | CPTAC-SAR radiology and pathology | idc | CC BY 4.0 | no |
 | `cptac_stad` | CPTAC-STAD radiology | idc | CC BY 4.0 | no |
 | `cptac_ucec` | CPTAC-UCEC radiology and pathology | idc | CC BY 4.0 | no |
-| `nsclc_radiomics` | NSCLC-Radiomics (Lung1) | idc | CC BY-NC 3.0 (non-commercial use only) | yes |
-| `nsclc_radiomics_genomics` | NSCLC-Radiomics-Genomics (Lung3) | idc | CC BY-NC 3.0 (non-commercial use only) | yes |
+| `nsclc_radiomics` | NSCLC-Radiomics (Lung1) | idc | CC BY-NC 3.0 (non-commercial use only) | yes, and its tcia_files companion |
+| `nsclc_radiomics_genomics` | NSCLC-Radiomics-Genomics (Lung3) | idc | CC BY-NC 3.0 (non-commercial use only) | yes, and its tcia_files companion |
 | `nsclc_radiogenomics` | NSCLC Radiogenomics | idc | CC BY 3.0 | no |
 | `lidc_idri` | LIDC-IDRI | idc | CC BY 3.0 | no |
 | `rider_lung_ct` | RIDER Lung CT | idc | CC BY 4.0 | no |

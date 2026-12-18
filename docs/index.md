@@ -31,6 +31,7 @@ Book AJ. radget: efficient retrieval of public medical imaging datasets (version
 | Is everything here, and unchanged? | [`radget verify`](verify.md) |
 | I downloaded a file myself; take it in | [`radget import`](import.md) |
 | Open an archive safely | [`radget unpack`](unpack.md) |
+| Open a dataset's clinical tables | [`radget clinical`](clinical.md) |
 | Move an older download into the standard layout | [`radget migrate`](migrate.md) |
 
 | Go to one source | Module |

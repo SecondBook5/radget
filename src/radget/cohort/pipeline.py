@@ -13,7 +13,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from radget.cohort import card, manifests
+from radget.cohort import card, clinical, manifests
 from radget.cohort.dataset_manifests import (
     built_images_manifest,
     by_source,
@@ -316,7 +316,8 @@ def download_companions(
     it, the run stops before any companion is fetched, and the error names every set of terms. A
     companion source without a manifest (its build stopped) is named in the log and under
     "not_built", so that it is never skipped in silence. The link tables are written once the images
-    manifest is built.
+    manifest is built. The clinical folder is then built from the files that are placed and match
+    their checksums (see clinical.after_download); that never changes what this returns otherwise.
 
     Args:
         ds: the dataset.
@@ -327,7 +328,8 @@ def download_companions(
         accept_licence: confirm the companions' terms.
 
     Returns:
-        The counts for each manifest, the link counts and any sources not built.
+        The counts for each manifest, the link counts, the clinical folder's result (or its error)
+        and any sources not built.
 
     Raises:
         RadgetError: there is no companion manifest.
@@ -350,9 +352,16 @@ def download_companions(
             paths, source=source, manifest_dir=manifest_dir, options=opts, log=log
         )
     link_counts = _write_link_tables(ds, paths, manifest_dirs)
+    folder = clinical.after_download(ds, paths, log)
     write_card(ds, paths)
     left = {"not_built": missing} if missing else {}
-    return {"dataset": ds.dataset_id, "companions": results, "links": link_counts, **left}
+    return {
+        "dataset": ds.dataset_id,
+        "companions": results,
+        "links": link_counts,
+        "clinical": folder,
+        **left,
+    }
 
 
 # ----------------------------------------------------------------------

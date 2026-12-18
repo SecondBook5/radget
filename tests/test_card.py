@@ -1,5 +1,7 @@
 """DATASET.json: counts only, and the configuration it was written under."""
 
+import dataclasses
+import hashlib
 import json
 import re
 
@@ -36,25 +38,39 @@ def test_card_records_the_registry_and_dataset_digests(tmp_path):
 
 
 # DATASET.json digests of entries as they were before the registry learned zenodo sources, manual companions
-# and confirm (computed on v0.1, 2026-11-17; those of nsclc_radiogenomics and rider_lung_ct on 2026-12-01, before
-# it learned not_fetched and tcia_files companions): an entry that does not use them keeps its digest. NLST is
-# not listed: its digest covers the folders it lies in, which a site file now gives.
+# and confirm (computed on v0.1, 2026-11-17; that of rider_lung_ct on 2026-12-01, before it learned not_fetched
+# and tcia_files companions): an entry that does not use them keeps its digest. NLST is not listed: its digest
+# covers the folders it lies in, which a site file now gives. nsclc_radiogenomics left the list on 2026-12-17,
+# when it gained a tcia_files companion. tcga_luad and cptac_luad (computed 2026-12-17) are there for their
+# companions: a companion that does not say which of its files are clinical keeps the digest.
 BEFORE = {
-    "nsclc_radiogenomics": "860e68fe935a391dc3728e2a67fc349ebd33d0dcf0e9cd9345d73ca0a40a2421",
     "rider_lung_ct": "56fdfcfd37ae8d200dff7f0601d1737802f552811cada82fc67915cff1edbb2c",
     "coltea": "ca25a32b98fb5a4247e7dd42b555a7d154c5c63ef93cd429fcaee0b9d1bf8c43",
     "msk_mind": "810c718c36a9aebf3322ab01df2aa8f7acf680e97df1f5ec2e302f13066746fe",
+    "tcga_luad": "5247e5339a0c2085073b61d4bc5df379a8d8d762ce62f0781c2729f91a4ef1d4",
+    "cptac_luad": "da881cd20986e8ba933f682ef081377d488fb40729bc6aff1228d0f51ef3c3cc",
 }
 
 
 def test_digests_of_unchanged_entries_are_stable():
     for did, digest in BEFORE.items():
         assert card.dataset_sha256(registry.get(did)) == digest, did
-    ds = registry.get("nsclc_radiogenomics")
+    ds = registry.get("rider_lung_ct")
     confirmed = registry.Dataset(**{**ds.__dict__, "confirm": "non-commercial use only"})
+    assert card.dataset_sha256(confirmed) != BEFORE["rider_lung_ct"]  # a setting in use counts
+
+
+def test_a_companions_clinical_files_count_in_the_digest_once_they_are_named():
+    ds = registry.get("tcga_luad")
+
+    def with_clinical(clinical):
+        companions = (dataclasses.replace(ds.companions[0], clinical=clinical),)
+        return card.dataset_sha256(dataclasses.replace(ds, companions=companions))
+
+    assert with_clinical(None) == BEFORE["tcga_luad"]
     assert (
-        card.dataset_sha256(confirmed) != BEFORE["nsclc_radiogenomics"]
-    )  # a setting in use counts
+        len({with_clinical(None), with_clinical(()), with_clinical(("a.txt",))}) == 3
+    )  # "none" is a setting
 
 
 LEFT_OUT = "Slides: only at TCIA, as an Aspera package."
@@ -145,3 +161,69 @@ def test_the_card_names_a_manifest_folder_with_forward_slashes(tmp_path):
     fake_index.build("tinyfake", fake_index.FakeClient(fx), config=config, shards=1)
     written = json.loads((tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text())
     assert [m["path"] for m in written["manifests"]] == ["manifests/idc/v25"]
+
+
+def lungfake_card(tmp_path):
+    """The card of a made-up dataset that has been written once, and its folders."""
+    config = registry_helpers.write(
+        tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.LUNGFAKE
+    )
+    ds = registry.get("lungfake", config)
+    paths = paths_for(ds)
+    return ds, paths, card.write(ds, paths)
+
+
+def test_the_card_names_the_clinical_folder_once_it_has_one(tmp_path):
+    ds, paths, before = lungfake_card(tmp_path)
+    assert before["clinical"] is None
+    record = paths.clinical / "CLINICAL.json"
+    record.parent.mkdir()
+    record.write_text(json.dumps({"files": ["README.txt", "a.csv", "b/c.csv"]}))
+    assert card.write(ds, paths)["clinical"] == {
+        "path": "clinical",
+        "files": 3,
+        "clinical_json_sha256": hashlib.sha256(record.read_bytes()).hexdigest(),
+    }
+    record.write_text(json.dumps({"files": ["README.txt"]}))  # the card follows the record
+    again = card.write(ds, paths)["clinical"]
+    assert again["files"] == 1
+    assert again["clinical_json_sha256"] == hashlib.sha256(record.read_bytes()).hexdigest()
+    on_disk = json.loads(paths.card.read_text())
+    assert on_disk["clinical"] == again  # and the card on disk is the one that was returned
+
+
+@pytest.mark.parametrize("record", ["not json", "[]", '{"files": 3}', '{"other": []}'])
+def test_a_clinical_record_that_cannot_be_read_never_stops_the_card(tmp_path, record):
+    ds, paths, _ = lungfake_card(tmp_path)
+    paths.clinical.mkdir()
+    (paths.clinical / "CLINICAL.json").write_text(record)
+    assert card.write(ds, paths)["clinical"] is None
+
+
+def test_a_clinical_folder_without_a_record_is_not_on_the_card(tmp_path):
+    ds, paths, _ = lungfake_card(tmp_path)
+    paths.clinical.mkdir()
+    (paths.clinical / "notes.txt").write_text("a person's")
+    assert card.write(ds, paths)["clinical"] is None
+
+
+def test_the_card_gives_a_clinical_folder_outside_the_datasets_folder_relative_to_it(
+    tmp_path, monkeypatch
+):
+    ds, paths, _ = lungfake_card(tmp_path)
+    beside = paths.dataset_dir.parent / "clinical"  # as the cohort-store layouts put it
+    elsewhere = tmp_path / "elsewhere" / "clinical"
+    for folder in (beside, elsewhere):
+        folder.mkdir(parents=True)
+        (folder / "CLINICAL.json").write_text(json.dumps({"files": []}))
+    for folder, shown in ((beside, "../clinical"), (elsewhere, "../../elsewhere/clinical")):
+        written = card.write(ds, dataclasses.replace(paths, clinical=folder))
+        assert written["clinical"]["path"] == shown  # never a path of this machine
+        assert str(tmp_path) not in paths.card.read_text()
+
+    def other_drive(path, start):
+        raise ValueError("path is on mount 'D:', start on mount 'C:'")
+
+    monkeypatch.setattr(card.os.path, "relpath", other_drive)
+    written = card.write(ds, dataclasses.replace(paths, clinical=elsewhere))
+    assert written["clinical"]["path"] == "clinical"

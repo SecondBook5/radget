@@ -1,8 +1,13 @@
-"""Checks of single values read from TOML: each returns the value, typed, or raises ConfigError."""
+"""Checks of single values read from TOML: each returns the value, typed, or raises ConfigError.
+
+Also the rule that matches a file name with a clinical entry, which the registry and the clinical
+folder share.
+"""
 
 from __future__ import annotations
 
 import re
+from fnmatch import fnmatchcase
 from typing import Any, TypeGuard
 
 from radget.errors import ConfigError
@@ -16,6 +21,15 @@ def plain_file_name(name: str) -> bool:
         and not name.startswith(".")
         and not set(name) & {"/", "\\"}
     )
+
+
+def clinical_matches(name: str, entry: str) -> bool:
+    """Whether a file name is the clinical entry, or matches it as a glob (case-sensitive).
+
+    The registry checks its entries with this rule, and the clinical folder picks files with it.
+    A name that holds glob characters, such as a[1].csv, matches itself.
+    """
+    return name == entry or fnmatchcase(name, entry)
 
 
 def is_whole_number(value: object) -> TypeGuard[int]:

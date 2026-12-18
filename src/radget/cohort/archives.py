@@ -177,6 +177,8 @@ def unpack(
 
 
 def _refuse_inside_dataset(paths: Paths, target: Path) -> None:
+    if paths.clinical is not None and target.is_relative_to(paths.clinical.resolve()):
+        raise RadgetError(f"unpack outside {paths.clinical}: radget clinical writes it")
     for folder in (paths.dataset_dir, paths.images, paths.manifests):
         if folder is not None and target.is_relative_to(folder.resolve()):
             raise RadgetError(

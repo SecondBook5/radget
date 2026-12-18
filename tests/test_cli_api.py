@@ -45,6 +45,7 @@ MODULES = [
     "midrc",
     "import",
     "unpack",
+    "clinical",
     "catalog",
     "terms",
 ]

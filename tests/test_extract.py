@@ -64,6 +64,16 @@ def test_unpack_refuses_a_folder_that_is_not_empty_or_inside_the_dataset(tmp_pat
     assert api.unpack("lungfake", empty, config=imported, verbose=False)["files"] == 3
 
 
+def test_unpack_refuses_the_clinical_folder(tmp_path, imported):
+    with pytest.raises(RadgetError, match="clinical"):
+        api.unpack(
+            "lungfake",
+            tmp_path / "cohorts" / "lungfake" / "clinical" / "x",
+            config=imported,
+            verbose=False,
+        )
+
+
 def test_unpack_checks_the_archive_first(tmp_path, imported):
     (stored,) = (tmp_path / "cohorts" / "lungfake" / "companions" / "manual").glob("*/*/*/*/*.zip")
     stored.parent.chmod(0o755)
@@ -301,3 +311,87 @@ def test_where_case_counts_a_member_named_like_the_listing_is_kept(tmp_path):
     archive = make_zip(tmp_path / "x.zip", {extract.LISTING.lower(): b"mask"})
     extract.extract(archive, tmp_path / "dest", {})
     assert (tmp_path / "dest" / extract.LISTING.lower()).read_bytes() == b"mask"
+
+
+def leftover(name):
+    return "__MACOSX" in name.split("/") or name.rsplit("/", 1)[-1] == ".DS_Store"
+
+
+def test_skipped_members_are_checked_but_not_written(tmp_path):
+    archive = make_zip(
+        tmp_path / "a.zip", {"t.csv": b"x", "__MACOSX/._t.csv": b"y", "d/.DS_Store": b"z"}
+    )
+    got = extract.extract(archive, tmp_path / "out", record={}, skip=leftover)
+    assert (got["files"], got["skipped"]) == (1, 2)
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["UNPACKED.json", "t.csv"]
+    listing = json.loads((tmp_path / "out" / extract.LISTING).read_text())
+    assert [m["name"] for m in listing["listing"]] == ["t.csv"]
+
+
+def test_a_skipped_member_that_is_unsafe_still_refuses_the_archive(tmp_path):
+    archive = make_zip(tmp_path / "a.zip", {"t.csv": b"x", "__MACOSX/../evil": b"y"})
+    with pytest.raises(IntegrityError):
+        extract.extract(
+            archive, tmp_path / "out", record={}, skip=lambda n: n.startswith("__MACOSX")
+        )
+    assert not (tmp_path / "out").exists() and not (tmp_path / "out.unpacking").exists()
+
+
+def test_the_counts_describe_what_was_written(tmp_path):
+    archive = make_zip(
+        tmp_path / "a.zip",
+        {"d/": b"", "d/t.csv": b"abc", "__MACOSX/": b"", "__MACOSX/._t.csv": b"yy", "u.csv": b"z"},
+    )
+    got = extract.extract(archive, tmp_path / "out", record={}, skip=leftover)
+    assert (got["members"], got["files"], got["folders"], got["bytes"], got["skipped"]) == (
+        3,
+        2,
+        1,
+        4,
+        2,
+    )
+    assert not (tmp_path / "out" / "__MACOSX").exists()
+
+
+def test_a_folder_member_that_holds_only_skipped_members_is_not_created(tmp_path):
+    archive = make_zip(
+        tmp_path / "a.zip",
+        {
+            "t.csv": b"x",
+            "d/": b"",
+            "d/e/": b"",
+            "d/e/.DS_Store": b"z",
+            "keep/": b"",
+            "keep/.DS_Store": b"z",
+            "keep/f.csv": b"f",
+            "empty/": b"",
+        },
+    )
+    got = extract.extract(archive, tmp_path / "out", record={}, skip=leftover)
+    out = tmp_path / "out"
+    assert sorted(p.name for p in out.iterdir()) == ["UNPACKED.json", "empty", "keep", "t.csv"]
+    assert [p.name for p in (out / "keep").iterdir()] == ["f.csv"]
+    assert (got["files"], got["folders"], got["skipped"]) == (2, 2, 4)
+
+
+def test_without_skip_nothing_is_left_out(tmp_path):
+    archive = make_zip(tmp_path / "a.zip", {"t.csv": b"x", "__MACOSX/._t.csv": b"y"})
+    got = extract.extract(archive, tmp_path / "out", record={})
+    assert (got["files"], got["skipped"]) == (2, 0)
+    assert (tmp_path / "out" / "__MACOSX" / "._t.csv").read_bytes() == b"y"
+
+
+def test_an_archive_the_system_cannot_read_is_not_called_damaged(tmp_path, monkeypatch):
+    archive = make_zip(tmp_path / "0379bb33.zip", MEMBERS)
+
+    def unreadable(*args, **kw):
+        raise OSError(5, "Input/output error", "/site/case_a/labels.nii.gz")
+
+    monkeypatch.setattr(zipfile, "ZipFile", unreadable)
+    with pytest.raises(RadgetError) as e:
+        extract.extract(archive, tmp_path / "out", {}, "published.zip")
+    assert not isinstance(e.value, IntegrityError)  # the archive may be fine: try again later
+    assert str(e.value).startswith("published.zip could not be read (Input/output error)")
+    assert "case_a" not in str(e.value) and "/site/" not in str(e.value)
+    assert e.value.__cause__ is None
+    assert not (tmp_path / "out").exists() and not (tmp_path / "out.unpacking").exists()
