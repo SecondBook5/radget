@@ -824,6 +824,7 @@ def test_a_plain_file_is_copied_read_only_and_recorded(tmp_path, site):  # noqa:
     readme = (folder / clinical.README).read_text()
     assert AML_FILE in readme and "CC BY 4.0" in readme and source.sha256 in readme
     assert "__MACOSX" in readme and str(tmp_path) not in readme
+    assert all(name in readme.casefold() for name in clinical_unpack.LEFTOVER_FILES)
     assert lines == [f"lungfake: clinical folder {folder}: 1 placed, 0 left out"]
     assert not folder.with_name("clinical.building").exists()
 

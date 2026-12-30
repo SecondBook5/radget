@@ -33,7 +33,7 @@ src/radget/            the package: one module per concern (about 500 lines at m
                        Face, GitHub, open S3 buckets, Zenodo, https), authorized and manual; helpers
                        common, idc_tables, idc_excerpt, idc_transfers, tcia_series, tcia_nlst and tcia_site
   citations.py         radget cite (the records are in data/references.toml)
-  errors.py, output.py, provenance.py, hashing.py, deps.py   small shared helpers
+  errors.py, output.py, provenance.py, hashing.py, parallel.py, deps.py   small shared helpers
   data/                datasets.toml, diseases.toml, analysis_results.toml, harmonization.toml, recipes/, layout.toml,
                        references.toml, evidence.csv (what radget check last found), the catalog (its lock, its
                        additions), NLST's TCIA pins, radget find's term table and word lists

@@ -3,8 +3,8 @@
 NLST's clinical package is a ZIP archive that holds a ZIP archive whose tables are each zipped
 again (`canc.csv.zip`). `extract.extract` opens one archive; this opens the ones inside it too.
 
-  * The archiver's leftovers (`__MACOSX`, `.DS_Store`, `Thumbs.db`, and the AppleDouble files
-    `._<name>` that macOS adds) are not data: they are not written.
+  * The archiver's leftovers (`__MACOSX`, `.DS_Store`, `Thumbs.db`, `desktop.ini`, and the
+    AppleDouble files `._<name>` that macOS adds) are not data: they are not written.
   * A member that is a ZIP archive is extracted into a folder beside it, named after it without
     `.zip`, and the archive stays. The top archive is level 1; archives are opened down to level
     `MAX_DEPTH`, and one found below that refuses the item, so a hostile archive cannot recurse
@@ -37,8 +37,10 @@ from radget.errors import IntegrityError, RadgetError, long_path_hint
 
 MAX_DEPTH = 3
 ZIP = ".zip"
-LEFTOVER_FILES = frozenset({".ds_store", "thumbs.db", "desktop.ini"})
+LEFTOVER_NAMES = (".DS_Store", "Thumbs.db", "desktop.ini")
+LEFTOVER_FILES = frozenset(name.casefold() for name in LEFTOVER_NAMES)
 APPLEDOUBLE = "._"  # how the name of the file of a macOS file's resource fork starts
+LEFTOVERS = f"__MACOSX/, {', '.join(LEFTOVER_NAMES)} and files named {APPLEDOUBLE}<name>"
 
 
 def is_leftover(name: str) -> bool:

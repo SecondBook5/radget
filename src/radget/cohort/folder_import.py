@@ -30,6 +30,7 @@ from radget.fetching import refetch
 from radget.fetching.placement import free_space
 from radget.fetching.verification import verify_manifest
 from radget.output import Log
+from radget.parallel import in_order
 from radget.registry import Dataset
 from radget.sources import authorized, hosted
 from radget.sources.common import capped_shards, image_summary, safe_ext
@@ -208,7 +209,7 @@ def _hashed(files: dict[str, Path]) -> dict[str, Local]:
             return OSError(errno.ENOENT, os.strerror(errno.ENOENT))
 
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        got = dict(zip(files, pool.map(read, files), strict=True))
+        got = dict(zip(files, in_order(pool, read, files), strict=True))
     if unread := Counter(_why(one) for one in got.values() if isinstance(one, OSError)):
         raise RadgetError(_unreadable("file", unread))
     return {path: one for path, one in got.items() if isinstance(one, Local)}

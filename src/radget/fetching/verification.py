@@ -23,6 +23,7 @@ from radget.cohort import manifests
 from radget.fetching.ledger import FAILED_SUFFIX, ledger_dir
 from radget.hashing import folder_stats, git_blob_sha1, md5_and_sha256, sha256
 from radget.output import Log
+from radget.parallel import in_order
 
 SCHEMA = "radget.verification/1"
 VERIFY_WORKERS = 16  # object folders checked in parallel
@@ -271,7 +272,7 @@ def _problems(
         return check(area / row["relpath"], expect(row, idc=idc, recorded=recorded), deep)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(one, rows, chunksize=256))
+        results = list(in_order(pool, one, rows))
     return [
         _Problem(row, status, note)
         for row, (status, note) in zip(rows, results, strict=True)

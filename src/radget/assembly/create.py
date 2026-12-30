@@ -24,6 +24,7 @@ from radget.cohort.dataset_manifests import (
 from radget.cohort.layout import Paths
 from radget.errors import RadgetError
 from radget.output import Log
+from radget.parallel import in_order
 from radget.registry import Dataset
 from radget.sources import idc
 from radget.sources.idc_excerpt import Excerpt
@@ -134,7 +135,7 @@ def _fetch_all(
             return [str(e)]
 
     with ThreadPoolExecutor(max_workers=AT_ONCE) as pool:
-        found = list(pool.map(fetch, placed))
+        found = list(in_order(pool, fetch, placed))
     return {ds.dataset_id: problems for (ds, _), problems in zip(placed, found, strict=True)}
 
 
@@ -146,8 +147,14 @@ def _gather_all(
     offline: bool,
     log: Log,
 ) -> list[Gathered]:
-    """Read every dataset, those of IDC from one look at its index."""
-    index = idc.excerpt([ds for ds, _ in placed])
+    """Read every dataset, those of IDC from one look at its index.
+
+    Without that look each of them asks the index itself, and says what is wrong with it.
+    """
+    try:
+        index = idc.excerpt([ds for ds, _ in placed])
+    except RadgetError:
+        index = None
     return [
         _gather(ds, paths, harmonization, problems.get(ds.dataset_id, []), offline, log, index)
         for ds, paths in placed

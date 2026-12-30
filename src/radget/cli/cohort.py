@@ -11,6 +11,7 @@ from radget.api.datasets import CHECK_WORKERS
 from radget.assembly.materialize import FORMATS
 from radget.cli.options import Subcommands, add_accept_licence, add_output, whole_number
 from radget.cohort.pipeline import Options
+from radget.output import private_file
 
 
 def add_cohort(commands: Subcommands) -> None:
@@ -188,14 +189,16 @@ def _add_query(actions: Subcommands) -> None:
     parser = _action(actions, "query", _query, "run a DuckDB query over the cohort's tables")
     parser.add_argument("sql", help="the query, such as: SELECT * FROM outcomes")
     parser.add_argument(
-        "--ids", action="store_true", help="show rows that name patients (default: only with -o)"
+        "--ids",
+        action="store_true",
+        help="show rows that name patients (default: only in a file, with -o)",
     )
     add_output(parser, csv=True)
     parser.set_defaults(private=True)
 
 
 def _query(args: argparse.Namespace) -> Any:
-    shown = args.ids or bool(args.out)  # the file is written, for its owner alone, by cli.main
+    shown = args.ids or private_file(args.out)  # cli.main writes the file, for its owner alone
     return api.cohort_query(args.name, args.sql, ids=shown, json=True, **_shared(args))
 
 

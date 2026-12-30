@@ -5,7 +5,7 @@
 Try a dataset without downloading it: build its manifest from the live source, download the smallest file of each group, and compare it with the published checksum. In a minute or two it shows what a full download would meet, such as a repository that moved, a bucket that closed or a file that changed.
 
 The files go to a temporary folder that is removed afterwards. A dataset that only its owner gives out is refused, as radget downloads nothing of it.\
-Return format: JSON (command line) or data frame/CSV (Python).
+Return format: JSON (command line) or data frame/CSV (Python). Exit status 1 if a group failed. One that `--max-mb` skipped does not change it: its row says `not tried`.
 
 **Positional argument**\
 `datasets`\

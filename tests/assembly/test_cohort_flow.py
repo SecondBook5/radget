@@ -2,17 +2,30 @@
 
 import dataclasses
 import json
+import os
 import shutil
 import stat
+import sys
 import zlib
 from pathlib import Path
 
 import pytest
 
 from radget import api, cli, registry
-from radget.assembly import clinical_tables, harmonize, published, recipes, store, vocabulary
+from radget.assembly import (
+    clinical_tables,
+    harmonize,
+    materialize,
+    published,
+    recipes,
+    schema,
+    store,
+    vocabulary,
+)
 from radget.assembly import report as reporting
+from radget.cohort import manifests
 from radget.errors import LicenceNotAccepted, RadgetError
+from radget.sources import idc
 from tests import fake_index
 from tests.assembly import world
 from tests.http_fakes import FakeHTTP
@@ -268,6 +281,40 @@ def test_rows_that_name_patients_are_shown_only_on_request(config, capsys, sql):
     assert len(json.loads(capsys.readouterr().out)) > 0
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no /dev/stdout")
+@pytest.mark.parametrize("out", ["/dev/stdout", "/dev/fd/1", "a pipe"])
+def test_a_stream_is_no_private_file(config, capsys, tmp_path, out):
+    create(config)
+    if out == "a pipe":
+        out = tmp_path / "pipe"
+        os.mkfifo(out)
+    sql = "SELECT * FROM patients"
+    capsys.readouterr()
+    asked = ["cohort", "query", "mine", sql, "-q", "--config", str(config), "-o", str(out)]
+    assert cli.main(asked) == 2
+    said = capsys.readouterr()
+    assert said.out == "" and "--ids" in said.err
+    with pytest.raises(RadgetError, match="--ids"):
+        api.cohort_query("mine", sql, config=config, out=out, verbose=False)
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        "; ".join(f"DELETE FROM {table}" for table in schema.tables()),
+        "ALTER TABLE patients RENAME TO p",
+        "DROP TABLE series",
+    ],
+)
+def test_a_query_that_changes_the_tables_hides_no_id(config, first):
+    create(config)
+    sql = f"CREATE TABLE t AS SELECT patient_id AS x FROM patients; {first}; SELECT * FROM t"
+    with pytest.raises(RadgetError, match="the rows name patients"):
+        api.cohort_query("mine", sql, config=config, verbose=False)
+    api.cohort_query("mine", first, config=config, verbose=False)  # changes nothing on disk
+    assert query(config, "SELECT count(patient_id) FROM patients")[0][0] > 0
+
+
 def test_counts_need_no_request(config, capsys):
     create(config)
     sql = "SELECT dataset_id, count(DISTINCT patient_id) AS people FROM patients GROUP BY 1"
@@ -363,6 +410,21 @@ def test_a_cohort_that_was_only_created_passes_and_names_what_is_not_there(confi
     checked = api.cohort_verify("mine", config=config, verbose=False)
     assert checked["passed"] and checked["objects"] == []
     assert checked["not_downloaded"] == ["kidneys ct", "kidneys seg", "kidneys tables"]
+
+
+def test_images_that_another_download_placed_are_verified(config, tmp_path):
+    """radget download and another cohort put IDC's series in the same folders."""
+    create(config, datasets="kidneys,kidscans")
+    root = tmp_path / "root"
+    folder = dict(materialize.groups_of(root / "cohorts" / "mine")["ct"])["kidscans"]
+    row = next(iter(manifests.rows(folder, manifests.read_summary(folder))))
+    series = root / "kidscans" / "images" / row["relpath"]
+    series.mkdir(parents=True)
+    (series / "1.dcm").write_bytes(b"made up")
+    checked = api.cohort_verify("mine", config=config, verbose=False)
+    assert [report["dataset"] for report in checked["objects"]] == ["kidscans"]
+    assert checked["objects"][0]["complete"] == 1
+    assert checked["not_downloaded"][:3] == ["kidneys ct", "kidneys seg", "kidneys tables"]
 
 
 def test_images_that_are_gone_after_a_download_fail_the_verification(config, tmp_path):
@@ -751,6 +813,17 @@ def test_a_dataset_that_fails_does_not_take_the_others_along(config, web):
     with pytest.raises(RadgetError, match="none of the cohort's datasets could be read"):
         create(config, "alone", datasets="kidneys")
     web.get = get
+
+
+def test_an_index_that_cannot_be_read_fails_the_datasets_of_idc_alone(config, monkeypatch):
+    def broken():
+        raise RadgetError("idc-index is not installed")
+
+    monkeypatch.setattr(idc, "client", broken)
+    made = create(config, datasets="kidneys,kidscans")
+    assert made["incomplete"] == ["kidscans"] and made["people"] > 0
+    (kidscans,) = [d for d in made["datasets"] if d["dataset_id"] == "kidscans"]
+    assert kidscans["status"] == "failed" and "not installed" in kidscans["problems"][0]
 
 
 def test_what_its_owner_gave_out_counts_once_it_is_imported(config, tmp_path):

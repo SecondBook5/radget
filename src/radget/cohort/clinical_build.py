@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING, Any
 
 from radget import provenance
 from radget.cohort import extract
-from radget.cohort.clinical_unpack import folded, unpack_nested
+from radget.cohort.clinical_unpack import LEFTOVERS, folded, unpack_nested
 from radget.errors import IntegrityError, RadgetError
 from radget.hashing import BLOCK, make_read_only, md5_and_sha256, remove_read_only
 from radget.output import Log
@@ -43,7 +43,6 @@ README = "README.txt"
 BUILDING = ".building"  # the new folder, beside the old one, until it is swapped in
 REPLACED = ".replaced"  # the old folder, while the new one is swapped in
 ZIP = ".zip"
-LEFTOVERS = "__MACOSX/, .DS_Store, Thumbs.db and files named ._<name>"
 # Where a file left out was stopped: by its name, its download, its content as it was placed (an
 # archive that extract refuses: the same again until the download changes), or by a failure as it
 # was placed that may not happen again (the system's, such as a full disk, or a copy that differs

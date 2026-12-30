@@ -370,6 +370,8 @@ def test_status_codes():
     assert cli._status({"images": {"shards": [{"failed": 1, "stopped": 0}]}}) == 1
     assert cli._status({"images": {"shards": [{"failed": 0, "stopped": 0}]}}) == 0
     assert cli._status("text") == 0
+    assert cli._status([{"result": "ok"}, {"result": "failed"}]) == 1
+    assert cli._status([{"result": "ok"}, {"result": "not tried"}]) == 0  # --max-mb asks for it
 
 
 def test_setup_check_reports_without_installing(monkeypatch):

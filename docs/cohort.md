@@ -19,6 +19,8 @@ A cohort is a small folder, `<root>/cohorts/<name>/`: its recipe (`cohort.toml`)
 
 radget stops there. Segmentation, radiomics, image conversion and model training belong to other tools.
 
+**No clinician has reviewed the harmonized values yet.** The rules were read against each published table and checked by tests, not by a medical expert. Before a study depends on a value, compare it with its source: the `provenance` table names the file, the column and the original text.
+
 ## What a cohort takes care of
 
 - **A person counts once.** When radget can show that two datasets hold the same person, by a shared id or by a table that a publisher gives, both records get one `person_id`, and the first dataset of the recipe speaks for that person. When an overlap is documented and cannot be resolved, the report says so and nobody is merged. Split your data by `person_id`, never by `patient_id`, or a person can be in both training and test.
@@ -62,7 +64,7 @@ Copy the tables to a new folder. They hold patient ids: keep them as private as 
 Python: `radget.cohort_export(name)`.
 
 `query NAME SQL`\
-Run a DuckDB query over the tables. It can read only them. Counts are shown. Rows that name patients (a patient, person, case or sample id) are written to a file with `-o`, which only you can read (mode 600), or shown with `--ids`.\
+Run a DuckDB query over the tables. It can read only them. Counts are shown. Rows that name patients (a patient, person, case or sample id) are written to a file with `-o`, which only you can read (mode 600), or shown with `--ids`. A stream or a pipe (`-o /dev/stdout`) is no such file and needs `--ids`.\
 Python: `radget.cohort_query(name, sql)`.
 
 ## Options of create
@@ -147,7 +149,7 @@ Confirm terms that need it (non-commercial, or none stated). Also an option of `
 `download`: first remove what the last `verify` found damaged, and download it again. Run `verify --deep` just before: a plain one sees only sizes. With `--limit`, only the objects within the limit.
 
 `--ids`\
-`query`: show rows that name patients, on the screen or as the result in Python. Not needed with `-o`.
+`query`: show rows that name patients, on the screen or as the result in Python. Not needed when `-o` names a file.
 
 `--deep`\
 `verify`: also check file counts, bytes and checksums.

@@ -344,13 +344,18 @@ def object_digest(ids: list[str], checksums: dict[str, str]) -> str:
     return hashlib.sha256("\n".join(lines).encode()).hexdigest()
 
 
-def names_patients(connection: Any, rows: list[dict[str, Any]]) -> bool:
-    """Whether a value of the rows is, or lists, an id of a patient, a case or a sample."""
+def known_ids(connection: Any) -> set[str]:
+    """Every id of a patient, a case or a sample in the cohort's tables."""
     known: set[str] = set()
     for name, columns in schema.tables().items():
         for column in columns.keys() & IDS:
             found = connection.execute(f'SELECT DISTINCT "{column}" FROM "{name}"').fetchall()
             known.update(str(value) for (value,) in found if value is not None)
+    return known
+
+
+def names_patients(known: set[str], rows: list[dict[str, Any]]) -> bool:
+    """Whether a value of the rows is, or lists, one of the known ids."""
     return any(
         text in known or not known.isdisjoint(LISTED.split(text))
         for row in rows

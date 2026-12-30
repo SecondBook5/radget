@@ -14,8 +14,7 @@ import contextlib
 import signal
 import threading
 import time
-from collections.abc import Iterable, Iterator
-from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -32,10 +31,10 @@ from radget.fetching.placement import (
 from radget.fetching.verification import ledger_checksums
 from radget.hashing import sha256
 from radget.output import Log
+from radget.parallel import as_they_end
 
 WORKERS = 8  # objects downloaded in parallel
 RETRIES = 3  # attempts per object
-WAKE_SECONDS = 1.0  # how often a waiting run looks for Ctrl-C
 
 __all__ = ["RETRIES", "WORKERS", "run_shard"]
 
@@ -43,21 +42,6 @@ __all__ = ["RETRIES", "WORKERS", "run_shard"]
 # ----------------------------------------------------------------------
 # The rows of a run
 # ----------------------------------------------------------------------
-
-
-def _as_they_end(futures: Iterable[Future[Outcome]]) -> Iterator[Future[Outcome]]:
-    """The futures as each one ends, those that end together in their order.
-
-    It wakes now and then while none ends.
-
-    Before Python 3.14, Windows delivers no Ctrl-C to a thread that waits on others without a time
-    limit, so a download could not be interrupted until an object finished.
-    """
-    order = {future: place for place, future in enumerate(futures)}
-    pending = set(order)
-    while pending:
-        ended, pending = wait(pending, timeout=WAKE_SECONDS, return_when=FIRST_COMPLETED)
-        yield from sorted(ended, key=order.__getitem__)
 
 
 def _listed_id(fetcher: Fetcher, row: dict[str, str]) -> str:
@@ -125,7 +109,7 @@ class _ShardRun:
                     ): row
                     for row in rows
                 }
-                for done, future in enumerate(_as_they_end(futures), 1):
+                for done, future in enumerate(as_they_end(futures), 1):
                     self._count(futures[future], self._outcome(future), ledger)
                     self._report(done)
             except KeyboardInterrupt:

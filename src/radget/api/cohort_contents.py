@@ -15,7 +15,7 @@ from radget.assembly import materialize, store
 from radget.assembly import report as reporting
 from radget.cohort import pipeline
 from radget.errors import RadgetError
-from radget.output import PathLike, configure, emit, log, save_result, table
+from radget.output import PathLike, configure, emit, log, private_file, save_result, table
 
 __all__ = [
     "cohort_download",
@@ -79,7 +79,7 @@ def cohort_query(
     """Run a DuckDB query over a cohort's tables.
 
     Rows that name patients are given only when asked for: with ids, or in a file (out), which
-    is private to you.
+    is private to you. A stream such as /dev/stdout is no such file.
 
     root, config, json, out and verbose are described in radget.api.
 
@@ -93,12 +93,14 @@ def cohort_query(
 
     Raises:
         RadgetError: there is no such cohort, DuckDB refuses the query, two columns have one
-            name, or the rows name patients and neither ids nor out is given.
+            name, or the rows name patients and neither ids nor a file is given.
     """
     import duckdb
 
     configure(verbose)
+    shown = ids or private_file(out)
     with store.connect(store.existing(cohorts_root(root, config), name)) as db:
+        known = set() if shown else store.known_ids(db)  # first, as a query can change the tables
         try:
             cursor = db.execute(sql)
             columns = [column[0] for column in cursor.description or []]
@@ -110,11 +112,11 @@ def cohort_query(
             rows = [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
         except duckdb.Error as e:
             raise RadgetError(f"DuckDB: {_said(e)}") from None
-        if not (ids or out) and store.names_patients(db, rows):
-            raise RadgetError(
-                "the rows name patients: write them to a file with -o (Python: out), which only "
-                "you can read, or give --ids (Python: ids=True) to show them"
-            )
+    if not shown and store.names_patients(known, rows):
+        raise RadgetError(
+            "the rows name patients: write them to a file with -o (Python: out), which only "
+            "you can read, or give --ids (Python: ids=True) to show them"
+        )
     return table(rows, json, out, private=True)
 
 

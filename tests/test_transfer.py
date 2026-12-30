@@ -6,15 +6,14 @@ import os
 import signal
 import sys
 import threading
-from concurrent.futures import Future
 from pathlib import Path
 
 import pytest
 
-from radget import provenance
+from radget import parallel, provenance
 from radget.cohort import manifests, pipeline
 from radget.errors import AccessRefused, Stopped
-from radget.fetching import locking, placement, transfer
+from radget.fetching import locking, placement, refetch, transfer
 from radget.fetching.placement import Placed, TransferFailed
 from radget.fetching.verification import ledger_checksums, verify_manifest
 from tests import fake_index
@@ -233,13 +232,13 @@ def test_ctrl_c_finishes_running_objects_and_starts_no_new_one(shards, monkeypat
     first = rows.index(next(r for r in rows if r["object_id"] == mine[0]["object_id"]))
     stop = threading.Event()
     waiting = threading.Event()
-    wait = transfer.wait
+    wait = parallel.wait
 
     def wait_after_the_threads_start(*args, **kwargs):
         waiting.set()
         return wait(*args, **kwargs)
 
-    monkeypatch.setattr(transfer, "wait", wait_after_the_threads_start)
+    monkeypatch.setattr(parallel, "wait", wait_after_the_threads_start)
 
     def interrupt():
         # A person's Ctrl-C arrives while objects download, not while their threads are starting.
@@ -481,8 +480,16 @@ def test_a_folder_path_longer_than_windows_allows_is_said(shards, monkeypatch):
     assert ("use a shorter data root" in said) is (sys.platform == "win32")
 
 
-def test_objects_that_end_together_are_taken_in_the_order_they_were_asked_for():
-    futures = [Future() for _ in range(200)]
-    for future in futures:
-        future.set_result(None)
-    assert list(transfer._as_they_end(futures)) == futures
+def test_an_interrupted_refetch_removes_nothing_and_says_so(shards, monkeypatch):
+    mdir, rows, area = shards
+    placed = area / rows[0]["relpath"]
+    placed.mkdir(parents=True)
+
+    def interrupted(*_, **__):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(refetch, "check", interrupted)
+    said = []
+    with pytest.raises(KeyboardInterrupt):
+        refetch.clear_mismatched(mdir, area, {rows[0]["object_id"]}, log=said.append)
+    assert placed.is_dir() and "nothing was removed" in said[0]

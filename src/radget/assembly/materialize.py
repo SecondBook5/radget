@@ -249,9 +249,11 @@ def _started(ds: Dataset, folder: Path, images: Path) -> bool:
     The ledger tells of a download whose files are gone since.
     """
     reads = clinical_tables.wanted(ds, vocabulary.load())
+    summary = manifests.read_summary(folder)
+    named = not manifests.is_idc(summary)  # IDC's rows are series: no table is among them
     return last_completed(folder) is not None or any(
-        (images / row["relpath"]).is_dir() and not reads(file_name_of(row))
-        for row in manifests.rows(folder, manifests.read_summary(folder))
+        (images / row["relpath"]).is_dir() and not (named and reads(file_name_of(row)))
+        for row in manifests.rows(folder, summary)
     )
 
 

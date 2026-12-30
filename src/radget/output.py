@@ -77,6 +77,17 @@ def render(result: Any, as_csv: bool = False) -> str:
     return json.dumps(result, indent=2, default=str) + "\n"
 
 
+def private_file(out: PathLike) -> bool:
+    """Whether save(private=True) leaves what it writes to out to its owner alone.
+
+    It does in a file, new or not. A stream that is open, a pipe or a device goes where it leads.
+    """
+    if not out:
+        return False
+    path = Path(out)
+    return not OPEN_STREAM.fullmatch(str(path)) and (path.is_file() or not path.exists())
+
+
 def save(text: str, out: str | Path, private: bool = False) -> None:
     """Write text to a file the user names, replacing what it holds: whole, or not at all.
 
@@ -87,6 +98,7 @@ def save(text: str, out: str | Path, private: bool = False) -> None:
         text: what to write.
         out: the file.
         private: the text can hold patient ids, so only its owner may read the file (mode 600).
+            A stream or a device has no such mode: see private_file.
 
     Raises:
         PermissionError: the file cannot be written to, as everything radget downloads.

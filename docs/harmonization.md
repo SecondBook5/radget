@@ -2,7 +2,7 @@
 
 <!-- Written by docs/tables.py from harmonization.toml and the recipes. Change those, not this page. -->
 
-What [`radget cohort`](cohort.md) works with. Harmonization version 1.0.0: every cohort records the version it was made with.
+What [`radget cohort`](cohort.md) works with. Harmonization version 1.0.0: every cohort records the version it was made with. No clinician has reviewed these rules yet: check the values your study depends on against the source column that each one names.
 
 ## Recipes
 

@@ -15,6 +15,7 @@ from radget.fetching.ledger import record_removal
 from radget.fetching.verification import check, expect, recorded_checksums
 from radget.hashing import remove_read_only
 from radget.output import Log
+from radget.parallel import in_order
 
 CHECKED_AT_ONCE = 8  # objects read in full in parallel
 
@@ -69,7 +70,11 @@ def clear_mismatched(
         return check(area / row["relpath"], expect(row, idc=idc, recorded=recorded), deep=True)
 
     with ThreadPoolExecutor(max_workers=CHECKED_AT_ONCE) as pool:
-        found = list(pool.map(checked, rows))
+        try:
+            found = list(in_order(pool, checked, rows))
+        except KeyboardInterrupt:
+            log("interrupted: the objects being read finish first; nothing was removed")
+            raise
     removed = []
     for row, (status, note) in zip(rows, found, strict=True):
         object_id, folder = row[id_column], area / row["relpath"]
