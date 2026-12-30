@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import json
 import os
 import secrets
@@ -32,19 +33,19 @@ def utc_stamp(iso: str) -> str:
 
 
 def radget_version() -> str:
-    """The installed radget version, or the source tree's when it is not installed."""
-    try:
-        return version("radget")
-    except PackageNotFoundError:
-        from radget import __version__
+    """The version of the code that runs. An editable install can carry an older one's metadata."""
+    from radget import __version__
 
-        return __version__
+    return __version__
 
 
 def package_versions(names: tuple[str, ...]) -> dict[str, str]:
     """Installed versions of the named distributions ("not installed" when absent)."""
     versions = {}
     for name in names:
+        if name == "radget":
+            versions[name] = radget_version()
+            continue
         try:
             versions[name] = version(name)
         except PackageNotFoundError:
@@ -52,6 +53,7 @@ def package_versions(names: tuple[str, ...]) -> dict[str, str]:
     return versions
 
 
+@functools.cache
 def repo_commit() -> str:
     """The git commit of the radget source tree, with -dirty when it has uncommitted changes.
 

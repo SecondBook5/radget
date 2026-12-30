@@ -1,0 +1,169 @@
+dataset,group,objects,MB,tried_MB,result,note,date
+c4kc_kits,seg,210,3040.921,1.94,ok,,2026-12-30
+c4kc_kits,ct,411,37681.877,10.048,ok,,2026-12-30
+c4kc_kits,tcia_files: clinical_data,1,0.084,0.084,ok,,2026-12-30
+psma_pet_ct_lesions,ct,597,98094.048,86.515,ok,,2026-12-30
+psma_pet_ct_lesions,seg,597,502.609,0.053,ok,,2026-12-30
+psma_pet_ct_lesions,pt,597,18479.77,8.158,ok,,2026-12-30
+psma_pet_ct_lesions,tcia_files: clinical_data_other,1,0.046,0.046,ok,,2026-12-30
+cmb_pca,nm,16,14.784,0.266,ok,,2026-12-30
+cmb_pca,ct,251,15074.257,0.527,ok,,2026-12-30
+cmb_pca,pt,8,100.471,3.057,ok,,2026-12-30
+cmb_pca,mr,101,1166.758,0.181,ok,,2026-12-30
+cmb_pca,pathology,66,48011.669,29.599,ok,,2026-12-30
+cmb_pca,rf,1,23.117,23.117,ok,,2026-12-30
+cmb_pca,dx,2,30.782,14.886,ok,,2026-12-30
+cmb_crc,ct,2010,139421.352,0.385,ok,,2026-12-30
+cmb_crc,mr,489,10219.203,0.531,ok,,2026-12-30
+cmb_crc,pathology,166,149447.402,18.53,ok,,2026-12-30
+cmb_crc,us,14,10848.091,0.486,ok,,2026-12-30
+cmb_crc,dx,17,248.446,12.427,ok,,2026-12-30
+cmb_crc,pt,3,59.263,8.359,ok,,2026-12-30
+cmb_crc,xa,2,19.678,9.839,ok,,2026-12-30
+cmb_crc,nm,2,3.158,1.054,ok,,2026-12-30
+stageii_colorectal_ct,ct,230,7307.281,21.629,ok,,2026-12-30
+waw_tace_2,tables,6,0.955,0.005,ok,,2026-12-30
+waw_tace_2,mri_coregistered,4,54868.165,,not tried,its smallest object is over 150 MB,2026-12-30
+waw_tace_2,mri_raw,4,21188.711,,not tried,its smallest object is over 150 MB,2026-12-30
+waw_tace_2,organ_masks,1,87.103,87.103,ok,,2026-12-30
+waw_tace_2,tumor_masks,1,1.505,1.505,ok,,2026-12-30
+kits23,instances,5201,10008.238,0.288,ok,,2026-12-30
+kits23,ct,489,42115.124,11.366,ok,,2026-12-30
+kits23,seg,489,143.401,0.061,ok,,2026-12-30
+kits23,tables,1,1.31,1.31,ok,,2026-12-30
+knight,ct,300,28806.932,11.577,ok,,2026-12-30
+knight,tables,1,0.737,0.737,ok,,2026-12-30
+plc_cect,tables,1,0.171,0.171,ok,,2026-12-30
+plc_cect,archive,1,42051.328,,not tried,its smallest object is over 150 MB,2026-12-30
+picai,gland_ai,3000,39.395,0.003,ok,,2026-12-30
+picai,lesions_ai,1500,13.067,0.002,ok,,2026-12-30
+picai,zones_ai,3000,38.831,0.004,ok,,2026-12-30
+picai,lesions_original,1295,2.903,0.001,ok,,2026-12-30
+picai,lesions,1500,29.772,0.002,ok,,2026-12-30
+picai,images,5,26868.987,,not tried,its smallest object is over 150 MB,2026-12-30
+picai,tables,2,0.114,0.016,ok,,2026-12-30
+colorectal_liver_metastases,ct,197,9296.944,11.072,ok,,2026-12-30
+colorectal_liver_metastases,ai,224,734.481,0.605,ok,,2026-12-30
+colorectal_liver_metastases,seg,197,1612.503,1.606,ok,,2026-12-30
+colorectal_liver_metastases,tcia_files: clinical_data,1,0.139,0.139,ok,,2026-12-30
+cptac_ccrcc,pathology,782,215407.864,25.504,ok,,2026-12-30
+cptac_ccrcc,mr,254,7965.186,0.299,ok,,2026-12-30
+cptac_ccrcc,ct,612,53408.51,0.134,ok,,2026-12-30
+cptac_ccrcc,ai,37,214.756,0.972,ok,,2026-12-30
+cptac_ccrcc,expert,636,28.614,0.003,ok,,2026-12-30
+cptac_ccrcc,gdc: copy_number_segment,349,10.531,0.007,ok,,2026-12-30
+cptac_ccrcc,gdc: gene_expression_quantification,551,4892.233,4.208,ok,,2026-12-30
+cptac_ccrcc,gdc: masked_somatic_mutation,349,9.77,0.001,ok,,2026-12-30
+cptac_ccrcc,gdc: gene_level_copy_number,349,1201.374,3.441,ok,,2026-12-30
+cptac_ccrcc,pdc: protein_assembly,9,438.898,0.006,ok,,2026-12-30
+cptac_ccrcc,tcia_files: image_annotations,1,0.311,0.311,ok,,2026-12-30
+cptac_ccrcc,hosted: files,1,0.05,0.05,ok,,2026-12-30
+hcc_tace_seg,ct,572,27325.22,9.483,ok,,2026-12-30
+hcc_tace_seg,ai,343,1190.04,0.27,ok,,2026-12-30
+hcc_tace_seg,seg,105,1245.63,4.967,ok,,2026-12-30
+hcc_tace_seg,tcia_files: clinical_data,1,0.129,0.129,ok,,2026-12-30
+nsclc_radiogenomics,seg,144,862.293,0.204,ok,,2026-12-30
+nsclc_radiogenomics,ct,727,90919.749,0.527,ok,,2026-12-30
+nsclc_radiogenomics,ai,371,1735.805,0.126,ok,,2026-12-30
+nsclc_radiogenomics,pt,480,6214.169,1.817,ok,,2026-12-30
+nsclc_radiogenomics,geo: matrix,1,0.007,0.007,ok,,2026-12-30
+nsclc_radiogenomics,geo: suppl,1,7.118,7.118,ok,,2026-12-30
+nsclc_radiogenomics,tcia_files: image_annotations,1,0.447,0.447,ok,,2026-12-30
+nsclc_radiogenomics,tcia_files: clinical_data,1,0.067,0.067,ok,,2026-12-30
+tcga_kich,mr,40,1052.375,0.346,ok,,2026-12-30
+tcga_kich,pathology,326,314232.406,44.855,ok,,2026-12-30
+tcga_kich,ct,69,3507.203,0.527,ok,,2026-12-30
+tcga_kich,ai,15,69.676,0.036,ok,,2026-12-30
+tcga_kich,expert,18,1.518,0.028,ok,,2026-12-30
+tcga_kich,gdc: clinical_supplement,135,4.116,0.001,ok,,2026-12-30
+tcga_kich,gdc: masked_somatic_mutation,66,0.92,0.004,ok,,2026-12-30
+tcga_kich,gdc: gene_expression_quantification,91,385.45,4.204,ok,,2026-12-30
+tcga_kich,gdc: copy_number_segment,266,21.363,0.01,ok,,2026-12-30
+tcga_kich,gdc: biospecimen_supplement,236,8.365,0.009,ok,,2026-12-30
+tcga_kich,gdc: gene_level_copy_number,266,915.461,3.43,ok,,2026-12-30
+tcga_kich,gdc: masked_copy_number_segment,132,1.271,0.002,ok,,2026-12-30
+totalsegmentator_mri,archive,1,15201.571,,not tried,its smallest object is over 60 MB,2026-12-30
+cptac_luad,pathology,1137,481937.064,21.762,ok,,2026-12-30
+cptac_luad,ct,406,38946.174,0.134,ok,,2026-12-30
+cptac_luad,mr,19,271.358,1.224,ok,,2026-12-30
+cptac_luad,pt,23,393.091,4.476,ok,,2026-12-30
+cptac_luad,gdc: gene_level_copy_number,232,798.683,3.441,ok,,2026-12-30
+cptac_luad,gdc: masked_somatic_mutation,236,23.966,0.002,ok,,2026-12-30
+cptac_luad,gdc: copy_number_segment,238,14.607,0.009,ok,,2026-12-30
+cptac_luad,gdc: gene_expression_quantification,446,1888.343,4.212,ok,,2026-12-30
+cptac_luad,pdc: protein_assembly,12,1358.087,0.001,ok,,2026-12-30
+cptac_luad,hosted: files,1,0.051,0.051,ok,,2026-12-30
+cptac_lscc,pathology,1081,479643.147,35.058,ok,,2026-12-30
+cptac_lscc,ct,213,29521.835,0.134,ok,,2026-12-30
+cptac_lscc,pt,20,533.872,3.286,ok,,2026-12-30
+cptac_lscc,gdc: gene_level_copy_number,110,378.737,3.441,ok,,2026-12-30
+cptac_lscc,gdc: copy_number_segment,110,11.477,0.008,ok,,2026-12-30
+cptac_lscc,gdc: gene_expression_quantification,206,872.334,4.217,ok,,2026-12-30
+cptac_lscc,gdc: masked_somatic_mutation,110,11.299,0.003,ok,,2026-12-30
+cptac_lscc,pdc: protein_assembly,11,502.542,0.001,ok,,2026-12-30
+cptac_lscc,hosted: files,1,0.049,0.049,ok,,2026-12-30
+cptac_brca,pathology,653,123127.671,8.083,ok,,2026-12-30
+cptac_brca,gdc: gene_expression_quantification,132,554.724,4.187,ok,,2026-12-30
+cptac_brca,gdc: masked_somatic_mutation,126,4.636,0.001,ok,,2026-12-30
+cptac_brca,pdc: protein_assembly,13,414.05,0.001,ok,,2026-12-30
+cptac_brca,hosted: files,1,0.035,0.035,ok,,2026-12-30
+cptac_coad,pathology,372,70234.809,18.703,ok,,2026-12-30
+cptac_coad,gdc: gene_expression_quantification,106,444.789,4.167,ok,,2026-12-30
+cptac_coad,gdc: masked_somatic_mutation,105,22.423,0.004,ok,,2026-12-30
+cptac_coad,pdc: protein_assembly,9,352.744,0.011,ok,,2026-12-30
+cptac_coad,hosted: files,1,0.033,0.033,ok,,2026-12-30
+cptac_gbm,pathology,462,100948.51,19.543,ok,,2026-12-30
+cptac_gbm,gdc: copy_number_segment,243,15.606,0.008,ok,,2026-12-30
+cptac_gbm,gdc: masked_somatic_mutation,269,10.68,0.001,ok,,2026-12-30
+cptac_gbm,gdc: gene_expression_quantification,264,5955.564,4.202,ok,,2026-12-30
+cptac_gbm,gdc: gene_level_copy_number,234,805.501,3.441,ok,,2026-12-30
+cptac_gbm,pdc: protein_assembly,11,307.928,0.001,ok,,2026-12-30
+cptac_gbm,hosted: files,1,0.046,0.046,ok,,2026-12-30
+cptac_hnscc,pathology,390,111422.18,20.267,ok,,2026-12-30
+cptac_hnscc,gdc: masked_somatic_mutation,112,9.414,0.001,ok,,2026-12-30
+cptac_hnscc,gdc: gene_expression_quantification,237,1001.863,4.13,ok,,2026-12-30
+cptac_hnscc,gdc: copy_number_segment,110,8.907,0.008,ok,,2026-12-30
+cptac_hnscc,gdc: gene_level_copy_number,110,378.723,3.441,ok,,2026-12-30
+cptac_hnscc,pdc: protein_assembly,12,1269.942,0.001,ok,,2026-12-30
+cptac_hnscc,hosted: files,1,0.049,0.049,ok,,2026-12-30
+cptac_hnscc,tcia_files: image_annotations,1,0.343,0.343,ok,,2026-12-30
+cptac_ov,pathology,222,58425.892,19.124,ok,,2026-12-30
+cptac_ov,gdc: gene_expression_quantification,101,424.43,4.182,ok,,2026-12-30
+cptac_ov,gdc: masked_somatic_mutation,96,6.078,0.001,ok,,2026-12-30
+cptac_ov,pdc: protein_assembly,10,276.114,0.001,ok,,2026-12-30
+cptac_ov,hosted: files,1,0.03,0.03,ok,,2026-12-30
+cptac_pda,ct,757,58745.92,0.353,ok,,2026-12-30
+cptac_pda,pathology,557,102905.133,23.391,ok,,2026-12-30
+cptac_pda,expert,536,14.554,0.003,ok,,2026-12-30
+cptac_pda,mr,365,8083.643,0.11,ok,,2026-12-30
+cptac_pda,pt,8,106.501,6.658,ok,,2026-12-30
+cptac_pda,us,3,300.594,23.658,ok,,2026-12-30
+cptac_pda,gdc: gene_level_copy_number,168,578.274,3.441,ok,,2026-12-30
+cptac_pda,gdc: copy_number_segment,169,3.703,0.006,ok,,2026-12-30
+cptac_pda,gdc: masked_somatic_mutation,275,5.932,0.001,ok,,2026-12-30
+cptac_pda,gdc: gene_expression_quantification,238,1006.801,4.186,ok,,2026-12-30
+cptac_pda,pdc: protein_assembly,11,480.956,0.001,ok,,2026-12-30
+cptac_pda,hosted: files,1,0.055,0.055,ok,,2026-12-30
+cptac_pda,tcia_files: image_annotations,1,0.26,0.26,ok,,2026-12-30
+cptac_ucec,ct,894,59942.606,0.527,ok,,2026-12-30
+cptac_ucec,mr,1056,16653.055,0.568,ok,,2026-12-30
+cptac_ucec,pathology,883,177079.366,24.628,ok,,2026-12-30
+cptac_ucec,expert,617,34.779,0.003,ok,,2026-12-30
+cptac_ucec,us,2,3446.047,29.587,ok,,2026-12-30
+cptac_ucec,pt,7,203.04,18.309,ok,,2026-12-30
+cptac_ucec,gdc: gene_level_copy_number,248,853.495,3.441,ok,,2026-12-30
+cptac_ucec,gdc: gene_expression_quantification,493,2087.537,4.146,ok,,2026-12-30
+cptac_ucec,gdc: masked_somatic_mutation,265,65.833,0.002,ok,,2026-12-30
+cptac_ucec,gdc: copy_number_segment,254,10.776,0.007,ok,,2026-12-30
+cptac_ucec,pdc: protein_assembly,11,415.954,0.001,ok,,2026-12-30
+cptac_ucec,hosted: files,1,0.048,0.048,ok,,2026-12-30
+cptac_ucec,tcia_files: image_annotations,1,0.29,0.29,ok,,2026-12-30
+covid_19_ny_sbu,cr,11509,175958.325,9.76,ok,,2026-12-30
+covid_19_ny_sbu,ct,3730,292706.729,0.165,ok,,2026-12-30
+covid_19_ny_sbu,dx,2623,40233.819,10.731,ok,,2026-12-30
+covid_19_ny_sbu,mr,48,1465.967,0.299,ok,,2026-12-30
+covid_19_ny_sbu,nm,20,47.658,0.074,ok,,2026-12-30
+covid_19_ny_sbu,sr,1,0.017,0.017,ok,,2026-12-30
+covid_19_ny_sbu,ot,7,888.12,81.314,ok,,2026-12-30
+covid_19_ny_sbu,pt,12,177.166,4.705,ok,,2026-12-30
+covid_19_ny_sbu,tcia_files: clinical_data,2,0.845,0.012,ok,,2026-12-30

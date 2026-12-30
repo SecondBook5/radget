@@ -67,8 +67,8 @@ def _idc_group(counts: dict[str, Any]) -> dict[str, Any]:
 # These settings are left out of the digest while they are unset. So a new setting in the registry
 # format does not change the digest of an entry that does not use it.
 OMITTED_WHEN_UNSET = {
-    "dataset": ("confirm", "not_fetched"),
-    "groups": ("files", "packages"),
+    "dataset": ("confirm", "not_fetched", "repositories"),
+    "groups": ("files", "packages", "repository"),
     "companions": (
         "origin",
         "file_name",
@@ -78,8 +78,12 @@ OMITTED_WHEN_UNSET = {
         "files",
         "patterns",
         "packages",
+        "downloads",
     ),
 }
+# These describe a dataset and never change what is downloaded, so they are not in the digest: a
+# corrected description does not make a download look like one of another configuration.
+DESCRIPTIVE = ("facts", "clinical", "subjects", "obtain")
 
 
 # These are left out only while they are None: an empty list is a setting there (a companion's
@@ -104,7 +108,7 @@ def dataset_sha256(ds: Dataset) -> str:
     fields = {
         k: v
         for k, v in dataclasses.asdict(ds).items()
-        if k not in ("default_root", "registry_sha256")
+        if k not in ("default_root", "registry_sha256", *DESCRIPTIVE)
     }
     for key in OMITTED_WHEN_UNSET["dataset"]:
         if _unset(fields.get(key)):
@@ -300,6 +304,7 @@ def write(
         "dois": list(ds.dois),
         "pubmed": list(ds.papers),
         "not_fetched": list(ds.not_fetched),
+        "access": ds.access,
         "groups": _groups(summary) if summary is not None else {},
         "manifests": listed,
         "companions": _companion_entries(ds),

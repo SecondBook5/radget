@@ -14,6 +14,7 @@ import io
 import json
 import logging
 import os
+import re
 import stat
 import sys
 from collections.abc import Callable
@@ -23,6 +24,8 @@ from typing import Any
 from radget import provenance
 
 logger = logging.getLogger("radget")
+# What the shell has open already, perhaps with "> file" or ">> file"
+OPEN_STREAM = re.compile(r"/dev/(stdout|stderr)|/(?:dev|proc/self)/fd/(\d+)")
 
 PathLike = str | Path | None
 Log = Callable[[str], None]  # takes one progress line
@@ -74,7 +77,7 @@ def render(result: Any, as_csv: bool = False) -> str:
     return json.dumps(result, indent=2, default=str) + "\n"
 
 
-def save(text: str, out: str | Path) -> None:
+def save(text: str, out: str | Path, private: bool = False) -> None:
     """Write text to a file the user names, replacing what it holds: whole, or not at all.
 
     A link is followed, a file that is there keeps its mode, and a pipe or a device (/dev/stdout)
@@ -83,34 +86,45 @@ def save(text: str, out: str | Path) -> None:
     Args:
         text: what to write.
         out: the file.
+        private: the text can hold patient ids, so only its owner may read the file (mode 600).
 
     Raises:
         PermissionError: the file cannot be written to, as everything radget downloads.
         OSError: the write fails.
     """
     path = Path(out)
+    if stream := OPEN_STREAM.fullmatch(str(path)):
+        sys.stdout.flush()
+        number = {"stdout": 1, "stderr": 2}.get(stream[1]) or int(stream[2])
+        with os.fdopen(os.dup(number), "w", encoding="utf-8") as fh:  # it goes on where it is
+            fh.write(text)
+        return
     if path.exists() and not path.is_file():
         path.write_text(text, encoding="utf-8")
         return
     path = Path(os.path.realpath(path))
     if not path.exists():
-        provenance.write_text(path, text)
+        provenance.write_text(path, text, private=private)
         return
     if not os.access(path, os.W_OK):  # a rename over it would still succeed, so ask first
         raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
     if not os.access(path.parent, os.W_OK):  # no temporary file can be made beside it
+        if private:
+            path.chmod(provenance.PRIVATE_FILE)
         path.write_text(text, encoding="utf-8")
         return
-    mode = stat.S_IMODE(path.stat().st_mode)
+    mode = provenance.PRIVATE_FILE if private else stat.S_IMODE(path.stat().st_mode)
     provenance.write_text(path, text, private=not mode & stat.S_IROTH)
     path.chmod(mode)
 
 
-def emit(result: Any, out: str | Path | None = None, as_csv: bool = False) -> None:
-    """Print a result to stdout, or write it to out."""
+def emit(
+    result: Any, out: str | Path | None = None, as_csv: bool = False, private: bool = False
+) -> None:
+    """Print a result to stdout, or write it to out, for its owner alone when private."""
     text = render(result, as_csv)
     if out:
-        save(text, out)
+        save(text, out, private)
         log(f"written to {out}")
     else:
         sys.stdout.write(text)
@@ -123,11 +137,16 @@ def save_result(result: dict[str, Any], out: PathLike) -> dict[str, Any]:
     return result
 
 
-def table(records: list[dict[str, Any]], as_json: bool, out: str | Path | None = None) -> Any:
+def table(
+    records: list[dict[str, Any]],
+    as_json: bool,
+    out: str | Path | None = None,
+    private: bool = False,
+) -> Any:
     """The Python API's table: a DataFrame, or the records when as_json; also saved to out."""
     if out:
         path = Path(out)
-        emit(records, path, as_csv=path.suffix.lower() == ".csv")
+        emit(records, path, as_csv=path.suffix.lower() == ".csv", private=private)
     if as_json:
         return records
     import pandas as pd

@@ -26,10 +26,11 @@ def test_the_command_line_shown_parses(card):
 @pytest.mark.parametrize("card", CARDS, ids=lambda card: card.module)
 def test_the_python_line_shown_fits_the_function(card):
     call = ast.parse(card.python, mode="eval").body
-    assert ast.unparse(call.func) == f"radget.{card.module}"
+    name = ast.unparse(call.func).removeprefix("radget.")
+    assert name == card.module or name.startswith(f"{card.module}_")  # an action of the module
     args = [ast.literal_eval(a) for a in call.args]
     kwargs = {k.arg: ast.literal_eval(k.value) for k in call.keywords}
-    inspect.signature(getattr(radget, card.module)).bind(*args, **kwargs)
+    inspect.signature(getattr(radget, name)).bind(*args, **kwargs)
 
 
 def test_the_svg_is_what_the_script_draws():

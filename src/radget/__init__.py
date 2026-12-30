@@ -8,9 +8,9 @@ Every command is a function here with the same name and arguments:
     radget.info("tcga_luad")
     radget.download("tcga_luad")
 
-radget catalog <action> is radget.catalog_<action> (catalog_update, catalog_mine and
-catalog_promote), and radget terms <action> is radget.terms_<action> (terms_draft and
-terms_promote). help(radget.api) describes the arguments that many functions share.
+A command with actions is one function per action: radget cohort create is radget.cohort_create,
+radget catalog update is radget.catalog_update, and radget terms draft is radget.terms_draft.
+help(radget.api) describes the arguments that many functions share.
 """
 
 from __future__ import annotations
@@ -18,11 +18,22 @@ from __future__ import annotations
 __version__ = "0.3.1"
 
 from radget.api import (
+    capabilities,
     catalog_mine,
     catalog_promote,
     catalog_update,
+    check,
     cite,
     clinical,
+    cohort_create,
+    cohort_download,
+    cohort_export,
+    cohort_list,
+    cohort_query,
+    cohort_report,
+    cohort_show,
+    cohort_verify,
+    discover,
     download,
     find,
     import_,
@@ -48,12 +59,23 @@ globals()["import"] = import_
 __all__ = [
     "RadgetError",
     "__version__",
+    "capabilities",
     "catalog_mine",
     "catalog_promote",
     "catalog_update",
+    "check",
     "cite",
     "clinical",
+    "cohort_create",
+    "cohort_download",
+    "cohort_export",
+    "cohort_list",
+    "cohort_query",
+    "cohort_report",
+    "cohort_show",
+    "cohort_verify",
     "direct",
+    "discover",
     "download",
     "find",
     "gdc",

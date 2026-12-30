@@ -10,6 +10,7 @@ logs/
 # Package data that is not private: the literature catalog, the rows added to it, and NLST's TCIA pin list.
 !src/radget/data/radiology_db.csv
 !src/radget/data/radiology_db_additions.csv
+!src/radget/data/evidence.csv
 !src/radget/data/nlst_tcia_files.tsv
 # Test manifests built from a made-up index (no real identifiers).
 !tests/golden/**/*.csv
@@ -19,6 +20,9 @@ logs/
 !src/radget/data/idc_terms.tsv
 !src/radget/data/idc_term_synonyms.tsv
 *.dcm
+# Tables of a cohort, which name patients.
+*.parquet
+*.duckdb
 *.out
 # One site's own settings (examples/site.example.*). A site that shares them commits local/ in its own copy
 # of the repository (git add -f local); they are never part of radget itself.

@@ -1,0 +1,18 @@
+# Abdominal CT in two contrast phases or more.
+schema = 1
+name = "multiphasic-abdominal-ct"
+version = "1.0.0"
+title = "Multiphasic abdominal CT"
+description = "Patients with CT of the abdomen in at least two contrast phases, as the series descriptions or the dataset's own table name them."
+datasets = ["plc_cect", "waw_tace", "hcc_tace_seg", "c4kc_kits", "tcga_kirc", "tcga_kirp", "tcga_kich", "tcga_lihc", "tcga_blca", "tcga_ov", "tcga_ucec", "cptac_ccrcc", "cptac_pda", "cptac_ucec"]
+notes = [
+    "Series descriptions name the phase of a minority of exams, so this undercounts: a patient without a named phase is left out, not guessed.",
+    "A phase that is only called post-contrast counts when no other phase after contrast is named, as it may be the same acquisition.",
+    "UCSF-RMaC is multiphasic too. Its key file says which phases each patient has, but its columns are not documented, so radget does not read it.",
+    "HCC-TACE-Seg calls its series LIVER 2 PHASE or LIVER 3 PHASE and does not say which is which, so nearly all of its patients are left out.",
+    "WAW-TACE numbers its phases 0 to 3 without saying which is which.",
+]
+
+[include]
+all_modalities = ["CT"]
+min_phases = 2

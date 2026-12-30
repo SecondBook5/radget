@@ -25,6 +25,11 @@ def expected_bytes(row: dict[str, str]) -> int:
     return mb_bytes(row["series_size_MB"])
 
 
+def row_bytes(row: dict[str, str]) -> int:
+    """The bytes of any manifest row: as listed, or for an IDC series from its size in MB."""
+    return int(row["bytes"] or 0) if "bytes" in row else expected_bytes(row)
+
+
 def s5cmd_path() -> str | None:
     """The s5cmd program, on PATH or beside this Python (idc-index installs it), if there is one."""
     beside = Path(sys.executable).parent / ("s5cmd.exe" if os.name == "nt" else "s5cmd")

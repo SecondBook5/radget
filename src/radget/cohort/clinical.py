@@ -9,6 +9,8 @@ their published names. A file is clinical by the rule of its source:
   a case barcode in their names, so they are left out.
 - NLST: the one file that its extras pin as clinical.
 - Any companion: the registry names them (`clinical = [...]`), and its names replace the rule.
+- The dataset's own files (Zenodo, hosted, authorized): the registry names them the same way, on
+  the dataset. They are used where they lie, never downloaded a second time.
 
 Whatever the rule, a file from a source whose names can carry identifiers is taken only if its
 name holds no case barcode.
@@ -17,12 +19,17 @@ name holds no case barcode.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from radget.cohort import clinical_build, manifests
-from radget.cohort.dataset_manifests import companion_manifests, source_module
+from radget.cohort.dataset_manifests import (
+    built_images_manifest,
+    companion_manifests,
+    source_module,
+)
 from radget.cohort.layout import Paths
 from radget.errors import ConfigError, RadgetError
 from radget.fetching.verification import Expect, check, expect, ledger_checksums
@@ -32,7 +39,7 @@ from radget.registry import Companion, Dataset, clinical_matches
 # The download types of a TCIA page that mean clinical data, as snake_case groups of tcia_files:
 # clinical_data, clinical_data_other, analysis_results_clinical_data, ... but not nonclinical_data.
 CLINICAL_DATA = re.compile(r"(^|_)clinical_data(_|$)")
-# A TCGA or TARGET case barcode, such as TCGA-05-4244: a patient identifier.
+# A TCGA or TARGET case barcode, such as TCGA-00-0000: a patient identifier.
 BARCODE = re.compile(r"[A-Za-z0-9]+-[A-Za-z0-9]{2}-[A-Za-z0-9]{4}")
 # The source name of NLST's pinned file: the extras are not a companion.
 EXTRAS = "nlst_extras"
@@ -47,7 +54,7 @@ README = clinical_build.README
 class ClinicalFile:
     """One clinical file of a dataset: its published name, where it lies and how it checks out."""
 
-    source: str  # the companion's source, or EXTRAS
+    source: str  # the companion's source, the dataset's own, or EXTRAS
     accession: str
     name: str  # the published name, as written into the clinical folder
     path: Path  # the downloaded file
@@ -85,7 +92,12 @@ def is_clinical(source: str, companion: Companion | None, row: dict[str, str]) -
         chosen = any(clinical_matches(name, entry) for entry in companion.clinical)
     else:
         chosen = _by_source_rule(source, row, name)
-    return chosen and bool(source_module(source).PUBLIC_NAMES or not BARCODE.search(name))
+    return chosen and _may_show(source, row)
+
+
+def _may_show(source: str, row: dict[str, str]) -> bool:
+    """Whether the file's name holds no case barcode, or is public anyway."""
+    return bool(source_module(source).PUBLIC_NAMES or not BARCODE.search(_published_name(row)))
 
 
 def _published_name(row: dict[str, str]) -> str:
@@ -106,7 +118,9 @@ def _by_source_rule(source: str, row: dict[str, str], name: str) -> bool:
 # ----------------------------------------------------------------------
 
 
-def listed(ds: Dataset, paths: Paths) -> list[ClinicalFile]:
+def listed(
+    ds: Dataset, paths: Paths, wanted: Callable[[str], bool] | None = None
+) -> list[ClinicalFile]:
     """The dataset's clinical files, each checked against its checksum, in a fixed order.
 
     A file that is not placed or does not match is listed too, with its problem. Nothing is
@@ -115,6 +129,7 @@ def listed(ds: Dataset, paths: Paths) -> list[ClinicalFile]:
     Args:
         ds: the dataset.
         paths: its folders.
+        wanted: says by its name which files to list, instead of the clinical ones.
 
     Returns:
         The files, sorted by source, accession and name.
@@ -130,9 +145,18 @@ def listed(ds: Dataset, paths: Paths) -> list[ClinicalFile]:
         recorded = ledger_checksums(mdir)
         for row in manifests.rows(mdir, summary):
             accession = row.get("accession") or row["relpath"].split("/", 1)[0]
-            if is_clinical(source, companions.get((source, accession)), row):
-                found.append(_downloaded(ds, paths, source, accession, row, recorded))
-    found += _nlst_extras(ds, paths)
+            companion = companions.get((source, accession))
+            if (
+                wanted(_published_name(row)) and _may_show(source, row)
+                if wanted
+                else is_clinical(source, companion, row)
+            ):
+                area = paths.companion_root(source)
+                origin = f"companions/{source}"
+                at = _Place(source, accession, area, origin, companion=True)
+                found.append(_downloaded(ds, at, row, recorded))
+    found += _own_tables(ds, paths, wanted)
+    found += [file for file in _nlst_extras(ds, paths) if wanted is None or wanted(file.name)]
     return sorted(found, key=lambda file: (file.source, file.accession, file.name))
 
 
@@ -144,47 +168,75 @@ def _companions_by_key(ds: Dataset) -> dict[tuple[str, str], Companion]:
     return keyed
 
 
+def _own_tables(
+    ds: Dataset, paths: Paths, wanted: Callable[[str], bool] | None
+) -> list[ClinicalFile]:
+    """The clinical tables among the dataset's own files, which its images manifest lists.
+
+    The registry names them. A file under a name that could carry an identifier is left out, as
+    for the companions.
+    """
+    mdir = built_images_manifest(ds, paths) if ds.clinical or wanted else None
+    if mdir is None:
+        return []
+    wanted = wanted or (lambda name: any(clinical_matches(name, entry) for entry in ds.clinical))
+    recorded = ledger_checksums(mdir)
+    at = _Place(ds.source, ds.accession, paths.images, "images", companion=False)
+    return [
+        _downloaded(ds, at, row, recorded)
+        for row in manifests.rows(mdir, manifests.read_summary(mdir))
+        if wanted(_published_name(row)) and _may_show(ds.source, row)
+    ]
+
+
+@dataclass(frozen=True)
+class _Place:
+    """Where the files of one manifest lie, and whose they are."""
+
+    source: str
+    accession: str
+    area: Path  # the folder relpaths start from
+    origin: str  # that folder, relative to the dataset's (POSIX)
+    companion: bool
+
+
 def _downloaded(
-    ds: Dataset,
-    paths: Paths,
-    source: str,
-    accession: str,
-    row: dict[str, str],
-    recorded: dict[str, str],
+    ds: Dataset, at: _Place, row: dict[str, str], recorded: dict[str, str]
 ) -> ClinicalFile:
-    """One clinical file of a companion manifest, checked."""
-    area = paths.companion_root(source)
+    """One clinical file that a manifest lists, checked."""
+    area = at.area
     exp = expect(row, idc=False, recorded=recorded)
     status, note = check(area / row["relpath"], exp, deep=True)
     stored = area / row["relpath"] / row["stored_name"]
     return ClinicalFile(
-        source=source,
-        accession=accession,
+        source=at.source,
+        accession=at.accession,
         name=_published_name(row),
         path=stored,
-        origin=stored.relative_to(area.parent.parent).as_posix(),  # companions/<source>/...
+        origin=f"{at.origin}/{stored.relative_to(area).as_posix()}",
         object_id=row["object_id"],
         licence=row.get("licence", ""),
         bytes=int(row["bytes"]),
         sha256=exp.sha256,
         md5=row.get("md5", ""),
-        problem=_problem(ds, source, status, note),
+        problem=_problem(ds, at, status, note),
     )
 
 
-def _problem(ds: Dataset, source: str, status: str, note: str) -> str:
+def _problem(ds: Dataset, at: _Place, status: str, note: str) -> str:
     """What is wrong with a downloaded file, and what to run about it ("" when nothing is)."""
     if status == "ok":
         return ""
-    fetched = source_module(source).FETCHED
+    fetched = ds.obtain is None if not at.companion else source_module(at.source).FETCHED
+    option = " --companions --no-images" if at.companion else ""
     if status == "missing":
         if fetched:
-            return f"not downloaded yet: radget download {ds.dataset_id} --companions"
+            return f"not downloaded yet: radget download {ds.dataset_id}{option}"
         return f"not imported yet: radget import {ds.dataset_id} <file>"
     if fetched:
         return (
             f"does not match its checksum ({note}): radget verify {ds.dataset_id} --deep, "
-            f"then radget download {ds.dataset_id} --companions --refetch-mismatched"
+            f"then radget download {ds.dataset_id}{option} --refetch-mismatched"
         )
     return (
         f"does not match its checksum ({note}): "

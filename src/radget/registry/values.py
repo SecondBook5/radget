@@ -32,6 +32,23 @@ def clinical_matches(name: str, entry: str) -> bool:
     return name == entry or fnmatchcase(name, entry)
 
 
+def path_matches(path: str, pattern: str) -> bool:
+    """Whether a path in a repository matches a pattern, folder by folder (case-sensitive).
+
+    `*` stays within one folder, and a `**` part stands for any number of folders: images/*.nii.gz
+    takes images/a.nii.gz but not images/old/a.nii.gz, which **/a.nii.gz takes.
+    """
+    return _parts_match(path.split("/"), pattern.split("/"))
+
+
+def _parts_match(parts: list[str], wanted: list[str]) -> bool:
+    if not wanted:
+        return not parts
+    if wanted[0] == "**":
+        return any(_parts_match(parts[start:], wanted[1:]) for start in range(len(parts) + 1))
+    return bool(parts) and fnmatchcase(parts[0], wanted[0]) and _parts_match(parts[1:], wanted[1:])
+
+
 def is_whole_number(value: object) -> TypeGuard[int]:
     """Whether a value is an integer (a bool is not one)."""
     return isinstance(value, int) and not isinstance(value, bool)

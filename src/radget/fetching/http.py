@@ -147,13 +147,13 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
 
 
 def shown(url: str, signed: bool = False) -> str:
-    """What messages call a URL: without its query, or for a signed URL its host alone.
+    """What messages call a URL: without its query, or its host alone when it is signed.
 
     The query of a signed URL is a credential. Its path can end in a published file name, which can
-    carry identifiers.
+    carry identifiers, so a source can also ask for the host alone by calling its URLs signed.
     """
     if signed:
-        return f"https://{urllib.parse.urlsplit(url).hostname} (a signed URL)"
+        return f"https://{urllib.parse.urlsplit(url).hostname} (path not shown)"
     return url.split("?")[0]
 
 

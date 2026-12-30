@@ -29,7 +29,16 @@ licence:
     OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
     POSSIBILITY OF SUCH DAMAGE.
 
-Changes from the original. The patterns are unchanged.
+Changes from the original. The patterns of the regions are unchanged. Those of the phases differ:
+
+- Bolus tracking ("Smart Prep") is a scout. It counted as arterial, as "art" ended the word "smart".
+- "Pre-contrast", "WO contrast" and "without IV contrast" are non_contrast. They counted as
+  post_contrast, as a series that names both ("pre/post") still does.
+- An "apparent diffusion coefficient" and a nephrectomy are not nephrographic, and a range of
+  seconds (the frame time in "80-100sec Dyn") names no phase.
+- venous is new. A phase in words wins over one in seconds ("70 sec portal venous").
+
+And in how they are used:
 
 - Regions and phases are returned as lower-case snake_case labels (the BRCA rename "Chest/Breast" is
   chest_breast).
@@ -44,6 +53,7 @@ Changes from the original. The patterns are unchanged.
 
 from __future__ import annotations
 
+import functools
 import re
 from typing import NamedTuple
 
@@ -79,18 +89,36 @@ BASE_PATTERNS = {
 }
 
 PHASE_PATTERNS = {
-    "scout": r"(scout|topogram|surview|locator|scanogram)",
+    "scout": (
+        r"(scout|topogram|surview|locator|scanogram|smart ?prep|bolus ?track|premonitoring|"
+        r"\bmonitoring)"
+    ),
     "non_contrast": (
         r"(non[_\-\s]?contrast|without contrast|w/o|w o\b|unenhanced|native|"
         r"c-|i-|no contrast|renal colic|stone)"
+        # radget's own, for text that does not also name the images after contrast
+        r"|^(?!.*(post|\bwith and |\bw wo\b)).*(without (iv|any) contrast|no iv contrast|"
+        r"(?<![a-z])wo(?![a-z])|(?<![a-z])pre ?(iv )?(contrast|gad|infusion|inj)|"
+        r"bolus agent none)"
     ),
-    "arterial": r"(arterial|art\b|45 ?sec|60 ?sec|70 ?sec)",
-    "nephrographic": r"(neph|paren|90 ?sec|100 ?sec|100s|120 ?sec)",
+    # the portal venous phase, but not an image of the veins
+    "venous": (
+        r"^(?!.*(\b(veins?|tof|venogra\w*|sinus)\b|arterial|(?<![a-z])art\b)).*"
+        r"(?<![a-z])(portal|venous)(?![a-z])"
+    ),
+    "arterial": r"(arterial|(?<![a-z])art\b|(?<!\d)(45|60|70) ?sec)",
+    # not the "apparent" diffusion coefficient or a nephrectomy
+    "nephrographic": (
+        r"(neph(?!rect|rolith|rost)|(?<![a-z])paren|(?<!\d)((90|100|120) ?sec|100s))"
+    ),
     "delayed": (
         r"(delay|delayed|excret|urogram|3 ?min|5 ?min|8 ?min|10 ?min|12 ?min|15 ?min|180 ?sec)"
     ),
     "post_contrast": r"(post|with contrast|i\+|c\+|contrast\b)",
 }
+
+# The length of a dynamic series' frames, as in 80-100sec and 100sec_Dyn, which names no phase
+FRAME_TIMES = re.compile(r"\d+\s*-\s*\d+(?=\s*sec)|\d+\s*sec(?=[\W_]*\w*dyn)")
 
 # The extra rules of some TCGA projects: patterns added to BASE_PATTERNS, and new names for the
 # label of a single region.
@@ -226,11 +254,12 @@ def _region_of_text(text: str, project: str | None = None) -> str:
 # ----------------------------------------------------------------------
 
 
+@functools.cache  # the series of a collection share few descriptions
 def phase(description: str | None) -> str:
     """Contrast phase named by a series description, as a PHASES label."""
     if not isinstance(description, str) or not description.strip():
         return "unknown"
-    words = normalize(description)
+    words = normalize(FRAME_TIMES.sub(" ", description.lower()))
     for name, pattern in PHASE_PATTERNS.items():
         if re.search(pattern, words):
             return name

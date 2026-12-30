@@ -6,6 +6,7 @@ import os
 import signal
 import sys
 import threading
+from concurrent.futures import Future
 from pathlib import Path
 
 import pytest
@@ -286,7 +287,7 @@ def test_a_stopped_shard_ends_the_run(shards, monkeypatch):
     mdir, rows, area = shards
     k = rows.index(next(r for r in rows if r["object_id"] == shard_rows(mdir, 0)[0]["object_id"]))
     fetcher = Fetcher(rows, {k: AccessRefused("refused (HTTP 401)")})
-    results = pipeline._run(
+    results = pipeline.run_manifest(
         mdir, area, fetcher, pipeline.Options(workers=1, retries=1), None, lambda _: None
     )
     assert len(results) == 1  # shard 1 never started
@@ -478,3 +479,10 @@ def test_a_folder_path_longer_than_windows_allows_is_said(shards, monkeypatch):
     result = run(mdir, area, Fetcher(rows), workers=1)
     said = Path(result["failed_list"]).read_text(encoding="utf-8")
     assert ("use a shorter data root" in said) is (sys.platform == "win32")
+
+
+def test_objects_that_end_together_are_taken_in_the_order_they_were_asked_for():
+    futures = [Future() for _ in range(200)]
+    for future in futures:
+        future.set_result(None)
+    assert list(transfer._as_they_end(futures)) == futures

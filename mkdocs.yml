@@ -22,7 +22,8 @@ markdown_extensions:
         - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
 nav:
   - Home: index.md
-  - Find and describe: [search.md, find.md, catalog.md, terms.md, info.md, list.md, cite.md, setup.md, options.md]
-  - Fetch and check: [manifest.md, download.md, verify.md, import.md, unpack.md, clinical.md, migrate.md]
-  - Sources: [idc.md, tcia.md, synapse.md, direct.md, zenodo.md, midrc.md, geo.md, gdc.md, pdc.md]
-  - Guides: [datasets.md, layout.md, slurm.md, nlst.md, tcga_cptac.md, design.md]
+  - Find and describe: [search.md, find.md, discover.md, capabilities.md, catalog.md, terms.md, info.md, list.md, cite.md, setup.md, options.md]
+  - Fetch and check: [manifest.md, download.md, verify.md, check.md, import.md, unpack.md, clinical.md, migrate.md]
+  - Build a cohort: [cohort.md, harmonization.md]
+  - Sources: [idc.md, tcia.md, synapse.md, direct.md, zenodo.md, midrc.md, geo.md, gdc.md, pdc.md, hosted.md, authorized.md]
+  - Guides: [datasets.md, coverage.md, selected_datasets.md, scope.md, troubleshooting.md, layout.md, slurm.md, nlst.md, tcga_cptac.md, design.md]

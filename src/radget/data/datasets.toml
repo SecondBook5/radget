@@ -7,7 +7,25 @@
 #   source, accession       where the images come from: idc (IDC collection_id), tcia (TCIA collection
 #                           name), synapse (project id), direct (an archive pinned by sha256), zenodo (the
 #                           record id of one version: the digits after zenodo.org/records/), tcia_aspera
-#                           (the slug of a TCIA page whose images are IBM Aspera packages)
+#                           (the slug of a TCIA page whose images are IBM Aspera packages), hosted (the
+#                           repositories below; accession = the dataset id), authorized (only its owner
+#                           gives the files out, and `radget import` files them; needs obtain)
+#   repositories            hosted: each outside repository the groups take files from, pinned to one state:
+#                           <key> = { host = "...", name = "...", revision = "..." }. The host is huggingface
+#                           or github (name = owner/name, revision = a full commit), zenodo (name = a record
+#                           id), s3 (name = an open bucket, with region, prefix and the digest of its listing
+#                           as revision) or https (files = [{ name, url, bytes, sha256 or md5 }]). A new
+#                           dataset on one of these hosts needs an entry and no code (docs/hosted.md)
+#   obtain                  authorized: { url, how, version }: where and how a user asks for the files
+#   clinical                the clinical tables among the dataset's own files, for its clinical folder
+#   subjects                how its files name patients: { patient = 'regex', person = "kits:{}" }. Datasets
+#                           whose person keys agree hold the same people
+#   facts                   what the publisher documents, read on the day in checked; search, cohorts and
+#                           docs/coverage.md use it, and nothing is fetched by it. diseases (keys of
+#                           diseases.toml), counts (each with its unit: patients, exams ...), phases,
+#                           annotations { of, kind, made, group }, variables (columns by category), endpoints
+#                           { name, event, time, unit, origin, file, note }, related { dataset, kind, status,
+#                           note } and cautions. What a source does not say is left out
 #   modalities, body_regions  for search (body_regions = [] when the source does not name them)
 #   licence, citation, dois, pubmed (PubMed ids, all verified)   shown by `radget cite`
 #   confirm                 restrictive or unclear terms: `radget download` then asks for an explicit
@@ -35,7 +53,8 @@
 #                           a download builds: clinical = ["<name or glob>", ...] (these and only these;
 #                           names are case-sensitive and have no folder) or clinical = [] (none). Without
 #                           it the source's own rule applies. Where a companion pins its files (tcia_files,
-#                           and a manual file_name), every entry must be one of them or match one
+#                           and a manual file_name), every entry must be one of them or match one. A hosted
+#                           companion is pinned https files: downloads = [{ name, url, bytes, sha256 }]
 #
 # Zenodo groups file the record's files by name: <group> = { files = ["exact name", "*.zip", ...] }; the
 # first group that matches wins, and a file that matches none stops the manifest build. tcia_aspera groups
@@ -77,6 +96,7 @@ source = "idc"
 accession = "nlst"
 modalities = ["CT", "SM", "SEG", "SR"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 26410, pathology_patients = 452, radiology_patients = 26254, paired_patients = 296 } }
 licence = "CC BY 4.0 (CT and annotations); CC BY 3.0 (pathology slides, as listed by IDC)"
 citation = "National Lung Screening Trial Research Team. Data from the National Lung Screening Trial (NLST) [Data set]. The Cancer Imaging Archive. 2013."
 dois = ["10.7937/TCIA.HMQ8-J677"]
@@ -116,6 +136,18 @@ dois = ["10.7937/k9/tcia.2016.jgnihep5", "10.5281/zenodo.12689915"]
 shards = 3
 download = ["ct", "pt", "nm", "pathology"]  # 2,232 series, 665.9 GB (slides 646.3 GB)
 
+[datasets.tcga_luad.facts]
+checked = 2026-12-30
+diseases = ["lung-adenocarcinoma"]
+counts = { patients = 560, pathology_patients = 522, radiology_patients = 69, paired_patients = 31 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_luad.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_luad.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_luad.groups]
 ct = { modalities = ["CT"] }
 pt = { modalities = ["PT"] }
@@ -148,6 +180,18 @@ dois = ["10.7937/k9/tcia.2016.tygkkfmq", "10.5281/zenodo.12690008"]
 shards = 3
 download = ["ct", "pt", "nm", "pathology"]  # 1,891 series, 640.0 GB (slides 625.0 GB)
 
+[datasets.tcga_lusc.facts]
+checked = 2026-12-30
+diseases = ["lung-squamous-cell-carcinoma"]
+counts = { patients = 504, pathology_patients = 504, radiology_patients = 37, paired_patients = 37 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_lusc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_lusc.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_lusc.groups]
 ct = { modalities = ["CT"] }
 pt = { modalities = ["PT"] }
@@ -177,6 +221,13 @@ citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consorti
 dois = ["10.7937/k9/tcia.2018.pat12tbs", "10.5281/zenodo.12666813"]
 shards = 2
 download = ["ct", "pt", "mr", "pathology"]  # 1,585 series, 521.5 GB (slides 481.9 GB)
+
+[datasets.cptac_luad.facts]
+checked = 2026-12-30
+diseases = ["lung-adenocarcinoma"]
+counts = { patients = 244, pathology_patients = 244, radiology_patients = 38, paired_patients = 38 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_luad_clinical.parquet", note = "24 deaths and 83 censored patients with a usable time. 4 patients have no vital status." }]
+cautions = ["The clinical table covers 111 of the 244 patients."]
 
 [datasets.cptac_luad.groups]
 ct = { modalities = ["CT"] }
@@ -215,6 +266,20 @@ citation = "Gillette MA, et al. Proteogenomic Characterization Reveals Therapeut
 dois = ["10.1016/j.cell.2020.06.013"]
 pubmed = [32649874]
 
+# 111 of 244 imaging patients are in this table (2026-12-30). 14 of the 38 with radiology are.
+[[datasets.cptac_luad.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-luad-clinical"
+title = "CPTAC-LUAD clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_luad_clinical.parquet"]
+downloads = [
+    { name = "cptac_luad_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_luad_clinical/000000000000.parquet", bytes = 50665, sha256 = "bb06baa5cb49e4b6583dbbddb9232e35f50bec9f950bbb6491472b7c76856bf8" },
+]
+
 [datasets.cptac_lscc]
 title = "CPTAC-LSCC radiology and pathology"
 summary = "Lung squamous cell carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT and PET, with whole-slide images."
@@ -228,6 +293,13 @@ dois = ["10.7937/k9/tcia.2018.6emub5l2", "10.5281/zenodo.12666807"]
 not_fetched = ["Radiology images of TCIA's CPTAC-LSCC collection that include the head (537.39 MB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
 shards = 2
 download = ["ct", "pt", "pathology"]  # 1,314 series, 509.7 GB (slides 479.6 GB)
+
+[datasets.cptac_lscc.facts]
+checked = 2026-12-30
+diseases = ["lung-squamous-cell-carcinoma"]
+counts = { patients = 212, pathology_patients = 212, radiology_patients = 36, paired_patients = 36 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_lscc_clinical.parquet", note = "19 deaths and 83 censored patients with a usable time. 5 patients have no vital status, and one death is a day before the diagnosis." }]
+cautions = ["The clinical table covers 108 of the 212 patients."]
 
 [datasets.cptac_lscc.groups]
 ct = { modalities = ["CT"] }
@@ -265,6 +337,20 @@ citation = "Satpathy S, et al. A proteogenomic portrait of lung squamous cell ca
 dois = ["10.1016/j.cell.2021.07.016"]
 pubmed = [34358469]
 
+# 108 of 212 imaging patients are in this table (2026-12-30). 22 of the 36 with radiology are.
+[[datasets.cptac_lscc.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-lscc-clinical"
+title = "CPTAC-LSCC clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_lscc_clinical.parquet"]
+downloads = [
+    { name = "cptac_lscc_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_lscc_clinical/000000000000.parquet", bytes = 49337, sha256 = "4989ce1f888785c549b1fda0fa7cf397b237a6ffb4db70c60f9acae232af2dd9" },
+]
+
 # ---------------------------------------------------------------------------------------------------
 # The other TCGA and CPTAC cohorts of IDC v25 (the lung four are above), registered like them: every
 # original modality and the slides by default, analysis results listed (so a new one stops the build) but
@@ -290,6 +376,18 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12690035"]
 shards = 2
 download = ["pathology"]  # 323 series, 431.1 GB
+
+[datasets.tcga_acc.facts]
+checked = 2026-12-30
+diseases = ["adrenocortical-carcinoma"]
+counts = { patients = 92, pathology_patients = 92 }
+endpoints = [{ name = "OS", event = "vital_status", time = "days_to_death, else days_to_last_followup", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_acc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_acc.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "days_to_death", "days_to_last_followup"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_acc.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690035)
@@ -318,6 +416,18 @@ citation = "Kirk, S., Lee, Y., Lucchesi, F. R., Aredes, N. D., Gruszauskas, N., 
 dois = ["10.7937/k9/tcia.2016.8lng8xdr", "10.5281/zenodo.12690045"]
 shards = 4
 download = ["ct", "mr", "dx", "cr", "pt", "pathology"]  # 1,977 series, 933.0 GB (slides 875.0 GB)
+
+[datasets.tcga_blca.facts]
+checked = 2026-12-30
+diseases = ["bladder-cancer"]
+counts = { patients = 412, pathology_patients = 412, radiology_patients = 120, paired_patients = 120 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_blca.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_blca.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_blca.groups]
 ct = { modalities = ["CT"] }
@@ -351,6 +461,18 @@ citation = "Lingle, W., Erickson, B. J., Zuley, M. L., Jarosz, R., Bonaccio, E.,
 dois = ["10.7937/k9/tcia.2016.ab2nazrp", "10.5281/zenodo.12689962"]
 shards = 7
 download = ["mr", "mg", "pathology"]  # 4,988 series, 1,807.3 GB (slides 1,719.1 GB)
+
+[datasets.tcga_brca.facts]
+checked = 2026-12-30
+diseases = ["breast-cancer"]
+counts = { patients = 1098, pathology_patients = 1098, radiology_patients = 139, paired_patients = 139 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_brca.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_brca.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_brca.groups]
 mr = { modalities = ["MR"] }
@@ -399,6 +521,18 @@ citation = "Lucchesi, F. R., & Aredes, N. D. (2016). The Cancer Genome Atlas Cer
 dois = ["10.7937/k9/tcia.2016.sq4m8yp4", "10.5281/zenodo.12689956"]
 download = ["mr", "pathology"]  # 1,092 series, 338.9 GB (slides 329.4 GB)
 
+[datasets.tcga_cesc.facts]
+checked = 2026-12-30
+diseases = ["cervical-cancer"]
+counts = { patients = 307, pathology_patients = 307, radiology_patients = 54, paired_patients = 54 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_cesc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_cesc.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_cesc.groups]
 mr = { modalities = ["MR"] }
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689956)
@@ -427,6 +561,18 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12689990"]
 download = ["pathology"]  # 110 series, 99.6 GB
 
+[datasets.tcga_chol.facts]
+checked = 2026-12-30
+diseases = ["cholangiocarcinoma"]
+counts = { patients = 51, pathology_patients = 51 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_chol.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_chol.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_chol.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689990)
 
@@ -452,6 +598,18 @@ citation = "Kirk, S., Lee, Y., Sadow, C. A., Levine, S., Roche, C., Bonaccio, E.
 dois = ["10.7937/k9/tcia.2016.hjjhboxz", "10.5281/zenodo.12689970"]
 shards = 2
 download = ["ct", "ot", "pathology"]  # 1,535 series, 461.7 GB (slides 457.2 GB)
+
+[datasets.tcga_coad.facts]
+checked = 2026-12-30
+diseases = ["colon-cancer"]
+counts = { patients = 464, pathology_patients = 460, radiology_patients = 25, paired_patients = 21 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_coad.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_coad.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_coad.groups]
 ct = { modalities = ["CT"] }
@@ -482,6 +640,18 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12690047"]
 download = ["pathology"]  # 103 series, 56.1 GB
 
+[datasets.tcga_dlbc.facts]
+checked = 2026-12-30
+diseases = ["diffuse-large-b-cell-lymphoma"]
+counts = { patients = 48, pathology_patients = 48 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_dlbc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_dlbc.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_dlbc.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690047)
 
@@ -506,6 +676,18 @@ licence = "CC BY 3.0"
 citation = "Lucchesi, F. R., & Aredes, N. D. (2016). The Cancer Genome Atlas Esophageal Carcinoma Collection (TCGA-ESCA) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.VPTNRGFY"
 dois = ["10.7937/k9/tcia.2016.vptnrgfy", "10.5281/zenodo.12690012"]
 download = ["ct", "pathology"]  # 522 series, 253.3 GB (slides 242.3 GB)
+
+[datasets.tcga_esca.facts]
+checked = 2026-12-30
+diseases = ["esophageal-cancer"]
+counts = { patients = 185, pathology_patients = 185, radiology_patients = 16, paired_patients = 16 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_esca.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_esca.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_esca.groups]
 ct = { modalities = ["CT"] }
@@ -536,6 +718,17 @@ dois = ["10.5281/zenodo.12690010"]
 not_fetched = ["Radiology images of TCIA's TCGA-GBM collection (73.51 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
 shards = 3
 download = ["pathology"]  # 2,053 series, 655.3 GB
+
+[datasets.tcga_gbm.facts]
+checked = 2026-12-30
+diseases = ["glioblastoma"]
+counts = { patients = 607, pathology_patients = 607 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_gbm.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_gbm.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_gbm.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690010)
@@ -603,6 +796,18 @@ not_fetched = ["Radiology images of TCIA's TCGA-HNSC collection (129.63 GB as TC
 shards = 2
 download = ["pathology"]  # 1,263 series, 574.0 GB
 
+[datasets.tcga_hnsc.facts]
+checked = 2026-12-30
+diseases = ["head-and-neck-cancer"]
+counts = { patients = 523, pathology_patients = 523 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_hnsc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_hnsc.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_hnsc.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690033)
 # TCGA-SBU-TIL-Maps (TIL maps on the slides); 97 MB, off
@@ -629,6 +834,22 @@ licence = "CC BY 3.0"
 citation = "Linehan, M. W., Gautam, R., Sadow, C. A., & Levine, S. (2016). The Cancer Genome Atlas Kidney Chromophobe Collection (TCGA-KICH) (Version 3) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.YU3RBCZN"
 dois = ["10.7937/k9/tcia.2016.yu3rbczn", "10.5281/zenodo.12690004"]
 download = ["ct", "mr", "pathology"]  # 435 series, 318.8 GB (slides 314.2 GB)
+
+[datasets.tcga_kich.facts]
+checked = 2026-12-30
+diseases = ["chromophobe-renal-cell-carcinoma"]
+counts = { patients = 113, pathology_patients = 113, radiology_patients = 15, paired_patients = 15 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_kich.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+annotations = [
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "semiautomatic", group = "expert" },
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.tcga_kich.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_kich.groups]
 ct = { modalities = ["CT"] }
@@ -661,6 +882,23 @@ citation = "Akin, O., Elnajjar, P., Heller, M., Jarosz, R., Erickson, B. J., Kir
 dois = ["10.7937/k9/tcia.2016.v6pbvtdr", "10.5281/zenodo.12689952"]
 shards = 4
 download = ["ct", "mr", "cr", "pathology"]  # 4,827 series, 922.7 GB (slides 831.2 GB)
+
+[datasets.tcga_kirc.facts]
+checked = 2026-12-30
+diseases = ["clear-cell-renal-cell-carcinoma"]
+counts = { patients = 537, pathology_patients = 537, radiology_patients = 267, paired_patients = 267 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_kirc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+cautions = ["Read the follow-up tables with the patient table: it alone gives 162 deaths, both together 177 (GDC release 46)."]
+annotations = [
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "semiautomatic", group = "expert" },
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.tcga_kirc.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_kirc.groups]
 ct = { modalities = ["CT"] }
@@ -707,6 +945,22 @@ dois = ["10.7937/k9/tcia.2016.acwogbef", "10.5281/zenodo.12689919"]
 shards = 2
 download = ["mr", "ct", "pt", "pathology"]  # 1,149 series, 432.4 GB (slides 422.2 GB)
 
+[datasets.tcga_kirp.facts]
+checked = 2026-12-30
+diseases = ["papillary-renal-cell-carcinoma"]
+counts = { patients = 291, pathology_patients = 291, radiology_patients = 33, paired_patients = 33 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_kirp.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+annotations = [
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "semiautomatic", group = "expert" },
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.tcga_kirp.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_kirp.groups]
 mr = { modalities = ["MR"] }
 ct = { modalities = ["CT"] }
@@ -740,6 +994,19 @@ dois = ["10.5281/zenodo.12689948"]
 not_fetched = ["Radiology images of TCIA's TCGA-LGG collection (42.92 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
 shards = 5
 download = ["pathology"]  # 1,572 series, 1,194.6 GB
+
+[datasets.tcga_lgg.facts]
+checked = 2026-12-30
+diseases = ["low-grade-glioma"]
+counts = { patients = 516, pathology_patients = 516 }
+annotations = [{ of = ["low-grade glioma"], kind = "mask", made = "unstated" }]
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_lgg.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_lgg.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_lgg.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689948)
@@ -782,6 +1049,22 @@ dois = ["10.7937/k9/tcia.2016.immqw8uq", "10.5281/zenodo.12690002"]
 shards = 3
 download = ["mr", "ct", "pt", "pathology"]  # 2,558 series, 697.8 GB (slides 641.4 GB)
 
+[datasets.tcga_lihc.facts]
+checked = 2026-12-30
+diseases = ["hepatocellular-carcinoma"]
+counts = { patients = 377, pathology_patients = 377, radiology_patients = 97, paired_patients = 97 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_lihc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+cautions = ["Read the follow-up tables with the patient table: it alone gives 91 deaths, both together 132 (GDC release 46).", "Of the 377 patients 97 have radiology."]
+annotations = [
+    { of = ["liver"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.tcga_lihc.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_lihc.groups]
 mr = { modalities = ["MR"] }
 ct = { modalities = ["CT"] }
@@ -812,6 +1095,18 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12689966"]
 download = ["pathology"]  # 175 series, 114.7 GB
 
+[datasets.tcga_meso.facts]
+checked = 2026-12-30
+diseases = ["mesothelioma"]
+counts = { patients = 87, pathology_patients = 87 }
+endpoints = [{ name = "OS", event = "vital_status", time = "days_to_death, else days_to_last_followup", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_meso.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_meso.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "days_to_death", "days_to_last_followup"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_meso.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689966)
 # TCGA-SBU-TIL-Maps (TIL maps on the slides); 28 MB, off
@@ -839,6 +1134,18 @@ citation = "Holback, C., Jarosz, R., Prior, F., Mutch, D. G., Bhosale, P., Garci
 dois = ["10.7937/k9/tcia.2016.ndo1mdfq", "10.5281/zenodo.12689954"]
 shards = 2
 download = ["ct", "mr", "ot", "pathology"]  # 2,325 series, 516.2 GB (slides 487.9 GB)
+
+[datasets.tcga_ov.facts]
+checked = 2026-12-30
+diseases = ["ovarian-cancer"]
+counts = { patients = 591, pathology_patients = 590, radiology_patients = 143, paired_patients = 142 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_ov.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_ov.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_ov.groups]
 ct = { modalities = ["CT"] }
@@ -897,6 +1204,18 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12689972"]
 download = ["pathology"]  # 466 series, 317.1 GB
 
+[datasets.tcga_paad.facts]
+checked = 2026-12-30
+diseases = ["pancreatic-cancer"]
+counts = { patients = 185, pathology_patients = 185 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_paad.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_paad.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_paad.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689972)
 # Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 239 GB, off
@@ -924,6 +1243,17 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12689964"]
 download = ["pathology"]  # 385 series, 354.7 GB
 
+[datasets.tcga_pcpg.facts]
+checked = 2026-12-30
+diseases = ["pheochromocytoma-paraganglioma"]
+counts = { patients = 179, pathology_patients = 179 }
+endpoints = [{ name = "OS", event = "vital_status", time = "days_to_death, else days_to_last_followup", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_pcpg.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_pcpg.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "days_to_death", "days_to_last_followup"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_pcpg.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689964)
 
@@ -949,6 +1279,18 @@ citation = "Zuley, M. L., Jarosz, R., Drake, B. F., Rancilio, D., Klim, A., Rieg
 dois = ["10.7937/k9/tcia.2016.yxoglm4y", "10.5281/zenodo.12689935"]
 shards = 2
 download = ["mr", "ct", "pt", "pathology"]  # 1,379 series, 614.4 GB (slides 610.7 GB)
+
+[datasets.tcga_prad.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 500, pathology_patients = 500, radiology_patients = 14, paired_patients = 14 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_prad.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+cautions = ["Of the 500 patients 14 have radiology, and 10 have died: too few for a survival analysis of the images."]
+
+[datasets.tcga_prad.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_prad.groups]
 mr = { modalities = ["MR"] }
@@ -980,6 +1322,18 @@ citation = "Kirk, S., Lee, Y., Sadow, C. A., & Levine, S. (2016). The Cancer Gen
 dois = ["10.7937/k9/tcia.2016.f7ppnpnu", "10.5281/zenodo.12689998"]
 download = ["mr", "ct", "pathology"]  # 564 series, 142.7 GB (slides 142.3 GB)
 
+[datasets.tcga_read.facts]
+checked = 2026-12-30
+diseases = ["rectal-cancer"]
+counts = { patients = 171, pathology_patients = 171, radiology_patients = 3, paired_patients = 3 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_read.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_read.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_read.groups]
 mr = { modalities = ["MR"] }
 ct = { modalities = ["CT"] }
@@ -1009,6 +1363,17 @@ citation = "Roche, C., Bonaccio, E., & Filippini, J. (2016). The Cancer Genome A
 dois = ["10.7937/k9/tcia.2016.cx6ylsux", "10.5281/zenodo.12689917"]
 shards = 5
 download = ["mr", "ct", "pathology"]  # 923 series, 1,151.2 GB (slides 1,148.4 GB)
+
+[datasets.tcga_sarc.facts]
+checked = 2026-12-30
+diseases = ["sarcoma"]
+counts = { patients = 261, pathology_patients = 261, radiology_patients = 5, paired_patients = 5 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_sarc.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_sarc.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_sarc.groups]
 mr = { modalities = ["MR"] }
@@ -1040,6 +1405,18 @@ dois = ["10.5281/zenodo.12690039"]
 shards = 3
 download = ["pathology"]  # 950 series, 738.8 GB
 
+[datasets.tcga_skcm.facts]
+checked = 2026-12-30
+diseases = ["cutaneous-melanoma"]
+counts = { patients = 470, pathology_patients = 470 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_skcm.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_skcm.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_skcm.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690039)
 # Pan-Cancer-Nuclei-Seg-DICOM (nuclei on the slides), TCGA-SBU-TIL-Maps (TIL maps on the slides); 607 GB, off
@@ -1067,6 +1444,18 @@ citation = "Lucchesi, F. R., & Aredes, N. D. (2016). The Cancer Genome Atlas Sto
 dois = ["10.7937/k9/tcia.2016.gdhl9kim", "10.5281/zenodo.12690037"]
 shards = 3
 download = ["ct", "pathology"]  # 1,505 series, 709.8 GB (slides 686.5 GB)
+
+[datasets.tcga_stad.facts]
+checked = 2026-12-30
+diseases = ["gastric-cancer"]
+counts = { patients = 443, pathology_patients = 443, radiology_patients = 46, paired_patients = 46 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_stad.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_stad.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage", "tumor_grade"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_stad.groups]
 ct = { modalities = ["CT"] }
@@ -1097,6 +1486,18 @@ dois = ["10.5281/zenodo.12689995"]
 shards = 2
 download = ["pathology"]  # 413 series, 472.9 GB
 
+[datasets.tcga_tgct.facts]
+checked = 2026-12-30
+diseases = ["testicular-cancer"]
+counts = { patients = 150, pathology_patients = 150 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_tgct.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_tgct.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_tgct.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689995)
 # TCGA-SBU-TIL-Maps (TIL maps on the slides); 39 MB, off
@@ -1125,6 +1526,18 @@ dois = ["10.7937/k9/tcia.2016.9zfrvf1b", "10.5281/zenodo.12689958"]
 shards = 3
 download = ["ct", "pt", "pathology"]  # 1,186 series, 766.1 GB (slides 765.0 GB)
 
+[datasets.tcga_thca.facts]
+checked = 2026-12-30
+diseases = ["thyroid-cancer"]
+counts = { patients = 507, pathology_patients = 507, radiology_patients = 6, paired_patients = 6 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_thca.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_thca.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_thca.groups]
 ct = { modalities = ["CT"] }
 pt = { modalities = ["PT"] }
@@ -1151,6 +1564,17 @@ licence = "CC BY 3.0"
 citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-THYM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12689913"
 dois = ["10.5281/zenodo.12689913"]
 download = ["pathology"]  # 318 series, 327.3 GB
+
+[datasets.tcga_thym.facts]
+checked = 2026-12-30
+diseases = ["thymoma"]
+counts = { patients = 124, pathology_patients = 124 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_thym.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_thym.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_thym.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689913)
@@ -1179,6 +1603,17 @@ citation = "Erickson, B. J., Mutch, D., Lippmann, L., & Jarosz, R. (2016). The C
 dois = ["10.7937/k9/tcia.2016.gkj0zwac", "10.5281/zenodo.12689968"]
 shards = 5
 download = ["ct", "mr", "pt", "cr", "pathology"]  # 2,283 series, 1,142.2 GB (slides 1,104.3 GB)
+
+[datasets.tcga_ucec.facts]
+checked = 2026-12-30
+diseases = ["endometrial-cancer"]
+counts = { patients = 560, pathology_patients = 560, radiology_patients = 65, paired_patients = 65 }
+endpoints = [{ name = "OS", event = "vital_status", time = "death_days_to, else last_contact_days_to", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_ucec.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_ucec.facts.variables]
+demographics = ["age_at_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "death_days_to", "last_contact_days_to"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_ucec.groups]
 ct = { modalities = ["CT"] }
@@ -1211,6 +1646,17 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12689981"]
 download = ["pathology"]  # 154 series, 168.3 GB
 
+[datasets.tcga_ucs.facts]
+checked = 2026-12-30
+diseases = ["uterine-carcinosarcoma"]
+counts = { patients = 57, pathology_patients = 57 }
+endpoints = [{ name = "OS", event = "vital_status", time = "days_to_death, else days_to_last_followup", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_ucs.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_ucs.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+outcomes = ["vital_status", "days_to_death", "days_to_last_followup"]
+molecular = ["the GDC companion's files"]
+
 [datasets.tcga_ucs.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12689981)
 
@@ -1235,6 +1681,18 @@ licence = "CC BY 3.0"
 citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the TCGA-UVM collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12690041"
 dois = ["10.5281/zenodo.12690041"]
 download = ["pathology"]  # 150 series, 102.3 GB
+
+[datasets.tcga_uvm.facts]
+checked = 2026-12-30
+diseases = ["uveal-melanoma"]
+counts = { patients = 80, pathology_patients = 80 }
+endpoints = [{ name = "OS", event = "vital_status", time = "days_to_death, else days_to_last_followup", unit = "days", origin = "diagnosis", file = "nationwidechildrens.org_clinical_patient_uvm.txt", note = "The follow-up tables of the same companion hold later status: read them too." }]
+
+[datasets.tcga_uvm.facts.variables]
+demographics = ["age_at_initial_pathologic_diagnosis", "gender", "race", "ethnicity"]
+disease = ["ajcc_pathologic_tumor_stage"]
+outcomes = ["vital_status", "days_to_death", "days_to_last_followup"]
+molecular = ["the GDC companion's files"]
 
 [datasets.tcga_uvm.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12690041)
@@ -1264,6 +1722,7 @@ source = "idc"
 accession = "cptac_aml"
 modalities = ["CT", "US", "SM"]
 body_regions = ["head_neck", "chest", "abdomen"]
+facts = { checked = 2026-12-30, diseases = ["acute-myeloid-leukemia"], counts = { patients = 91, pathology_patients = 89, radiology_patients = 5, paired_patients = 3 } }
 licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Acute Myeloid Leukemia Collection (CPTAC-AML) (Version 5) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.b6foe619"
 dois = ["10.7937/tcia.2019.b6foe619", "10.5281/zenodo.12666740"]
@@ -1328,6 +1787,7 @@ source = "idc"
 accession = "cptac_brca"
 modalities = ["SM"]
 body_regions = []
+facts = { checked = 2026-12-30, diseases = ["breast-cancer"], counts = { patients = 198, pathology_patients = 198 } }
 licence = "CC BY 4.0"
 citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-BRCA collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666759"
 dois = ["10.5281/zenodo.12666759"]
@@ -1370,6 +1830,20 @@ citation = "Krug K, et al. Proteogenomic Landscape of Breast Cancer Tumorigenesi
 dois = ["10.1016/j.cell.2020.10.036"]
 pubmed = [33212010]
 
+# 123 of 198 imaging patients are in this table (2026-12-30). Vital status and follow-up are not reported for any of them.
+[[datasets.cptac_brca.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-brca-clinical"
+title = "CPTAC-BRCA clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_brca_clinical.parquet"]
+downloads = [
+    { name = "cptac_brca_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_brca_clinical/000000000000.parquet", bytes = 34880, sha256 = "21b1e16cf77cc5dd2b0cf8e0b99d84886873ea3a8f40de91e5d599b65fd23bf0" },
+]
+
 [datasets.cptac_ccrcc]
 title = "CPTAC-CCRCC radiology and pathology"
 summary = "Clear cell renal cell carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT and MR, with whole-slide images."
@@ -1381,6 +1855,26 @@ licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Clear Cell Renal Cell Carcinoma Collection (CPTAC-CCRCC) (Version 14) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.oblamn27"
 dois = ["10.7937/k9/tcia.2018.oblamn27", "10.5281/zenodo.12666768"]
 download = ["ct", "mr", "pathology"]  # 1,648 series, 276.8 GB (slides 215.4 GB)
+
+[datasets.cptac_ccrcc.facts]
+checked = 2026-12-30
+diseases = ["clear-cell-renal-cell-carcinoma"]
+counts = { patients = 233, pathology_patients = 222, radiology_patients = 71, paired_patients = 60 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_ccrcc_clinical.parquet", note = "20 dead and 90 alive. index_date is Diagnosis for all 110 patients. 5 of the living have their last follow-up before the diagnosis, which is no usable time." }]
+cautions = ["The clinical table covers 110 of the 233 patients."]
+annotations = [
+    { of = ["tumor lesion"], kind = "contour", made = "manual", group = "expert" },
+    { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.cptac_ccrcc.facts.variables]
+demographics = ["demo__gender", "demo__race", "demo__ethnicity", "demo__age_at_index"]
+disease = ["diag__ajcc_pathologic_stage", "diag__ajcc_pathologic_t", "diag__ajcc_pathologic_n", "diag__ajcc_pathologic_m"]
+treatment = ["diag__residual_disease"]
+outcomes = ["demo__vital_status", "demo__days_to_death", "diag__days_to_last_follow_up", "follow__disease_response", "follow__days_to_recurrence"]
+pathology = ["diag__primary_diagnosis", "diag__tumor_grade"]
+molecular = ["the GDC and PDC companions' files"]
+longitudinal = ["follow__days_to_follow_up"]
 
 [datasets.cptac_ccrcc.groups]
 ct = { modalities = ["CT"] }
@@ -1425,6 +1919,20 @@ citation = "Clark DJ, et al. Integrated Proteogenomic Characterization of Clear 
 dois = ["10.1016/j.cell.2019.10.007"]
 pubmed = [31675502]
 
+# IDC publishes the cohort's GDC clinical data as a table, which the companions above lack.
+[[datasets.cptac_ccrcc.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-ccrcc-clinical"
+title = "CPTAC-CCRCC clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_ccrcc_clinical.parquet"]
+downloads = [
+    { name = "cptac_ccrcc_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_ccrcc_clinical/000000000000.parquet", bytes = 49654, sha256 = "5dfe4eaa91ca8aa6babff4eb039a0faccd05a9a3751cb52c9175e0ab7a961d3c" },
+]
+
 # TCIA's analysis result cptac-ccrcc-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
 [[datasets.cptac_ccrcc.companions]]
 source = "tcia_files"
@@ -1444,6 +1952,7 @@ source = "idc"
 accession = "cptac_cm"
 modalities = ["CT", "MR", "PT", "SM"]
 body_regions = ["head_neck", "chest", "abdomen", "pelvis"]
+facts = { checked = 2026-12-30, diseases = ["cutaneous-melanoma"], counts = { patients = 95, pathology_patients = 95, radiology_patients = 13, paired_patients = 13 } }
 licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Cutaneous Melanoma Collection (CPTAC-CM) (Version 12) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.odu24gze"
 dois = ["10.7937/k9/tcia.2018.odu24gze", "10.5281/zenodo.12666775"]
@@ -1475,6 +1984,7 @@ source = "idc"
 accession = "cptac_coad"
 modalities = ["SM"]
 body_regions = []
+facts = { checked = 2026-12-30, diseases = ["colon-cancer"], counts = { patients = 178, pathology_patients = 178 } }
 licence = "CC BY 4.0"
 citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-COAD collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666784"
 dois = ["10.5281/zenodo.12666784"]
@@ -1517,6 +2027,20 @@ citation = "Vasaikar S, et al. Proteogenomic Analysis of Human Colon Cancer Reve
 dois = ["10.1016/j.cell.2019.03.030"]
 pubmed = [31031003]
 
+# 106 of 178 imaging patients are in this table (2026-12-30). Vital status and follow-up are not reported for any of them.
+[[datasets.cptac_coad.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-coad-clinical"
+title = "CPTAC-COAD clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_coad_clinical.parquet"]
+downloads = [
+    { name = "cptac_coad_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_coad_clinical/000000000000.parquet", bytes = 33004, sha256 = "61bf38dead0fbd7dd013b704545e1bf169b318c48bdf2f44d44061a97c47179a" },
+]
+
 [datasets.cptac_gbm]
 title = "CPTAC-GBM pathology"
 summary = "Glioblastoma multiforme cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only. Its radiology is restricted at TCIA."
@@ -1529,6 +2053,13 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12666788"]
 not_fetched = ["Radiology images of TCIA's CPTAC-GBM collection (41.1 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
 download = ["pathology"]  # 462 series, 100.9 GB
+
+[datasets.cptac_gbm.facts]
+checked = 2026-12-30
+diseases = ["glioblastoma"]
+counts = { patients = 178, pathology_patients = 178 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_gbm_clinical.parquet", note = "67 deaths and 29 censored patients with a usable time. 2 patients have no vital status, and one has no follow-up." }]
+cautions = ["The clinical table covers 99 of the 178 patients."]
 
 [datasets.cptac_gbm.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666788)
@@ -1567,6 +2098,20 @@ citation = "Wang LB, et al. Proteogenomic and metabolomic characterization of hu
 dois = ["10.1016/j.ccell.2021.01.006"]
 pubmed = [33577785]
 
+# 99 of 178 imaging patients are in this table (2026-12-30).
+[[datasets.cptac_gbm.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-gbm-clinical"
+title = "CPTAC-GBM clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_gbm_clinical.parquet"]
+downloads = [
+    { name = "cptac_gbm_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_gbm_clinical/000000000000.parquet", bytes = 45681, sha256 = "05ffb927affdef77fc5661ad55a03381ea634685cfec02ffab14ef98e6469df0" },
+]
+
 [datasets.cptac_hnscc]
 title = "CPTAC-HNSCC pathology"
 summary = "Head and neck squamous cell carcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: whole-slide images only. Its radiology is restricted at TCIA."
@@ -1579,6 +2124,13 @@ citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Faraha
 dois = ["10.5281/zenodo.12666803"]
 not_fetched = ["Radiology images of TCIA's CPTAC-HNSCC collection (246.08 GB as TCIA states): limited access under the TCIA Restricted licence, which needs a TCIA account and a signed licence agreement."]
 download = ["pathology"]  # 390 series, 111.4 GB
+
+[datasets.cptac_hnscc.facts]
+checked = 2026-12-30
+diseases = ["head-and-neck-cancer"]
+counts = { patients = 112, pathology_patients = 112 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_hnscc_clinical.parquet", note = "24 deaths and 82 censored patients with a usable time. 3 patients have no vital status, and one death is 9 days before the diagnosis." }]
+cautions = ["The clinical table covers 110 of the 112 patients."]
 
 [datasets.cptac_hnscc.groups]
 pathology = { modalities = ["SM"] }  # whole-slide images (10.5281/zenodo.12666803)
@@ -1617,6 +2169,20 @@ citation = "Huang C, et al. Proteogenomic insights into the biology and treatmen
 dois = ["10.1016/j.ccell.2020.12.007"]
 pubmed = [33417831]
 
+# 110 of 112 imaging patients are in this table (2026-12-30).
+[[datasets.cptac_hnscc.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-hnscc-clinical"
+title = "CPTAC-HNSCC clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_hnscc_clinical.parquet"]
+downloads = [
+    { name = "cptac_hnscc_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_hnscc_clinical/000000000000.parquet", bytes = 48509, sha256 = "35e55177aadf9e8ea13428292f0927114fb52f9db6ec5144fb75439b0a238c35" },
+]
+
 # TCIA's analysis result cptac-hnscc-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
 [[datasets.cptac_hnscc.companions]]
 source = "tcia_files"
@@ -1636,6 +2202,7 @@ source = "idc"
 accession = "cptac_ov"
 modalities = ["SM"]
 body_regions = []
+facts = { checked = 2026-12-30, diseases = ["ovarian-cancer"], counts = { patients = 73, pathology_patients = 73 } }
 licence = "CC BY 4.0"
 citation = "Clunie, David; Clifford, William; Pot, David; Wagner, Ulrike; Farahani, Keyvan; Kim, Erika; Fedorov, Andrey. DICOM converted Slide Microscopy images for the CPTAC-OV collection [Data set]. Zenodo. https://doi.org/10.5281/zenodo.12666842"
 dois = ["10.5281/zenodo.12666842"]
@@ -1678,6 +2245,20 @@ citation = "McDermott JE, et al. Proteogenomic Characterization of Ovarian HGSC 
 dois = ["10.1016/j.xcrm.2020.100004"]
 pubmed = [32529193]
 
+# 63 of 73 imaging patients are in this table (2026-12-30). Vital status and follow-up are not reported for any of them.
+[[datasets.cptac_ov.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-ov-clinical"
+title = "CPTAC-OV clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_ov_clinical.parquet"]
+downloads = [
+    { name = "cptac_ov_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_ov_clinical/000000000000.parquet", bytes = 29529, sha256 = "7ac1e627ffe8ee0a70650d8bebb05766e4334d136f8a3e20a4be29678802d585" },
+]
+
 [datasets.cptac_pda]
 title = "CPTAC-PDA radiology and pathology"
 summary = "Pancreatic ductal adenocarcinoma cases of the Clinical Proteomic Tumor Analysis Consortium: CT, MR, PET and ultrasound, with whole-slide images."
@@ -1689,6 +2270,13 @@ licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Pancreatic Ductal Adenocarcinoma Collection (CPTAC-PDA) (Version 15) [dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.sc20fo18"
 dois = ["10.7937/k9/tcia.2018.sc20fo18", "10.5281/zenodo.12666859"]
 download = ["ct", "mr", "pt", "us", "pathology"]  # 1,690 series, 170.1 GB (slides 102.9 GB)
+
+[datasets.cptac_pda.facts]
+checked = 2026-12-30
+diseases = ["pancreatic-cancer"]
+counts = { patients = 195, pathology_patients = 168, radiology_patients = 110, paired_patients = 83 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_pda_clinical.parquet", note = "93 deaths and 44 censored patients with a usable time. 2 patients have no vital status, and one has no follow-up." }]
+cautions = ["The clinical table covers 140 of the 195 patients."]
 
 [datasets.cptac_pda.groups]
 ct = { modalities = ["CT"] }
@@ -1733,6 +2321,20 @@ citation = "Cao L, et al. Proteogenomic characterization of pancreatic ductal ad
 dois = ["10.1016/j.cell.2021.08.023"]
 pubmed = [34534465]
 
+# 140 of 195 imaging patients are in this table (2026-12-30). 70 of the 110 with radiology are.
+[[datasets.cptac_pda.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-pda-clinical"
+title = "CPTAC-PDA clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_pda_clinical.parquet"]
+downloads = [
+    { name = "cptac_pda_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_pda_clinical/000000000000.parquet", bytes = 54561, sha256 = "791069ea8db3dec69d6955fa9f5e9cc553619e7c57a32d4cc843eb850e90328d" },
+]
+
 # TCIA's analysis result cptac-pda-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
 [[datasets.cptac_pda.companions]]
 source = "tcia_files"
@@ -1752,6 +2354,7 @@ source = "idc"
 accession = "cptac_sar"
 modalities = ["MR", "CT", "PT", "SM"]
 body_regions = ["chest", "abdomen", "pelvis"]
+facts = { checked = 2026-12-30, diseases = ["sarcoma"], counts = { patients = 88, pathology_patients = 88, radiology_patients = 24, paired_patients = 24 } }
 licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Sarcomas Collection (CPTAC-SAR) (Version 10) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.9bt23r95"
 dois = ["10.7937/tcia.2019.9bt23r95", "10.5281/zenodo.12666862"]
@@ -1772,6 +2375,7 @@ source = "idc"
 accession = "cptac_stad"
 modalities = ["CT", "US"]
 body_regions = ["chest", "abdomen", "pelvis"]
+facts = { checked = 2026-12-30, diseases = ["gastric-cancer"], counts = { patients = 20 } }
 licence = "CC BY 4.0"
 citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2026). The Clinical Proteomic Tumor Analysis Consortium Stomach Adenocarcinoma Collection (CPTAC-STAD) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/jw9a-8k71"
 dois = ["10.7937/jw9a-8k71"]
@@ -1828,6 +2432,13 @@ citation = "National Cancer Institute Clinical Proteomic Tumor Analysis Consorti
 dois = ["10.7937/k9/tcia.2018.3r3juisw", "10.5281/zenodo.12666865"]
 download = ["mr", "ct", "pt", "us", "pathology"]  # 2,842 series, 257.3 GB (slides 177.1 GB)
 
+[datasets.cptac_ucec.facts]
+checked = 2026-12-30
+diseases = ["endometrial-cancer"]
+counts = { patients = 254, pathology_patients = 250, radiology_patients = 90, paired_patients = 86 }
+endpoints = [{ name = "OS", event = "demo__vital_status", time = "demo__days_to_death, else diag__days_to_last_follow_up", unit = "days", origin = "diagnosis", file = "cptac_ucec_clinical.parquet", note = "11 deaths and 88 censored patients with a usable time. One patient has no follow-up." }]
+cautions = ["The clinical table covers 100 of the 254 patients."]
+
 [datasets.cptac_ucec.groups]
 mr = { modalities = ["MR"] }
 ct = { modalities = ["CT"] }
@@ -1871,6 +2482,20 @@ citation = "Dou Y, et al. Proteogenomic Characterization of Endometrial Carcinom
 dois = ["10.1016/j.cell.2020.01.026"]
 pubmed = [32059776]
 
+# 100 of 254 imaging patients are in this table (2026-12-30). 22 of the 90 with radiology are.
+[[datasets.cptac_ucec.companions]]
+source = "hosted"
+accession = "idc-v25-cptac-ucec-clinical"
+title = "CPTAC-UCEC clinical data (IDC v25 clinical tables, from the NCI GDC)"
+licence = "GDC open-access tier; use is subject to the NCI GDC data use policies"
+citation = "Fedorov A, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43(12):e230180."
+dois = ["10.1148/rg.230180"]
+pubmed = [37999984]
+clinical = ["cptac_ucec_clinical.parquet"]
+downloads = [
+    { name = "cptac_ucec_clinical.parquet", url = "https://idc-open-metadata.s3.us-east-1.amazonaws.com/bigquery_export/idc_v25_clinical/cptac_ucec_clinical/000000000000.parquet", bytes = 47851, sha256 = "ca132512a48fad2b6ab3ab9e7a1f7af66a9f861716638268f9da269b66dd00a5" },
+]
+
 # TCIA's analysis result cptac-ucec-tumor-annotations: its 1 file, pinned as served on 2026-12-01.
 [[datasets.cptac_ucec.companions]]
 source = "tcia_files"
@@ -1886,6 +2511,7 @@ files = [
 # NSCLC-Radiomics (Lung1). CC BY-NC 3.0: NON-COMMERCIAL use only (stored in idc-open-data-cr). The
 # collection's own contours: RTSTRUCT, and SEG covering the primary tumour, lungs, heart, oesophagus and
 # spinal cord (per IDC's seg_index).
+
 [datasets.nsclc_radiomics]
 title = "NSCLC-Radiomics (Lung1)"
 summary = "Pre-treatment CT of 422 non-small cell lung cancer patients with radiotherapy contours (MAASTRO)."
@@ -1899,6 +2525,14 @@ citation = "NSCLC-Radiomics (Lung1) [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/k9/tcia.2015.pf0m9rei"]
 pubmed = [24892406]  # Aerts et al., Nat Commun 2014
 download = ["ct", "rtstruct", "seg"]  # 1,265 series, 35.8 GB
+
+[datasets.nsclc_radiomics.facts]
+checked = 2026-12-30
+diseases = ["non-small-cell-lung-cancer"]
+counts = { patients = 422 }
+endpoints = [{ name = "OS", event = "deadstatus.event", time = "Survival.time", unit = "days", origin = "start of treatment", file = "NSCLC-Radiomics-Lung1.clinical-version3-Oct-2019.csv", note = "373 dead and 49 alive." }]
+annotations = [{ of = ["primary lung tumor", "lung", "heart", "esophagus"], kind = "contour", made = "manual", group = "rtstruct" }, { of = ["primary lung tumor"], kind = "mask", made = "manual", group = "seg" }]
+cautions = ["Its T, N and M codes include T5, N4 and M3, which the TNM system lacks and TCIA does not explain."]
 
 [datasets.nsclc_radiomics.groups]
 ct = { modalities = ["CT"] }
@@ -1927,6 +2561,7 @@ source = "idc"
 accession = "nsclc_radiomics_genomics"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["non-small-cell-lung-cancer"], counts = { patients = 89 } }
 licence = "CC BY-NC 3.0 (non-commercial use only)"
 confirm = "CC BY-NC 3.0: non-commercial use only"
 citation = "NSCLC-Radiomics-Genomics (Lung3) [Data set]. The Cancer Imaging Archive."
@@ -1971,6 +2606,7 @@ source = "idc"
 accession = "nsclc_radiogenomics"
 modalities = ["CT", "PT", "SEG"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["non-small-cell-lung-cancer"], counts = { patients = 211 } }
 licence = "CC BY 3.0"
 citation = "NSCLC Radiogenomics [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/k9/tcia.2017.7hs46erv"]
@@ -2010,7 +2646,54 @@ files = [
     { name = "NSCLCR01Radiogenomic_DATA_LABELS_2018-05-22_1500-shifted.csv", bytes = 66643, sha256 = "0a1f7cdf02cef58450db17f116a3fb0ecfd4d737ca6843bb1939dbe421071476" },
 ]
 
+# RTOG 0617. Its images and clinical data are under NIH controlled access, so radget imports the user's copy.
+# TCIA's page links a public list of its series, which says who has what.
+[datasets.nsclc_cetuximab]
+title = "NSCLC-Cetuximab (RTOG 0617)"
+summary = "Planning CT, structures, doses and plans of 490 patients with stage III non-small cell lung cancer from RTOG 0617, a randomised trial of high or standard dose radiotherapy with chemotherapy, with or without cetuximab."
+source = "authorized"
+accession = "nsclc-cetuximab"
+modalities = ["CT", "RTSTRUCT", "RTDOSE", "RTPLAN"]
+body_regions = ["chest"]
+licence = "NIH Controlled Data Access Policy (dbGaP phs004191)"
+confirm = "the terms of your approved NIH controlled-access request (dbGaP phs004191)"
+citation = "Bradley, J.; Forster, K. (2018). Data from NSCLC-Cetuximab. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2018.jze75u7v"
+dois = ["10.7937/TCIA.2018.jze75u7v"]
+pubmed = [25601342, 26606200]  # Bradley et al., Lancet Oncol 2015 (the trial); Movsas et al., JAMA Oncol 2016
+obtain = { url = "https://www.cancerimagingarchive.net/collection/nsclc-cetuximab/", how = "The images and the clinical data need an approved request to dbGaP for phs004191.", version = "2019-04-15" }
+shards = 4
+download = ["dicom", "other"]  # 2,116 series, 42.65 GB as TCIA states
+
+[datasets.nsclc_cetuximab.subjects]
+patient = '(0617-[A-Za-z0-9]+)'
+person = "rtog0617:{}"
+
+[datasets.nsclc_cetuximab.groups]
+dicom = { files = ["**/*.dcm"] }
+other = { files = ["**"] }  # the lists and licence that come with a download, and what you add from dbGaP
+
+[datasets.nsclc_cetuximab.facts]
+checked = 2026-12-30
+diseases = ["non-small-cell-lung-cancer"]
+counts = { patients = 490 }
+annotations = [{ of = ["planning structures"], kind = "contour", made = "unstated", group = "dicom" }, { of = ["planned dose"], kind = "dose", made = "unstated", group = "dicom" }]
+cautions = ["Survival and treatment arms are in dbGaP phs004191 only, under the same approval as the images.", "490 patients have a CT and structures, and 485 to 490 of them doses and plans."]
+
+[[datasets.nsclc_cetuximab.companions]]
+source = "hosted"
+accession = "nsclc-cetuximab-series-list"
+title = "NSCLC-Cetuximab: TCIA's public list of its series"
+licence = "none stated by TCIA for this list"
+confirm = "TCIA states no licence for its list of the NSCLC-Cetuximab series"
+citation = "Bradley, J.; Forster, K. (2018). Data from NSCLC-Cetuximab. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2018.jze75u7v"
+dois = ["10.7937/TCIA.2018.jze75u7v"]
+clinical = []
+downloads = [
+    { name = "NSCLC-Cetuximab_CTDC_manifest_v01_20190415.csv", url = "https://www.cancerimagingarchive.net/wp-content/uploads/NSCLC-Cetuximab_CTDC_manifest_v01_20190415.csv", bytes = 414444, sha256 = "6cdedc49fa539052aa0cc19959cf066d2a265a791282b557cbafd5f56e2f6475" },
+]
+
 # LIDC-IDRI; CR and DX are chest radiographs.
+
 [datasets.lidc_idri]
 title = "LIDC-IDRI"
 summary = "Thoracic CT of 1,010 patients with lung nodules marked by four radiologists, plus chest radiographs."
@@ -2018,6 +2701,7 @@ source = "idc"
 accession = "lidc_idri"
 modalities = ["CT", "CR", "DX"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 1010 }, annotations = [{ of = ["lung nodule"], kind = "mask", made = "manual", group = "expert" }] }
 licence = "CC BY 3.0"
 citation = "Armato SG 3rd, et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Med Phys. 2011;38(2):915-31."
 dois = ["10.7937/k9/tcia.2015.lo9ql9sx", "10.1118/1.3528204"]
@@ -2059,6 +2743,7 @@ source = "idc"
 accession = "rider_lung_ct"
 modalities = ["CT", "SEG"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 32 } }
 licence = "CC BY 4.0"
 citation = "RIDER Lung CT [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/k9/tcia.2015.u1x8a5nr"]
@@ -2080,6 +2765,7 @@ source = "idc"
 accession = "pediatric_ct_seg"
 modalities = ["CT", "RTSTRUCT"]
 body_regions = ["chest", "abdomen", "pelvis"]
+facts = { checked = 2026-12-30, diseases = [], counts = { patients = 359 } }
 licence = "CC BY 4.0"
 citation = "Jordan P, Adamson PM, Bhattbhatt V, et al. (2021). Pediatric Chest/Abdomen/Pelvic CT Exams with Expert Organ Contours (Pediatric-CT-SEG) (Version 2) [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/TCIA.X0H0-1706", "10.1002/mp.15485"]
@@ -2099,6 +2785,7 @@ source = "idc"
 accession = "ct_lymph_nodes"
 modalities = ["CT", "SEG"]
 body_regions = ["chest", "abdomen"]
+facts = { checked = 2026-12-30, diseases = ["lymphadenopathy"], counts = { patients = 176 } }
 licence = "CC BY 3.0"
 citation = "CT Lymph Nodes [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/k9/tcia.2015.aqiidcnm"]
@@ -2137,6 +2824,7 @@ source = "idc"
 accession = "mediastinal_lymph_node_seg"
 modalities = ["CT", "SEG"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lymphadenopathy"], counts = { patients = 513 } }
 licence = "CC BY 4.0"
 citation = "Mediastinal-Lymph-Node-SEG [Data set]. The Cancer Imaging Archive."
 dois = ["10.7937/qvaz-ja09"]
@@ -2167,6 +2855,7 @@ source = "idc"
 accession = "4d_lung"
 modalities = ["CT", "RTSTRUCT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["non-small-cell-lung-cancer"], counts = { patients = 20 } }
 licence = "CC BY 3.0"
 citation = "Hugo GD, et al. A longitudinal four-dimensional computed tomography and cone beam computed tomography dataset for image-guided radiation therapy research in lung cancer. Med Phys. 2017;44(2):762-771."
 dois = ["10.7937/k9/tcia.2016.eln8ygle", "10.1002/mp.12059"]
@@ -2189,6 +2878,7 @@ source = "idc"
 accession = "midrc_ricord_1a"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["covid-19"], counts = { patients = 110, ct_studies = 120 }, annotations = [{ of = ["affected lung"], kind = "mask", made = "manual" }] }
 licence = "CC BY-NC 4.0 (non-commercial use only)"
 confirm = "CC BY-NC 4.0: non-commercial use only"
 citation = "Tsai, E., Simpson, S., Lungren, M.P., Hershman, M., Roshkovan, L., Colak, E., Erickson, B.J., Shih, G., Stein, A., Kalpathy-Cramer, J., Shen, J., Hafez, M.A.F., John, S., Rajiah, P., Pogatchnik, B.P., Mongan, J.T., Altinmakas, E., Ranschaert, E., Kitamura, F.C., Topff, L., Moy, L., Kanne, J.P., & Wu, C. (2020). Data from the Medical Imaging Data Resource Center – RSNA International COVID Radiology Database Release 1a – Chest CT Covid+ (MIDRC-RICORD-1A). The Cancer Imaging Archive. DOI: https://doi.org/10.7937/VTW4-X588"
@@ -2222,6 +2912,7 @@ source = "idc"
 accession = "midrc_ricord_1b"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = [], counts = { patients = 117 } }
 licence = "CC BY-NC 4.0 (non-commercial use only)"
 confirm = "CC BY-NC 4.0: non-commercial use only"
 citation = "Tsai, E. B., Simpson, S., Lungren, M. P., Hershman, M., Roshkovan, L., Colak, E., Erickson, B. J., Shih, G., Stein, A., Kalpathy-Cramer, J., Shen, J., Hafez, M. A. F., John, S., Rajiah, P., Pogatchnik, B. P., Mongan, J. T., Altinmakas, E., Ranschaert, E., Kitamura, F. C.,Topff, L., Moy, L., Kanne, J.P., Wu, C. (2021). Medical Imaging Data Resource Center (MIDRC) – RSNA International COVID-19 Open Radiology Database (RICORD) Release 1b – Chest CT Covid-  (MIDRC-RICORD-1B) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/31V8-4A40"
@@ -2246,6 +2937,49 @@ files = [
     { name = "MIDRC-RICORD-1b-Clinical-Data-Feb-2021.xlsx", bytes = 25999, sha256 = "ec139de99a539d2a3decd47743a5047f20cc94733dd6d19a0f301b8043028f2e" },
 ]
 
+# COVID-19-NY-SBU: Stony Brook University's COVID-19 positive cases: chest radiographs of nearly every patient
+# and CT of a third, with a clinical table of outcomes (discharged or deceased, intensive care, ventilation, length
+# of stay), comorbidities, vital signs and laboratory values, and a file describing the table's columns. CT and PET
+# are fetched by default; the radiographs and the few other series are listed and off. Read on 2026-12-28: groups,
+# series, patients and sizes from the IDC v25 index (idc-index-data 25.0.5); body_regions from the series
+# themselves (radget idc covid_19_ny_sbu --describe: chest is 93 % of the series that name a region); licence,
+# citation and files from TCIA's page of the collection as served that day, the files hashed after download.
+[datasets.covid_19_ny_sbu]
+title = "COVID-19-NY-SBU: Stony Brook University COVID-19 positive cases"
+summary = "CT of 458 and chest radiographs of 1,343 of the 1,384 COVID-19 positive patients of the collection, with a clinical table of outcomes, comorbidities, vital signs and laboratory values."
+source = "idc"
+accession = "covid_19_ny_sbu"
+modalities = ["CT", "PT", "CR", "DX", "MR", "NM", "OT", "SR"]
+body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["covid-19"], counts = { patients = 1384 } }
+licence = "CC BY 4.0"
+citation = "Saltz, J., Saltz, M., Prasanna, P., Moffitt, R., Hajagos, J., Bremer, E., Balsamo, J., & Kurc, T. (2021). Stony Brook University COVID-19 Positive Cases [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.BBAG-2923"
+dois = ["10.7937/tcia.bbag-2923"]
+download = ["ct", "pt"]  # 3,742 series, 292.9 GB
+
+[datasets.covid_19_ny_sbu.groups]
+ct = { modalities = ["CT"] }  # 3,730 series of 458 patients, 292.7 GB
+pt = { modalities = ["PT"] }  # 12 series of 4 patients, 0.2 GB
+cr = { modalities = ["CR"] }  # 11,509 series of 1,343 patients, 176.0 GB, off
+dx = { modalities = ["DX"] }  # 2,623 series of 157 patients, 40.2 GB, off
+mr = { modalities = ["MR"] }  # 48 series of 4 patients, off
+nm = { modalities = ["NM"] }  # 20 series of 5 patients, off
+ot = { modalities = ["OT"] }  # 7 series of 1 patient, off
+sr = { modalities = ["SR"] }  # 1 series, off
+
+# TCIA's collection covid-19-ny-sbu: its clinical table and the description of the table's columns.
+[[datasets.covid_19_ny_sbu.companions]]
+source = "tcia_files"
+accession = "covid-19-ny-sbu"
+title = "COVID-19-NY-SBU clinical data and its column descriptions"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Saltz, J., Saltz, M., Prasanna, P., Moffitt, R., Hajagos, J., Bremer, E., Balsamo, J., & Kurc, T. (2021). Stony Brook University COVID-19 Positive Cases [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.BBAG-2923"
+dois = ["10.7937/tcia.bbag-2923"]
+files = [
+    { name = "deidentified_overlap_tcia.csv.cleaned.csv_20210806.csv", bytes = 832908, sha256 = "6248f0c37db20d6102d8781b6d86cfeccd5e275635b3ad75d23b42026460264a" },
+    { name = "deidentified_overlap_tcia.csv.cleaned.csv.template_20210806.csv", bytes = 11702, sha256 = "96ebb5f6cb50c5fe163dda8fdbc055dae53006f6710a8c57d996d84d542a5538" },
+]
+
 # ---------------------------------------------------------------------------------------------------
 # The collections of IDC v25 that BAMF's AIMI segmentations annotate (analysis result bamf_aimi_annotations;
 # its Zenodo record is the dataset bamf_aimi below) and that no entry above registers. Registered like the lung
@@ -2267,6 +3001,7 @@ source = "idc"
 accession = "acrin_nsclc_fdg_pet"
 modalities = ["CT", "PT", "MR", "CR", "DX", "OT", "NM"]
 body_regions = ["chest", "abdomen"]
+facts = { checked = 2026-12-30, diseases = ["non-small-cell-lung-cancer"], counts = { patients = 242 } }
 licence = "CC BY 3.0"
 citation = "Kinahan, P., Muzi, M., Bialecki, B., Herman, B., & Coombs, L. (2019). Data from the ACRIN 6668 Trial NSCLC-FDG-PET (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/tcia.2019.30ilqfcl"
 dois = ["10.7937/tcia.2019.30ilqfcl", "10.1200/JCO.2012.47.5947"]
@@ -2304,6 +3039,7 @@ source = "idc"
 accession = "anti_pd_1_lung"
 modalities = ["CT", "PT", "OT"]
 body_regions = ["chest", "abdomen", "pelvis"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 46 } }
 licence = "CC BY 3.0"
 citation = "Madhavi, P., Patel, S., & Tsao, A. S. (2019). Data from Anti-PD-1 Immunotherapy Lung [Data set]. The Cancer Imaging Archive. DOI: 10.7937/tcia.2019.zjjwb9ip"
 dois = ["10.7937/tcia.2019.zjjwb9ip"]
@@ -2332,6 +3068,29 @@ dois = ["10.7937/QXK2-QG03", "10.1038/s41597-024-02981-2"]
 pubmed = [38321027]  # Simpson et al., Sci Data 2024 (the dataset paper)
 download = ["ct", "seg"]  # 394 series, 10.9 GB
 
+[datasets.colorectal_liver_metastases.facts]
+checked = 2026-12-30
+diseases = ["colorectal-cancer", "liver-metastases"]
+counts = { patients = 197, ct_series = 197, seg_series = 197 }
+phases = ["portal venous"]
+endpoints = [
+    { name = "OS", event = "vital_status", time = "overall_survival_months", unit = "months", origin = "not stated", file = "Colorectal-Liver-Metastases-Clinical-data-April-2023.xlsx" },
+    { name = "DFS", event = "progression_or_recurrence or death", time = "months_to_DFS_progression", unit = "months", origin = "not stated", file = "Colorectal-Liver-Metastases-Clinical-data-April-2023.xlsx", note = "An event is any recurrence or death (vital_status_DFS)." },
+    { name = "Hepatic DFS", event = "progression_or_recurrence_liveronly or death", time = "months_to_liver_DFS_progression", unit = "months", origin = "not stated", file = "Colorectal-Liver-Metastases-Clinical-data-April-2023.xlsx", note = "An event is recurrence inside the liver or death (vital_status_liver_DFS)." },
+]
+cautions = ["The clinical table and the images do not seem to name the same patients: the sex in the CT headers, at TCIA and in IDC, agrees with the table for 103 of 197 patients and the age for 48 of 195, as chance would give (counted 2026-12-30). radget cohort does not join the two. Ask TCIA before linking outcomes to images.", "Patients who died within 90 days or had less than 24 months of follow-up were excluded, so early survival is biased upwards.", "The dictionary and the paper do not say what the times are counted from."]
+annotations = [
+    { of = ["liver", "liver tumor", "hepatic vessels", "portal vessels", "future liver remnant"], kind = "mask", made = "semiautomatic", group = "seg" },
+    { of = ["liver", "liver tumor"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.colorectal_liver_metastases.facts.variables]
+demographics = ["age", "sex", "body_mass_index", "major_comorbidity"]
+disease = ["node_positive_primary", "synchronous_crlm", "multiple_metastases", "clinrisk_score", "carcinoembryonic_antigen", "max_tumor_size", "bilobar_disease", "extrahep_disease"]
+treatment = ["chemo_before_liver_resection", "preoperative_pve"]
+outcomes = ["overall_survival_months", "vital_status", "progression_or_recurrence", "months_to_DFS_progression", "vital_status_DFS", "progression_or_recurrence_liveronly", "months_to_liver_DFS_progression", "vital_status_liver_DFS"]
+pathology = ["steatosis_yesno", "NASH_score", "total_response_percent", "necrosis_percent", "fibrosis_percent", "mucin_percent"]
+
 [datasets.colorectal_liver_metastases.groups]
 ct = { modalities = ["CT"] }  # 197 series, 9.3 GB
 seg = { modalities = ["SEG"] }  # 197 series, 1.6 GB
@@ -2359,6 +3118,7 @@ source = "idc"
 accession = "duke_breast_cancer_mri"
 modalities = ["MR", "SEG"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["breast-cancer"], counts = { patients = 922 } }
 licence = "CC BY-NC 4.0 (non-commercial use only)"
 confirm = "CC BY-NC 4.0: non-commercial use only"
 citation = "Saha, A., Harowicz, M. R., Grimm, L. J., Weng, J., Cain, E. H., Kim, C. E., Ghate, S. V., Walsh, R., & Mazurowski, M. A. (2021). Dynamic contrast-enhanced magnetic resonance images of breast cancer patients with tumor locations [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.e3sv-re93"
@@ -2412,6 +3172,28 @@ dois = ["10.7937/TCIA.5FNA-0924", "10.1148/ryai.2019180021"]
 pubmed = [31858078]  # Morshid et al., Radiol Artif Intell 2019
 download = ["ct", "seg"]  # 677 series, 28.6 GB
 
+[datasets.hcc_tace_seg.facts]
+checked = 2026-12-30
+diseases = ["hepatocellular-carcinoma"]
+counts = { patients = 105, ct_series = 572, seg_series = 105 }
+endpoints = [
+    { name = "OS", event = "Death_1_StillAliveorLostToFU_0", time = "OS", unit = "weeks", origin = "not stated", file = "HCC-TACE-Seg_clinical_data-V2.xlsx", note = "0 means alive or lost to follow-up." },
+    { name = "TTP", event = "Censored_0_progressed_1", time = "TTP", unit = "weeks", origin = "not stated", file = "HCC-TACE-Seg_clinical_data-V2.xlsx", note = "Censored: no progression by the study date, lost to follow-up, death before progression, or a switch to another treatment." },
+]
+cautions = ["Times are in weeks, and the glossary does not say what they are counted from.", "A patient has CT from before and after TACE: do not treat the two as different patients."]
+annotations = [
+    { of = ["liver", "liver tumor", "vessels"], kind = "mask", made = "unstated", group = "seg" },
+    { of = ["liver", "liver tumor"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.hcc_tace_seg.facts.variables]
+demographics = ["age", "Sex", "Smoking", "Alcohol"]
+disease = ["hepatitis", "Evidence_of_cirh", "CPS", "Tr_Size", "tumor_nodul", "Vascular invasion", "Metastasis", "Portal Vein Thrombosis", "AFP", "CLIP", "Okuda", "TNM", "BCLC"]
+treatment = ["chemotherapy"]
+outcomes = ["OS", "Death_1_StillAliveorLostToFU_0", "TTP", "Censored_0_progressed_1", "*_EASL", "*_RECIST", "*_mRECIST"]
+pathology = ["Pathology"]
+longitudinal = ["Interval_BL", "Interval_FU"]
+
 [datasets.hcc_tace_seg.groups]
 ct = { modalities = ["CT"] }  # 572 series, 27.3 GB
 seg = { modalities = ["SEG"] }  # 105 series, 1.2 GB
@@ -2437,6 +3219,7 @@ source = "idc"
 accession = "lung_pet_ct_dx"
 modalities = ["CT", "PT"]
 body_regions = ["chest", "abdomen"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 355 } }
 licence = "CC BY 4.0"
 citation = "Li, P., Wang, S., Li, T., Lu, J., HuangFu, Y., & Wang, D. (2020). A Large-Scale CT and PET/CT Dataset for Lung Cancer Diagnosis (Lung-PET-CT-Dx) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2020.NNC2-0461"
 dois = ["10.7937/TCIA.2020.NNC2-0461"]
@@ -2478,6 +3261,23 @@ dois = ["10.7937/TCIA.2020.A61IOC1A"]
 not_fetched = ["The STL files (274 MB as TCIA states) and biopsy overlays (333 MB): TCIA publishes them only as IBM Aspera packages, which radget fetches only by name: radget tcia prostate-mri-us-biopsy --files --aspera. IDC's DICOM conversion of the prostate and lesion surfaces is the expert group."]
 download = ["us", "mr"]  # 4,819 series, 79.6 GB
 
+[datasets.prostate_mri_us_biopsy.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 1151, us_series = 1762, mr_series = 3057, biopsy_cores = 24783, targets = 1617 }
+cautions = ["A row of the biopsy table is one core, and a patient has many: split by patient.", "The outcome is the biopsy result. There is no survival."]
+endpoints = [{ name = "Biopsy Gleason score", event = "Primary Gleason and Secondary Gleason", file = "TCIA-Biopsy-Data_2020-07-14.xlsx", note = "Per biopsy core." }]
+annotations = [
+    { of = ["prostate"], kind = "mask", made = "semiautomatic", group = "expert" },
+    { of = ["biopsy target lesion"], kind = "mask", made = "manual", group = "expert" },
+    { of = ["prostate"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.prostate_mri_us_biopsy.facts.variables]
+disease = ["PSA (ng/mL)", "Prostate Volume (CC)"]
+imaging = ["UCLA Score (Similar to PIRADS v2)", "ROI Volume (cc)", "seriesInstanceUID_US", "seriesInstanceUID_MR"]
+pathology = ["Primary Gleason", "Secondary Gleason", "Cancer Length (mm)", "% Cancer in Core"]
+
 [datasets.prostate_mri_us_biopsy.groups]
 us = { modalities = ["US"] }  # 1,762 series, 68.0 GB
 mr = { modalities = ["MR"] }  # 3,057 series, 11.7 GB
@@ -2515,6 +3315,20 @@ pubmed = [24770913]  # Litjens et al., IEEE Trans Med Imaging 2014
 not_fetched = ["The Ktrans images, lesion information and thumbnails (498 MB as TCIA states): TCIA publishes them only as an IBM Aspera package, which radget fetches only by name: radget tcia prostatex --files --aspera."]
 download = ["mr"]  # 18,321 series, 16.2 GB
 
+[datasets.prostatex.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 346 }
+related = [{ dataset = "picai", kind = "some people", status = "verified", note = "PI-CAI publishes the crosswalk: 328 of its studies are of 327 PROSTATEx patients." }]
+cautions = ["TCIA says PI-CAI has superseded it as a benchmark. Do not use the two as separate cohorts."]
+annotations = [
+    { of = ["prostate finding"], kind = "point", made = "manual", group = "expert" },
+    { of = ["prostate", "prostate zones"], kind = "mask", made = "automatic", group = "ai" },
+]
+
+[datasets.prostatex.facts.variables]
+disease = ["zone", "ClinSig"]
+
 [datasets.prostatex.groups]
 mr = { modalities = ["MR"] }
 # PROSTATEx-Targets (10.5281/zenodo.15643312): point annotations of the findings, with their zone, clinical
@@ -2544,6 +3358,7 @@ source = "idc"
 accession = "qin_breast"
 modalities = ["MR", "CT", "PT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["breast-cancer"], counts = { patients = 68 } }
 licence = "CC BY 3.0"
 citation = "Li, X., Abramson, R. G., Arlinghaus, L. R., Chakravarthy, A. B., Abramson, V. G., Sanders, M., & Yankeelov, T. E. (2016). Data From QIN-BREAST (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2016.21JUEBH0"
 dois = ["10.7937/K9/TCIA.2016.21JUEBH0", "10.1097/RLI.0000000000000100"]
@@ -2576,6 +3391,7 @@ source = "idc"
 accession = "qin_lung_ct"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["non-small-cell-lung-cancer"], counts = { patients = 47 } }
 licence = "CC BY 3.0"
 citation = "Goldgof, D., Hall, L., Hawkins, S., Schabath, M., Stringfield, O., Garcia, A., Balagurunathan, Y., Kim, J., Eschrich, S., Berglund, A., Gatenby, R., & Gillies, R. (2015). Data From QIN LUNG CT (version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.NPGZYZBZ"
 dois = ["10.7937/K9/TCIA.2015.NPGZYZBZ"]
@@ -2594,6 +3410,7 @@ source = "idc"
 accession = "rider_lung_pet_ct"
 modalities = ["CT", "PT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 243 } }
 licence = "CC BY 3.0"
 citation = "Muzi P, Wanner M, & Kinahan P. (2015). Data From RIDER Lung PET-CT. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2015.ofip7tvm"
 dois = ["10.7937/k9/tcia.2015.ofip7tvm"]
@@ -2613,6 +3430,7 @@ source = "idc"
 accession = "spie_aapm_lung_ct_challenge"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 70 } }
 licence = "CC BY 3.0"
 citation = "Armato III, Samuel G.; Hadjiiski, Lubomir; Tourassi, Georgia D.; Drukker, Karen; Giger, Maryellen L.; Li, Feng; Redmond, George; Farahani, Keyvan; Kirby, Justin S.; Clarke, Laurence P. (2015). SPIE-AAPM-NCI Lung Nodule Classification Challenge Dataset. The Cancer Imaging Archive. https://doi.org/10.7937/K9/TCIA.2015.UZLSU3FL"
 dois = ["10.7937/K9/TCIA.2015.UZLSU3FL", "10.1117/1.JMI.3.4.044506"]
@@ -2646,6 +3464,7 @@ source = "idc"
 accession = "upenn_gbm"
 modalities = ["MR"]
 body_regions = ["brain"]  # series descriptions name the head or brain (radget idc --describe files these under head_neck)
+facts = { checked = 2026-12-30, diseases = ["glioblastoma"], counts = { patients = 630 }, endpoints = [{ name = "OS", event = "Survival_Status", time = "Survival_from_surgery_days_UPDATED, else Survival_Censor", unit = "days", origin = "surgery", file = "UPENN-GBM_clinical_info_v2.1.csv", note = "585 deaths and 26 censored patients with a usable time." }] }
 licence = "CC BY 4.0"
 citation = "Bakas, S., Sako, C., Akbari, H., Bilello, M., Sotiras, A., Shukla, G., Rudie, J. D., Flores Santamaria, N., Fathi Kazerooni, A., Pati, S., Rathore, S., Mamourian, E., Ha, S. M., Parker, W., Doshi, J., Baid, U., Bergman, M., Binder, Z. A., Verma, R., … Davatzikos, C. (2021). Multi-parametric magnetic resonance imaging (mpMRI) scans for de novo Glioblastoma (GBM) patients from the University of Pennsylvania Health System (UPENN-GBM) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.709X-DN49"
 dois = ["10.7937/TCIA.709X-DN49", "10.1038/s41597-022-01560-7"]
@@ -2678,6 +3497,186 @@ files = [
     { name = "radiomic_features_CaPTk.zip", bytes = 16121402, sha256 = "e3d9df986fb64a0d42674c7c79527f4110fb920e58e80981b3d317aa1f188fbb" },
 ]
 
+# C4KC-KiTS: the 210 training cases of the KiTS19 challenge as DICOM. The cases are KiTS23's cases 00000 to
+# 00209 (checked 2026-12-30: gender, radiographic and pathologic tumour size agree for all 210), so it is
+# another format of the same patients and never an independent validation cohort.
+[datasets.c4kc_kits]
+title = "C4KC-KiTS"
+summary = "Preoperative abdominal CT of 210 patients who underwent partial or radical nephrectomy for suspected renal malignancy, with kidney and tumour segmentations and clinical, pathology and survival data: the KiTS19 challenge training set as DICOM."
+source = "idc"
+accession = "c4kc_kits"
+modalities = ["CT", "SEG"]
+body_regions = ["abdomen", "chest", "pelvis"]
+licence = "CC BY 3.0"
+citation = "Heller, N., Sathianathen, N., Kalapara, A., Walczak, E., Moore, K., Kaluzniak, H., Rosenberg, J., Blake, P., Rengel, Z., Oestreich, M., Dean, J., Tradewell, M., Shah, A., Tejpaul, R., Edgerton, Z., Peterson, M., Raza, S., Regmi, S., Papanikolopoulos, N., & Weight, C. (2019). C4KC KiTS Challenge Kidney Tumor Segmentation Dataset (C4KC-KiTS) (Version 3) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2019.IX49E8NX"
+dois = ["10.7937/TCIA.2019.IX49E8NX", "10.1016/j.media.2020.101821"]
+pubmed = [33049579]  # Heller et al., Med Image Anal 2021 (the KiTS19 challenge paper)
+download = ["ct", "seg"]  # 621 series, 40.7 GB
+
+[datasets.c4kc_kits.groups]
+ct = { modalities = ["CT"] }  # 411 series of 210 patients, 37.7 GB: arterial for all, others where acquired
+seg = { modalities = ["SEG"] }  # 210 series, 3.0 GB: kidney and tumour, on the arterial phase
+
+[datasets.c4kc_kits.subjects]
+patient = 'KiTS-(\d{5})'
+person = "kits:{}"
+
+[datasets.c4kc_kits.facts]
+checked = 2026-12-30
+diseases = ["kidney-cancer", "benign-kidney-tumor"]
+counts = { patients = 210, ct_series = 411, seg_series = 210 }
+phases = ["arterial", "noncontrast", "late"]
+annotations = [{ of = ["kidney", "kidney tumor"], kind = "mask", made = "manual", group = "seg" }]
+endpoints = [{ name = "OS", event = "vital_status", time = "vital_days_after_surgery", unit = "days", origin = "surgery", file = "C4KC-KiTS_Clinical-Data_Version-1.csv", note = "KiTS23 has later follow-up of the same patients: the days differ for 95 of the 210 and the status for 7." }]
+related = [
+    { dataset = "kits23", kind = "same people", status = "verified", note = "KiTS-00000 to KiTS-00209 are KiTS23's cases of the same number: gender and both tumour sizes agree for all 210." },
+    { dataset = "knight", kind = "same people", status = "verified", note = "KNIGHT's cases 00000 to 00209 are the same patients." },
+]
+cautions = ["It is the KiTS19 training set in another format, so it cannot validate a model trained on KiTS19, KiTS21, KiTS23 or KNIGHT.", "Some tumours are benign: see malignant and tumor_histologic_subtype."]
+
+[datasets.c4kc_kits.facts.variables]
+demographics = ["age_at_nephrectomy", "gender", "body_mass_index", "comorbidities__*", "smoking_history", "pack_years"]
+disease = ["radiographic_size"]
+treatment = ["surgery_type", "surgical_procedure", "surgical_approach", "clavien_surgical_complications"]
+outcomes = ["vital_status", "vital_days_after_surgery", "positive_resection_margins"]
+pathology = ["pathologic_size", "malignant", "pathology_t_stage", "pathology_n_stage", "pathology_m_stage", "tumor_histologic_subtype", "tumor_necrosis", "tumor_isup_grade"]
+
+# TCIA's collection c4kc-kits: its clinical table.
+[[datasets.c4kc_kits.companions]]
+source = "tcia_files"
+accession = "c4kc-kits"
+title = "C4KC-KiTS clinical data"
+licence = "CC BY 3.0 (as TCIA states for each file)"
+citation = "Heller, N., Sathianathen, N., Kalapara, A., Walczak, E., Moore, K., Kaluzniak, H., Rosenberg, J., Blake, P., Rengel, Z., Oestreich, M., Dean, J., Tradewell, M., Shah, A., Tejpaul, R., Edgerton, Z., Peterson, M., Raza, S., Regmi, S., Papanikolopoulos, N., & Weight, C. (2019). C4KC KiTS Challenge Kidney Tumor Segmentation Dataset (C4KC-KiTS) (Version 3) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/TCIA.2019.IX49E8NX"
+dois = ["10.7937/TCIA.2019.IX49E8NX"]
+files = [
+    { name = "C4KC-KiTS_Clinical-Data_Version-1.csv", bytes = 83904, sha256 = "b2537e0ca17a4821d9bb4a5b7b7957d1a47cfb275643baa6e1be3a930bb16e9c" },
+]
+
+# PSMA-PET-CT-Lesions: whole-body PSMA PET/CT with the lesions segmented. The table on its TCIA page gives the
+# tracer and the acquisition of each study; it has no outcomes.
+[datasets.psma_pet_ct_lesions]
+title = "PSMA-PET-CT-Lesions"
+summary = "Whole-body PSMA PET/CT of 378 men with prostate carcinoma (597 studies, 18F and 68Ga tracers) with manually annotated tumour lesions."
+source = "idc"
+accession = "psma_pet_ct_lesions"
+modalities = ["CT", "PT", "SEG"]
+body_regions = ["head_neck", "chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Jeblick, K., Schachtner, B., Mittermeier, A., Dexl, J., Wesp, P., Küstner, T., Gatidis, S., Früh, M., Fabritius, M., Unterrainer, L., Sheikh, G., Delker, A., Böning, G., Brendel, M., Ricke, J., Werner, R., Gu, S., Ingrisch, M., Geyer, T., & Cyran, C. A whole-body PSMA-PET/CT dataset with manually annotated tumor lesions (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/R7EP-3X37"
+dois = ["10.7937/R7EP-3X37"]
+download = ["ct", "pt", "seg"]  # 1,791 series, 117.1 GB
+
+[datasets.psma_pet_ct_lesions.groups]
+ct = { modalities = ["CT"] }  # 597 series, 98.1 GB
+pt = { modalities = ["PT"] }  # 597 series, 18.5 GB
+seg = { modalities = ["SEG"] }  # 597 series, 0.5 GB
+
+[datasets.psma_pet_ct_lesions.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 378, exams = 597, ct_series = 597, pt_series = 597, seg_series = 597 }
+annotations = [{ of = ["PSMA-avid tumor lesions"], kind = "mask", made = "manual", group = "seg" }]
+cautions = ["A patient can have several studies: split by patient, never by study.", "58 of the 597 studies have no lesion.", "The published table does not say which CT is a diagnostic one and which serves attenuation correction only; ct_contrast_agent says whether contrast was given.", "The dataset has no outcome data."]
+
+[datasets.psma_pet_ct_lesions.facts.variables]
+demographics = ["Age_at_Imaging"]
+imaging = ["study_date", "Manufacturer", "manufacturer_model_name", "pet_radionuclide", "ct_contrast_agent"]
+
+# TCIA's collection psma-pet-ct-lesions: the acquisition details of each study.
+[[datasets.psma_pet_ct_lesions.companions]]
+source = "tcia_files"
+accession = "psma-pet-ct-lesions"
+title = "PSMA-PET-CT-Lesions image acquisition details"
+licence = "CC BY 4.0 (as TCIA states for each file)"
+citation = "Jeblick, K., Schachtner, B., Mittermeier, A., Dexl, J., Wesp, P., Küstner, T., Gatidis, S., Früh, M., Fabritius, M., Unterrainer, L., Sheikh, G., Delker, A., Böning, G., Brendel, M., Ricke, J., Werner, R., Gu, S., Ingrisch, M., Geyer, T., & Cyran, C. A whole-body PSMA-PET/CT dataset with manually annotated tumor lesions (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/R7EP-3X37"
+dois = ["10.7937/R7EP-3X37"]
+files = [
+    { name = "PSMA-PET-CT-Lesions-CLINICAL_v01_20251118.tsv", bytes = 45884, sha256 = "737bf9666814a2f90c7201f42ae2f0a2f8e049901a3773b322fa4182b89fbb99" },
+]
+
+# The Cancer Moonshot Biobank's prostate and colorectal collections: serial imaging and slides of patients in
+# treatment. Neither page has a public clinical file. The counts are IDC v25's; TCIA adds patients over time.
+[datasets.cmb_pca]
+title = "CMB-PCA"
+summary = "Cancer Moonshot Biobank prostate cancer: serial radiology of 26 patients during standard-of-care treatment and digitised biopsy slides of 50 (54 patients in IDC)."
+source = "idc"
+accession = "cmb_pca"
+modalities = ["CT", "MR", "PT", "NM", "DX", "RF", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Cancer Moonshot Biobank. (2022). Cancer Moonshot Biobank - Prostate Cancer Collection (CMB-PCA) (Version 12) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/25T7-6Y12"
+dois = ["10.7937/25T7-6Y12", "10.5281/zenodo.13993798"]
+not_fetched = ["The head images: TCIA gives them out under its restricted licence, after an approved request.", "Clinical and molecular data of the biobank's participants: the TCIA page has no public file of them, and they need their own authorization."]
+download = ["ct", "mr", "pt", "nm", "dx", "rf"]  # 379 series, about 16.5 GB
+
+[datasets.cmb_pca.groups]
+ct = { modalities = ["CT"] }  # 251 series of 19 patients, 15.1 GB
+mr = { modalities = ["MR"] }  # 101 series of 7 patients, 1.2 GB
+pt = { modalities = ["PT"] }  # 8 series of 4 patients
+nm = { modalities = ["NM"] }  # 16 series of 6 patients
+dx = { modalities = ["DX"] }
+rf = { modalities = ["RF"] }
+pathology = { modalities = ["SM"] }  # 66 slides of 50 patients, 48.0 GB, off
+
+[datasets.cmb_pca.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 54, radiology_patients = 26, pathology_patients = 50, ct_series = 251, mr_series = 101, slides = 66 }
+cautions = ["It has no public clinical table, so no outcome can be analysed from it.", "Few patients have both radiology and slides: see the counts."]
+variables = { longitudinal = ["StudyDate"] }  # DICOM headers: several exams of a patient
+
+[datasets.cmb_crc]
+title = "CMB-CRC"
+summary = "Cancer Moonshot Biobank colorectal cancer: serial radiology of 62 patients during standard-of-care treatment and digitised biopsy slides of 74 (84 patients in IDC)."
+source = "idc"
+accession = "cmb_crc"
+modalities = ["CT", "MR", "US", "PT", "NM", "DX", "XA", "SM"]
+body_regions = ["chest", "abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Cancer Moonshot Biobank. (2022). Cancer Moonshot Biobank - Colorectal Cancer Collection (CMB-CRC) (Version 11) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/DJG7-GZ87"
+dois = ["10.7937/DJG7-GZ87", "10.5281/zenodo.13993769"]
+not_fetched = ["The head images: TCIA gives them out under its restricted licence, after an approved request.", "Clinical and molecular data of the biobank's participants: the TCIA page has no public file of them, and they need their own authorization."]
+download = ["ct", "mr", "us", "pt", "nm", "dx", "xa"]  # 2,537 series, about 160 GB
+
+[datasets.cmb_crc.groups]
+ct = { modalities = ["CT"] }  # 2,010 series of 61 patients, 139.4 GB
+mr = { modalities = ["MR"] }  # 489 series of 15 patients, 10.2 GB
+us = { modalities = ["US"] }  # 14 series, 10.8 GB
+pt = { modalities = ["PT"] }
+nm = { modalities = ["NM"] }
+dx = { modalities = ["DX"] }
+xa = { modalities = ["XA"] }
+pathology = { modalities = ["SM"] }  # 166 slides of 74 patients, 149.4 GB, off
+
+[datasets.cmb_crc.facts]
+checked = 2026-12-30
+diseases = ["colorectal-cancer"]
+counts = { patients = 84, radiology_patients = 62, pathology_patients = 74, ct_series = 2010, mr_series = 489, slides = 166 }
+cautions = ["It has no public clinical table, so no outcome can be analysed from it."]
+variables = { longitudinal = ["StudyDate"] }  # DICOM headers: several exams of a patient
+
+[datasets.stageii_colorectal_ct]
+title = "StageII-Colorectal-CT"
+summary = "Contrast-enhanced abdominal or pelvic CT of 230 patients with stage II colorectal cancer, acquired within 10 days before surgery. Images only."
+source = "idc"
+accession = "stageii_colorectal_ct"
+modalities = ["CT"]
+body_regions = ["abdomen", "pelvis"]
+licence = "CC BY 4.0"
+citation = "Tong, T., & Li, M. (2022). Abdominal or pelvic enhanced CT images within 10 days before surgery of 230 patients with stage II colorectal cancer (Version 2) [Dataset]. The Cancer Imaging Archive. https://doi.org/10.7937/P5K5-TG43"
+dois = ["10.7937/P5K5-TG43"]
+download = ["ct"]  # 230 series, 7.3 GB
+
+[datasets.stageii_colorectal_ct.groups]
+ct = { modalities = ["CT"] }
+
+[datasets.stageii_colorectal_ct.facts]
+checked = 2026-12-30
+diseases = ["colorectal-cancer"]
+counts = { patients = 230, ct_series = 230 }
+cautions = ["Every patient has stage II disease, and the page has no clinical table and no segmentation."]
+
 # ---------------------------------------------------------------------------------------------------
 # Two lung cancer collections of TCIA that pair imaging with pathology slides, registered on 2026-12-09. TCIA serves
 # their slides only as IBM Aspera packages, which radget fetches with the ascli the user installs (docs/tcia.md).
@@ -2694,6 +3693,7 @@ source = "idc"
 accession = "lung_fused_ct_pathology"
 modalities = ["CT", "FUSION", "SEG", "SM"]  # the slides are a companion
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"], counts = { patients = 6 } }
 licence = "CC BY 3.0"
 citation = "Madabhushi, A., & Rusu, M. (2018). Fused Radiology-Pathology Lung (Lung-Fused-CT-Pathology) (Version 1) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k9/tcia.2018.smt36lpn"
 dois = ["10.7937/k9/tcia.2018.smt36lpn", "10.1007/s00330-017-4813-0"]
@@ -2736,6 +3736,7 @@ source = "tcia_aspera"
 accession = "brain-mets-lung-mri-path-segs"
 modalities = ["MR", "SEG", "SM"]
 body_regions = ["brain"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer", "brain-metastases"] }
 licence = "CC BY 4.0"
 citation = "Chadha, S., Sritharan, D., Dolezal, D., Chande, S., Hager, T., Bousabarah, K., Aboian, M., Chiang, V., Lin, M., Nguyen, D., & Aneja, S. (2025). MR Imaging and Segmentations with Matched Brain Biopsy Pathology Slides from Patients with Brain Metastases from Primary Lung Cancer (Brain-Mets-Lung-MRI-Path-Segs) (Version 2) [Data set]. The Cancer Imaging Archive. https://doi.org/10.7937/k0sm-y874"
 dois = ["10.7937/k0sm-y874", "10.1038/s41597-025-06353-2"]
@@ -2782,6 +3783,7 @@ source = "zenodo"
 accession = "15373853"
 modalities = ["CT", "MR"]  # Task 2's CBCT is CT in DICOM terms
 body_regions = ["head_neck", "chest", "abdomen"]
+facts = { checked = 2026-12-30, diseases = [], annotations = [{ of = ["patient outline"], kind = "mask", made = "unstated" }] }
 licence = "CC BY-NC 4.0 (Zenodo licence cc-by-nc-4.0): non-commercial use only"
 confirm = "CC BY-NC 4.0: non-commercial use only"
 citation = "Thummerer A, van der Bijl E, Galapon A Jr, Kamp F, Maspero M. SynthRAD2025 Grand Challenge dataset: Training (v2) [Data set]. Zenodo. 2025."
@@ -2811,6 +3813,7 @@ source = "zenodo"
 accession = "17788162"
 modalities = ["CT"]
 body_regions = ["chest", "abdomen"]
+facts = { checked = 2026-12-30, diseases = [], counts = { patients = 22, ct_scans = 58, lesions = 1246 }, annotations = [{ of = ["tumor", "lymph node"], kind = "mask", made = "manual", group = "archive" }] }
 licence = "CC BY 4.0 (Zenodo licence cc-by-4.0)"
 citation = "Rojas-Pizarro R, Vásquez-Venegas C, Eyssautier Susarte MF, Pereira Retamales G, Härtel S, Cabrera-Vives G. A CT Dataset with RECIST Measurements and Comprehensive Segmentation Masks for Tumors and Lymph Nodes (version 1.1.0) [Data set]. Zenodo. 2025."
 dois = ["10.5281/zenodo.17788162", "10.1038/s41597-026-06597-6"]
@@ -2836,6 +3839,7 @@ source = "zenodo"
 accession = "6406114"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = [] }
 licence = "No licence in the Zenodo record; restricted files owned by Duke University, granted on request under CC BY-NC-ND 4.0 or a custom Duke licence"
 confirm = "files granted by Duke University on request, under CC BY-NC-ND 4.0 (non-commercial, no derivatives) or a custom Duke licence; contributions of derivatives require assigning their copyright to Duke"
 citation = "Draelos RL, Dov D, Mazurowski MA, Lo JY, Henao R, Rubin GD, Carin L. RAD-ChestCT Dataset (version 1.0) [Data set]. Zenodo. 2020."
@@ -2859,6 +3863,7 @@ source = "zenodo"
 accession = "22688334"
 modalities = ["MR"]
 body_regions = []  # not named by the record (whole-body and other MR)
+facts = { checked = 2026-12-30, diseases = [], counts = { mr_images = 1296 }, annotations = [{ of = ["50 anatomical structures"], kind = "mask", made = "unstated", group = "archive" }] }
 licence = "CC BY 4.0 (Zenodo licence cc-by-4.0); earlier versions of the record are CC BY-NC-SA 2.0"
 citation = "Wasserthal J, Akinci D'Antonoli T. TotalSegmentator MRI dataset: 1296 MRI images with segmentations for 50 anatomical regions (version 3.0.0) [Data set]. Zenodo. 2026."
 dois = ["10.5281/zenodo.22688334", "10.1148/radiol.241613"]
@@ -2887,6 +3892,29 @@ dois = ["10.5281/zenodo.12741586", "10.1148/ryai.240296"]
 pubmed = [39441110]  # Bartnik et al., Radiol Artif Intell 2024 (the dataset paper)
 shards = 5  # 10 files dealt round-robin by object id: with 5, each CT zip is in a Slurm task of its own
 download = ["ct", "tumor_masks", "organ_masks", "tables"]  # 10 files, 48,216,023,155 bytes (48.2 GB)
+clinical = ["clinical_data_wawtace_v2_15_07_2024.xlsx", "supplementary_table_s1_definitions_v2.xlsx", "ct_hcc_metadata_v2.csv"]
+
+[datasets.waw_tace.facts]
+checked = 2026-12-30
+diseases = ["hepatocellular-carcinoma"]
+counts = { patients = 233, ct_volumes = 854, tumor_masks = 377 }
+endpoints = [
+    { name = "OS", event = "death", time = "survival_time", unit = "days", origin = "first TACE", file = "clinical_data_wawtace_v2_15_07_2024.xlsx", note = "death = 0 means alive at the last follow-up." },
+    { name = "Progression", event = "progression", time = "progression_time", unit = "days", origin = "first TACE", file = "clinical_data_wawtace_v2_15_07_2024.xlsx" },
+]
+related = [{ dataset = "waw_tace_2", kind = "same centre", status = "suspected", note = "The same department treated both cohorts with TACE in overlapping years. No crosswalk is published, so whether patients are in both is not known." }]
+annotations = [
+    { of = ["liver tumor"], kind = "mask", made = "manual", group = "tumor_masks" },
+    { of = ["abdominal organs"], kind = "mask", made = "automatic", group = "organ_masks" },
+]
+
+[datasets.waw_tace.facts.variables]
+demographics = ["age", "gender_woman"]
+disease = ["etiology", "lesions_number", "lesion*_diameter", "lesion*_LIRADS", "bclc", "cps", "hap_score", "mhap_2", "albi_tae", "lab_*"]
+treatment = ["tace_number"]
+outcomes = ["death", "survival_time", "progression", "progression_time", "initial_tace_answer", "time_to_nonv"]
+imaging = ["ct_phase", "slice_thickness"]
+pathology = ["biopsy"]
 
 [datasets.waw_tace.groups]
 # the CT images, in four zips: 47,150,576,432 bytes (47.2 GB)
@@ -2895,6 +3923,54 @@ tumor_masks = { files = ["tumor_masks_wawtace_v1_08_05_2024.zip"] }  # 2,295,210
 organ_masks = { files = ["organ_masks_wawtace_09_05_2024.zip"] }  # 1,040,633,161 bytes
 # clinical data, per-scan CT metadata, radiomics features, and the definitions of the clinical variables
 tables = { files = ["clinical_data_wawtace_v2_15_07_2024.xlsx", "ct_hcc_metadata_v2.csv", "radiomics_data_wawtace_09_05_2024.xlsx", "supplementary_table_s1_definitions_v2.xlsx"] }
+
+# WAW-TACE-2: the MRI counterpart of WAW-TACE, from the same centre. Record 24542854 is the latest version of
+# concept 20544499 (read 2026-12-30). The masks are drawn on the coregistered series, so those are fetched by
+# default; the native series, the only ones with DWI and ADC, are the mri_raw group.
+[datasets.waw_tace_2]
+title = "WAW-TACE-2: A Multiparametric MRI Dataset of Hepatocellular Carcinoma with Tumor Segmentations and Outcomes after Chemoembolization"
+summary = "Pretreatment multiparametric liver MRI of 204 patients with hepatocellular carcinoma treated with transarterial chemoembolization: native and coregistered series, tumour masks by two radiologists, automated organ masks, clinical data, treatment and imaging follow-up, and overall survival."
+source = "zenodo"
+accession = "24542854"
+modalities = ["MR"]
+body_regions = ["abdomen"]
+licence = "CC BY-NC 4.0 (Zenodo licence cc-by-nc-4.0): non-commercial use only"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Wojtczak, Z., Pierzkała, K., Tsevegmed, B., Łuczak, J., Gibiński, K., Lamparski, K., Korzeniowski, K., Stypułkowski, J., Wróblewski, T., Mech, K., Nyckowski, P., & Bartnik, K. (2026). WAW-TACE-2: A Multiparametric MRI Dataset of Hepatocellular Carcinoma with Tumor Segmentations and Outcomes after Chemoembolization [Dataset]. Zenodo. https://doi.org/10.5281/ZENODO.24542854"
+dois = ["10.5281/zenodo.24542854", "10.64898/2026.12.01.26369430"]  # the record and its medRxiv preprint
+shards = 4  # one zip of each kind per Slurm task
+download = ["mri_coregistered", "tumor_masks", "organ_masks", "tables"]  # 12 files, 55.0 GB
+clinical = ["clinical_data_wawtace2.csv", "clinical_data_definitions_wawtace2.csv", "follow_up_wawtace2.zip"]
+
+[datasets.waw_tace_2.groups]
+mri_coregistered = { files = ["mri_coregistered_*_wawtace2.zip"] }  # 1,883 series, 54.9 GB
+mri_raw = { files = ["mri_raw_*_wawtace2.zip"] }  # 2,745 series, 21.2 GB, off
+tumor_masks = { files = ["tumor_masks_R1_R2_wawtace2.zip"] }  # 636 masks: 318 lesions by two readers
+organ_masks = { files = ["organ_masks_wawtace2.zip"] }  # 10,200 masks by TotalSegmentator MRI, 87 MB
+# clinical data and definitions, follow-up timelines, per-series metadata and the record's description
+tables = { files = ["clinical_data*.csv", "follow_up_wawtace2.zip", "mri_*_metadata.csv", "*.md"] }
+
+[datasets.waw_tace_2.facts]
+checked = 2026-12-30
+diseases = ["hepatocellular-carcinoma"]
+counts = { patients = 204, raw_series = 2745, coregistered_series = 1883, lesions = 318, tumor_masks = 636, organ_masks = 10200, follow_up_records = 1420 }
+phases = ["precontrast", "dynamic postcontrast", "later postcontrast", "hepatobiliary"]
+annotations = [
+    { of = ["liver tumor"], kind = "mask", made = "manual", group = "tumor_masks" },
+    { of = ["50 anatomical structures"], kind = "mask", made = "automatic", group = "organ_masks" },
+]
+endpoints = [{ name = "OS", event = "death", time = "survival_time", unit = "days", origin = "first TACE", file = "clinical_data_wawtace2.csv", note = "99 deaths and 105 censored. death = 0 means alive or censored at the last documented follow-up." }]
+related = [{ dataset = "waw_tace", kind = "same centre", status = "suspected", note = "The same department treated both cohorts with TACE in overlapping years. No crosswalk is published, so whether patients are in both is not known." }]
+cautions = ["The masks fit the coregistered series. DWI and ADC exist only as native series and need their own alignment.", "4,210 of the organ masks are empty, which does not show that the structure was outside the image.", "Do not pool it with WAW-TACE as if the patients were different people."]
+
+[datasets.waw_tace_2.facts.variables]
+demographics = ["age", "gender_woman"]
+disease = ["etiology*", "lesions_number", "lesion*_diameter", "lesion*_LIRADS", "bclc", "cps", "hap_score", "mhap_2", "albi_tae", "lab_*", "ascites"]
+treatment = ["tace_number", "treatment_name", "treatment_group"]
+outcomes = ["death", "survival_time"]
+imaging = ["phase", "sequence_type", "contrast_agent", "vendor", "field_strength_T"]
+pathology = ["biopsy"]
+longitudinal = ["days_from_first_tace", "treatment_response_category", "disease_course_category"]
 
 # CHAOS (Combined CT-MR Healthy Abdominal Organ Segmentation, ISBI 2019): the challenge's data as its
 # organisers publish it on Zenodo. Record 3431873 is v1.03, the latest of three versions. The testing
@@ -2906,6 +3982,7 @@ source = "zenodo"
 accession = "3431873"
 modalities = ["CT", "MR"]
 body_regions = ["abdomen"]
+facts = { checked = 2026-12-30, diseases = ["healthy"], counts = { ct_cases = 40, mr_cases = 40 }, annotations = [{ of = ["liver", "kidney", "spleen"], kind = "mask", made = "unstated", group = "train" }], cautions = ["Only the training cases have masks, and the CT and MR cases are different patients."] }
 licence = "CC BY-NC-SA 4.0 (Zenodo licence cc-by-nc-sa-4.0): non-commercial use only, share alike"
 confirm = "CC BY-NC-SA 4.0: non-commercial use only, share alike"
 citation = "Kavur AE, Selver MA, Dicle O, Barış M, Gezer NS. CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data (v1.03) [Data set]. Zenodo. 2019."
@@ -2940,6 +4017,7 @@ source = "zenodo"
 accession = "13244892"
 modalities = ["SEG"]  # segmentations of CT, MR and PET images, which IDC holds
 body_regions = ["brain", "chest", "abdomen", "pelvis"]
+facts = { checked = 2026-12-30, diseases = [] }
 licence = "CC BY 4.0 (Zenodo licence cc-by-4.0)"
 citation = "Van Oss, J., Murugesan, G. K., McCrumb, D., & Soni, R. (2024). Image segmentations produced by BAMF under the AIMI Annotations initiative (Version v2.0.2) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.13244892"
 # the record, then its papers, checked in PubMed and cited by DOI: Murugesan et al., Sci Data 2024 (the first
@@ -2971,6 +4049,7 @@ source = "direct"
 accession = "coltea"
 modalities = ["CT"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["lung-cancer"] }
 licence = "CC BY-SA 4.0 (as declared in the authors' repository README)"
 citation = "Ristea N-C, Miron A-I, Savencu O, Georgescu M-I, Verga N, Khan FS, Ionescu RT. CyTran: A cycle-consistent transformer with multi-level consistency for non-contrast to contrast CT translation. Neurocomputing. 2023;538:126211."
 dois = ["10.1016/j.neucom.2023.03.072"]
@@ -2996,6 +4075,7 @@ source = "synapse"
 accession = "syn26642505"
 modalities = ["CT", "SEG"]
 body_regions = ["chest"]
+facts = { checked = 2026-12-30, diseases = ["non-small-cell-lung-cancer"] }
 licence = "Synapse conditions for use of project syn26642505 (accept them on synapse.org before downloading)"
 citation = "Vanguri RS, et al. Multimodal integration of radiology, pathology and genomics for prediction of response to PD-(L)1 blockade in patients with non-small cell lung cancer. Nat Cancer. 2022;3(10):1151-1164."
 dois = ["10.1038/s43018-022-00416-8"]
@@ -3006,3 +4086,325 @@ download = ["volumes", "segmentations", "segmentation_meta"]
 volumes = { parent = "syn26722571", extensions = [".nii.gz", ".nii"] }
 segmentations = { parent = "syn26722571", extensions = [".mha"] }
 segmentation_meta = { parent = "syn26722571", extensions = [".yml", ".yaml"] }
+
+# ----------------------------------------------------------------------
+# Hosted datasets: files of other public repositories, each pinned to one state (docs/hosted.md)
+# ----------------------------------------------------------------------
+
+# KiTS23: the labels and the case table are on GitHub (dataset v0.1.4) and the CT volumes on Hugging Face. The
+# case ids of all three agree (489 of each, checked 2026-12-30). KNIGHT and C4KC-KiTS hold some of its patients.
+[datasets.kits23]
+title = "KiTS23: The 2023 Kidney Tumor Segmentation Challenge"
+summary = "Preoperative contrast-enhanced CT of 489 patients who underwent partial or radical nephrectomy for suspected renal malignancy, with kidney, tumour and cyst segmentations and clinical, surgical, pathology and survival data for every case."
+source = "hosted"
+accession = "kits23"
+modalities = ["CT"]
+body_regions = ["abdomen"]
+licence = "CC BY-NC-SA 4.0 (the data; the repository's code is MIT): non-commercial use only, share alike"
+confirm = "CC BY-NC-SA 4.0: non-commercial use only, share alike"
+citation = "Heller N, et al. KiTS23: The 2023 Kidney Tumor Segmentation Challenge [Data set]. https://github.com/neheller/kits23 and https://huggingface.co/datasets/neheller/KiTS-Challenge-Imaging. Its authors ask users to cite the KiTS19 challenge paper (doi 10.1016/j.media.2020.101821)."
+dois = ["10.1016/j.media.2020.101821"]
+pubmed = [33049579]  # Heller et al., Med Image Anal 2021 (the KiTS19 challenge paper, as its readme asks)
+not_fetched = ["The copies of 300 volumes resampled to another spacing (interpolated/images, 52.6 GB): derived from the volumes that are fetched, and one of them (case 00123) is a broken file of 15 bytes at the pinned commit."]
+shards = 8
+download = ["ct", "seg", "tables"]  # 979 files, 42.3 GB
+clinical = ["kits23.json"]
+
+[datasets.kits23.repositories]
+imaging = { host = "huggingface", name = "neheller/KiTS-Challenge-Imaging", revision = "65f1f295873a326230153c7e1de0c7dba10f0b29" }
+labels = { host = "github", name = "neheller/kits23", revision = "c1088353084c17b8882a11db71429e7c022b7785" }
+
+[datasets.kits23.groups]
+ct = { from = "imaging", files = ["images/*.nii.gz"] }  # 489 volumes, 42.1 GB
+seg = { from = "labels", files = ["dataset/*/segmentation.nii.gz"] }  # 489 masks, 143 MB
+# each annotator's outline of each kidney, tumour and cyst: 5,201 files, 10.0 GB, off
+instances = { from = "labels", files = ["dataset/*/instances/kidney_*.nii.gz", "dataset/*/instances/tumor_*.nii.gz", "dataset/*/instances/cyst_*.nii.gz"] }
+tables = { from = "labels", files = ["dataset/kits23.json"] }
+
+[datasets.kits23.subjects]
+patient = 'case_(\d{5})'
+person = "kits:{}"
+
+[datasets.kits23.facts]
+checked = 2026-12-30
+diseases = ["kidney-cancer", "clear-cell-renal-cell-carcinoma", "papillary-renal-cell-carcinoma", "chromophobe-renal-cell-carcinoma", "benign-kidney-tumor"]
+counts = { patients = 489, ct_volumes = 489, masks = 489 }
+phases = ["corticomedullary", "nephrogenic"]
+annotations = [{ of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "manual", group = "seg" }, { of = ["kidney", "kidney tumor", "kidney cyst"], kind = "mask", made = "manual", group = "instances" }]
+endpoints = [{ name = "OS", event = "vital_status", time = "vital_days_after_surgery", unit = "days", origin = "surgery", file = "kits23.json", note = "77 dead and 412 censored. Cause of death and recurrence are not given." }]
+related = [
+    { dataset = "knight", kind = "same images", status = "verified", note = "KNIGHT's 300 cases are cases 00000 to 00299: the ids, gender and radiographic size agree for all 300." },
+    { dataset = "c4kc_kits", kind = "same people", status = "verified", note = "C4KC-KiTS is cases 00000 to 00209 as DICOM: gender and both tumour sizes agree for all 210." },
+]
+cautions = ["43 of the 489 tumours are benign and 7 have no malignant value: filter on malignant for a cancer cohort.", "Case numbers 00300 to 00399 do not exist.", "The authors ask for contact before commercial use."]
+
+[datasets.kits23.facts.variables]
+demographics = ["age_at_nephrectomy", "gender", "bmi", "comorbidities", "smoking_history", "pack_years", "alcohol_use"]
+disease = ["radiographic_size", "aua_risk_score", "last_preop_egfr"]
+treatment = ["surgery_type", "surgical_procedure", "surgical_approach", "operative_time", "ischemia_time", "estimated_blood_loss", "cytoreductive"]
+outcomes = ["vital_status", "vital_days_after_surgery", "clavien_surgical_complications", "hospitalization", "readmission", "positive_resection_margins", "last_postop_egfr"]
+pathology = ["malignant", "tumor_histologic_subtype", "tumor_isup_grade", "tumor_necrosis", "sarcomatoid_features", "rhabdoid_features", "pathologic_size", "pathology_t_stage", "pathology_n_stage", "pathology_m_stage"]
+
+# KNIGHT: its own case table and task, with the images of KiTS21, which are KiTS23's cases 00000 to 00299. The
+# address its script downloads images from no longer answers (404 on 2026-12-30), so they come from the KiTS
+# repository on Hugging Face, and a volume kits23 already holds is shared rather than downloaded.
+[datasets.knight]
+title = "KNIGHT Challenge (ISBI 2022)"
+summary = "The 300 training cases of the ISBI 2022 KNIGHT challenge: preoperative contrast-enhanced CT of patients with kidney tumours with clinical data and the American Urological Association risk group to predict. The images are KiTS cases 00000 to 00299."
+source = "hosted"
+accession = "knight"
+modalities = ["CT"]
+body_regions = ["abdomen"]
+licence = "CC BY-NC-SA 4.0 (the KiTS images and data it uses; the repository's code is MIT): non-commercial use only, share alike"
+confirm = "CC BY-NC-SA 4.0: non-commercial use only, share alike"
+citation = "KNIGHT Challenge, ISBI 2022 [Data set]. https://github.com/neheller/KNIGHT. The images are those of the KiTS challenge: cite its paper (doi 10.1016/j.media.2020.101821)."
+dois = ["10.1016/j.media.2020.101821"]
+pubmed = [33049579]  # Heller et al., Med Image Anal 2021 (the source of the images)
+not_fetched = ["Segmentations: KNIGHT publishes none. Those of its cases are in kits23: radget manifest kits23 --groups seg, then radget download kits23."]
+shards = 5
+download = ["ct", "tables"]  # 301 files, 28.8 GB, or a few seconds where kits23 is already downloaded
+clinical = ["knight.json"]
+
+[datasets.knight.repositories]
+imaging = { host = "huggingface", name = "neheller/KiTS-Challenge-Imaging", revision = "65f1f295873a326230153c7e1de0c7dba10f0b29" }
+labels = { host = "github", name = "neheller/KNIGHT", revision = "541e7b9f4e65d9e473acded9dd2234060ec4ceb0" }
+
+[datasets.knight.groups]
+ct = { from = "imaging", files = ["images/case_00[0-2]*.nii.gz"] }  # cases 00000 to 00299, 28.8 GB
+tables = { from = "labels", files = ["knight/data/knight.json"] }
+
+[datasets.knight.subjects]
+patient = 'case_(\d{5})'
+person = "kits:{}"
+
+[datasets.knight.facts]
+checked = 2026-12-30
+diseases = ["kidney-cancer", "benign-kidney-tumor"]
+counts = { patients = 300, ct_volumes = 300 }
+endpoints = [
+    { name = "OS", event = "vital_status", time = "vital_days_after_surgery", unit = "days", origin = "surgery", file = "knight.json", note = "KiTS23 has later follow-up of the same patients." },
+    { name = "AUA risk group", event = "aua_risk_group", file = "knight.json", note = "The challenge's target: low 142, intermediate 48, high 40, very high 45, benign 25." },
+]
+related = [
+    { dataset = "kits23", kind = "same images", status = "verified", note = "Cases 00000 to 00299: the ids, gender and radiographic size agree for all 300." },
+    { dataset = "c4kc_kits", kind = "same people", status = "verified", note = "C4KC-KiTS is cases 00000 to 00209 as DICOM." },
+]
+cautions = ["Its patients are all in KiTS23: never use one to validate the other.", "age_at_nephrectomy differs from KiTS23's for 166 of the 300 cases.", "The challenge allows only 12 of the clinical columns as model inputs; its readme lists them."]
+
+[datasets.knight.facts.variables]
+demographics = ["age_at_nephrectomy", "gender", "body_mass_index", "comorbidities", "smoking_history", "pack_years", "alcohol_use"]
+disease = ["radiographic_size", "aua_risk_group", "last_preop_egfr"]
+treatment = ["surgery_type", "surgical_procedure", "surgical_approach"]
+outcomes = ["vital_status", "vital_days_after_surgery", "clavien_surgical_complications", "positive_resection_margins"]
+imaging = ["voxel_spacing"]
+pathology = ["malignant", "tumor_histologic_subtype", "tumor_isup_grade", "pathology_t_stage", "pathology_n_stage", "pathology_m_stage"]
+
+# PLC-CECT: version 4 on Science Data Bank, which serves both files to anyone at a stable address. One tar
+# holds every image and mask. patient_data.csv links patient, phase, image, tumour mask and liver mask.
+[datasets.plc_cect]
+title = "PLC-CECT: Primary Liver Cancer Contrast-Enhanced CT"
+summary = "Four-phase contrast-enhanced abdominal CT of 278 patients with primary liver cancer (hepatocellular carcinoma, intrahepatic cholangiocarcinoma and combined hepatocellular-cholangiocarcinoma) and 83 people without hepatobiliary disease, with tumour and liver masks."
+source = "hosted"
+accession = "plc_cect"
+modalities = ["CT"]
+body_regions = ["abdomen"]
+licence = "CC BY 4.0"
+citation = "Luo J, Huang S, Nie X, Wan X. (2024). Primary Liver Cancer CECT Imaging Dataset (Version V4) [Dataset]. Science Data Bank. https://doi.org/10.57760/SCIENCEDB.12207"
+dois = ["10.57760/sciencedb.12207", "10.1038/s41597-025-05125-2"]
+pubmed = [40348741]  # Luo et al., Sci Data 2025 (the dataset paper)
+download = ["archive", "tables"]  # 2 files, 42.1 GB
+clinical = ["patient_data.csv"]
+
+[datasets.plc_cect.repositories.scidb]
+host = "https"
+files = [
+    { name = "CECT.tar", url = "https://china.scidb.cn/download?fileId=cfdd5e37e35a013dc0015aa361531b01", bytes = 42051328000, md5 = "71dc809a0221fe64616a2f0e915eca84" },
+    { name = "patient_data.csv", url = "https://china.scidb.cn/download?fileId=e0af91f0f91a3c20b3a8779f7dc03352", bytes = 170834, md5 = "f12a18577c714627afcafe1eb84b1f1a" },
+]
+
+[datasets.plc_cect.groups]
+archive = { from = "scidb", files = ["CECT.tar"] }  # every image and mask, 42.1 GB
+tables = { from = "scidb", files = ["patient_data.csv"] }
+
+[datasets.plc_cect.facts]
+checked = 2026-12-30
+diseases = ["hepatocellular-carcinoma", "intrahepatic-cholangiocarcinoma", "combined-hepatocellular-cholangiocarcinoma", "healthy"]
+counts = { patients = 361, cancer_patients = 278, control_patients = 83, ct_volumes = 1444 }
+phases = ["noncontrast", "arterial", "venous", "delayed"]
+annotations = [{ of = ["liver tumor"], kind = "mask", made = "manual", group = "archive" }, { of = ["liver"], kind = "mask", made = "semiautomatic", group = "archive" }]
+cautions = ["A row of patient_data.csv is one phase of a patient, and each patient has four: count and split by patient_id.", "The published CT values are clipped to -200 to 200 HU and slices without liver were removed, so the volumes are not the original acquisitions.", "The 332 rows of the 83 controls have no tumour mask, which is not a missing file.", "The dataset has no outcome or treatment data."]
+
+[datasets.plc_cect.facts.variables]
+demographics = ["age", "gender"]
+disease = ["cancer_type"]
+imaging = ["phase", "ct_path", "mask_path", "liver_mask_path"]
+
+# PI-CAI: the images are Zenodo record 6624726 (v2.0) and the annotations a GitHub repository that is still
+# updated, so each is pinned separately. Its marksheet has a row per study.
+[datasets.picai]
+title = "PI-CAI Challenge: Public Training and Development Dataset"
+summary = "Biparametric prostate MRI of 1,476 men (1,500 studies) from three Dutch centres, with expert and automatic lesion annotations, gland and zone segmentations, PI-RADS scores and histopathology grades. 328 of the studies are PROSTATEx's."
+source = "hosted"
+accession = "picai"
+modalities = ["MR"]
+body_regions = ["pelvis"]
+licence = "CC BY-NC 4.0 (images and annotations): non-commercial use only"
+confirm = "CC BY-NC 4.0: non-commercial use only"
+citation = "Saha, A., Twilt, J. J., Bosma, J. S., van Ginneken, B., Yakar, D., Elschot, M., Veltman, J., Fütterer, J., de Rooij, M., & Huisman, H. (2022). The PI-CAI Challenge: Public Training and Development Dataset (Version v2.0) [Dataset]. Zenodo. https://doi.org/10.5281/ZENODO.6624726"
+dois = ["10.5281/zenodo.6624726", "10.1016/S1470-2045(24)00220-1"]
+pubmed = [38876123]  # Saha et al., Lancet Oncol 2024 (the challenge paper)
+shards = 5  # one image zip per Slurm task
+download = ["images", "lesions", "tables"]  # 5 zips, 1,500 lesion masks and 2 tables, 26.9 GB
+clinical = ["marksheet.csv", "ProstateX-mapping.json"]
+
+[datasets.picai.repositories]
+imaging = { host = "zenodo", name = "6624726" }
+labels = { host = "github", name = "DIAGNijmegen/picai_labels", revision = "ce4a4723d7c46d882a6cbaacb40ed6c4be86282f" }
+
+[datasets.picai.groups]
+images = { from = "imaging", files = ["picai_public_images_fold*.zip"] }  # five folds, 26.9 GB
+# expert lesion masks of the 1,295 studies annotated first, in the grid of their T2 image, and of the other 205
+lesions = { from = "labels", files = ["csPCa_lesion_delineations/human_expert/resampled/*.nii.gz", "csPCa_lesion_delineations/human_expert/Pooch25/*.nii.gz"] }
+# the same 1,295 in the grid of the image each was drawn on, off
+lesions_original = { from = "labels", files = ["csPCa_lesion_delineations/human_expert/original/*.nii.gz"] }
+lesions_ai = { from = "labels", files = ["csPCa_lesion_delineations/AI/**/*.nii.gz"] }  # 1,500, off
+gland_ai = { from = "labels", files = ["anatomical_delineations/whole_gland/AI/**/*.nii.gz"] }  # two methods, off
+zones_ai = { from = "labels", files = ["anatomical_delineations/zonal_pz_tz/AI/**/*.nii.gz"] }  # two methods, off
+tables = { from = "labels", files = ["clinical_information/marksheet.csv", "additional_resources/ProstateX-mapping.json"] }
+
+[datasets.picai.subjects]
+patient = '/(\d+)_\d+\.nii\.gz$'
+exam = '/\d+_(\d+)\.nii\.gz$'
+person = "picai:{}"
+
+[datasets.picai.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 1476, exams = 1500, positive_exams = 425 }
+annotations = [
+    { of = ["clinically significant prostate cancer lesion"], kind = "mask", made = "manual", group = "lesions" },
+    { of = ["clinically significant prostate cancer lesion"], kind = "mask", made = "manual", group = "lesions_original" },
+    { of = ["clinically significant prostate cancer lesion"], kind = "mask", made = "automatic", group = "lesions_ai" },
+    { of = ["prostate"], kind = "mask", made = "automatic", group = "gland_ai" },
+    { of = ["peripheral zone", "transition zone"], kind = "mask", made = "automatic", group = "zones_ai" },
+    { of = ["lesion PI-RADS"], kind = "score", made = "manual", group = "tables" },
+]
+endpoints = [{ name = "clinically significant cancer", event = "case_csPCa", file = "marksheet.csv", note = "A diagnosis at the study, with case_ISUP and lesion_GS. There is no survival or recurrence." }]
+related = [{ dataset = "prostatex", kind = "some people", status = "verified", note = "ProstateX-mapping.json, from the PI-CAI repository, links 328 studies of 327 PROSTATEx patients. All 328 are in the marksheet." }]
+cautions = ["23 patients have two or more studies: split by patient_id, not by study.", "Never validate on PROSTATEx: 327 of its patients are in PI-CAI.", "The PI-RADS scores come from routine practice in a convenience sample; the repository says not to use them as a benchmark."]
+
+[datasets.picai.facts.variables]
+demographics = ["patient_age"]
+disease = ["psa", "psad", "prostate_volume", "case_csPCa"]
+imaging = ["mri_date", "center", "lesion_PIRADS"]
+pathology = ["histopath_type", "lesion_GS", "lesion_ISUP", "case_ISUP"]
+
+# ----------------------------------------------------------------------
+# Authorized datasets: only their owner gives them out (docs/authorized.md)
+# ----------------------------------------------------------------------
+
+# UCSF RMaC: its registry page and readme call its S3 bucket public, but it answered 403 to anonymous listing
+# and download on 2026-12-30. Should that change, the entry can become a hosted one.
+[datasets.ucsf_rmac]
+title = "UCSF RMaC: UCSF Renal Mass CT Dataset"
+summary = "831 multiphase CT exams of renal masses up to 7 cm from UCSF (2002 to 2018), each with up to three contrast phases registered to the unenhanced volume, a tumour outline or bounding box, and surgical pathology."
+source = "authorized"
+accession = "ucsf_rmac"
+modalities = ["CT"]
+body_regions = ["abdomen"]
+licence = "CC BY 4.0 (as the Registry of Open Data on AWS states)"
+confirm = "the terms you accept on UCSF's dataset page"
+citation = "Larson, P., Wang, Z. J., Sahin, S., Diaz, E., Rajagopal, A., Abtahi, M., Jones, S., Dai, Q., & Kramer, S. (2025). UCSF RMaC: UCSF Renal Mass CT Dataset. UCSF Center for Intelligent Imaging (Ci2) Datasets for Medical Imaging. https://doi.org/10.58078/C2WC74"
+dois = ["10.58078/C2WC74", "10.64898/2026.02.11.26346096"]
+pubmed = [41728332]  # Sahin et al., medRxiv 2026 (the dataset preprint)
+obtain = { url = "https://imagingdatasets.ucsf.edu/dataset/3", how = "Its S3 bucket refused anonymous access when it was last checked (HTTP 403, 2026-12-30), so get the files through UCSF's dataset page.", version = "2025" }
+download = ["ct", "tables"]
+
+[datasets.ucsf_rmac.groups]
+ct = { files = ["**/*.hdf5", "**/*.h5"] }  # one HDF5 per exam: the phases, the mask and its attributes
+tables = { files = ["**/phase_reg_key.csv"] }
+other = { files = ["**"] }  # whatever else its owner puts in the folder
+
+[datasets.ucsf_rmac.subjects]
+patient = '([A-Za-z0-9]{10})\.(?:hdf5|h5)$'  # each file is named by its patient, a random code of 10
+person = "ucsf_rmac:{}"
+
+[datasets.ucsf_rmac.facts]
+checked = 2026-12-30
+diseases = ["kidney-cancer", "benign-kidney-tumor"]
+counts = { exams = 831 }
+phases = ["noncontrast", "arterial", "portal venous", "delayed"]
+annotations = [{ of = ["renal mass"], kind = "mask", made = "manual", group = "ct" }, { of = ["renal mass"], kind = "box", made = "manual", group = "ct" }]
+cautions = ["Only masses up to 7 cm (T1) are included.", "The mask of an exam can be a tumour outline or a filled bounding box.", "phase_reg_key.csv says which phases exist and which are registered to the unenhanced volume: 0 none, 1 not registered, 2 registered.", "The codes of pathology_grade are not defined in its documentation (an open question in its repository), so do not read them as ISUP or Fuhrman grades.", "It has no survival data."]
+
+[datasets.ucsf_rmac.facts.variables]
+demographics = ["Patient Age", "Patient Sex"]
+imaging = ["Manufacturer", "noncon_pixdim", "arterial_pixdim", "portven_pixdim", "delay_pixdim"]
+pathology = ["pathology", "pathology_grade", "tumor_type"]
+
+[datasets.ucsf_prostatemr]
+title = "UCSF-ProstateMR: The University of California San Francisco Prostate MRI Dataset"
+summary = "973 prostate MRI exams (2016 to 2019) of patients who had MRI/ultrasound fusion biopsy within a year, with registered T2, ADC and high b-value images, whole-gland contours, up to four lesion boxes and biopsy results."
+source = "authorized"
+accession = "ucsf_prostatemr"
+modalities = ["MR"]
+body_regions = ["pelvis"]
+licence = "CC BY 4.0 (as the Registry of Open Data on AWS states), after UCSF grants access"
+confirm = "the terms you accept with your access request to UCSF"
+citation = "Larson PEZ, Rajagopal A, Abtahi M, Velarde N, Simko JP, Nguyen HG, Westphalen AC, Magudia K. (2026). UCSF ProstateMR: UCSF Prostate MRI Dataset. UCSF Center for Intelligent Imaging (Ci2) Datasets for Medical Imaging. https://doi.org/10.58078/C2MW2X"
+dois = ["10.58078/C2MW2X", "10.1007/s00261-021-03389-x"]
+obtain = { url = "https://imagingdatasets.ucsf.edu/dataset/5", how = "UCSF gives it out through its dataset page after a request.", version = "2026" }
+download = ["mri", "tables"]
+
+[datasets.ucsf_prostatemr.groups]
+mri = { files = ["**/*.hdf5", "**/*.h5"] }  # one HDF5 per exam
+tables = { files = ["**/*.csv", "**/*.xlsx"] }
+other = { files = ["**"] }
+
+[datasets.ucsf_prostatemr.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { exams = 973 }
+annotations = [{ of = ["prostate"], kind = "mask", made = "manual", group = "mri" }, { of = ["prostate lesion"], kind = "box", made = "manual", group = "mri" }]
+cautions = ["Every patient went on to a fusion biopsy, so the cohort is not a screening population.", "UCSF publishes one exam openly to show the format: Zenodo record 21911166."]
+
+# LUND-PROBE: MRI-only radiotherapy, so its CT is synthetic, computed from the MRI. It gets a group of its own
+# whose name says so, and never counts as a CT modality.
+[datasets.lund_probe]
+title = "LUND-PROBE: LUND Prostate Radiotherapy Open Benchmarking and Evaluation dataset"
+summary = "Prostate radiotherapy planning data of 432 patients treated with MRI-guided radiotherapy: T2 MRI, synthetic CT computed from the MRI, target and organ-at-risk structures and dose distributions; and 35 more patients with automatic segmentations, their uncertainty maps and corrections by four radiation oncologists."
+source = "authorized"
+accession = "lund_probe"
+modalities = ["MR"]
+body_regions = ["pelvis"]
+licence = "AIDA BY (controlled access through AIDA Data Hub)"
+confirm = "the terms of your approved AIDA Data Hub request"
+citation = "Rogowski V, Olsson LE, Scherman J, Persson E, Kadhim M, Af Wetterstedt S, Gunnlaugsson A, Nilsson MP, Vass N, Moreau M, Gebre Medhin M, Bäck S, Munck Af Rosenschöld P, Engelholm S, Jamtheim Gustafsson C. LUND-PROBE - LUND Prostate Radiotherapy Open Benchmarking and Evaluation dataset. Sci Data. 2025;12(1):611."
+dois = ["10.23698/aida/lund-probe", "10.1038/s41597-025-04954-5"]
+pubmed = [40216786]  # Rogowski et al., Sci Data 2025 (the dataset paper)
+obtain = { url = "https://doi.org/10.23698/aida/lund-probe", how = "AIDA Data Hub gives it out after an application by a researcher with a PhD, signed for their institution.", version = "1.0.0" }
+shards = 4
+download = ["mri", "synthetic_ct", "dose", "structures", "observers", "uncertainty", "tables"]  # 176.6 GB
+
+[datasets.lund_probe.groups]
+# The first group that takes a path gets the file, so the extended part's folders come first.
+observers = { files = ["**/observerData/**"] }  # corrections by four radiation oncologists (extended part)
+uncertainty = { files = ["**/nnUNetOutput/**"] }  # automatic segmentations and uncertainty maps (extended part)
+dose = { files = ["**/dose_*.nii.gz"] }
+structures = { files = ["**/mask_*.nii.gz"] }
+mri = { files = ["**/MR_StorT2/image*.nii.gz", "**/MR_StorT2/*.txt"] }
+synthetic_ct = { files = ["**/sCT/image*.nii.gz"] }  # computed from the MRI: not an acquired CT
+tables = { files = ["**/*.csv", "**/*.json", "**/*.txt"] }
+other = { files = ["**"] }
+
+[datasets.lund_probe.facts]
+checked = 2026-12-30
+diseases = ["prostate-cancer"]
+counts = { patients = 467, original_patients = 432, extended_patients = 35, mr_volumes = 467 }
+annotations = [
+    { of = ["clinical target volume", "organs at risk"], kind = "mask", made = "manual", group = "structures" },
+    { of = ["clinical target volume", "organs at risk"], kind = "mask", made = "automatic", group = "uncertainty" },
+    { of = ["clinical target volume", "organs at risk"], kind = "mask", made = "mixed", group = "observers" },
+    { of = ["planned radiation dose"], kind = "dose", made = "unstated", group = "dose" },
+]
+cautions = ["The CT is synthetic: it is computed from the MRI, so it must not be used or counted as an acquired CT.", "The original part (432 patients) and the extended part (35) differ in what each patient has.", "missingStructures_*.json lists the patients without a structure.", "It has no outcome data."]

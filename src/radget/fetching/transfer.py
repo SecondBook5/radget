@@ -46,15 +46,18 @@ __all__ = ["RETRIES", "WORKERS", "run_shard"]
 
 
 def _as_they_end(futures: Iterable[Future[Outcome]]) -> Iterator[Future[Outcome]]:
-    """The futures as each one ends, waking now and then while none does.
+    """The futures as each one ends, those that end together in their order.
+
+    It wakes now and then while none ends.
 
     Before Python 3.14, Windows delivers no Ctrl-C to a thread that waits on others without a time
     limit, so a download could not be interrupted until an object finished.
     """
-    pending = set(futures)
+    order = {future: place for place, future in enumerate(futures)}
+    pending = set(order)
     while pending:
         ended, pending = wait(pending, timeout=WAKE_SECONDS, return_when=FIRST_COMPLETED)
-        yield from ended
+        yield from sorted(ended, key=order.__getitem__)
 
 
 def _listed_id(fetcher: Fetcher, row: dict[str, str]) -> str:
@@ -67,7 +70,7 @@ def _chosen(
 ) -> list[dict[str, str]]:
     """The rows a run places: those with an id in only (if given), up to the first limit."""
     if only is not None:
-        rows = [row for row in rows if row["object_id"] in only]
+        rows = [row for row in rows if (row.get("object_id") or row["crdc_series_uuid"]) in only]
     return rows[:limit] if limit else rows
 
 

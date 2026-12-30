@@ -85,8 +85,8 @@ def test_only_gdc_project_tables_are_clinical():
 
     assert is_clinical("nationwidechildrens.org_clinical_patient_luad.txt")
     assert is_clinical("nationwidechildrens.org_clinical_follow_up_v1.0_luad.txt")
-    assert not is_clinical("nationwidechildrens.org_clinical.TCGA-05-4244.xml")
-    assert not is_clinical("TCGA-05-4244.txt")
+    assert not is_clinical("nationwidechildrens.org_clinical.TCGA-00-0000.xml")
+    assert not is_clinical("TCGA-00-0000.txt")
     assert not is_clinical("nationwidechildrens.org_clinical_patient_luad.xml")  # not a table
     assert not is_clinical(
         "nationwidechildrens.org_clinical_patient_luad.txt", "biospecimen_supplement"
@@ -106,7 +106,7 @@ def test_the_registry_can_name_the_clinical_files_of_any_companion(source):
 
 
 def test_an_override_never_brings_in_a_barcoded_gdc_name():
-    barcoded = row("clinical_supplement", "nationwidechildrens.org_clinical.TCGA-05-4244.xml")
+    barcoded = row("clinical_supplement", "nationwidechildrens.org_clinical.TCGA-00-0000.xml")
     assert not clinical.is_clinical("gdc", gdc_project(("*",)), barcoded)
     assert not clinical.is_clinical("gdc", gdc_project(("*.xml",)), barcoded)
     table = row("biospecimen_supplement", "nationwidechildrens.org_clinical_patient_luad.txt")
@@ -190,13 +190,15 @@ def test_a_downloaded_tcia_clinical_file_is_listed_and_checked(tmp_path, site): 
     (changed,) = clinical.listed(ds, paths)
     assert changed.problem.startswith("does not match its checksum (")
     assert "radget verify lungfake --deep" in changed.problem
-    assert "radget download lungfake --companions --refetch-mismatched" in changed.problem
+    assert (
+        "radget download lungfake --companions --no-images --refetch-mismatched" in changed.problem
+    )
     assert AML_FILE not in changed.problem
 
     got.path.parent.chmod(0o755)
     shutil.rmtree(got.path.parent)
     (gone,) = clinical.listed(ds, paths)
-    assert gone.problem == "not downloaded yet: radget download lungfake --companions"
+    assert gone.problem == "not downloaded yet: radget download lungfake --companions --no-images"
     assert gone.name == AML_FILE  # still known: the manifest lists it
 
 
@@ -276,7 +278,7 @@ def test_a_gdc_projects_tables_are_listed_by_md5_and_its_patient_files_are_not(
     hits = [
         gdc_hit(1, "nationwidechildrens.org_clinical_patient_luad.txt"),
         gdc_hit(2, "nationwidechildrens.org_clinical_drug_luad.txt"),
-        gdc_hit(3, "nationwidechildrens.org_clinical.TCGA-05-4244.xml"),
+        gdc_hit(3, "nationwidechildrens.org_clinical.TCGA-00-0000.xml"),
         gdc_hit(4, "nationwidechildrens.org_biospecimen_slide_luad.txt", "Biospecimen Supplement"),
     ]
     monkeypatch.setattr(gdc, "search", lambda flt: hits)
@@ -299,7 +301,7 @@ def test_a_gdc_projects_tables_are_listed_by_md5_and_its_patient_files_are_not(
     }
     assert {f.md5 for f in got} == {hashlib.md5(TABLE).hexdigest()}
     assert all(f.origin.startswith("companions/gdc/TCGA-LUAD/clinical_supplement/") for f in got)
-    assert "TCGA-05-4244" not in repr(got)
+    assert "TCGA-00-0000" not in repr(got)
 
     got[0].path.chmod(0o644)
     got[0].path.write_bytes(b"another table")
@@ -870,13 +872,13 @@ def test_force_rebuilds_and_a_changed_download_rebuilds(tmp_path, site):  # noqa
         {
             "name": AML_FILE,
             "source": "tcia_files",
-            "reason": "not downloaded yet: radget download lungfake --companions",
+            "reason": "not downloaded yet: radget download lungfake --companions --no-images",
         }
     ]
     assert not (paths.clinical / AML_FILE).exists()
     assert not paths.clinical.with_name("clinical.replaced").exists()
     assert lines[1:] == [
-        f"lungfake: left out {AML_FILE}: not downloaded yet: radget download lungfake --companions"
+        f"lungfake: left out {AML_FILE}: not downloaded yet: radget download lungfake --companions --no-images"
     ]
     assert AML_FILE in (paths.clinical / clinical.README).read_text()
     assert build(ds, paths)[0]["state"] == "current"  # the same file still missing
@@ -1331,7 +1333,7 @@ def test_a_failed_transfer_leaves_the_file_out_and_the_exit_status_alone(
         {
             "name": AML_FILE,
             "source": "tcia_files",
-            "reason": "not downloaded yet: radget download lungfake --companions",
+            "reason": "not downloaded yet: radget download lungfake --companions --no-images",
         }
     ]
 

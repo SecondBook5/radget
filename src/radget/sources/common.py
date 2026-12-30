@@ -332,6 +332,12 @@ class FileFetcher(ObjectFetcher):
         _check_download(row, dest, got)
         return Placed(1, got.bytes, got.sha256)
 
+    names_shown = True  # whether a message may show the path of a file's address
+
+    def headers(self, row: dict[str, str]) -> dict[str, str] | None:
+        """Extra headers for the request of a row's file. A source may add some."""
+        return None
+
     def _download(self, row: dict[str, str], dest: Path) -> http.Fetched:
         """Fetch the row's file to dest. An error of the source fails the attempt."""
         try:
@@ -339,12 +345,13 @@ class FileFetcher(ObjectFetcher):
             return http.download(
                 url,
                 dest,
+                headers=self.headers(row),
                 timeout=STALL,
                 retries=1,
                 resume=self.resumable,
                 hosts=self.hosts,
                 connections=1 if self.resolve else CONNECTIONS,
-                signed=self.resolve is not None,
+                signed=self.resolve is not None or not self.names_shown,
             )
         except HostNotAllowed as e:  # another attempt would be redirected the same way
             raise TransferFailed(str(e), retry=False) from e

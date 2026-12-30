@@ -1,0 +1,16 @@
+# Documented immunotherapy, by dataset or by patient.
+schema = 1
+name = "immunotherapy"
+version = "1.0.0"
+title = "Immunotherapy"
+description = "Patients with a radiology exam and documented immunotherapy: whole datasets of patients treated with PD-(L)1 blockade, and TCGA patients whose drug table names one."
+datasets = ["anti_pd_1_lung", "msk_mind", "tcga_blca", "tcga_brca", "tcga_cesc", "tcga_coad", "tcga_esca", "tcga_kich", "tcga_kirc", "tcga_kirp", "tcga_lihc", "tcga_luad", "tcga_lusc", "tcga_ov", "tcga_prad", "tcga_read", "tcga_sarc", "tcga_stad", "tcga_thca", "tcga_ucec"]
+notes = [
+    "TCGA's immunotherapy is mostly interferon, interleukin-2 and vaccines, from before checkpoint inhibitors: read the agent.",
+    "The agent decides, not TCGA's own type, which files bevacizumab, trastuzumab and rituximab under Immunotherapy and some interleukin-2 and ipilimumab under Chemotherapy. Those antibodies and the kinase inhibitors count as targeted therapy.",
+    "An agent given 'or placebo' in a blinded trial does not count.",
+    "The exam may be from before or after the treatment.",
+]
+
+[include]
+treatments = ["immunotherapy"]

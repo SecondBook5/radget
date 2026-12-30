@@ -1,0 +1,29 @@
+# What each of IDC's analysis results annotates with, for `radget search --annotation` and `radget capabilities`.
+#
+# A key is an analysis_result_id that a group of datasets.toml names. The kinds are those of a registry entry's
+# annotations (mask, contour, box, point, score, dose, map), read from the DICOM objects and the titles in IDC's index.
+# dicom_sr_breast_clinical has none: it is clinical data written as DICOM reports.
+
+bamf_aimi_annotations = ["mask"]
+cptac_ccrcc_tumor_annotations = ["contour"]
+cptac_pda_tumor_annotations = ["contour"]
+cptac_ucec_tumor_annotations = ["contour"]
+dicom_lidc_idri_nodules = ["mask"]
+dicom_sr_breast_clinical = []
+lidc_annot_nlst501 = ["mask"]
+lung_pet_ct_dx_annotations = ["box"]
+nlst_sybil = ["box"]
+nlstseg = ["mask"]
+nnu_net_bpr_annotations = ["mask"]
+pan_cancer_nuclei_seg_dicom = ["mask"]
+prostate_mri_us_biopsy_dicom_annotations = ["mask"]
+prostatex_seg_hires = ["mask"]
+prostatex_seg_zones = ["mask"]
+prostatex_targets = ["point"]
+qiba_volct_1b = ["mask"]
+qin_lungct_seg = ["mask"]
+rcc_aid = ["mask"]
+rider_lungct_seg = ["mask", "contour"]
+tcga_gbm360 = ["map"]
+tcga_sbu_til_maps = ["map"]
+totalsegmentator_ct_segmentations = ["mask"]

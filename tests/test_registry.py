@@ -316,6 +316,9 @@ TCIA_PAGES = {
     **COHORT_TCIA_PAGES,
     "midrc_ricord_1a": {"midrc-ricord-1a"},
     "midrc_ricord_1b": {"midrc-ricord-1b"},
+    "covid_19_ny_sbu": {"covid-19-ny-sbu"},
+    "c4kc_kits": {"c4kc-kits"},
+    "psma_pet_ct_lesions": {"psma-pet-ct-lesions"},
     **{did: {did.replace("_", "-")} for did in BAMF_WITH_TCIA_FILES},
     "lung_fused_ct_pathology": {"lung-fused-ct-pathology"},
     "brain_mets_lung_mri_path_segs": {"brain-mets-lung-mri-path-segs"},
@@ -341,8 +344,29 @@ def test_cohorts_carry_the_tcia_pages_that_are_theirs_alone():
             c.files and not c.confirm and c.dois for c in comps if c.source == "tcia_files"
         ), did
     # 24 cohort + 3 RICORD + 28 of the collections BAMF-AIMI annotates + 2 of the collections with Aspera packages
-    # + the clinical tables of 5 lung collections and the 3 other files of their pages
-    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 65
+    # + the clinical tables of 5 lung collections and the 3 other files of their pages + 2 of COVID-19-NY-SBU
+    # + the clinical tables of C4KC-KiTS and PSMA-PET-CT-Lesions
+    assert sum(len(c.files) for d in datasets.values() for c in d.companions) == 69
+
+
+def test_covid_19_ny_sbu_fetches_ct_and_pet_and_pins_its_clinical_files():
+    d = rg.load()["covid_19_ny_sbu"]
+    assert (d.source, d.accession, d.layout, d.release) == (
+        "idc",
+        "covid_19_ny_sbu",
+        "standard",
+        "v25",
+    )
+    assert tuple(d.download) == ("ct", "pt") and not d.confirm and d.licence == "CC BY 4.0"
+    originals = {g.name: tuple(g.modalities) for g in d.groups if not g.is_analysis}
+    assert originals == {m.lower(): (m,) for m in ("CT", "PT", "CR", "DX", "MR", "NM", "OT", "SR")}
+    (comp,) = d.companions
+    assert (comp.source, comp.accession) == ("tcia_files", "covid-19-ny-sbu") and not comp.confirm
+    assert [f.name for f in comp.files] == [
+        "deidentified_overlap_tcia.csv.cleaned.csv_20210806.csv",
+        "deidentified_overlap_tcia.csv.cleaned.csv.template_20210806.csv",
+    ]
+    assert all(f.bytes and len(f.sha256) == 64 for f in comp.files) and comp.dois == d.dois
 
 
 def test_ricord_carries_its_tcia_page_files_under_a_confirmation():
@@ -461,8 +485,18 @@ def test_companions():
         },
         "tcga_luad": {("gdc", "TCGA-LUAD")},
         "tcga_lusc": {("gdc", "TCGA-LUSC")},
-        "cptac_luad": {("gdc", "CPTAC-3"), ("pdc", "PDC000153"), ("pdc", "PDC000149")},
-        "cptac_lscc": {("gdc", "CPTAC-3"), ("pdc", "PDC000234"), ("pdc", "PDC000232")},
+        "cptac_luad": {
+            ("gdc", "CPTAC-3"),
+            ("pdc", "PDC000153"),
+            ("pdc", "PDC000149"),
+            ("hosted", "idc-v25-cptac-luad-clinical"),
+        },
+        "cptac_lscc": {
+            ("gdc", "CPTAC-3"),
+            ("pdc", "PDC000234"),
+            ("pdc", "PDC000232"),
+            ("hosted", "idc-v25-cptac-lscc-clinical"),
+        },
     }
     for did, comps in want.items():
         assert {(c.source, c.accession) for c in datasets[did].companions} == comps

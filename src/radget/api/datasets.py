@@ -1,24 +1,23 @@
-"""The Python API for datasets: manifest, download, verify, import, unpack and clinical.
+"""The Python API for datasets: manifest, download, verify, setup and migrate.
 
-migrate and setup are here too. Each function is the command of the same name (import_ is radget
-import). Arguments that many of them take, such as root and out, are described in radget.api.
+Each function is the command of the same name. Arguments that many of them take, such as root and
+out, are described in radget.api. What works on files that are already here is in api.files.
 """
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 from radget import deps, registry
-from radget.cohort import archives, dataset_manifests, imports, licences, pipeline
 from radget.cohort import clinical as clinical_folder
+from radget.cohort import dataset_manifests, licences, pipeline, reuse
 from radget.cohort.layout import Paths
 from radget.cohort.migration import migrate as run_migration
-from radget.errors import RadgetError
+from radget.errors import AccessRefused, RadgetError
 from radget.output import PathLike, configure, log, save_result
 from radget.registry import Dataset
 
-__all__ = ["clinical", "download", "import_", "manifest", "migrate", "setup", "unpack", "verify"]
+__all__ = ["download", "manifest", "migrate", "setup", "verify"]
 
 # Folders checked in parallel, unless the caller says otherwise.
 CHECK_WORKERS = 16
@@ -129,6 +128,7 @@ def _download_images(
     shard: int | None,
     release: str | None,
     confirmed: dict[str, dict[str, str]],
+    held_by: list[reuse.Place],
 ) -> Any:
     """Fetch one shard of the images or all of them."""
     # Build a missing manifest here, with two exceptions. The tasks of a Slurm array start
@@ -142,8 +142,37 @@ def _download_images(
         _build_missing(ds, paths)
     confirmation = (ds.dataset_id, confirmed[ds.dataset_id]) if ds.dataset_id in confirmed else None
     return pipeline.download_images(
-        ds, paths, options, shard=shard, release=release, log=log, confirmation=confirmation
+        ds,
+        paths,
+        options,
+        shard=shard,
+        release=release,
+        log=log,
+        confirmation=confirmation,
+        held_by=held_by,
     )
+
+
+def _refuse_unobtained(ds: Dataset, paths: Paths) -> None:
+    """Say how to get a dataset that only its owner gives out, before any terms are asked.
+
+    Raises:
+        AccessRefused: it is one, and nothing of it has been imported.
+    """
+    if ds.obtain is not None and dataset_manifests.built_images_manifest(ds, paths) is None:
+        from radget.sources import authorized
+
+        public = (
+            f". Its public files: radget download {ds.dataset_id} --companions --no-images"
+            if ds.companions
+            else ""
+        )
+        raise AccessRefused(authorized.instructions(ds) + public)
+
+
+def _registered(ds: Dataset, config: PathLike) -> list[Dataset]:
+    """The registry the dataset is from, or nothing for an ad hoc dataset."""
+    return list(registry.load(config).values()) if ds.registry_sha256 and ds.repositories else []
 
 
 def _download_companions(
@@ -264,12 +293,20 @@ def download(
         for sentence in ds.not_fetched:
             log(f"{ds.dataset_id}: not fetched: {sentence}")
     with_images = images and ds.source in registry.IMAGE_SOURCES
+    if with_images:
+        _refuse_unobtained(ds, paths)
     confirmed = _confirm_terms(
         ds, images=with_images, companions=companions, accept_licence=accept_licence
     )
     if with_images:
         result["images"] = _download_images(
-            ds, paths, options, shard=shard, release=release, confirmed=confirmed
+            ds,
+            paths,
+            options,
+            shard=shard,
+            release=release,
+            confirmed=confirmed,
+            held_by=reuse.places(ds, _registered(ds, config), root),
         )
     if companions:
         result["companions"] = _download_companions(
@@ -336,161 +373,6 @@ def verify(
         images=images,
         log=log,
     )
-    return save_result(result, out)
-
-
-def import_(
-    dataset: str | Dataset,
-    file: str | Path,
-    companion: str | None = None,
-    expect_sha256: str | None = None,
-    accept_licence: bool = False,
-    release: str | None = None,
-    root: PathLike = None,
-    data_root: PathLike = None,
-    manifest_root: PathLike = None,
-    config: PathLike = None,
-    out: PathLike = None,
-    verbose: bool = True,
-) -> dict[str, Any]:
-    """Copy a file you have into a dataset. On the command line this is radget import.
-
-    Without companion, a file the size of one in the built images manifest is taken for that
-    file (a Zenodo zip fetched elsewhere, say). Its checksum must match, and it is placed so
-    that the download skips it. Any other file goes to the dataset's manual companion.
-
-    A file is refused if its sha256 differs from expect_sha256 or the registry's pin, or if it
-    is named .zip and is not a ZIP archive. It is copied, never moved, unpacked or run. It gets
-    a manifest or ledger line and a deep check, as a download does.
-
-    root, data_root, manifest_root, config, out and verbose are described in radget.api.
-
-    Args:
-        dataset: the registered dataset.
-        file: the local file.
-        companion: the manual companion's accession. The file then goes to it.
-        expect_sha256: refuse the file unless its sha256 is this.
-        accept_licence: confirm restrictive or unclear terms of the dataset or companion.
-        release: images manifest to match the file against (default: the registry's, or the
-            latest built).
-
-    Returns:
-        What was placed, and its verification.
-
-    Raises:
-        RadgetError: the file is refused, or terms need confirmation.
-    """
-    configure(verbose)
-    ds, paths = dataset_manifests.resolve(
-        dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root
-    )
-    result = imports.import_file(
-        ds,
-        paths,
-        file,
-        companion=companion,
-        expect_sha256=expect_sha256,
-        accept_licence=accept_licence,
-        release=release,
-        log=log,
-    )
-    return save_result(result, out)
-
-
-def unpack(
-    dataset: str | Dataset,
-    dest: str | Path,
-    file_name: str | None = None,
-    release: str | None = None,
-    root: PathLike = None,
-    data_root: PathLike = None,
-    manifest_root: PathLike = None,
-    config: PathLike = None,
-    out: PathLike = None,
-    verbose: bool = True,
-) -> dict[str, Any]:
-    """Check a dataset's ZIP archive against its checksum, then extract it into a new folder.
-
-    Nothing is written if any member of the archive has an absolute path, a ".." part or a
-    backslash, is a symbolic link, a duplicate or encrypted, or is packed with a method Python
-    cannot read. The member listing and the archive's published name go to
-    <dest>/UNPACKED.json (mode 600).
-
-    root, data_root, manifest_root, config, out and verbose are described in radget.api.
-
-    Args:
-        dataset: the registered dataset.
-        dest: a new or empty folder outside the dataset's folders.
-        file_name: which archive, by published name or object id, when the dataset holds
-            several.
-        release: images manifest that lists the archive (default: the registry's, or the latest
-            built).
-
-    Returns:
-        Counts and the archive's object id. Its published name is given only where the source's
-        names are public.
-
-    Raises:
-        RadgetError: the archive or the destination is refused.
-    """
-    configure(verbose)
-    ds, paths = dataset_manifests.resolve(
-        dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root
-    )
-    result = archives.unpack(ds, paths, dest, file_name=file_name, release=release, log=log)
-    return save_result(result, out)
-
-
-def clinical(
-    dataset: str | Dataset,
-    force: bool = False,
-    release: str | None = None,
-    root: PathLike = None,
-    data_root: PathLike = None,
-    manifest_root: PathLike = None,
-    config: PathLike = None,
-    out: PathLike = None,
-    verbose: bool = True,
-) -> dict[str, Any]:
-    """Make a dataset's clinical folder from its downloaded clinical files, or check it.
-
-    A download of the companions ends with this. The folder holds each clinical file that matches
-    its checksum under its published name (an archive extracted, one inside another too), with a
-    README.txt and a CLINICAL.json. A file that is not downloaded or does not match is left out and
-    reported, with what to run. A folder that is there and holds what a build would make now is
-    left alone. One that radget did not make is never removed.
-
-    root, data_root, manifest_root, config, out and verbose are described in radget.api.
-
-    Args:
-        dataset: the registered dataset.
-        force: build the folder again even when it is current.
-        release: not used. The folder is always built from the newest companion manifests, and
-            a release is refused so that no folder is built from some sources' files only. It
-            is a parameter so that this function takes the options of radget clinical.
-
-    Returns:
-        The dataset, the folder, its state ("built", "current", or "none" when the dataset has no
-        clinical file), how many files were placed, those left out (name, source, reason) and
-        passed, which is False when any was left out.
-
-    Raises:
-        RadgetError: a release is given, the folder was not made by radget, a leftover of an
-            interrupted build lies beside it, a manifest was changed, or the system failed as the
-            folder was written (the message gives its reason, never a path).
-    """
-    configure(verbose)
-    if release is not None:
-        raise RadgetError(
-            "radget clinical builds from the newest companion manifests; "
-            "--release is not used by it"
-        )
-    ds, paths = dataset_manifests.resolve(
-        dataset, config=config, root=root, data_root=data_root, manifest_root=manifest_root
-    )
-    result = clinical_folder.build(ds, paths, force=force, log=log)
-    if result["state"] == "built":  # the card names the folder and the checksum of its record
-        dataset_manifests.write_card(ds, paths)
     return save_result(result, out)
 
 

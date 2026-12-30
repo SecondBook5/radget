@@ -33,6 +33,48 @@ RECORDS = {p.stem: json.loads(p.read_text()) for p in FIXTURES.glob("*.json")}
 # Verified against the record pages and the API on 2026-11-17, WAW-TACE and CHAOS on 2026-12-01, BAMF-AIMI on
 # 2026-12-08 (sizes in bytes, Zenodo's MD5s).
 VERIFIED = {
+    "waw_tace_2": {  # read from Zenodo on 2026-12-30
+        "WAW-TACE-2_dataset_description.md": ("tables", 10407, "4eed4e7fa4958169d4c712e9781174f4"),
+        "clinical_data_definitions_wawtace2.csv": (
+            "tables",
+            4840,
+            "35acd85a03a7853bc7263ea96a7061de",
+        ),
+        "clinical_data_wawtace2.csv": ("tables", 22967, "97331a5d1f2c55712ef42742610a6d0c"),
+        "follow_up_wawtace2.zip": ("tables", 38505, "df7f99b0efd46c5eba7daee95be68a68"),
+        "mri_coregistered_1_wawtace2.zip": (
+            "mri_coregistered",
+            12375808638,
+            "6c6d34d2fbf9dd1770c0f3a05764ecdf",
+        ),
+        "mri_coregistered_2_wawtace2.zip": (
+            "mri_coregistered",
+            12650998845,
+            "559601a7cd40152ec03a29ea9a25e101",
+        ),
+        "mri_coregistered_3_wawtace2.zip": (
+            "mri_coregistered",
+            13318240320,
+            "2875d0fd0785e74ea503fd05731cc157",
+        ),
+        "mri_coregistered_4_wawtace2.zip": (
+            "mri_coregistered",
+            16523117223,
+            "7324ee16b91b029175c87219410cc680",
+        ),
+        "mri_coregistered_metadata.csv": ("tables", 365360, "925ba3d38d26d4b1cfe3062cf90ffc97"),
+        "mri_raw_1_wawtace2.zip": ("mri_raw", 3973706589, "ffbf156dff9fe588b0cbb0ff649069dd"),
+        "mri_raw_2_wawtace2.zip": ("mri_raw", 4637664557, "4f07742e12c7e5dac10ce08c8b5c65f1"),
+        "mri_raw_3_wawtace2.zip": ("mri_raw", 5313792899, "7484f2bdfc0e588df3de816f73bd6a78"),
+        "mri_raw_4_wawtace2.zip": ("mri_raw", 7263547384, "4a58f1a5dc8701409941605ade73e596"),
+        "mri_raw_metadata.csv": ("tables", 513018, "a8d988c7d42cdefaef05d1d231d4881f"),
+        "organ_masks_wawtace2.zip": ("organ_masks", 87103055, "ba835d6fb41478cb466db775d07ae0ba"),
+        "tumor_masks_R1_R2_wawtace2.zip": (
+            "tumor_masks",
+            1505047,
+            "62e013658e3ca1de8b91afb366462b26",
+        ),
+    },
     "bamf_aimi": {
         "brain-mr.zip": ("brain_mr", 40125460, "61ea0e3e3bca0ed181421b92c7d51a64"),
         "breast-fdg-pet-ct.zip": ("breast_fdg_pet_ct", 805071, "7a0e9dca5934f7c448bdfdd7e5fe5c3b"),
@@ -208,6 +250,7 @@ def test_registered_zenodo_datasets_and_their_terms():
         "rad_chestct": "6406114",
         "totalsegmentator_mri": "22688334",
         "waw_tace": "12741586",
+        "waw_tace_2": "24542854",
         "chaos": "3431873",
         "bamf_aimi": "13244892",
     }
@@ -215,6 +258,7 @@ def test_registered_zenodo_datasets_and_their_terms():
         "synthrad2025_train",
         "rad_chestct",
         "chaos",
+        "waw_tace_2",
     }
     assert (
         "cc-by-nc-sa-4.0" in datasets["chaos"].licence

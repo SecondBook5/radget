@@ -59,3 +59,7 @@ no-identifiers 35906241  # PubMed id: Bakas S et al., Sci Data 2022 (the UPENN-G
 no-identifiers 17226208  # byte size of Thesaurus_26.11e.FLAT.zip (NCI Thesaurus 26.11e), pinned in src/radget/data/idc_terms.lock.json
 no-identifiers 28386717  # PubMed id: Rusu M et al., Eur Radiol 2017 (Lung-Fused-CT-Pathology)
 no-identifiers 41513658  # PubMed id: Chadha S et al., Sci Data 2026 (the Brain-Mets-Lung-MRI-Path-Segs dataset paper)
+no-identifiers 24542854  # Zenodo record id: WAW-TACE-2
+no-identifiers 20544499  # Zenodo concept record id: WAW-TACE-2, all versions
+no-identifiers 21911166  # Zenodo record id: the public example exam of UCSF-ProstateMR
+no-identifiers 87103055  # file size in bytes: organ_masks_wawtace2.zip of WAW-TACE-2

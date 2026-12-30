@@ -273,7 +273,11 @@ def test_without_ascli_nothing_is_written(tmp_path, site, monkeypatch):
 
 
 def test_ascli_without_ascp_stops_at_the_first_file(tmp_path, site, ascli, monkeypatch):
-    monkeypatch.setattr("time.sleep", lambda _: pytest.fail("no other attempt could work"))
+    def sleep(seconds):  # subprocess itself sleeps for up to 0.05 s until a program has ended
+        if seconds > 0.1:
+            pytest.fail("no other attempt could work")
+
+    monkeypatch.setattr("time.sleep", sleep)
     ascli.error, ascli.fails = "No Aspera transfer module or SDK found.", ["receive"]
     ascli.install()
     got = fetch(tmp_path / "root", aspera=True, workers=1)

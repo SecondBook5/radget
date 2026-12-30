@@ -6,6 +6,21 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ### Added
 
+- `radget cohort`: patients from several datasets, chosen by their own records. `create` reads the clinical tables (never images), applies a recipe and writes relational Parquet tables, a lockfile without patient ids and the manifests of the chosen patients' images; `report` gives the counts and the download size; `download`, `verify`, `export` (Parquet, CSV, DuckDB) and `query` work on the result. A person who is in two datasets counts once where a shared id or a published table shows it, every harmonized value keeps its source column and original text, and survival from different starting points is never pooled. Clinical tables whose patients do not match the images by sex are not used, as in Colorectal-Liver-Metastases. Eleven recipes ship with it ([docs/cohort.md](docs/cohort.md), [docs/harmonization.md](docs/harmonization.md)).
+- RTOG 0617 (`nsclc_cetuximab`): under NIH controlled access, so radget imports your copy and does not download it. TCIA's public list of its series says who has what.
+- Clinical tables from IDC as companions of `cptac_luad`, `cptac_lscc`, `cptac_gbm`, `cptac_hnscc`, `cptac_pda`, `cptac_ucec`, `cptac_brca`, `cptac_coad` and `cptac_ov`; the last three do not report survival. Overall survival is documented for `nsclc_radiomics` and `upenn_gbm`.
+- Thirteen datasets of the liver, kidney, prostate and colorectum. From IDC v25: `c4kc_kits`, `psma_pet_ct_lesions`, `cmb_pca`, `cmb_crc` and `stageii_colorectal_ct`. From Zenodo: `waw_tace_2`. From several hosts at once: `kits23`, `knight`, `plc_cect` and `picai`. Given out only by their owners: `ucsf_rmac`, `ucsf_prostatemr` and `lund_probe`.
+- The `hosted` source: a dataset whose files are on Hugging Face, GitHub, an open S3 bucket, Zenodo or https addresses, several at once. Each repository is pinned to a commit, a record version or the digest of a listing, and each file is checked against what its host publishes; the manifest says when that is no more than a size. A new dataset on one of these hosts needs a registry entry and no code ([docs/hosted.md](docs/hosted.md)).
+- The `authorized` source: a dataset that only its owner gives out. radget says how to apply, never downloads it, and `radget import <dataset> <folder>` sorts, copies, hashes and verifies what you received ([docs/authorized.md](docs/authorized.md)).
+- Every registered dataset has `facts`: diseases, counts with their units, contrast phases, annotations, clinical columns, outcomes with the moment their time is counted from, overlaps with other datasets and cautions. [docs/coverage.md](docs/coverage.md) lists them.
+- `radget search --disease`, `--endpoint`, `--annotation`, `--phase`, `--min-patients`, `--access`, `--clinical`, `--molecular`, `--pathology` and `--longitudinal` choose registered datasets by these facts. A search without them is as before.
+- `radget discover` lists what a whole repository holds (IDC, TCIA, the Registry of Open Data on AWS; Hugging Face and Zenodo by words) and which of it radget registers.
+- `radget capabilities` gives what radget supports for each dataset as a table for programs.
+- The README is shorter: the sizes and terms of selected datasets, the limits and the troubleshooting have pages of their own (`docs/selected_datasets.md`, `docs/scope.md`, `docs/troubleshooting.md`).
+- `radget check` tries a dataset: it builds the manifest from the live source, downloads the smallest file of each group and verifies it. What it last found is recorded in the package.
+- Clinical tables that are among a dataset's own files (`waw_tace`, `waw_tace_2`, `kits23`, `knight`, `plc_cect`, `picai`) land in its clinical folder. `cptac_ccrcc` has a new companion with its clinical table from IDC.
+- A download shares a file that another dataset under the same root already holds, after checking it, instead of fetching it again (`knight` uses the images of `kits23`).
+- Stony Brook University's COVID-19 positive cases from IDC v25 (`covid_19_ny_sbu`; CC BY 4.0): CT (3,730 series of 458 patients, 292.7 GB) and PET (12 series) are fetched by default; the chest radiographs and the few other series are listed and off. Its `tcia_files` companion pins the clinical table (outcomes, comorbidities, vital signs, laboratory values) and the file describing the table's columns; both land in the clinical folder.
 - `radget clinical <dataset>` (`radget.clinical()`): a dataset's clinical tables, ready to open. `radget download <dataset> --companions` and `radget download nlst --extras` now end by making a `clinical/` folder: the dataset's clinical files (TCIA's files typed as Clinical Data, the GDC's clinical supplement tables, NLST's clinical package), under the names their source published, archives extracted, nested archives too (three levels), without the archivers' leftovers (`__MACOSX/`, `.DS_Store`, `Thumbs.db`, AppleDouble `._` files), each checked against the checksum of its download. It holds `README.txt` and a private `CLINICAL.json` (schema `radget.clinical/1`) that say where each file came from. A file that cannot be placed is left out with the reason and the others are placed; the command exits 1 then, and the exit status of a download never changes. A second run finds the folder current and writes nothing, `--force` builds it again, and a folder that radget did not make is never removed.
 - `tcia_files` companions for NSCLC-Radiomics (Lung1), NSCLC-Radiomics-Genomics (Lung3), NSCLC Radiogenomics, LIDC-IDRI and Mediastinal-Lymph-Node-SEG: their clinical tables on TCIA, pinned by size and sha256 (`radget download <dataset> --companions`). The NSCLC Radiogenomics companion also pins the page's AIM annotations, and the LIDC-IDRI one its radiologists' XML annotations and nodule counts. Lung1's and Lung3's are under CC BY-NC 3.0, so their download asks to confirm the terms (`--accept-licence`).
 - A companion in the registry may say which of its files are clinical: `clinical = ["<name or glob>", ...]`, or `clinical = []` for none.
@@ -13,10 +28,21 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ### Changed
 
+- `radget idc --describe` names the portal venous phase (`venous`), which it counted as `other`.
+- `radget idc --describe` reads more phase labels as they are meant: a bolus-tracking or SmartPrep series is a scout, "WO" and "without IV contrast" are non-contrast unless the text names contrast as well, and "70 sec portal venous" is venous. An "apparent diffusion coefficient", a nephrectomy and a frame time ("80-100sec Dyn") are not nephrographic.
+- `--refetch-mismatched` says when the last verification lists nothing to fetch again, and with `--limit` it removes only the objects within the limit.
+- `radget check` ends with status 1 when a group could not be tried or failed.
+- `radget info` gives what a dataset is documented to hold (`documented`): diseases, counts, annotations, clinical columns, outcomes, overlaps and cautions.
+- `radget info` and `radget search` say which group holds the nodule masks of LIDC-IDRI.
+- A message about a missing clinical table names `--companions --no-images`, so that following it does not download the images.
+- A misspelled `--disease` lists the nearest names, also by a single word of theirs.
+- `docs/datasets.md` is written from the registry by `python docs/tables.py`.
 - `radget unpack` refuses a destination inside the clinical folder, and its result has `skipped` (members left out of the extraction: always 0).
 
 ### Fixed
 
+- `-o /dev/stdout` with the output redirected to a file (`>> log.txt`) replaced the whole file. It now adds to it.
+- The version that manifests and cards record is the one of the running code. In a checkout it could be that of an older installation.
 - On Windows with Python 3.12 or 3.13, Ctrl-C during a download was not noticed until an object had finished.
 - On macOS, `radget unpack` let its listing replace a member named `unpacked.json`; such an archive is now refused.
 - `radget tcia` counted the images of S0819, CALGB50303 and eight other NCTN trials as DICOM series lists, not as limited, because TCIA marks them Public although they are under NIH controlled access or an NCTN/NCORP Data Archive License. A download under such a licence, TCIA Restricted or TCIA Limited is now limited, whatever TCIA marks it.

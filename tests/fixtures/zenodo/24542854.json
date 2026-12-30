@@ -1,0 +1,211 @@
+{
+  "id": 24542854,
+  "conceptrecid": "20544499",
+  "doi": "10.5281/zenodo.24542854",
+  "conceptdoi": "10.5281/zenodo.20544499",
+  "metadata": {
+    "title": "WAW-TACE-2: A Multiparametric MRI Dataset of Hepatocellular Carcinoma with Tumor Segmentations and Outcomes after Chemoembolization",
+    "doi": "10.5281/zenodo.24542854",
+    "publication_date": "2026-11-25",
+    "access_right": "open",
+    "creators": [
+      {
+        "name": "Wojtczak, Zuzanna"
+      },
+      {
+        "name": "Pierzkała, Katarzyna"
+      },
+      {
+        "name": "Tsevegmed, Belgutei"
+      },
+      {
+        "name": "Łuczak, Jan"
+      },
+      {
+        "name": "Gibiński, Krzysztof"
+      },
+      {
+        "name": "Lamparski, Krzysztof"
+      },
+      {
+        "name": "Korzeniowski, Krzysztof"
+      },
+      {
+        "name": "Stypułkowski, Jan"
+      },
+      {
+        "name": "Wróblewski, Tadeusz"
+      },
+      {
+        "name": "Mech, Katarzyna"
+      },
+      {
+        "name": "Nyckowski, Paweł"
+      },
+      {
+        "name": "Bartnik, Krzysztof"
+      }
+    ],
+    "license": {
+      "id": "cc-by-nc-4.0"
+    },
+    "relations": {
+      "version": [
+        {
+          "index": 1,
+          "is_last": true,
+          "parent": {
+            "pid_type": "recid",
+            "pid_value": "20544499"
+          }
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "id": "1bf0bbba-2422-4004-9358-23f8fbf44ce3",
+      "key": "follow_up_wawtace2.zip",
+      "size": 38505,
+      "checksum": "md5:df7f99b0efd46c5eba7daee95be68a68",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/follow_up_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "9a12c3cc-48e0-4a64-8502-acb3f75a91f3",
+      "key": "mri_coregistered_2_wawtace2.zip",
+      "size": 12650998845,
+      "checksum": "md5:559601a7cd40152ec03a29ea9a25e101",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_coregistered_2_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "b622e14b-8912-4414-9dc8-37724c32afaf",
+      "key": "mri_raw_1_wawtace2.zip",
+      "size": 3973706589,
+      "checksum": "md5:ffbf156dff9fe588b0cbb0ff649069dd",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_raw_1_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "d867e118-ea77-4d79-9d9b-b03a0a585f4c",
+      "key": "clinical_data_wawtace2.csv",
+      "size": 22967,
+      "checksum": "md5:97331a5d1f2c55712ef42742610a6d0c",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/clinical_data_wawtace2.csv/content"
+      }
+    },
+    {
+      "id": "2d931131-2e27-4e9c-b3b1-4dd635bc809b",
+      "key": "organ_masks_wawtace2.zip",
+      "size": 87103055,
+      "checksum": "md5:ba835d6fb41478cb466db775d07ae0ba",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/organ_masks_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "9632fa35-9d46-46fc-9030-7616b3bfefe2",
+      "key": "clinical_data_definitions_wawtace2.csv",
+      "size": 4840,
+      "checksum": "md5:35acd85a03a7853bc7263ea96a7061de",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/clinical_data_definitions_wawtace2.csv/content"
+      }
+    },
+    {
+      "id": "f53bf746-85e9-441a-b83a-1e5ea087e098",
+      "key": "mri_coregistered_4_wawtace2.zip",
+      "size": 16523117223,
+      "checksum": "md5:7324ee16b91b029175c87219410cc680",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_coregistered_4_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "66ead1e5-8671-4521-bec9-1dd554c85b4d",
+      "key": "mri_coregistered_metadata.csv",
+      "size": 365360,
+      "checksum": "md5:925ba3d38d26d4b1cfe3062cf90ffc97",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_coregistered_metadata.csv/content"
+      }
+    },
+    {
+      "id": "c57969e3-78cf-45a6-97fc-78676f17940d",
+      "key": "mri_coregistered_1_wawtace2.zip",
+      "size": 12375808638,
+      "checksum": "md5:6c6d34d2fbf9dd1770c0f3a05764ecdf",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_coregistered_1_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "41468a08-3dc7-4ab9-b1c4-c5bbf4664a17",
+      "key": "mri_coregistered_3_wawtace2.zip",
+      "size": 13318240320,
+      "checksum": "md5:2875d0fd0785e74ea503fd05731cc157",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_coregistered_3_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "c9bd825c-da4a-4cf6-808d-bdb38d81ad69",
+      "key": "mri_raw_4_wawtace2.zip",
+      "size": 7263547384,
+      "checksum": "md5:4a58f1a5dc8701409941605ade73e596",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_raw_4_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "8cb6ce3a-4071-493e-9945-2450fd92cba8",
+      "key": "mri_raw_2_wawtace2.zip",
+      "size": 4637664557,
+      "checksum": "md5:4f07742e12c7e5dac10ce08c8b5c65f1",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_raw_2_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "eed24ef1-a705-46e7-87aa-48ea232d15e4",
+      "key": "mri_raw_metadata.csv",
+      "size": 513018,
+      "checksum": "md5:a8d988c7d42cdefaef05d1d231d4881f",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_raw_metadata.csv/content"
+      }
+    },
+    {
+      "id": "1d3e3289-59cd-4429-80cc-017086f0616e",
+      "key": "mri_raw_3_wawtace2.zip",
+      "size": 5313792899,
+      "checksum": "md5:7484f2bdfc0e588df3de816f73bd6a78",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/mri_raw_3_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "7acf6e26-593f-448c-96a7-5cd325c1de79",
+      "key": "tumor_masks_R1_R2_wawtace2.zip",
+      "size": 1505047,
+      "checksum": "md5:62e013658e3ca1de8b91afb366462b26",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/tumor_masks_R1_R2_wawtace2.zip/content"
+      }
+    },
+    {
+      "id": "5dc8d17d-95aa-435a-9d3a-8f9f3c2e3565",
+      "key": "WAW-TACE-2_dataset_description.md",
+      "size": 10407,
+      "checksum": "md5:4eed4e7fa4958169d4c712e9781174f4",
+      "links": {
+        "self": "https://zenodo.org/api/records/24542854/files/WAW-TACE-2_dataset_description.md/content"
+      }
+    }
+  ]
+}

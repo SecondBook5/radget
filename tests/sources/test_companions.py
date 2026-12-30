@@ -42,7 +42,7 @@ RAW = "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE1nnn/GSE1234/suppl/GSE1234_RAW
 
 def test_safe_ext_and_slug():
     assert common.safe_ext("x.wxs.aliquot_ensemble_masked.maf.gz") == ".maf.gz"
-    assert common.safe_ext("nationwidechildrens.org_clinical.TCGA-05-4244.xml") == ".xml"
+    assert common.safe_ext("nationwidechildrens.org_clinical.TCGA-00-0000.xml") == ".xml"
     assert common.safe_ext("noext") == ""
     assert common.slug("Gene Expression Quantification") == "gene_expression_quantification"
 

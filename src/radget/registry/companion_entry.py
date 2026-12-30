@@ -13,6 +13,7 @@ from typing import Any
 from radget.errors import ConfigError
 from radget.registry.group_entry import read_packages
 from radget.registry.models import Companion, PinnedFile
+from radget.registry.repository_entry import read_web_files
 from radget.registry.schema import (
     ACCESSION,
     COMPANION_KEYS,
@@ -108,20 +109,21 @@ def _read_companion(table: dict[str, Any], *, source: str, accession: str, where
         confirm=read_text(table, "confirm", where, required=False),
         files=_read_pinned_files(table.get("files"), where),
         packages=read_packages(table.get("packages"), where),
+        downloads=read_web_files(table.get("downloads"), where),
         clinical=_read_clinical(table, where),
     )
 
 
 # A file name or a glob of one: no "/" (no folder) and no line break (\Z, since $ lets a name
 # end with one)
-_CLINICAL_NAME = re.compile(r"^[^/\n]+\Z")
+CLINICAL_NAME = re.compile(r"^[^/\n]+\Z")
 
 
 def _read_clinical(table: dict[str, Any], where: str) -> tuple[str, ...] | None:
     """The names or globs that say which files are clinical: None when the key is absent."""
     if "clinical" not in table:
         return None
-    return read_strings(table["clinical"], f"{where} clinical", _CLINICAL_NAME, empty=True)
+    return read_strings(table["clinical"], f"{where} clinical", CLINICAL_NAME, empty=True)
 
 
 def _read_pinned_files(value: object, where: str) -> tuple[PinnedFile, ...]:
@@ -160,19 +162,23 @@ def _check_keys_go_with_source(table: dict[str, Any], source: str, where: str) -
         )
     if source not in CONFIRMING and "confirm" in table:
         raise ConfigError(
-            f"{where}: confirm only goes with source = 'manual', 'tcia_files' or 'tcia_aspera'"
+            f"{where}: confirm only goes with source = "
+            + ", ".join(f"'{name}'" for name in CONFIRMING)
         )
     if source != "tcia_files" and "files" in table:
         raise ConfigError(f"{where}: files only goes with source = 'tcia_files'")
     if source != "tcia_aspera" and "packages" in table:
         raise ConfigError(f"{where}: packages only goes with source = 'tcia_aspera'")
+    if source != "hosted" and "downloads" in table:
+        raise ConfigError(f"{where}: downloads only goes with source = 'hosted'")
 
 
 def _pinned_names(companion: Companion) -> tuple[str, ...]:
     """The names of the files a companion pins, none for a source that pins no file name."""
     if companion.source == "manual":
         return (companion.file_name,) if companion.file_name else ()
-    return tuple(file.name for file in companion.files)
+    names = [file.name for file in companion.files]
+    return (*names, *(file.name for file in companion.downloads))
 
 
 def _check_clinical_names(companion: Companion, where: str) -> None:
@@ -214,6 +220,14 @@ def _check_tcia_aspera(companion: Companion, where: str) -> None:
         )
 
 
+def _check_hosted(companion: Companion, where: str) -> None:
+    if not companion.downloads:
+        raise ConfigError(
+            f"{where}: a hosted companion lists "
+            "downloads = [{ name = ..., url = ..., bytes = ..., sha256 = ... }]"
+        )
+
+
 def _check_manual(companion: Companion, where: str) -> None:
     if companion.file_name and not plain_file_name(companion.file_name):
         raise ConfigError(f"{where}: file_name must be a plain file name")
@@ -246,6 +260,7 @@ def _check_geo(companion: Companion, where: str) -> None:
 _SOURCE_CHECKS: dict[str, Callable[[Companion, str], None]] = {
     "tcia_files": _check_tcia_files,
     "tcia_aspera": _check_tcia_aspera,
+    "hosted": _check_hosted,
     "manual": _check_manual,
     "gdc": _check_gdc,
     "pdc": _check_pdc,

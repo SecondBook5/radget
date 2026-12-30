@@ -25,6 +25,25 @@ Only rows radget can fetch from this source: idc, tcia, synapse, direct, zenodo,
 `-l` `--limit`\
 At most this many rows.
 
+`--disease`\
+A disease by any usual name (`"kidney cancer"`, `RCC`, `HCC`). A wider term finds the narrower ones.
+
+`--endpoint`\
+A documented outcome: OS, DFS, progression.
+
+`--annotation`\
+A kind of annotation (mask, contour, box, point, score, dose, map) or a structure (`"kidney tumor"`).
+
+`--phase`\
+A contrast phase, e.g. arterial. When no dataset documents a phase or an endpoint of that name, the ones that are documented are listed.
+
+`--min-patients`\
+At least this many patients. A dataset that documents only exams is left out.\
+Python: `min_patients=100`.
+
+`--access`\
+`open`, `terms` (a licence to confirm) or `request` (only its owner gives it out).
+
 `--config`\
 Another registry file.
 
@@ -36,6 +55,10 @@ Python: `out="path"`.
 `--verified`\
 Only catalog rows the catalog's curators verified (registered datasets always show).\
 Python: `verified=True`.
+
+`--clinical`, `--molecular`, `--pathology`, `--longitudinal`\
+Only datasets with clinical tables, with molecular companions, with slides, with follow-up of the same patients.\
+Python: `clinical=True`, ...
 
 `-csv` `--csv`\
 Command line only. Returns results in CSV format.\
@@ -51,6 +74,11 @@ Python: use `verbose=False`.
 radget search lung nodule --modality CT --andor and --limit 10
 radget search tumor --region brain --verified       # catalog rows checked by its curators
 radget search lung --source idc --csv -o lung.csv   # only what radget can fetch from IDC
+radget search --disease "kidney cancer" --modality CT --annotation mask --min-patients 200
+radget search --disease HCC --endpoint OS --clinical --access open
+radget search --phase arterial --min-patients 200
+radget search --disease "prostate cancer" --longitudinal
+radget search --disease "kidney cancer" --molecular --pathology
 ```
 ```python
 # Python
@@ -59,8 +87,15 @@ import radget
 radget.search(["lung", "nodule"], modality="CT", andor="and", limit=10)
 radget.search("tumor", region="brain", verified=True)
 radget.search("lung", source="idc", out="lung.csv")
+radget.search(disease="kidney cancer", modality="CT", annotation="mask", min_patients=200)
 ```
 &rarr; Returns one row per match: `name`, `radget_dataset`, `radget_source`, `origin` (registry or catalog), `verified`, `modalities`, `body_regions`, and for catalog rows `catalog` (`radiology_dataset_db`, or `radget` for rows added with [`radget catalog promote`](catalog.md#radget-catalog-promote)), `num_patients`, `num_images`, `paper_title`, `paper_year`, `paper_link`, `pubmed`, `dataset_link`.
+
+# Searching by what a dataset holds
+
+The options from `--disease` to `--longitudinal` read what the publisher of each registered dataset documents, as recorded in the registry ([coverage page](coverage.md)). The literature catalog does not record these, so with any of them only registered datasets are found, and each row also has `diseases`, `patients`, `counts`, `endpoints`, `annotations` and `access`.
+
+This is a search of datasets, not of patients. That a dataset documents overall survival does not say that every patient has it, or that its survival can be compared with another dataset's.
 
 # Keeping the catalog current
 

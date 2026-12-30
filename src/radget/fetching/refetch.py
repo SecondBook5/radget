@@ -6,6 +6,7 @@ Nothing else removes the files of a finished object. This module does so only on
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,8 @@ from radget.fetching.ledger import record_removal
 from radget.fetching.verification import check, expect, recorded_checksums
 from radget.hashing import remove_read_only
 from radget.output import Log
+
+CHECKED_AT_ONCE = 8  # objects read in full in parallel
 
 
 def mismatched(mdir: Path) -> set[str]:
@@ -29,7 +32,13 @@ def mismatched(mdir: Path) -> set[str]:
 
 
 def clear_mismatched(
-    mdir: Path, area: Path, candidates: set[str], *, shard: int | None = None, log: Log = print
+    mdir: Path,
+    area: Path,
+    candidates: set[str],
+    *,
+    shard: int | None = None,
+    limit: int | None = None,
+    log: Log = print,
 ) -> list[str]:
     """Remove the candidates that still do not match the manifest, so that they are placed again.
 
@@ -41,6 +50,7 @@ def clear_mismatched(
         area: the folder relpaths start from.
         candidates: the object ids to check.
         shard: look in this shard only (default: in all).
+        limit: look at the first objects of a shard only, those that a pilot run places again.
         log: where a line per removal goes.
 
     Returns:
@@ -53,14 +63,16 @@ def clear_mismatched(
     id_column = manifests.id_column(summary)
     release = manifests.release_of(summary)
     recorded = recorded_checksums(mdir, summary)
+    rows = [row for row in _rows_of(mdir, summary, shard, limit) if row[id_column] in candidates]
+
+    def checked(row: dict[str, str]) -> tuple[str, str]:
+        return check(area / row["relpath"], expect(row, idc=idc, recorded=recorded), deep=True)
+
+    with ThreadPoolExecutor(max_workers=CHECKED_AT_ONCE) as pool:
+        found = list(pool.map(checked, rows))
     removed = []
-    for row in _rows_of(mdir, summary, shard):
-        object_id = row[id_column]
-        if object_id not in candidates:
-            continue
-        folder = area / row["relpath"]
-        expected = expect(row, idc=idc, recorded=recorded)
-        status, note = check(folder, expected, deep=True)
+    for row, (status, note) in zip(rows, found, strict=True):
+        object_id, folder = row[id_column], area / row["relpath"]
         if status != "mismatch":
             continue
         remove_read_only(folder)
@@ -71,11 +83,12 @@ def clear_mismatched(
 
 
 def _rows_of(
-    manifest_dir: Path, summary: dict[str, Any], shard: int | None
+    manifest_dir: Path, summary: dict[str, Any], shard: int | None, limit: int | None
 ) -> list[dict[str, str]]:
-    """The rows of one shard, or of all shards. The shard files are checked first."""
-    if shard is None:
-        return list(manifests.rows(manifest_dir, summary))
-    path = manifest_dir / manifests.shard_name(shard)
-    manifests.check_shard(path, summary)
-    return manifests.read_csv(path)
+    """The first rows of one shard, or of each. The shard files are checked first."""
+    rows = []
+    for number in range(int(summary["shards"])) if shard is None else [shard]:
+        path = manifest_dir / manifests.shard_name(number)
+        manifests.check_shard(path, summary)
+        rows += manifests.read_csv(path)[:limit]
+    return rows

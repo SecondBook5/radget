@@ -3,8 +3,12 @@
 Table results are DataFrames and run results are dicts. Progress lines go to stderr, and every
 function raises RadgetError with a clear message. All the functions are also in radget.
 
-- datasets: manifest, download, verify, migrate, setup, import_, unpack, clinical
+- datasets: manifest, download, verify, migrate and setup
+- files: import_, unpack and clinical
 - lookup: search, find, info, list and cite
+- repositories: discover, capabilities and check
+- cohorts: cohort_create, cohort_list and cohort_show
+- cohort_contents: cohort_report, cohort_query, cohort_download, cohort_verify and cohort_export
 - curation: the maintainers' catalog and term tools
 - sources, tcia_sources, molecular: one function per source
 
@@ -28,6 +32,14 @@ download it returns the dataset id and the results of manifest, download and ver
 not used.
 """
 
+from radget.api.cohort_contents import (
+    cohort_download,
+    cohort_export,
+    cohort_query,
+    cohort_report,
+    cohort_verify,
+)
+from radget.api.cohorts import cohort_create, cohort_list, cohort_show
 from radget.api.curation import (
     catalog_mine,
     catalog_promote,
@@ -35,24 +47,28 @@ from radget.api.curation import (
     terms_draft,
     terms_promote,
 )
-from radget.api.datasets import (
-    clinical,
-    download,
-    import_,
-    manifest,
-    migrate,
-    setup,
-    unpack,
-    verify,
-)
+from radget.api.datasets import download, manifest, migrate, setup, verify
+from radget.api.files import clinical, import_, unpack
 from radget.api.lookup import cite, find, info, list_, search, shell
+from radget.api.repositories import capabilities, check, discover
 
 __all__ = [
+    "capabilities",
     "catalog_mine",
     "catalog_promote",
     "catalog_update",
+    "check",
     "cite",
     "clinical",
+    "cohort_create",
+    "cohort_download",
+    "cohort_export",
+    "cohort_list",
+    "cohort_query",
+    "cohort_report",
+    "cohort_show",
+    "cohort_verify",
+    "discover",
     "download",
     "find",
     "import_",

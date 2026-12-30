@@ -95,9 +95,9 @@ class Reference:
     title: str
     journal: str
     year: int
-    volume: str
-    pages: str
     doi: str
+    volume: str = ""  # a preprint has no volume and no pages
+    pages: str = ""
     pubmed: int | None = None
     issue: str = ""
 
@@ -105,7 +105,8 @@ class Reference:
         """Vancouver-style citation."""
         issue = f"({self.issue})" if self.issue else ""
         pmid = f" PMID: {self.pubmed}." if self.pubmed else ""
-        where = f"{self.journal}. {self.year};{self.volume}{issue}:{self.pages}"
+        printed = f";{self.volume}{issue}:{self.pages}" if self.volume else ""
+        where = f"{self.journal}. {self.year}{printed}"
         return f"{self.authors} {self.title} {where}. doi:{self.doi}.{pmid}"
 
     def bibtex(self) -> str:

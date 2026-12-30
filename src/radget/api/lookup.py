@@ -14,7 +14,7 @@ from radget import registry
 from radget.citations import cite as cite_text
 from radget.cohort import card, dataset_manifests, pipeline
 from radget.cohort.layout import Paths
-from radget.discovery import catalog
+from radget.discovery import catalog, facts_filter
 from radget.discovery.annotation_search import Found
 from radget.discovery.annotation_search import collections as find_collections
 from radget.discovery.annotation_search import notes as find_notes
@@ -26,15 +26,14 @@ from radget.output import PathLike, configure, log, note, save, table
 from radget.registry import Companion, Dataset
 
 
-def _as_list(value: str | list[str] | None) -> list[str]:
+def as_list(value: str | list[str] | None) -> list[str]:
     """One name or many, as a list."""
     return [value] if isinstance(value, str) else list(value or [])
 
 
 def _registered(names: str | list[str], config: PathLike) -> list[Dataset]:
     """The registered datasets of one id or a list of ids."""
-    names = [names] if isinstance(names, str) else names
-    return [registry.get(name, config) for name in names]
+    return registry.get_all(as_list(names), config)
 
 
 # ----------------------------------------------------------------------
@@ -50,6 +49,16 @@ def search(
     verified: bool = False,
     andor: str = "or",
     limit: int | None = None,
+    disease: str | None = None,
+    endpoint: str | None = None,
+    annotation: str | None = None,
+    phase: str | None = None,
+    min_patients: int | None = None,
+    access: str | None = None,
+    clinical: bool = False,
+    molecular: bool = False,
+    pathology: bool = False,
+    longitudinal: bool = False,
     config: PathLike = None,
     json: bool = False,
     out: PathLike = None,
@@ -57,7 +66,10 @@ def search(
 ) -> Any:
     """Search registered datasets and the bundled catalog of public radiology datasets.
 
-    config, json, out and verbose are described in radget.api.
+    The arguments from disease to longitudinal read what each registered dataset is documented to
+    hold. The catalog does not record it, so with any of them only registered datasets are found,
+    and each row says how the dataset fits. config, json, out and verbose are described in
+    radget.api.
 
     Args:
         keywords: one or more words matched in names, titles, summaries and MeSH terms.
@@ -68,6 +80,16 @@ def search(
             always show.
         andor: "or" (any keyword) or "and" (all keywords).
         limit: at most this many rows.
+        disease: a disease by any usual name. A wider term finds the narrower ones.
+        endpoint: a documented outcome, such as OS, DFS or progression.
+        annotation: a kind (mask, contour, box, point, score, dose, map) or a structure.
+        phase: a contrast phase, such as arterial.
+        min_patients: at least this many patients.
+        access: open, terms (a licence to confirm) or request (only its owner gives it out).
+        clinical: only datasets with clinical tables.
+        molecular: only datasets with molecular companions.
+        pathology: only datasets with slides.
+        longitudinal: only datasets documented to follow patients over time.
 
     Returns:
         The matching rows, as a table.
@@ -77,9 +99,27 @@ def search(
     """
     configure(verbose)
     words = [keywords] if isinstance(keywords, str) else keywords
-    pipeline.at_least(1, limit=limit)
+    pipeline.at_least(1, limit=limit, min_patients=min_patients)
+    needs = facts_filter.Needs(
+        disease=disease,
+        endpoint=endpoint,
+        annotation=annotation,
+        phase=phase,
+        min_patients=min_patients,
+        access=access,
+        clinical=clinical,
+        molecular=molecular,
+        pathology=pathology,
+        longitudinal=longitudinal,
+    )
+    datasets = registry.load(config)
+    if needs:
+        facts_filter.check(needs)
+        for unknown in facts_filter.undocumented(needs, datasets.values()):
+            log(f"no registered dataset documents {unknown}")
+        datasets = {k: ds for k, ds in datasets.items() if facts_filter.matches(ds, needs)}
     rows = catalog.search(
-        registry.load(config),
+        datasets,
         keywords=words,
         modality=modality,
         region=region,
@@ -87,7 +127,11 @@ def search(
         verified=verified,
         andor=andor,
         limit=limit,
+        registered_only=bool(needs),
     )
+    if needs:
+        rows = [row | facts_filter.described(datasets[row["radget_dataset"]]) for row in rows]
+        log("only registered datasets: the literature catalog does not record these facts")
     message = f"{len(rows)} matches"
     if rows:
         message += f": {catalog.credit(rows)}"
@@ -162,7 +206,7 @@ def find(
     configure(verbose)
     pipeline.at_least(1, limit=limit)
     query = read_words(
-        _as_list(words),
+        as_list(words),
         exact=exact,
         andor=andor,
         modality=modality,
@@ -171,7 +215,7 @@ def find(
         age_max=age_max,
         sex=sex,
         contrast=contrast,
-        collections=find_collections(_as_list(collection)),
+        collections=find_collections(as_list(collection)),
         registered=registered,
     )
     found = find_search(registry.load(config), query, limit)
@@ -228,6 +272,7 @@ def _info_record(ds: Dataset, paths: Paths, release: str | None) -> dict[str, An
         "groups": ds.group_names,
         "download": list(ds.download),
         "not_fetched": list(ds.not_fetched),
+        "documented": facts_filter.documented(ds),
         "shards": ds.shards,
         "licence": ds.licence,
         "licence_terms_to_confirm": ds.confirm or None,
@@ -383,7 +428,7 @@ def cite(
     Raises:
         RadgetError: a dataset is not registered.
     """
-    names = [name for name in _as_list(datasets) if name != "radget"]
+    names = [name for name in as_list(datasets) if name != "radget"]
     text = cite_text(_registered(names, config), format)
     if out:
         save(text, out)

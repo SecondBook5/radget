@@ -67,19 +67,19 @@ Series and sizes are those of the default download in the IDC v25 index (GB = 10
 | TCGA-UCS (`tcga_ucs`) | **slides** | 154 | 168.3 GB | 168.3 GB | CC BY 3.0 | GDC TCGA-UCS |
 | TCGA-UVM (`tcga_uvm`) | **slides** | 150 | 102.3 GB | 102.3 GB | CC BY 3.0 | GDC TCGA-UVM |
 | CPTAC-AML (`cptac_aml`) | CT, US, **slides** | 169 | 425.3 GB | 422.8 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000554, PDC000556; TCIA files `cptac-aml` |
-| CPTAC-BRCA (`cptac_brca`) | **slides** | 653 | 123.1 GB | 123.1 GB | CC BY 4.0 | GDC CPTAC-2; PDC PDC000120, PDC000121 |
-| CPTAC-CCRCC (`cptac_ccrcc`) | CT, MR, **slides** | 1,648 | 276.8 GB | 215.4 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000127, PDC000128; TCIA files `cptac-ccrcc-tumor-annotations` |
+| CPTAC-BRCA (`cptac_brca`) | **slides** | 653 | 123.1 GB | 123.1 GB | CC BY 4.0 | GDC CPTAC-2; PDC PDC000120, PDC000121; IDC clinical table `idc-v25-cptac-brca-clinical` |
+| CPTAC-CCRCC (`cptac_ccrcc`) | CT, MR, **slides** | 1,648 | 276.8 GB | 215.4 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000127, PDC000128; IDC clinical table `idc-v25-cptac-ccrcc-clinical`; TCIA files `cptac-ccrcc-tumor-annotations` |
 | CPTAC-CM (`cptac_cm`) | CT, MR, PT, **slides** | 597 | 156.3 GB | 141.4 GB | CC BY 4.0 | GDC CPTAC-3 |
-| CPTAC-COAD (`cptac_coad`) | **slides** | 372 | 70.2 GB | 70.2 GB | CC BY 4.0 | GDC CPTAC-2; PDC PDC000116, PDC000117 |
-| CPTAC-GBM (`cptac_gbm`) | **slides** | 462 | 100.9 GB | 100.9 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000204, PDC000205 |
-| CPTAC-HNSCC (`cptac_hnscc`) | **slides** | 390 | 111.4 GB | 111.4 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000221, PDC000222; TCIA files `cptac-hnscc-tumor-annotations` |
-| CPTAC-LSCC (`cptac_lscc`) | CT, PT, **slides** | 1,314 | 509.7 GB | 479.6 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000234, PDC000232 |
-| CPTAC-LUAD (`cptac_luad`) | CT, PT, MR, **slides** | 1,585 | 521.5 GB | 481.9 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000153, PDC000149 |
-| CPTAC-OV (`cptac_ov`) | **slides** | 222 | 58.4 GB | 58.4 GB | CC BY 4.0 | GDC CPTAC-2; PDC PDC000118, PDC000119 |
-| CPTAC-PDA (`cptac_pda`) | CT, MR, PT, US, **slides** | 1,690 | 170.1 GB | 102.9 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000270, PDC000271; TCIA files `cptac-pda-tumor-annotations` |
+| CPTAC-COAD (`cptac_coad`) | **slides** | 372 | 70.2 GB | 70.2 GB | CC BY 4.0 | GDC CPTAC-2; PDC PDC000116, PDC000117; IDC clinical table `idc-v25-cptac-coad-clinical` |
+| CPTAC-GBM (`cptac_gbm`) | **slides** | 462 | 100.9 GB | 100.9 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000204, PDC000205; IDC clinical table `idc-v25-cptac-gbm-clinical` |
+| CPTAC-HNSCC (`cptac_hnscc`) | **slides** | 390 | 111.4 GB | 111.4 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000221, PDC000222; IDC clinical table `idc-v25-cptac-hnscc-clinical`; TCIA files `cptac-hnscc-tumor-annotations` |
+| CPTAC-LSCC (`cptac_lscc`) | CT, PT, **slides** | 1,314 | 509.7 GB | 479.6 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000234, PDC000232; IDC clinical table `idc-v25-cptac-lscc-clinical` |
+| CPTAC-LUAD (`cptac_luad`) | CT, PT, MR, **slides** | 1,585 | 521.5 GB | 481.9 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000153, PDC000149; IDC clinical table `idc-v25-cptac-luad-clinical` |
+| CPTAC-OV (`cptac_ov`) | **slides** | 222 | 58.4 GB | 58.4 GB | CC BY 4.0 | GDC CPTAC-2; PDC PDC000118, PDC000119; IDC clinical table `idc-v25-cptac-ov-clinical` |
+| CPTAC-PDA (`cptac_pda`) | CT, MR, PT, US, **slides** | 1,690 | 170.1 GB | 102.9 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000270, PDC000271; IDC clinical table `idc-v25-cptac-pda-clinical`; TCIA files `cptac-pda-tumor-annotations` |
 | CPTAC-SAR (`cptac_sar`) | MR, CT, PT, **slides** | 570 | 98.6 GB | 83.4 GB | CC BY 4.0 | none |
 | CPTAC-STAD (`cptac_stad`) | CT, US | 99 | 21.0 GB | none | CC BY 4.0 | GDC CPTAC-3; PDC PDC000614, PDC000615 |
-| CPTAC-UCEC (`cptac_ucec`) | MR, CT, PT, US, **slides** | 2,842 | 257.3 GB | 177.1 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000125, PDC000126; TCIA files `cptac-ucec-tumor-annotations` |
+| CPTAC-UCEC (`cptac_ucec`) | MR, CT, PT, US, **slides** | 2,842 | 257.3 GB | 177.1 GB | CC BY 4.0 | GDC CPTAC-3; PDC PDC000125, PDC000126; IDC clinical table `idc-v25-cptac-ucec-clinical`; TCIA files `cptac-ucec-tumor-annotations` |
 
 GDC companions hold open-access files only: for TCGA the project's clinical and biospecimen supplements, masked somatic mutations, gene expression and copy number; for CPTAC the project's cases with the cohort's primary sites and disease types (CPTAC-3, or CPTAC-2 for breast, colon and ovary). PDC companions are the cohort's proteome and phosphoproteome studies (processed reports, `Protein Assembly`). `cptac_sar` has no companion: none of its imaging patients is a GDC case, and the PDC lists no study of it. `cptac_cm` has no PDC companion yet, because its PDC studies name no publication.
 

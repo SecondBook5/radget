@@ -37,17 +37,17 @@ from radget.errors import IntegrityError, RadgetError, long_path_hint
 
 MAX_DEPTH = 3
 ZIP = ".zip"
-LEFTOVER_FILES = frozenset({".ds_store", "thumbs.db"})
+LEFTOVER_FILES = frozenset({".ds_store", "thumbs.db", "desktop.ini"})
 APPLEDOUBLE = "._"  # how the name of the file of a macOS file's resource fork starts
 
 
 def is_leftover(name: str) -> bool:
     """Whether a member name, as the archive has it, is an archiver's leftover.
 
-    That is a name with a `__MACOSX` part, or one whose last part is `.DS_Store` or `Thumbs.db`
-    (any case) or starts with `._` (an AppleDouble file, which macOS adds beside a file when it
-    writes to a disk that cannot hold the file's extra data). A folder member ends in "/" and a
-    name may start with "./": both are normalised.
+    That is a name with a `__MACOSX` part, or one whose last part is `.DS_Store`, `Thumbs.db` or
+    `desktop.ini` (any case) or starts with `._` (an AppleDouble file, which macOS adds beside a
+    file when it writes to a disk that cannot hold the file's extra data). A folder member ends in
+    "/" and a name may start with "./": both are normalised.
     """
     parts = [part.casefold() for part in posixpath.normpath(name.rstrip("/")).split("/")]
     last = parts[-1]

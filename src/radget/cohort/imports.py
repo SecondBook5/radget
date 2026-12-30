@@ -81,7 +81,7 @@ def same_size_rows(
         for row in manifests.rows(manifest_dir, summary)
         if row.get("stored_name")
         and int(row["bytes"]) == size
-        and (row.get("md5") or row.get("sha256"))
+        and manifests.published_checksum(row)
     ]
     return manifest_dir, rows
 
@@ -340,8 +340,7 @@ def _published_row(
     matches = [
         row
         for row in rows
-        if (row.get("md5") or local.md5) == local.md5
-        and (row.get("sha256") or local.sha256) == local.sha256
+        if manifests.has_checksums(row, local.path, md5=local.md5, sha256=local.sha256)
     ]
     if not matches:
         labels = sorted(label(ds.source, row) for row in rows)

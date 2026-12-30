@@ -47,6 +47,8 @@ def parse_group(did: str, source: str, name: str, spec: object) -> Group:
         return _zenodo_group(table)
     if source == "tcia_aspera":
         return _package_group(table)
+    if source in ("hosted", "authorized"):
+        return _path_group(table, source=source)
     if spec:
         raise ConfigError(f"{where}: {source} groups take no settings")
     return Group(name)
@@ -103,6 +105,29 @@ def _zenodo_group(table: _GroupTable) -> Group:
         )
     names = read_strings(table.spec["files"], table.where, re.compile(r"^[^/\n]+$"))
     return Group(table.name, files=names)
+
+
+# A path or a glob of one: relative, with no empty, "." or ".." part
+_PATH_PATTERN = re.compile(r"^(?!/)(?!(?:.*/)?\.{0,2}(?:/|\Z))[^\\\n]+\Z")
+
+
+def _path_group(table: _GroupTable, *, source: str) -> Group:
+    """A hosted group: paths in one of the repositories. An authorized one: paths in a folder."""
+    keys = {"from", "files"} if source == "hosted" else {"files"}
+    if set(table.spec) != keys:
+        raise ConfigError(
+            f"{table.where} needs {' and '.join(sorted(keys))}: files = [...] are paths or globs "
+            "such as 'images/*.nii.gz' ('**' stands for any folders)"
+            + (", from = '<a key of repositories>'" if source == "hosted" else "")
+        )
+    repository = table.spec.get("from", "")
+    if not isinstance(repository, str):
+        raise ConfigError(f"{table.where}: from must be a key of repositories")
+    return Group(
+        table.name,
+        files=read_strings(table.spec["files"], table.where, _PATH_PATTERN),
+        repository=repository,
+    )
 
 
 def _package_group(table: _GroupTable) -> Group:

@@ -449,3 +449,94 @@ year = 2023
 volume = "538"
 pages = "126211"
 doi = "10.1016/j.neucom.2023.03.072"
+
+[heller2021kits19]  # this and the next five checked in PubMed on 2026-12-30
+authors = "Heller N, Isensee F, Maier-Hein KH, et al."
+title = "The state of the art in kidney and kidney tumor segmentation in contrast-enhanced CT imaging: Results of the KiTS19 challenge."
+journal = "Med Image Anal"
+year = 2021
+volume = "67"
+pages = "101821"
+doi = "10.1016/j.media.2020.101821"
+pubmed = 33049579
+
+[saha2024picai]
+authors = "Saha A, Bosma JS, Twilt JJ, van Ginneken B, Bjartell A, Padhani AR, et al."
+title = "Artificial intelligence and radiologists in prostate cancer detection on MRI (PI-CAI): an international, paired, non-inferiority, confirmatory study."
+journal = "Lancet Oncol"
+year = 2024
+volume = "25"
+pages = "879-887"
+doi = "10.1016/S1470-2045(24)00220-1"
+pubmed = 38876123
+issue = "7"
+
+[rogowski2025lundprobe]
+authors = "Rogowski V, Olsson LE, Scherman J, Persson E, Kadhim M, Af Wetterstedt S, et al."
+title = "LUND-PROBE - LUND Prostate Radiotherapy Open Benchmarking and Evaluation dataset."
+journal = "Sci Data"
+year = 2025
+volume = "12"
+pages = "611"
+doi = "10.1038/s41597-025-04954-5"
+pubmed = 40216786
+issue = "1"
+
+[luo2025plccect]
+authors = "Luo J, Wan X, Du J, Liu L, Zhao L, Peng X, Wu M, Huang S, Nie X."
+title = "Comprehensive multi-phase 3D contrast-enhanced CT imaging for primary liver cancer."
+journal = "Sci Data"
+year = 2025
+volume = "12"
+pages = "768"
+doi = "10.1038/s41597-025-05125-2"
+pubmed = 40348741
+issue = "1"
+
+[sahin2026rmac]  # a preprint
+authors = "Sahin S, Diaz E, Rajagopal A, Abtahi M, Jones S, Dai Q, Kramer S, Wang ZJ, Larson PE."
+title = "UCSF RMaC: University of California San Francisco 3D Multi-Phase Renal Mass CT Dataset with Tumor Segmentations."
+journal = "medRxiv"
+year = 2026
+doi = "10.64898/2026.02.11.26346096"
+pubmed = 41728332
+
+[velarde2022lesion]
+authors = "Velarde N, Westphalen AC, Nguyen HG, Neuhaus J, Shinohara K, Simko JP, Larson PE, Magudia K."
+title = "US lesion visibility predicts clinically significant upgrade of prostate cancer by systematic biopsy."
+journal = "Abdom Radiol (NY)"
+year = 2022
+volume = "47"
+pages = "1133-1141"
+doi = "10.1007/s00261-021-03389-x"
+pubmed = 34997299
+issue = "3"
+
+[bradley2015rtog0617]  # this and the next one checked in PubMed on 2026-12-30
+authors = "Bradley JD, Paulus R, Komaki R, Masters G, Blumenschein G, Schild S, Bogart J, Hu C, Forster K, Magliocco A, Kavadi V, Garces YI, Narayan S, Iyengar P, Robinson C, Wynn RB, Koprowski C, Meng J, Beitler J, Gaur R, Curran W, Choy H."
+title = "Standard-dose versus high-dose conformal radiotherapy with concurrent and consolidation carboplatin plus paclitaxel with or without cetuximab for patients with stage IIIA or IIIB non-small-cell lung cancer (RTOG 0617): a randomised, two-by-two factorial phase 3 study."
+journal = "Lancet Oncol"
+year = 2015
+volume = "16"
+pages = "187-99"
+doi = "10.1016/S1470-2045(14)71207-0"
+pubmed = 25601342
+issue = "2"
+
+[movsas2016rtog0617]
+authors = "Movsas B, Hu C, Sloan J, Bradley J, Komaki R, Masters G, Kavadi V, Narayan S, Michalski J, Johnson DW, Koprowski C, Curran WJ, Garces YI, Gaur R, Wynn RB, Schallenkamp J, Gelblum DY, MacRae RM, Paulus R, Choy H."
+title = "Quality of Life Analysis of a Radiation Dose-Escalation Study of Patients With Non-Small-Cell Lung Cancer: A Secondary Analysis of the Radiation Therapy Oncology Group 0617 Randomized Clinical Trial."
+journal = "JAMA Oncol"
+year = 2016
+volume = "2"
+pages = "359-67"
+doi = "10.1001/jamaoncol.2015.3969"
+pubmed = 26606200
+issue = "3"
+
+[wojtczak2026wawtace2]  # a preprint, checked in medRxiv on 2026-12-30
+authors = "Wojtczak Z, Pierzkala K, Tsevegmed B, Luczak J, Gibinski K, Lamparski K, Korzeniowski K, Stypulkowski J, Wroblewski T, Mech K, Nyckowski P, Bartnik K."
+title = "WAW-TACE-2: A Multiparametric MRI Dataset of Hepatocellular Carcinoma with Tumor Segmentations and Outcomes after Chemoembolization."
+journal = "medRxiv"
+year = 2026
+doi = "10.64898/2026.12.01.26369430"

@@ -8,6 +8,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tomllib
@@ -25,6 +26,9 @@ from tests.fake_index import FakeClient, FakeIndex, contoured
 
 MODULES = [
     "search",
+    "discover",
+    "capabilities",
+    "check",
     "find",
     "info",
     "list",
@@ -46,11 +50,13 @@ MODULES = [
     "import",
     "unpack",
     "clinical",
+    "cohort",
     "catalog",
     "terms",
 ]
 ACTIONS = {  # radget catalog <action> is radget.catalog_<action>
     "catalog": ["update", "mine", "promote"],
+    "cohort": ["list", "show", "create", "report", "download", "verify", "export", "query"],
     "terms": ["draft", "promote"],
 }
 CLI_ONLY = {
@@ -1016,3 +1022,20 @@ def test_a_command_that_meets_a_path_too_long_for_windows_says_so(monkeypatch, c
     said = capsys.readouterr().err
     assert len(said.splitlines()) == 1
     assert ("use a shorter data root" in said) is (sys.platform == "win32")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no /dev/stdout")
+@pytest.mark.parametrize("stream", ["/dev/stdout", "/dev/fd/1", "/proc/self/fd/1"])
+def test_writing_to_an_open_stream_adds_to_what_the_shell_redirected(tmp_path, stream):
+    if not Path(stream).exists():
+        pytest.skip(f"no {stream} here")
+    kept = tmp_path / "log.txt"
+    kept.write_text("earlier\n")
+    kept.chmod(0o640)
+    code = f"from radget import output; output.save('result\\n', '{stream}', private=True)"
+    with open(kept, "a") as fh:
+        print("before", file=fh, flush=True)
+        subprocess.run([sys.executable, "-c", code], stdout=fh, check=True)
+        print("after", file=fh)
+    assert kept.read_text() == "earlier\nbefore\nresult\nafter\n"
+    assert stat.S_IMODE(kept.stat().st_mode) == 0o640

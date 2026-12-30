@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from radget.errors import IntegrityError, RadgetError
-from radget.hashing import sha256
+from radget.hashing import git_blob_sha1, sha256
 from radget.provenance import write_json, write_text
 from radget.registry import COMPANION_SOURCES
 
@@ -38,6 +38,28 @@ COLUMNS = [
     "version",
     "licence",
 ]
+
+
+# ----------------------------------------------------------------------
+# A row
+# ----------------------------------------------------------------------
+
+
+def published_checksum(row: dict[str, str]) -> str:
+    """The publisher's checksum of a row's file, with its kind, or "" when it gives none."""
+    for kind in ("sha256", "md5", "git_sha1"):
+        if row.get(kind):
+            return f"{kind}:{row[kind]}"
+    return ""
+
+
+def has_checksums(row: dict[str, str], file: Path, *, md5: str, sha256: str) -> bool:
+    """Whether a file, whose md5 and sha256 are given, has every checksum the row states."""
+    return (
+        (row.get("md5") or md5) == md5
+        and (row.get("sha256") or sha256) == sha256
+        and (not row.get("git_sha1") or git_blob_sha1(file) == row["git_sha1"])
+    )
 
 
 # ----------------------------------------------------------------------

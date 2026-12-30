@@ -1,0 +1,227 @@
+# The diseases a registry entry can name in its facts, for `radget search --disease` and cohort recipes.
+#
+# A key is what an entry writes. name is what people read, parents are the wider terms (a search for a parent
+# finds the narrower ones) and synonyms are other names a user may type. Only words in common use are here: a
+# synonym must mean the same disease, never a related one.
+
+[lung-cancer]
+name = "lung cancer"
+synonyms = ["lung carcinoma", "bronchogenic carcinoma"]
+
+[non-small-cell-lung-cancer]
+name = "non-small cell lung cancer"
+parents = ["lung-cancer"]
+synonyms = ["NSCLC", "non-small cell lung carcinoma"]
+
+[lung-adenocarcinoma]
+name = "lung adenocarcinoma"
+parents = ["non-small-cell-lung-cancer"]
+synonyms = ["LUAD", "adenocarcinoma of the lung"]
+
+[lung-squamous-cell-carcinoma]
+name = "lung squamous cell carcinoma"
+parents = ["non-small-cell-lung-cancer"]
+synonyms = ["LUSC", "LSCC", "squamous cell lung cancer"]
+
+[mesothelioma]
+name = "mesothelioma"
+
+[thymoma]
+name = "thymoma"
+
+[kidney-tumor]
+name = "kidney tumor"
+synonyms = ["renal mass", "renal tumor"]
+
+[kidney-cancer]
+name = "kidney cancer"
+parents = ["kidney-tumor"]
+synonyms = ["renal cancer", "renal cell carcinoma", "RCC"]
+
+[clear-cell-renal-cell-carcinoma]
+name = "clear cell renal cell carcinoma"
+parents = ["kidney-cancer"]
+synonyms = ["ccRCC", "KIRC", "CCRCC"]
+
+[papillary-renal-cell-carcinoma]
+name = "papillary renal cell carcinoma"
+parents = ["kidney-cancer"]
+synonyms = ["pRCC", "KIRP"]
+
+[chromophobe-renal-cell-carcinoma]
+name = "chromophobe renal cell carcinoma"
+parents = ["kidney-cancer"]
+synonyms = ["chRCC", "KICH"]
+
+[benign-kidney-tumor]
+name = "benign kidney tumor"
+parents = ["kidney-tumor"]
+
+[liver-cancer]
+name = "primary liver cancer"
+synonyms = ["liver cancer", "hepatic cancer"]
+
+[hepatocellular-carcinoma]
+name = "hepatocellular carcinoma"
+parents = ["liver-cancer"]
+synonyms = ["HCC", "LIHC", "hepatoma"]
+
+[cholangiocarcinoma]
+name = "cholangiocarcinoma"
+synonyms = ["bile duct cancer", "CHOL"]
+
+[intrahepatic-cholangiocarcinoma]
+name = "intrahepatic cholangiocarcinoma"
+parents = ["cholangiocarcinoma", "liver-cancer"]
+synonyms = ["ICC", "iCCA"]
+
+[combined-hepatocellular-cholangiocarcinoma]
+name = "combined hepatocellular-cholangiocarcinoma"
+parents = ["liver-cancer"]
+synonyms = ["cHCC-CCA", "mixed hepatocellular-cholangiocarcinoma"]
+
+[metastatic-disease]
+name = "metastatic disease"
+synonyms = ["metastases", "metastasis"]
+
+[liver-metastases]
+name = "liver metastases"
+parents = ["metastatic-disease"]
+synonyms = ["hepatic metastases"]
+
+[brain-metastases]
+name = "brain metastases"
+parents = ["metastatic-disease"]
+
+[colorectal-cancer]
+name = "colorectal cancer"
+synonyms = ["CRC", "bowel cancer"]
+
+[colon-cancer]
+name = "colon cancer"
+parents = ["colorectal-cancer"]
+synonyms = ["colon adenocarcinoma", "COAD"]
+
+[rectal-cancer]
+name = "rectal cancer"
+parents = ["colorectal-cancer"]
+synonyms = ["rectal adenocarcinoma", "rectum adenocarcinoma", "READ"]
+
+[prostate-cancer]
+name = "prostate cancer"
+synonyms = ["prostate carcinoma", "prostate adenocarcinoma", "PCa", "PRAD"]
+
+[bladder-cancer]
+name = "bladder cancer"
+synonyms = ["BLCA", "urothelial bladder carcinoma"]
+
+[testicular-cancer]
+name = "testicular germ cell tumor"
+synonyms = ["testicular cancer", "TGCT"]
+
+[breast-cancer]
+name = "breast cancer"
+synonyms = ["breast carcinoma", "BRCA"]
+
+[ovarian-cancer]
+name = "ovarian cancer"
+synonyms = ["ovarian carcinoma"]
+
+[cervical-cancer]
+name = "cervical cancer"
+synonyms = ["CESC", "cancer of the cervix"]
+
+[uterine-cancer]
+name = "uterine cancer"
+
+[endometrial-cancer]
+name = "endometrial cancer"
+parents = ["uterine-cancer"]
+synonyms = ["UCEC", "corpus endometrial carcinoma"]
+
+[uterine-carcinosarcoma]
+name = "uterine carcinosarcoma"
+parents = ["uterine-cancer"]
+synonyms = ["UCS"]
+
+[pancreatic-cancer]
+name = "pancreatic cancer"
+synonyms = ["pancreatic ductal adenocarcinoma", "PDAC", "PAAD", "PDA"]
+
+[gastric-cancer]
+name = "gastric cancer"
+synonyms = ["stomach cancer", "stomach adenocarcinoma", "STAD"]
+
+[esophageal-cancer]
+name = "esophageal cancer"
+synonyms = ["oesophageal cancer", "esophageal carcinoma", "ESCA"]
+
+[head-and-neck-cancer]
+name = "head and neck cancer"
+synonyms = ["head and neck squamous cell carcinoma", "HNSCC", "HNSC"]
+
+[thyroid-cancer]
+name = "thyroid cancer"
+synonyms = ["THCA", "thyroid carcinoma"]
+
+[adrenocortical-carcinoma]
+name = "adrenocortical carcinoma"
+synonyms = ["ACC", "adrenal cancer"]
+
+[pheochromocytoma-paraganglioma]
+name = "pheochromocytoma and paraganglioma"
+synonyms = ["PCPG", "pheochromocytoma", "paraganglioma"]
+
+[glioma]
+name = "glioma"
+
+[glioblastoma]
+name = "glioblastoma"
+parents = ["glioma"]
+synonyms = ["GBM", "glioblastoma multiforme"]
+
+[low-grade-glioma]
+name = "low grade glioma"
+parents = ["glioma"]
+synonyms = ["LGG", "lower grade glioma"]
+
+[melanoma]
+name = "melanoma"
+
+[cutaneous-melanoma]
+name = "cutaneous melanoma"
+parents = ["melanoma"]
+synonyms = ["skin melanoma", "SKCM"]
+
+[uveal-melanoma]
+name = "uveal melanoma"
+parents = ["melanoma"]
+synonyms = ["UVM"]
+
+[sarcoma]
+name = "sarcoma"
+synonyms = ["SARC", "soft tissue sarcoma"]
+
+[lymphoma]
+name = "lymphoma"
+
+[diffuse-large-b-cell-lymphoma]
+name = "diffuse large B-cell lymphoma"
+parents = ["lymphoma"]
+synonyms = ["DLBC", "DLBCL"]
+
+[acute-myeloid-leukemia]
+name = "acute myeloid leukemia"
+synonyms = ["AML", "acute myeloid leukaemia"]
+
+[lymphadenopathy]
+name = "lymphadenopathy"
+synonyms = ["enlarged lymph nodes"]
+
+[covid-19]
+name = "COVID-19"
+synonyms = ["SARS-CoV-2 infection", "coronavirus disease 2019"]
+
+[healthy]
+name = "people without the disease studied"
+synonyms = ["healthy controls", "controls"]

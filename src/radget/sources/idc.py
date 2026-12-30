@@ -21,6 +21,7 @@ from radget import provenance
 from radget.cohort.manifests import already_built, write_shards, write_summary
 from radget.errors import ConfigError, RadgetError, SourceError
 from radget.registry import Dataset
+from radget.sources.idc_excerpt import HEADER_COLUMNS, QUERIED, Excerpt
 from radget.sources.idc_tables import client
 from radget.sources.idc_transfers import fetcher as fetcher  # part of the source interface
 from radget.sources.idc_transfers import mb_bytes
@@ -74,9 +75,7 @@ def series_query(ds: Dataset) -> str:
     """SQL that lists the collection's series, each with its group (NULL if none)."""
     cases = " ".join(f"WHEN {group.condition()} THEN '{group.name}'" for group in ds.groups)
     return f"""
-        SELECT crdc_series_uuid, series_aws_url, instanceCount, series_size_MB, Modality,
-               analysis_result_id, series_init_idc_version, series_revised_idc_version,
-               source_DOI, license_short_name, PatientID, StudyInstanceUID, SeriesInstanceUID,
+        SELECT {", ".join(QUERIED)},
                CASE {cases} END AS "group"
         FROM index WHERE collection_id = '{ds.accession}'"""
 
@@ -133,16 +132,79 @@ def build_manifest(
     idc_version = check_release(index, release)
     if (out / "summary.json").exists() and not force:
         raise already_built(out, ds.dataset_id)
-    query = series_query(ds)
-    table = index.sql_query(query)
+    table = _whole_collection(index, ds, idc_version)
+    selected = _selected_series(ds, table, groups=groups, shards=shards)
+    mask_index_url = _link_masks(index, table, selected)
+    return write_series(
+        ds,
+        out,
+        table[selected],
+        groups=groups,
+        shards=shards,
+        idc_version=idc_version,
+        mask_index_url=mask_index_url,
+    )
+
+
+def excerpt(datasets: list[Dataset]) -> Excerpt | None:
+    """The index's rows of the IDC datasets among these, or None when none is IDC's."""
+    accessions = [ds.accession for ds in datasets if ds.source == "idc"]
+    return Excerpt(client(), accessions) if accessions else None
+
+
+def whole_collection(ds: Dataset, release: str, index: Excerpt | None = None) -> Any:
+    """Every series of the collection, each with its group and folder, from the bundled index.
+
+    Args:
+        ds: the dataset.
+        release: the data release that the index must be of.
+        index: an excerpt that has the collection (default: the whole index).
+
+    Raises:
+        RadgetError: the installed release differs, or a series fits no group.
+        SourceError: the index has malformed or repeated ids or URLs.
+    """
+    index = index or client()
+    return _whole_collection(index, ds, check_release(index, release))
+
+
+def _whole_collection(index: Any, ds: Dataset, idc_version: str) -> Any:
+    table = index.sql_query(series_query(ds))
     if not len(table):
         raise RadgetError(f"IDC {idc_version} has no series with collection_id {ds.accession!r}")
     _check_every_series_grouped(ds, table)
     _check_identifiers(table)
     table["relpath"] = _relpaths(ds, table)
-    selected = _selected_series(ds, table, groups=groups, shards=shards)
-    mask_index_url = _link_masks(index, table, selected)
-    chosen = _with_whole_numbers(table[selected])
+    table["segmented_SeriesInstanceUID"] = None  # _link_masks fills these two
+    table["segmented_relpath"] = None
+    return table
+
+
+def write_series(
+    ds: Dataset,
+    out: Path,
+    series: Any,
+    *,
+    groups: list[str],
+    shards: int,
+    idc_version: str,
+    mask_index_url: str | None = None,
+) -> dict[str, Any]:
+    """Write the manifest of some series of the collection: all of a group's, or a cohort's.
+
+    Args:
+        ds: the dataset.
+        out: the manifest folder.
+        series: rows of whole_collection().
+        groups: the groups they are from.
+        shards: number of shards.
+        idc_version: the IDC data release.
+        mask_index_url: the address of the table that linked the masks, or None.
+
+    Returns:
+        summary.json as written.
+    """
+    chosen = _with_whole_numbers(series)
     shard_hashes = write_shards(
         out,
         chosen.to_dict("records"),
@@ -164,11 +226,33 @@ def build_manifest(
         "analysis_results": _analysis_result_counts(chosen),
         "seg_masks": _mask_counts(chosen, mask_index_url),
         **_series_origins(chosen),
-        "query": " ".join(query.split()),
+        "query": " ".join(series_query(ds).split()),
         "shard_sha256": shard_hashes,
     }
     write_summary(out, summary)
     return summary
+
+
+def headers(ds: Dataset, index: Excerpt | None = None) -> list[dict[str, Any]]:
+    """What IDC's index says of each series beyond its manifest: exam date, scanner, description.
+
+    Returns:
+        One dict per series, by crdc_series_uuid.
+    """
+    columns = ", ".join(("crdc_series_uuid", *HEADER_COLUMNS))
+    found = (index or client()).sql_query(
+        f"SELECT {columns} FROM index WHERE collection_id = '{ds.accession}'"
+    )
+    rows: list[dict[str, Any]] = found.astype(object).where(found.notna(), None).to_dict("records")
+    return rows
+
+
+def link_masks(series: Any) -> str | None:
+    """Record in some rows of whole_collection() the image series each mask was drawn on.
+
+    Every series of the collection must be among them. See _link_masks.
+    """
+    return _link_masks(client(), series, series["group"].notna())
 
 
 # ----------------------------------------------------------------------
@@ -233,8 +317,6 @@ def _link_masks(index: Any, table: Any, selected: Any) -> str | None:
     Returns:
         The address the seg_index table comes from, or None.
     """
-    table["segmented_SeriesInstanceUID"] = None
-    table["segmented_relpath"] = None
     if not (table.loc[selected, "Modality"] == "SEG").any():
         return None
     index.fetch_index("seg_index")  # pinned: same idc-index-data release as the main index

@@ -18,7 +18,7 @@ from typing import Any, NamedTuple
 
 from radget.cohort import manifests
 from radget.cohort.layout import companion_relpath
-from radget.errors import IntegrityError, RadgetError
+from radget.errors import IntegrityError, RadgetError, long_path_hint
 from radget.fetching.placement import Placed, TransferFailed, stored_path
 from radget.hashing import BLOCK, md5_and_sha256
 from radget.registry import Companion, Dataset
@@ -187,6 +187,31 @@ def _copy_hashing(source: Path, target: Path) -> _Copy:
     return _Copy(bytes=size, md5=md5.hexdigest(), sha256=sha.hexdigest())
 
 
+def place_copy(row: dict[str, str], source: Local, part: Path) -> Placed:
+    """Copy a hashed local file into part/<stored_name>, checked against its hash and its row.
+
+    Raises:
+        TransferFailed: the copy differs from what was hashed, or from the row, or it failed. The
+            reason is given without the file's path, which can name a patient.
+    """
+    try:
+        copied = _copy_hashing(source.path, stored_path(row, part))
+    except OSError as e:
+        why, hint = e.strerror or type(e).__name__, long_path_hint(e)
+        raise TransferFailed(f"copying the file failed: {why}{hint}", retry=not hint) from e
+    if copied != (source.bytes, source.md5, source.sha256):
+        raise TransferFailed(
+            "the copy differs from the file that was hashed (did it change?)", retry=False
+        )
+    if (
+        copied.bytes != int(row["bytes"])
+        or (row.get("md5") or copied.md5) != copied.md5
+        or (row.get("sha256") or copied.sha256) != copied.sha256
+    ):
+        raise TransferFailed("the file differs from the manifest's size or checksum", retry=False)
+    return Placed(1, copied.bytes, copied.sha256)
+
+
 class Fetcher(FileFetcher):
     """Copies a local file into the object folder and checks it against its row.
 
@@ -205,20 +230,7 @@ class Fetcher(FileFetcher):
                 "manual files are not downloaded: import the file again with radget import",
                 retry=False,
             )
-        copied = _copy_hashing(self.source.path, stored_path(row, part))
-        if copied != (self.source.bytes, self.source.md5, self.source.sha256):
-            raise TransferFailed(
-                "the copy differs from the file that was hashed (did it change?)", retry=False
-            )
-        if (
-            copied.bytes != int(row["bytes"])
-            or (row.get("md5") or copied.md5) != copied.md5
-            or (row.get("sha256") or copied.sha256) != copied.sha256
-        ):
-            raise TransferFailed(
-                "the file differs from the manifest's size or checksum", retry=False
-            )
-        return Placed(1, copied.bytes, copied.sha256)
+        return place_copy(row, self.source, part)
 
 
 def fetcher(release: str, opts: Any) -> Fetcher:

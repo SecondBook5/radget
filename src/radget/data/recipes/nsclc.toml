@@ -1,0 +1,15 @@
+# Non-small cell lung cancer with chest CT.
+schema = 1
+name = "nsclc"
+version = "1.0.0"
+title = "Non-small cell lung cancer"
+description = "Patients with non-small cell lung cancer and a CT, from the TCGA and CPTAC lung collections, LUNG1, NSCLC-Radiogenomics and RTOG 0617."
+datasets = ["tcga_luad", "tcga_lusc", "cptac_luad", "cptac_lscc", "nsclc_radiomics", "nsclc_radiogenomics", "nsclc_cetuximab"]
+notes = [
+    "Survival starts at diagnosis in TCGA and CPTAC and at the start of treatment in LUNG1.",
+    "NSCLC-Radiogenomics publishes survival times only for patients who died, so it has no OS endpoint here.",
+    "RTOG 0617's images (nsclc_cetuximab) are under NIH controlled access. Its patients count here by TCIA's public list of series; their survival is in dbGaP only.",
+]
+
+[include]
+modalities = ["CT"]

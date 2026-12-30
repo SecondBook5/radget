@@ -1,9 +1,9 @@
 name: Live sources
 
 # The tests that ask Zenodo and TCIA, twice a week, so that a change on their side (a registered record
-# replaced, a TCIA page reorganised) is seen before a user meets it. They read listings; no dataset is
-# downloaded. IDC is pinned to one release, so its changes arrive only when the pin is raised. MIDRC's live
-# test needs a key and is run by hand; GEO, GDC, PDC and Synapse have no live test.
+# replaced, a TCIA page reorganised) is seen before a user meets it. They read listings. A second job downloads
+# one small file per group from every provider that needs no account (about 200 MB); no dataset is downloaded. IDC is pinned to one release, so its changes arrive only when the pin is raised. MIDRC's live
+# test needs a key and is run by hand; Synapse has no live test.
 on:
   schedule:
     - cron: "17 6 * * 1,4"
@@ -30,3 +30,20 @@ jobs:
           RADGET_LIVE_ZENODO: "1"
           RADGET_LIVE_TCIA: "1"
         run: pytest tests/sources/test_zenodo_live.py tests/sources/test_tcia_files_live.py
+
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install --no-deps -e .
+      - name: Download one small file per group from every provider
+        env:
+          RADGET_LIVE_DOWNLOADS: "1"
+        run: pytest tests/test_live_acquisitions.py

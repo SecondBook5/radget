@@ -14,20 +14,42 @@ from __future__ import annotations
 import hashlib
 import os
 import tomllib
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 from radget.errors import ConfigError
 from radget.registry.dataset_entry import parse_dataset
-from radget.registry.models import Archive, Companion, Dataset, Group, Package, PinnedFile
+from radget.registry.facts import (
+    ANNOTATION_KINDS,
+    CATEGORIES,
+    Annotation,
+    Endpoint,
+    Facts,
+    Relation,
+)
+from radget.registry.models import (
+    Archive,
+    Companion,
+    Dataset,
+    Group,
+    Obtain,
+    Package,
+    PinnedFile,
+    Repository,
+    Subjects,
+    WebFile,
+)
 from radget.registry.schema import (
     ACCESSION,
     ADHOC_ONLY,
     ANALYSIS_GROUPS,
+    COMMIT,
     COMPANION_KEYS,
     COMPANION_SOURCES,
     CONFIRMING,
     DATASET_KEYS,
+    HOSTS,
     ID,
     IMAGE_SOURCES,
     LAYOUTS,
@@ -45,17 +67,21 @@ from radget.registry.schema import (
     ZENODO_RECORD,
 )
 from radget.registry.site_settings import cohort_root, site_file
-from radget.registry.values import clinical_matches, plain_file_name
+from radget.registry.values import clinical_matches, path_matches, plain_file_name
 
 __all__ = [
     "ACCESSION",
     "ADHOC_ONLY",
     "ANALYSIS_GROUPS",
+    "ANNOTATION_KINDS",
+    "CATEGORIES",
+    "COMMIT",
     "COMPANION_KEYS",
     "COMPANION_SOURCES",
     "CONFIRMING",
     "DATASET_KEYS",
     "DEFAULT_CONFIG",
+    "HOSTS",
     "ID",
     "IMAGE_SOURCES",
     "LAYOUTS",
@@ -71,16 +97,25 @@ __all__ = [
     "SOURCE_ACCESSION",
     "TCIA_SLUG",
     "ZENODO_RECORD",
+    "Annotation",
     "Archive",
     "Companion",
     "Dataset",
+    "Endpoint",
+    "Facts",
     "Group",
+    "Obtain",
     "Package",
     "PinnedFile",
+    "Relation",
+    "Repository",
+    "Subjects",
+    "WebFile",
     "clinical_matches",
     "config_path",
     "get",
     "load",
+    "path_matches",
     "plain_file_name",
     "settings",
     "site_file",
@@ -119,12 +154,25 @@ def load(path: Path | str | None = None) -> dict[str, Dataset]:
     defaults = {**raw.get("defaults", {}), **site.get("defaults", {})}
     releases = raw.get("releases", {})
     entries = _placed_by_site(registry_file, raw["datasets"], site)
-    return {
+    datasets = {
         dataset_id: parse_dataset(
             did=dataset_id, entry=entry, defaults=defaults, releases=releases, digest=digest
         )
         for dataset_id, entry in entries.items()
     }
+    _check_relations(datasets)
+    return datasets
+
+
+def _check_relations(datasets: dict[str, Dataset]) -> None:
+    """Every related dataset is registered, and is not the dataset itself."""
+    for dataset_id, ds in datasets.items():
+        for relation in ds.facts.related if ds.facts else ():
+            if relation.dataset not in datasets or relation.dataset == dataset_id:
+                raise ConfigError(
+                    f"[datasets.{dataset_id}] facts: related dataset {relation.dataset!r} "
+                    "is not another registered dataset"
+                )
 
 
 def _check_top_level(path: Path, raw: dict[str, Any]) -> None:
@@ -185,9 +233,19 @@ def get(dataset_id: str, path: Path | str | None = None) -> Dataset:
     Raises:
         ConfigError: the dataset is not registered, or the file is malformed.
     """
+    return get_all([dataset_id], path)[0]
+
+
+def get_all(dataset_ids: Iterable[str], path: Path | str | None = None) -> list[Dataset]:
+    """Several datasets of the registry, which is read once.
+
+    Raises:
+        ConfigError: one is not registered, or the file is malformed.
+    """
     datasets = load(path)
-    if dataset_id not in datasets:
-        raise ConfigError(
-            f"{dataset_id!r} is not in {config_path(path)}; registered: {', '.join(datasets)}"
-        )
-    return datasets[dataset_id]
+    for dataset_id in (ids := list(dataset_ids)):
+        if dataset_id not in datasets:
+            raise ConfigError(
+                f"{dataset_id!r} is not in {config_path(path)}; registered: {', '.join(datasets)}"
+            )
+    return [datasets[dataset_id] for dataset_id in ids]

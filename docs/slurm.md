@@ -112,6 +112,12 @@ srun -p cpushort --time=01:00:00 --mem=8G "${RADGET[@]}" unpack ct_lymph_nodes <
 
 A job has no terminal to ask on, so terms are confirmed with `--accept-licence`. `radget unpack` extracts into a folder of its own, outside the dataset's folders. If a download used other folders (`IDC_DATA`, `IDC_MANIFEST_ROOT`), pass them to `import` and `unpack` as `--data-root` and `--manifest-root`.
 
+## Cohorts
+
+`radget cohort` has no wrapper: its commands run as they are, in a job ([an example of each](cohort.md#on-a-slurm-cluster)). A cohort's download is one task and not an array, so give it time instead of tasks; a run that is stopped goes on where it was when you submit it again. For whole datasets the array of `submit.sh` is faster, and a cohort then finds their images already there.
+
+`create` took about 0.8 GB of memory for 112,681 series and about 4 GB for the 592,600 of NLST.
+
 ## A later IDC release (v26, ...)
 
 1. Update `requirements.txt` and `requirements.lock` (`idc-index`, `idc-index-data`) and `[releases] idc` in the registry, then rerun `setup_env.sh`.

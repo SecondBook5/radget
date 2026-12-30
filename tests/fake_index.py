@@ -90,6 +90,9 @@ class FakeIndex:
         roi_names=None,
         roi_algorithms=None,
         referenced=None,
+        date=None,
+        description=None,
+        manufacturer=None,
     ):
         """Add one series; the arguments from segmented on describe what IDC's other tables say about it.
 
@@ -97,7 +100,7 @@ class FakeIndex:
         list the contrast agents and routes of an image series; for a SEG: segmented (its image series),
         seg_types, seg_regions and algorithm ("MANUAL", "AUTOMATIC,MANUAL"); for an RTSTRUCT: referenced (its
         image series), roi_names and roi_algorithms. A series with none of the arguments that belong to a table
-        has no row in it.
+        has no row in it. date ("2001-02-03"), description and manufacturer are columns of the index.
         """
         n = len(self.rows) + 1
         u = str(uuid.uuid5(uuid.NAMESPACE_URL, f"fake-series-{n}"))
@@ -121,6 +124,10 @@ class FakeIndex:
                 "series_revised_idc_version": revised,
                 "PatientAge": age,
                 "PatientSex": sex,
+                "StudyDate": date,
+                "SeriesDescription": description,
+                "Manufacturer": manufacturer,
+                "ManufacturerModelName": None,
             }
         )
         if any(v is not None for v in (segmented, seg_types, seg_regions, algorithm)):
@@ -159,7 +166,8 @@ class FakeIndex:
         for col in ("instanceCount", "series_init_idc_version", "series_revised_idc_version"):
             df[col] = df[col].astype("Int64")
         df["series_size_MB"] = df["series_size_MB"].astype("float64")
-        for col in ("PatientAge", "PatientSex"):  # text for duckdb, even when no row has one
+        texts = ("PatientAge", "PatientSex", "StudyDate", "SeriesDescription", "Manufacturer")
+        for col in (*texts, "ManufacturerModelName"):  # text for duckdb, even when no row has one
             df[col] = df[col].astype("string")
         return df
 

@@ -32,11 +32,26 @@ Every dataset, from every source, lands in the same structure under one root. Co
 | `<uu>` | The first two hex characters of the object id when it is a UUID, else of `sha256(object id)`: it keeps folders small. |
 | Files in an object folder | DICOM instances as delivered (IDC instance UUIDs, TCIA's names), or one file named `<object_id><suffix>` (Synapse, GDC, PDC, GEO, Zenodo, MIDRC, TCIA files, manual imports), or the archive under its published name (direct). |
 
-**No identifiers in paths.** No folder or file name carries a patient, study or series identifier, a date of service, or an original file name that could hold one. The private mapping from object ids to PatientID, StudyInstanceUID, SeriesInstanceUID and original names lives only in the manifests and link tables, which stay on the cluster and are git-ignored. Windows has no modes 600 and 700: there these files are kept from others only by the access list of the folder they are in, so choose a data root that only you can read.
+**No identifiers in paths.** No folder or file name carries a patient, study or series identifier, a date of service, or an original file name that could hold one. The private mapping from object ids to PatientID, StudyInstanceUID, SeriesInstanceUID and original names lives only in the manifests, the link tables and the tables of cohorts, which stay on the cluster and are git-ignored. Windows has no modes 600 and 700: there these files are kept from others only by the access list of the folder they are in, so choose a data root that only you can read.
 
 **Write once.** Objects are downloaded (or, for manual imports, copied) into `<object_id>.partial`, checked, renamed into place in one step and made read-only. A finished folder is never altered; a later release's revised series land in new folders beside the old ones.
 
 **Archives stay packed.** An archive is kept as delivered. `radget unpack` extracts one, on request, into a new folder outside the dataset's folders, after checking its checksum and every member's path ([unpack](unpack.md)). The one exception is the clinical folder (below): it is derived from the downloads and rebuilt, and holds the clinical archives extracted, while the archives themselves stay packed in `companions/`.
+
+## Cohorts
+
+`radget cohort create` writes one folder per cohort beside the datasets. The images stay where their datasets have them, so two cohorts share one copy.
+
+```
+<root>/cohorts/<name>/                 mode 700: the tables name patients
+├── cohort.toml                        the recipe, as it was applied
+├── cohort.lock.json                   datasets, releases, checksums and counts; no patient ids
+├── tables/<table>.parquet             mode 600 (the columns: harmonization.md)
+└── manifests/<dataset>/<group>/       ordinary manifests of the chosen patients' objects, each with its ledger
+                                       and verifications
+```
+
+`radget cohort export` copies the tables to a folder you name, which is as private as they are.
 
 ## The cohort-store layout
 

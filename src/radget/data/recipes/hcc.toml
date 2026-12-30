@@ -1,0 +1,18 @@
+# Hepatocellular carcinoma with CT or MR.
+schema = 1
+name = "hcc"
+version = "1.0.0"
+title = "Hepatocellular carcinoma"
+description = "Patients with hepatocellular carcinoma and a CT or MR, from WAW-TACE, WAW-TACE-2, HCC-TACE-Seg, TCGA-LIHC and PLC-CECT."
+datasets = ["waw_tace", "waw_tace_2", "hcc_tace_seg", "tcga_lihc", "plc_cect"]
+notes = [
+    "PLC-CECT's cholangiocarcinomas, combined tumours and controls are left out, and so are TCGA-LIHC's mixed tumours.",
+    "WAW-TACE and WAW-TACE-2 come from the same centre and may share patients. Nothing published matches them.",
+    "Survival starts at the first TACE in the WAW datasets and at diagnosis in TCGA. HCC-TACE-Seg does not say.",
+]
+
+[include]
+modalities = ["CT", "MR"]
+
+[exclude]
+values = { histology = ["no liver cancer (control)", "intrahepatic cholangiocarcinoma", "combined hepatocellular-cholangiocarcinoma", "Hepatocholangiocarcinoma (Mixed)"] }

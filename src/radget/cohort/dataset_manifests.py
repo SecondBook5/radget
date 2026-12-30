@@ -96,6 +96,14 @@ def find_manifest(ds: Dataset, paths: Paths, source: str, release: str | None = 
     return newest
 
 
+def reads_manifest(ds: Dataset) -> bool:
+    """Whether a dataset's files are known only from a manifest that radget builds.
+
+    IDC's are in its index, and those of a dataset that only its owner gives out are imported.
+    """
+    return ds.source != "idc" and ds.obtain is None
+
+
 def built_images_manifest(ds: Dataset, paths: Paths, release: str | None = None) -> Path | None:
     """The images manifest folder if it has been built, else None."""
     if ds.source not in IMAGE_SOURCES:

@@ -1,6 +1,6 @@
 ---
 name: radget
-description: Use when someone wants to find, size, download, verify or cite public medical imaging datasets (CT, MR, PET, X-ray, whole-slide pathology) or the molecular data linked to them, such as NCI Imaging Data Commons (IDC) or The Cancer Imaging Archive (TCIA) collections, NLST, LIDC-IDRI, TCGA or CPTAC imaging cohorts, imaging datasets on Zenodo or Synapse, or GEO, GDC and PDC data for imaging patients (radiogenomics, multimodal cohorts); when imaging data must be fetched reproducibly or at scale on a Slurm cluster; or when the radget command line tool or Python package is named.
+description: Use when someone wants to find, size, download, verify or cite public medical imaging datasets (CT, MR, PET, X-ray, whole-slide pathology) or the molecular data linked to them, such as NCI Imaging Data Commons (IDC) or The Cancer Imaging Archive (TCIA) collections, NLST, LIDC-IDRI, TCGA or CPTAC imaging cohorts, imaging datasets on Zenodo or Synapse, or GEO, GDC and PDC data for imaging patients (radiogenomics, multimodal cohorts); when patients must be chosen across several datasets by disease, stage, survival, treatment or segmentation; when imaging data must be fetched reproducibly or at scale on a Slurm cluster; or when the radget command line tool or Python package is named.
 license: BSD-2-Clause
 ---
 
@@ -26,7 +26,7 @@ export RADGET_ROOT=/path/with/room        # datasets land in $RADGET_ROOT/<datas
 
 Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 
-**1. Find.** `radget search <words> [--modality CT] [--region chest] [--source idc] -l 20 -q`. Give the dataset's name or a few distinctive words. Any word matches (`-ao and`: every word), registered datasets come first, and within each part the rows that hold more of the words. A row whose `radget_dataset` is set is a registered dataset: use that id everywhere below. A row without one is a pointer from the literature catalog (`origin: catalog`). If its `radget_source` is set, a source module can still fetch it (step 10). `radget list -q` lists every registered dataset. To find which IDC collections hold annotations of a structure, by method, age or contrast ("pediatric CT with hand-drawn thymus contours"), use `radget find <words> [-m CT] [--method manual] [--age-max 17] [--contrast] -q` instead of `radget search`; each row has its `fetch` command. Even with `-q` it prints `understood:` (how it read the words) and `note:` lines (caveats on the counts) on stderr: relay them to the user with the rows, since the counts overstate what exists without them.
+**1. Find.** `radget search <words> [--modality CT] [--region chest] [--source idc] -l 20 -q`. Give the dataset's name or a few distinctive words. Any word matches (`-ao and`: every word), registered datasets come first, and within each part the rows that hold more of the words. A row whose `radget_dataset` is set is a registered dataset: use that id everywhere below. A row without one is a pointer from the literature catalog (`origin: catalog`). If its `radget_source` is set, a source module can still fetch it (step 10). `radget list -q` lists every registered dataset. To choose by what a dataset holds, use the filters `--disease "kidney cancer"`, `--endpoint OS`, `--annotation mask`, `--min-patients 100`, `--access open`, `--clinical`, `--molecular`, `--pathology`: they read what each registered dataset documents, not what each patient has. To see what a whole repository holds, registered or not, use `radget discover <idc|tcia|aws|huggingface|zenodo> [words] -q`; its `discoverable` rows are unchecked, so say so. To find which IDC collections hold annotations of a structure, by method, age or contrast ("pediatric CT with hand-drawn thymus contours"), use `radget find <words> [-m CT] [--method manual] [--age-max 17] [--contrast] -q` instead of `radget search`; each row has its `fetch` command. Even with `-q` it prints `understood:` (how it read the words) and `note:` lines (caveats on the counts) on stderr: relay them to the user with the rows, since the counts overstate what exists without them.
 
 **2. Read the card.** `radget info <id> -q` returns a JSON list with one card per id, with these fields:
 
@@ -42,6 +42,8 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 - IDC datasets: `radget idc <accession> -q` gives series, files and bytes per modality and per analysis result (`analysis_result_id`). It reads the local index (under a second and about 160 MB) and writes nothing.
 - Any dataset: `radget manifest <id> -q` writes the pinned list of objects (a few small files). Its result's `images` gives `bytes`, the object count (`series` for IDC, `objects` otherwise) and `by_group`, the same per group; add `--companions` for the molecular data (`companions`). IDC results also give `size_TB`, in TB of 10^12 bytes. On a cluster login node, run both as short jobs (Rules).
 
+- To see that a dataset still works before a long download: `radget check <id>` builds the manifest and downloads the smallest file of each group into a temporary folder.
+
 **4. Settle the scope with the user before a large download.** These choices change the bytes most:
 - **Slides.** Whole-slide images are part of the default download of the TCGA and CPTAC cohorts and are usually most of the bytes (TCGA-LUAD: 646 of 666 GB). Ask unless the user already chose ("slides too", "radiology only"), and either way state the slides' share. For radiology only, rebuild the manifest with the groups to keep: `radget manifest <id> --groups ct,pt --force`, taking the group names from the card.
 - **Annotation sets.** IDC analysis results (`expert`: made by people; `ai`: made by software) are off by default. `radget idc <accession> -q` gives each one's bytes. Add them with `--groups all`, or name them.
@@ -56,7 +58,7 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 - `radget download <id> --shard 0 --limit 3`: the first 3 objects of shard 0, in manifest order, which mixes groups. `--limit` without `--shard` takes N from every shard.
 - One group of an IDC collection: `radget idc <accession> --download --groups ct --limit 3 --dataset-id <id>_pilot`: the first 3 CT series, in a folder of their own.
 - A dataset of one or two large archives (several Zenodo records): a pilot would be the whole download. Skip it and say so.
-- radget selects by group, never by patient, so a pilot is not a matched imaging and molecular pair. Say so when the user needs both.
+- `radget download` selects by group, not by patient, so a pilot is not a matched imaging and molecular pair. Say so when the user needs both, or choose patients with `radget cohort` (step 12).
 - `radget verify <id>` after a pilot exits 1 with `passed: false` and most objects `missing`. That is expected; `complete` counts what arrived.
 
 **7. Download.** A few tens of GB on a machine you may load: `radget download <id>` (add `--companions` for the molecular data and a TCIA page's other files). Anything larger, or anything on a shared cluster, runs as Slurm jobs: read `references/slurm.md`. Every run is resumable: run the same command again, and finished objects are skipped while failed ones are retried. Failed ones are listed in `<manifest_dir>/ledger/shard_NNN.failed.tsv`.
@@ -64,7 +66,7 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 **8. Verify.** `radget verify <id> --deep` checks exact file counts and bytes, or checksums. Report `passed`, `complete`, `missing` and `mismatch`, and for companions the link counts. Damaged objects: `radget download <id> --refetch-mismatched`, then `radget verify <id> --deep` again.
 
 **9. Imaging with molecular data.** The molecular companions are GEO (expression), the GDC (open-access genomics and clinical) and the PDC (proteomics). `radget manifest <id> --companions --no-images`, then `radget download <id> --companions --no-images`. Files land in `<root>/<id>/companions/<source>/…`. The download also writes the link table `links/<source>_<accession>.csv`, one row per patient (`in_imaging`, `in_companion`, the molecular case and its samples), and returns its counts: patients matched, imaging only, companion only. Report the counts only.
-- radget downloads whole groups, not chosen patients. For patients who have both, download the groups and select with the link table in the analysis, or choose a dataset whose patients all have both (the link table's counts say how many; molecular companions are small, but check their `bytes` in the manifest result first, since TCIA's slides are not).
+- `radget download` fetches whole groups, not chosen patients. For only the patients who have both, build a cohort with `radget cohort create <name> --datasets <id> --molecular` (step 12), or download the groups and select with the link table (its counts say how many; molecular companions are small, but check their `bytes` in the manifest result first, since TCIA's slides are not).
 - If the manifest result names `controlled_access_files_left_out`, tell the user how many files were withheld and that they need controlled access.
 - A GDC or PDC companion fetches what the registry names (GDC: `data_types`; PDC: the protein assemblies), not every open-access file. When the user wants more, list it and ask:
   - `radget gdc <project> -q` lists every open-access data type with its file count (no bytes) for the whole project; for CPTAC-3 that is every CPTAC cancer, while the registered companion holds the cohort's cases only. `radget gdc <project> --download --data-types "<type>,<type>" --dataset-id <id>_gdc` fetches them, for the whole project.
@@ -85,6 +87,24 @@ Steps 1 to 4 read or write only small metadata files. Downloads begin at step 6.
 These modules skip the registry's curated groups, licence record and citation, so use a registered id when one exists. Their `--download` checks each object as it arrives, as `radget download` does. `radget verify` takes registered ids only, so it cannot check them again later.
 
 **11. Cite.** `radget cite <id> [<id> …] --format bibtex -o refs.bib` covers the datasets, their papers, the archives (IDC, TCIA, GEO, GDC), the companions and radget itself. A paper entry lists the authors radget records, often the first author and "others". A dataset's `@misc` entry holds its title, DOI and licence, and its full data citation (authors, year, version) is in the text form, `radget cite <id>`. Tell the user which entries to complete if their journal wants every author.
+
+**12. A cohort from several datasets, or only some patients.** `radget cohort` chooses patients by their own clinical records. `create` fetches clinical tables only (a few MB), never images.
+
+```bash
+radget cohort list -q                          # shipped recipes (renal-cancer, hcc, nsclc, ...) and cohorts made here
+radget cohort create liver-survival --disease liver-cancer --modality CT --require-outcome OS
+radget cohort report liver-survival --markdown # people, events, what is known, and the bytes of the images
+radget cohort download liver-survival --groups ct --limit 1
+radget cohort verify liver-survival --deep
+```
+
+- Settle terms first (step 5): `create` and `download` refuse with every set of terms at once, and take `--accept-licence` only after the user agrees.
+- Read the report to the user before a download: unique people, observed events per outcome, unresolved overlaps, datasets that are `not obtained` or `failed`, the size and the cautions.
+- Outcomes with different time origins (diagnosis, surgery, first TACE) are different endpoints. Never pool them, and say so when the user asks for "survival".
+- Split training and test data by `person_id`, never by `patient_id`: one person can be in two datasets.
+- In a `query`, join `patients USING (dataset_id, patient_id, person_id)` and add `AND speaks_for_person`, or a person in two datasets counts twice.
+- `create` exits 1 when a dataset could not be read or only in part: the others are used, and `incomplete` and `problems` say what is missing. `verify` exits 1 when an image of a chosen group is not here or damaged.
+- The tables, `query` and `export` hold patient ids. Show the user counts, not rows.
 
 ## Rules
 

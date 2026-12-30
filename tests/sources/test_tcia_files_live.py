@@ -21,6 +21,10 @@ from tests.test_registry import TCIA_PAGES
 # The pinned files that TCIA's pages type as clinical data, per cohort, as checked live on 2026-12-17:
 # the rule of radget.cohort.clinical takes these and no others.
 CLINICAL_TODAY = {
+    "c4kc_kits": {
+        "C4KC-KiTS_Clinical-Data_Version-1.csv"
+    },  # this and PSMA: checked live on 2026-12-30
+    "psma_pet_ct_lesions": {"PSMA-PET-CT-Lesions-CLINICAL_v01_20251118.tsv"},
     "acrin_nsclc_fdg_pet": {
         "ACRIN-6668-NSCLC-FDG-PET-ACRIN-Data-TCIA-Anonymized-File-set-1.zip",
         "ACRIN-6668HB-NSCLC-FDG-PET-ACRIN-Data-TCIA-Anonymized-File-set-2.zip",
@@ -29,6 +33,10 @@ CLINICAL_TODAY = {
         "Brain-Mets-Lung-MRI-Path-Segs_Clinical_Data_2025_11_13.xlsx"
     },
     "colorectal_liver_metastases": {"Colorectal-Liver-Metastases-Clinical-data-April-2023.xlsx"},
+    "covid_19_ny_sbu": {  # checked live on 2026-12-28: the table and the description of its columns
+        "deidentified_overlap_tcia.csv.cleaned.csv_20210806.csv",
+        "deidentified_overlap_tcia.csv.cleaned.csv.template_20210806.csv",
+    },
     "cptac_aml": {"CPTAC-AML-Additional-Data-Elements_04142025.xlsx"},
     "duke_breast_cancer_mri": {"Clinical_and_Other_Features.xlsx"},
     "hcc_tace_seg": {"HCC-TACE-Seg_clinical_data-V2.xlsx"},

@@ -2,10 +2,11 @@
 
 # radget import
 
-Copy a file you already have into a dataset, checked by its checksum. Two kinds of file come in this way:
+Copy a file you already have into a dataset, checked by its checksum. Three kinds of file come in this way:
 
 - **A manual companion's file.** Some files are published where radget should not fetch them unattended, such as a personal Google Drive share. The registry names such a file as a **manual companion** of a dataset: where it comes from (`origin`), its published name, its licence and citation, and, once known, its sha256 and size. You download it, and `radget import` copies it in.
 - **A file of the dataset's download that you already have**, such as a Zenodo zip fetched on a laptop and copied to the cluster. When its size and checksum equal those of a file in the dataset's built images manifest (Zenodo's MD5, a pinned sha256), it is placed as that file: `radget download` then skips it, and `radget verify` checks it like any other. A copy of the right size but another checksum is refused (it is not the published file); build the manifest first (`radget manifest <dataset>`).
+- **The folder of a dataset that only its owner gives out** (`ucsf_rmac`, `ucsf_prostatemr`, `lund_probe`): every file is sorted into the dataset's groups, copied, hashed and listed in a manifest. [How that works](authorized.md).
 
 ```
 <root>/<dataset>/companions/manual/<accession>/files/<uu>/<object_id>/<object_id><suffix>
@@ -23,7 +24,7 @@ Return format: JSON.
 A registered dataset id: one with a manual companion (e.g. `ct_lymph_nodes`), or one whose images manifest lists the file (e.g. `synthrad2025_train`).
 
 `file`\
-The local file.
+The local file, or for a dataset that only its owner gives out, the folder you received.
 
 **Optional arguments**\
 `--companion`\

@@ -454,6 +454,7 @@ def search(
     verified: bool = False,
     andor: str = "or",
     limit: int | None = None,
+    registered_only: bool = False,
 ) -> list[dict[str, Any]]:
     """Catalog rows and registered datasets matching every filter given.
 
@@ -466,6 +467,7 @@ def search(
         verified: only catalog rows their curators verified, and registered datasets.
         andor: "or" (any keyword) or "and" (all keywords).
         limit: at most this many rows.
+        registered_only: leave the catalog's rows out.
 
     Returns:
         One dict per match: registered datasets first, then catalog rows; within each, rows that
@@ -482,7 +484,9 @@ def search(
         source=source,
         verified=verified,
     )
-    found = _registry_matches(datasets, wanted) + _catalog_matches(datasets, wanted)
+    found = _registry_matches(datasets, wanted)
+    if not registered_only:
+        found += _catalog_matches(datasets, wanted)
     # a stable sort: ties keep their order
     ordered = sorted(found, key=lambda match: (match.group, match.missed))
     rows = [match.row for match in ordered]

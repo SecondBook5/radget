@@ -146,11 +146,13 @@ def test_the_list_of_datasets_is_the_registrys():
     assert "(docs/datasets.md)" in readme and f"{len(datasets)} datasets" in readme
 
 
-def test_the_readme_names_every_dataset_that_asks_for_a_confirmation():
+def test_the_page_of_selected_datasets_names_every_one_that_asks_for_a_confirmation():
     from radget import registry
 
     (bullet,) = re.findall(
-        r"^- \*\*Non-commercial:\*\*.*$", (REPO / "README.md").read_text(encoding="utf-8"), re.M
+        r"^- \*\*Non-commercial:\*\*.*$",
+        (DOCS / "selected_datasets.md").read_text(encoding="utf-8"),
+        re.M,
     )
     asking = {d.dataset_id for d in registry.load().values() if d.confirm}
     assert set(re.findall(r"`([a-z0-9_]+)`", bullet)) == asking
@@ -268,3 +270,11 @@ def test_a_quick_start_downloads_only_pilots(page):
         if line.startswith(("radget download", "radget.download"))
     ]
     assert downloads and all("limit" in line for line in downloads), downloads
+
+
+def test_the_generated_pages_are_what_the_script_writes():
+    """Run python docs/tables.py after changing the registry, harmonization.toml or a recipe."""
+    import runpy
+
+    for name, text in runpy.run_path(str(DOCS / "tables.py"))["pages"]().items():
+        assert (DOCS / name).read_text(encoding="utf-8") == text, f"run docs/tables.py for {name}"

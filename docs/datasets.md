@@ -1,9 +1,13 @@
 # Registered datasets
 
-The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by id, from the registry (`src/radget/data/datasets.toml`), in its order. A dataset under non-commercial or unstated terms asks for a confirmation before it is downloaded (`--accept-licence`). `radget info <id>` shows a dataset's groups, companions and citation, and the [TCGA and CPTAC guide](tcga_cptac.md) what those 46 cohorts hold.
+<!-- Written by docs/tables.py from the registry. Change the registry, not this page. -->
+
+The 97 datasets that `radget manifest`, `download`, `verify` and `cite` take by id, from the registry (`src/radget/data/datasets.toml`), in its order. A dataset under non-commercial or unstated terms asks for a confirmation before it is downloaded (`--accept-licence`). `radget info <id>` shows a dataset's groups, companions and citation, the [coverage page](coverage.md) what each is documented to hold, and the [TCGA and CPTAC guide](tcga_cptac.md) what those 46 cohorts hold.
+
+radget does not download `nsclc_cetuximab`, `ucsf_rmac`, `ucsf_prostatemr`, `lund_probe`: their owners give the files out on request, and [`radget import`](import.md) files, checks and records them ([how](authorized.md)).
 
 | Id | Title | Source | Licence | Asks for a confirmation |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `nlst` | National Lung Screening Trial (NLST) | idc | CC BY 4.0 (CT and annotations); CC BY 3.0 (pathology slides, as listed by IDC) | no |
 | `tcga_luad` | TCGA-LUAD radiology and pathology | idc | CC BY 3.0 | no |
 | `tcga_lusc` | TCGA-LUSC radiology and pathology | idc | CC BY 3.0 | no |
@@ -54,6 +58,7 @@ The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by 
 | `nsclc_radiomics` | NSCLC-Radiomics (Lung1) | idc | CC BY-NC 3.0 (non-commercial use only) | yes, and its tcia_files companion |
 | `nsclc_radiomics_genomics` | NSCLC-Radiomics-Genomics (Lung3) | idc | CC BY-NC 3.0 (non-commercial use only) | yes, and its tcia_files companion |
 | `nsclc_radiogenomics` | NSCLC Radiogenomics | idc | CC BY 3.0 | no |
+| `nsclc_cetuximab` | NSCLC-Cetuximab (RTOG 0617) | authorized nsclc-cetuximab | NIH Controlled Data Access Policy (dbGaP phs004191) | yes, and its hosted companion |
 | `lidc_idri` | LIDC-IDRI | idc | CC BY 3.0 | no |
 | `rider_lung_ct` | RIDER Lung CT | idc | CC BY 4.0 | no |
 | `pediatric_ct_seg` | Pediatric-CT-SEG | idc | CC BY 4.0 | no |
@@ -62,6 +67,7 @@ The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by 
 | `4d_lung` | 4D-Lung | idc | CC BY 3.0 | no |
 | `midrc_ricord_1a` | MIDRC-RICORD-1a: chest CT, COVID-19 positive | idc | CC BY-NC 4.0 (non-commercial use only) | yes, and its tcia_files companion |
 | `midrc_ricord_1b` | MIDRC-RICORD-1b: chest CT, COVID-19 negative | idc | CC BY-NC 4.0 (non-commercial use only) | yes, and its tcia_files companion |
+| `covid_19_ny_sbu` | COVID-19-NY-SBU: Stony Brook University COVID-19 positive cases | idc | CC BY 4.0 | no |
 | `acrin_nsclc_fdg_pet` | ACRIN-NSCLC-FDG-PET (ACRIN 6668) | idc | CC BY 3.0 | no |
 | `anti_pd_1_lung` | Anti-PD-1 Immunotherapy Lung | idc | CC BY 3.0 | no |
 | `colorectal_liver_metastases` | Colorectal-Liver-Metastases | idc | CC BY 4.0 | no |
@@ -75,6 +81,11 @@ The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by 
 | `rider_lung_pet_ct` | RIDER Lung PET-CT | idc | CC BY 3.0 | no |
 | `spie_aapm_lung_ct_challenge` | SPIE-AAPM Lung CT Challenge (LUNGx) | idc | CC BY 3.0 | no |
 | `upenn_gbm` | UPENN-GBM | idc | CC BY 4.0 | no |
+| `c4kc_kits` | C4KC-KiTS | idc | CC BY 3.0 | no |
+| `psma_pet_ct_lesions` | PSMA-PET-CT-Lesions | idc | CC BY 4.0 | no |
+| `cmb_pca` | CMB-PCA | idc | CC BY 4.0 | no |
+| `cmb_crc` | CMB-CRC | idc | CC BY 4.0 | no |
+| `stageii_colorectal_ct` | StageII-Colorectal-CT | idc | CC BY 4.0 | no |
 | `lung_fused_ct_pathology` | Lung-Fused-CT-Pathology | idc | CC BY 3.0 | no |
 | `brain_mets_lung_mri_path_segs` | Brain-Mets-Lung-MRI-Path-Segs | tcia_aspera brain-mets-lung-mri-path-segs | CC BY 4.0 | no |
 | `synthrad2025_train` | SynthRAD2025 Grand Challenge dataset: Training | zenodo 15373853 | CC BY-NC 4.0 (Zenodo licence cc-by-nc-4.0): non-commercial use only | yes |
@@ -82,7 +93,15 @@ The 82 datasets that `radget manifest`, `download`, `verify` and `cite` take by 
 | `rad_chestct` | RAD-ChestCT Dataset | zenodo 6406114 | No licence in the Zenodo record; restricted files owned by Duke University, granted on request under CC BY-NC-ND 4.0 or a custom Duke licence | yes |
 | `totalsegmentator_mri` | TotalSegmentator MRI dataset: 1296 MRI images with segmentations for 50 anatomical regions | zenodo 22688334 | CC BY 4.0 (Zenodo licence cc-by-4.0); earlier versions of the record are CC BY-NC-SA 2.0 | no |
 | `waw_tace` | WAW-TACE: A Hepatocellular Carcinoma Multiphase CT Dataset with Segmentations, Radiomics Features, and Clinical Data | zenodo 12741586 | CC BY 4.0 (Zenodo licence cc-by-4.0) | no |
+| `waw_tace_2` | WAW-TACE-2: A Multiparametric MRI Dataset of Hepatocellular Carcinoma with Tumor Segmentations and Outcomes after Chemoembolization | zenodo 24542854 | CC BY-NC 4.0 (Zenodo licence cc-by-nc-4.0): non-commercial use only | yes |
 | `chaos` | CHAOS - Combined (CT-MR) Healthy Abdominal Organ Segmentation Challenge Data | zenodo 3431873 | CC BY-NC-SA 4.0 (Zenodo licence cc-by-nc-sa-4.0): non-commercial use only, share alike | yes |
 | `bamf_aimi` | Image segmentations produced by BAMF under the AIMI Annotations initiative | zenodo 13244892 | CC BY 4.0 (Zenodo licence cc-by-4.0) | no |
 | `coltea` | Coltea-Lung-CT-100W | direct | CC BY-SA 4.0 (as declared in the authors' repository README) | no |
 | `msk_mind` | MSK-MIND lung immunotherapy cohort (radiology) | synapse syn26642505 | Synapse conditions for use of project syn26642505 (accept them on synapse.org before downloading) | no |
+| `kits23` | KiTS23: The 2023 Kidney Tumor Segmentation Challenge | hosted | CC BY-NC-SA 4.0 (the data; the repository's code is MIT): non-commercial use only, share alike | yes |
+| `knight` | KNIGHT Challenge (ISBI 2022) | hosted | CC BY-NC-SA 4.0 (the KiTS images and data it uses; the repository's code is MIT): non-commercial use only, share alike | yes |
+| `plc_cect` | PLC-CECT: Primary Liver Cancer Contrast-Enhanced CT | hosted | CC BY 4.0 | no |
+| `picai` | PI-CAI Challenge: Public Training and Development Dataset | hosted | CC BY-NC 4.0 (images and annotations): non-commercial use only | yes |
+| `ucsf_rmac` | UCSF RMaC: UCSF Renal Mass CT Dataset | authorized | CC BY 4.0 (as the Registry of Open Data on AWS states) | yes |
+| `ucsf_prostatemr` | UCSF-ProstateMR: The University of California San Francisco Prostate MRI Dataset | authorized | CC BY 4.0 (as the Registry of Open Data on AWS states), after UCSF grants access | yes |
+| `lund_probe` | LUND-PROBE: LUND Prostate Radiotherapy Open Benchmarking and Evaluation dataset | authorized | AIDA BY (controlled access through AIDA Data Hub) | yes |

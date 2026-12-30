@@ -1,4 +1,4 @@
-"""The registry's records: a Dataset, its groups and archive, and its companions."""
+"""The registry's records: a Dataset, its groups, repositories and archive, and its companions."""
 
 from __future__ import annotations
 
@@ -6,11 +6,68 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from radget.errors import ConfigError
+from radget.registry.facts import Facts
 from radget.registry.values import plain_file_name
 
 
 def _sql_list(ids: tuple[str, ...]) -> str:
     return "(" + ", ".join(f"'{i}'" for i in ids) + ")"
+
+
+# ----------------------------------------------------------------------
+# Outside repositories
+# ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class WebFile:
+    """One file at a stable https address, pinned by its size and a checksum."""
+
+    name: str
+    url: str
+    bytes: int
+    md5: str = ""
+    sha256: str = ""
+
+
+@dataclass(frozen=True)
+class Repository:
+    """One outside repository that a hosted dataset takes files from, pinned to one state of it.
+
+    host is one of registry.HOSTS. The pin is the commit (huggingface, github), the digest of the
+    listing (s3), the record id of one version (zenodo) or the files themselves (https).
+    """
+
+    key: str  # what the groups call it
+    host: str
+    name: str = ""  # owner/name, bucket or record id
+    revision: str = ""
+    region: str = ""  # s3
+    prefix: str = ""  # s3: only the objects under it
+    files: tuple[WebFile, ...] = ()  # https
+
+
+@dataclass(frozen=True)
+class Obtain:
+    """How the user gets the files of a dataset that radget must not or cannot fetch."""
+
+    url: str
+    how: str
+    version: str
+
+
+@dataclass(frozen=True)
+class Subjects:
+    """How a dataset's files name their patients, for cohorts and for the check of missing files.
+
+    patient and exam are regexes whose first group is the id. They read the PatientID (IDC and
+    TCIA) or the path of a file. person turns the patient id into a key that every dataset holding
+    the same people shares, such as "kits:{}".
+    """
+
+    patient: str
+    person: str
+    exam: str = ""
 
 
 # ----------------------------------------------------------------------
@@ -36,8 +93,10 @@ class Group:
     analysis_results: tuple[str, ...] = ()
     parent: str | None = None  # Synapse folder the files are listed from
     extensions: tuple[str, ...] = ()  # Synapse file name endings that belong to this group
-    files: tuple[str, ...] = ()  # Zenodo file names or glob patterns that belong to this group
+    # File names or globs that belong to this group (zenodo), or paths (hosted, authorized)
+    files: tuple[str, ...] = ()
     packages: tuple[Package, ...] = ()  # the Aspera packages whose files belong to this group
+    repository: str = ""  # hosted: the key of the repository the files are in
 
     @property
     def is_analysis(self) -> bool:
@@ -94,9 +153,10 @@ class Companion:
     file_name: str = ""  # manual: the file's published name
     sha256: str = ""  # manual: the file's sha256, once known (an import of another file is refused)
     bytes: int = 0  # manual: its size, once known
-    confirm: str = ""  # manual, tcia_files, tcia_aspera: terms to confirm before fetching
+    confirm: str = ""  # manual, tcia_files, tcia_aspera, hosted: terms to confirm before fetching
     files: tuple[PinnedFile, ...] = ()  # tcia_files: the page's reviewed files, pinned
     packages: tuple[Package, ...] = ()  # tcia_aspera: the page's reviewed packages
+    downloads: tuple[WebFile, ...] = ()  # hosted: the files, pinned
     # Which of its files are clinical: None = the source's own rule, () = none, else file names or
     # globs (fnmatch, case-sensitive)
     clinical: tuple[str, ...] | None = None
@@ -162,6 +222,19 @@ class Dataset:
     confirm: str = ""
     # Parts of the dataset that exist elsewhere and its download leaves out, and why.
     not_fetched: tuple[str, ...] = ()
+    repositories: tuple[Repository, ...] = ()  # hosted: where the groups' files are
+    obtain: Obtain | None = None  # authorized: how the user gets the files
+    # Which files of the images manifest are clinical tables: names or globs
+    clinical: tuple[str, ...] = ()
+    subjects: Subjects | None = None
+    facts: Facts | None = None
+
+    @property
+    def access(self) -> str:
+        """Who may have the files: open, terms (open once confirmed) or request (by its owner)."""
+        if self.obtain is not None:
+            return "request"
+        return "terms" if self.confirm else "open"
 
     @property
     def group_names(self) -> list[str]:

@@ -1,0 +1,15 @@
+# Radiotherapy planning data: structures, dose or plan.
+schema = 1
+name = "radiotherapy"
+version = "1.0.0"
+title = "Radiotherapy"
+description = "Patients treated with radiotherapy whose CT comes with RTSTRUCT, RTDOSE or RTPLAN objects."
+datasets = ["nsclc_radiomics", "4d_lung", "nsclc_cetuximab"]
+notes = [
+    "Only nsclc_cetuximab (RTOG 0617) has RTDOSE and RTPLAN. Its images are under NIH controlled access; its patients count here by TCIA's public list of series.",
+    "LUND-PROBE also holds structures and doses, as NIfTI from its owner: radget info lund_probe.",
+]
+
+[include]
+all_modalities = ["CT"]
+modalities = ["RTSTRUCT", "RTDOSE", "RTPLAN"]

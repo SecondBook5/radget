@@ -27,9 +27,33 @@ def add_search(commands: Subcommands) -> None:
         "-ao", "--andor", choices=["or", "and"], default="or", help="any keyword (or) or all (and)"
     )
     parser.add_argument("-l", "--limit", type=whole_number(1), help="at most this many rows")
+    _add_facts(parser)
     parser.add_argument("--config", help="another registry file")
     add_output(parser, csv=True)
     parser.set_defaults(handler=_search)
+
+
+def _add_facts(parser: argparse.ArgumentParser) -> None:
+    """Add the filters that read what registered datasets are documented to hold."""
+    facts = parser.add_argument_group(
+        "what a dataset is documented to hold", "with any of these, only registered datasets"
+    )
+    facts.add_argument("--disease", help="a disease by any usual name: kidney cancer, HCC ...")
+    facts.add_argument("--endpoint", help="a documented outcome: OS, DFS, progression ...")
+    facts.add_argument("--annotation", help="mask, contour, box, point, or a structure")
+    facts.add_argument("--phase", help="a contrast phase: arterial, portal venous ...")
+    facts.add_argument("--min-patients", type=whole_number(1), help="at least this many patients")
+    facts.add_argument(
+        "--access",
+        choices=["open", "terms", "request"],
+        help="open, with terms to confirm, or given out only on request",
+    )
+    facts.add_argument("--clinical", action="store_true", help="only with clinical tables")
+    facts.add_argument("--molecular", action="store_true", help="only with molecular companions")
+    facts.add_argument("--pathology", action="store_true", help="only with slides")
+    facts.add_argument(
+        "--longitudinal", action="store_true", help="only with follow-up of the same patients"
+    )
 
 
 def _search(args: argparse.Namespace) -> Any:
@@ -41,6 +65,16 @@ def _search(args: argparse.Namespace) -> Any:
         verified=args.verified,
         andor=args.andor,
         limit=args.limit,
+        disease=args.disease,
+        endpoint=args.endpoint,
+        annotation=args.annotation,
+        phase=args.phase,
+        min_patients=args.min_patients,
+        access=args.access,
+        clinical=args.clinical,
+        molecular=args.molecular,
+        pathology=args.pathology,
+        longitudinal=args.longitudinal,
         config=args.config,
         json=True,
         verbose=not args.quiet,

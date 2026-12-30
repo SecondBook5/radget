@@ -1,0 +1,677 @@
+# How the columns of published clinical tables become the common columns of a cohort (docs/cohort.md).
+#
+# A change that alters a harmonized value needs a new version: it is written into every cohort's
+# lockfile and provenance table. Each mapping was written from the table itself and its data
+# dictionary. What a source does not define is said in a definition, never assumed.
+#
+# [concepts.<name>]  the common columns
+#   table       patients or diagnoses, the cohort table that holds it
+#   kind        category (one of values), number (in unit) or text (as published)
+#   definition  what it means in every dataset
+# [[maps]]  one published table, or several with the same columns
+#   datasets    registry ids, * allowed
+#   files       published names, * allowed; exclude leaves some out
+#   patient     the column with the patient's id
+#   patient_pattern  its first group is the patient's id; a row whose id does not fit is left out
+#   sheet, skip an Excel sheet (default: the first), and rows to skip after the header
+#   missing     words of this table that mean no value, besides the usual ones
+#   columns.<concept>  from (columns, the first that has a value), values (published = common), remove
+#               (a pattern taken out), upper, prefix, per (divide by), take (first, min, max or agreed
+#               when a patient has several rows; agreed is missing where they differ), most_apart (a
+#               number is missing where the rows differ by more), missing (words of this column that mean
+#               no value), only_values (a text that is not among values is unmapped), not_for (datasets
+#               whose column is not to be trusted), definition (when it differs from the concept's)
+#   outcomes    endpoint, event and events (published = true/false), time (or time_event and
+#               time_censored), unit, origin, definition. Rows of one patient in several files give the
+#               event if any has it, else the longest follow-up.
+#   treatments  type, or type_from and types; agent_from; start_from and origin; agent_types
+#               (a type = the words of the agents that are of it, whatever the source says); when
+#               (a column and what it must be)
+#   series      modality, and the columns study_from, date_from, phase_from and phases, mask_from
+# [[exposures]]  a treatment that every patient of a dataset had, and who says so
+# [[groups]]     a group of files, one per patient and exam, that holds images of a modality
+# [[crosswalks]] a published file that says which patients of two datasets are the same
+
+schema = 1
+version = "1.0.0"
+
+[concepts.sex]
+table = "patients"
+kind = "category"
+values = ["female", "male", "other"]
+definition = "Sex or gender, whichever the source records."
+
+[concepts.race]
+table = "patients"
+kind = "text"
+definition = "Race as the source records it."
+
+[concepts.age_at_diagnosis_years]
+table = "patients"
+kind = "number"
+unit = "years"
+definition = "Age at the diagnosis of the cancer."
+
+[concepts.age_at_surgery_years]
+table = "patients"
+kind = "number"
+unit = "years"
+definition = "Age at the operation."
+
+[concepts.age_at_imaging_years]
+table = "patients"
+kind = "number"
+unit = "years"
+definition = "Age at the first exam."
+
+[concepts.age_at_first_tace_years]
+table = "patients"
+kind = "number"
+unit = "years"
+definition = "Age at the first transarterial chemoembolization."
+
+[concepts.age_years]
+table = "patients"
+kind = "number"
+unit = "years"
+definition = "Age at a moment that the source does not state."
+
+[concepts.vital_status]
+table = "patients"
+kind = "category"
+values = ["alive", "dead"]
+definition = "Last known status, for a source whose follow-up times are not published. Elsewhere see the outcomes table."
+
+[concepts.histology]
+table = "diagnoses"
+kind = "text"
+definition = "Histologic diagnosis, in the source's words unless a value is mapped."
+
+[concepts.malignant]
+table = "diagnoses"
+kind = "category"
+values = ["yes", "no"]
+definition = "Whether the lesion was malignant on pathology."
+
+[concepts.tumor_grade]
+table = "diagnoses"
+kind = "category"
+values = ["G1", "G2", "G3", "G4", "GX"]
+definition = "Histologic grade, 1 to 4. The grading system differs between datasets: see each value's definition."
+
+[concepts.gleason_score]
+table = "diagnoses"
+kind = "number"
+unit = "points"
+definition = "Gleason score, the sum of two patterns."
+
+[concepts.isup_grade_group]
+table = "diagnoses"
+kind = "number"
+unit = "grade group"
+definition = "ISUP grade group of the prostate, 1 to 5. 0 means no cancer found."
+
+[concepts.clinically_significant_cancer]
+table = "diagnoses"
+kind = "category"
+values = ["yes", "no"]
+definition = "Prostate cancer of ISUP grade group 2 or higher."
+
+[concepts.pathological_stage]
+table = "diagnoses"
+kind = "category"
+values = ["0", "I", "IA", "IA1", "IA2", "IA3", "IB", "II", "IIA", "IIB", "IIC", "III", "IIIA", "IIIB", "IIIC", "IV", "IVA", "IVB", "IVC", "I/II NOS", "IS", "X"]
+definition = "Pathologic stage group. The AJCC edition is that of the diagnosis."
+
+[concepts.clinical_stage]
+table = "diagnoses"
+kind = "category"
+values = ["0", "I", "IA", "IA1", "IA2", "IA3", "IB", "IB1", "IB2", "IC", "II", "IIA", "IIA1", "IIA2", "IIB", "IIC", "III", "IIIA", "IIIB", "IIIC", "IIIC1", "IIIC2", "IV", "IVA", "IVB", "IVC", "IS"]
+definition = "Clinical stage group."
+
+[concepts.tnm_stage]
+table = "diagnoses"
+kind = "category"
+values = ["I", "II", "IIIA", "IIIB", "IIIC", "IVA", "IVB"]
+definition = "TNM stage group, for a source that does not say whether it is clinical or pathologic."
+
+[concepts.pathological_t]
+table = "diagnoses"
+kind = "text"
+definition = "Pathologic T category."
+
+[concepts.pathological_n]
+table = "diagnoses"
+kind = "text"
+definition = "Pathologic N category."
+
+[concepts.pathological_m]
+table = "diagnoses"
+kind = "text"
+definition = "Pathologic M category."
+
+[concepts.clinical_t]
+table = "diagnoses"
+kind = "text"
+definition = "Clinical T category."
+
+[concepts.clinical_n]
+table = "diagnoses"
+kind = "text"
+definition = "Clinical N category."
+
+[concepts.clinical_m]
+table = "diagnoses"
+kind = "text"
+definition = "Clinical M category."
+
+[concepts.bclc_stage]
+table = "diagnoses"
+kind = "category"
+values = ["0", "A", "B", "C", "D"]
+definition = "Barcelona Clinic Liver Cancer stage."
+
+[concepts.child_pugh_class]
+table = "diagnoses"
+kind = "category"
+values = ["A", "B", "C"]
+definition = "Child-Pugh class."
+
+[concepts.egfr_mutation]
+table = "diagnoses"
+kind = "category"
+values = ["mutant", "wild type"]
+definition = "EGFR mutation status."
+
+[concepts.kras_mutation]
+table = "diagnoses"
+kind = "category"
+values = ["mutant", "wild type"]
+definition = "KRAS mutation status."
+
+[concepts.alk_translocation]
+table = "diagnoses"
+kind = "category"
+values = ["translocated", "wild type"]
+definition = "ALK translocation status."
+
+[concepts.idh1_mutation]
+table = "diagnoses"
+kind = "category"
+values = ["mutant", "wild type"]
+definition = "IDH1 mutation status."
+
+[concepts.mgmt_methylation]
+table = "diagnoses"
+kind = "category"
+values = ["methylated", "unmethylated"]
+definition = "MGMT promoter methylation status."
+
+# ----------------------------------------------------------------------
+# TCGA: the GDC's Biotab tables. Two generations of column names. The follow-up tables hold later
+# status than the patient table: with them TCGA-LIHC has 132 deaths, without them 91.
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["tcga_*"]
+files = ["nationwidechildrens.org_clinical_patient_*.txt", "nationwidechildrens.org_clinical_follow_up_v*.txt"]
+exclude = ["*_nte_*"]
+patient = "bcr_patient_barcode"
+skip = 2
+
+[maps.columns]
+sex = { from = ["gender"], values = { FEMALE = "female", MALE = "male" } }
+race = { from = ["race"] }
+age_at_diagnosis_years = { from = ["age_at_initial_pathologic_diagnosis", "age_at_diagnosis"], definition = "Age at the initial pathologic diagnosis." }
+histology = { from = ["histologic_diagnosis#2", "histologic_diagnosis"] }
+tumor_grade = { from = ["tumor_grade", "neoplasm_histologic_grade"], definition = "Grade in TCGA's pathology report. TCGA does not name the system." }
+gleason_score = { from = ["gleason_score"] }
+pathological_stage = { from = ["ajcc_pathologic_tumor_stage"], remove = "^Stage ", upper = true, values = { "I/II NOS" = "I/II NOS", "STAGE X" = "X" } }
+clinical_stage = { from = ["ajcc_clinical_tumor_stage", "clinical_stage"], remove = "^Stage ", upper = true, definition = "Clinical stage in TCGA's table: FIGO for gynaecological cancers, else AJCC." }
+pathological_t = { from = ["ajcc_tumor_pathologic_pt"] }
+pathological_n = { from = ["ajcc_nodes_pathologic_pn"] }
+pathological_m = { from = ["ajcc_metastasis_pathologic_pm"] }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "vital_status"
+events = { Dead = true, Alive = false }
+time_event = ["death_days_to", "days_to_death"]
+time_censored = ["last_contact_days_to", "days_to_last_followup"]
+unit = "days"
+origin = "diagnosis"
+definition = "Days from the initial pathologic diagnosis to death from any cause, or to the last contact, over the patient table and every follow-up table."
+
+[[maps]]
+datasets = ["tcga_*"]
+files = ["nationwidechildrens.org_clinical_drug_*.txt"]
+patient = "bcr_patient_barcode"
+skip = 2
+
+[[maps.treatments]]
+type_from = "pharmaceutical_therapy_type"
+types = { Chemotherapy = "chemotherapy", Immunotherapy = "immunotherapy", Vaccine = "immunotherapy", "Targeted Molecular therapy" = "targeted therapy", "Hormone Therapy" = "hormone therapy" }
+agent_from = "pharmaceutical_therapy_drug_name"
+start_from = "pharmaceutical_tx_started_days_to"
+origin = "diagnosis"
+# TCGA's type is often another than the drug's: it files Avastin, rituximab and Celebrex under
+# Immunotherapy, and interleukin-2, ipilimumab, sorafenib and tamoxifen under Chemotherapy. These words,
+# reviewed against every drug table on 2026-12-30, decide the type. Immunotherapy is what makes the immune
+# system act: checkpoint inhibitors, interleukin-2, interferons, vaccines and BCG. Targeted therapy is a drug
+# of ATC group L01E or L01F (kinase inhibitors and antibodies), an antibody of the same kind still under trial,
+# a proteasome, PARP or HDAC inhibitor, or aflibercept. Hormone therapy is one of ATC group L02. The codes and
+# brand names are from ChEMBL, read on that day. An agent without one of these words keeps TCGA's type, so a
+# rare drug can still be under the wrong one.
+[maps.treatments.agent_types]
+immunotherapy = ["interleukin-2", "interleukin 2", "il-2", "il 2", "il2", "proleukin", "aldesleukin", "interferon", "intron", "roferon", "sylatron", "ipilimumab", "yervoy", "nivolumab", "opdivo", "mdx-1106", "pembrolizumab", "keytruda", "vaccine", "dc vax", "dcvax", "oncophage", "bcg", "calmette"]
+"targeted therapy" = ["bevacizumab", "avastin", "trastuzumab", "trustuzumab", "herceptin", "cetuximab", "erbitux", "panitumumab", "rituximab", "rituxan", "erlotinib", "tarceva", "gefitinib", "iressa", "tyrosine kinase", "vectibix", "cixutumumab", "imc-a12", "enoticumab", "ontuxizumab", "morab-004", "sorafenib", "nexavar", "sunitinib", "sutent", "pazopanib", "votrient", "axitinib", "inlyta", "everolimus", "afinitor", "rad001", "temsirolimus", "torisel", "vemurafenib", "zelboraf", "dabrafenib", "trametinib", "imatinib", "gleevec", "lapatinib", "veliparib", "abt-888", "vorinostat", "cediranib", "regorafenib", "aflibercept", "afatinib", "bortezomib", "cabozantinib", "vandetanib", "zactima", "zd6474", "selumetinib", "azd6244"]
+"hormone therapy" = ["femara", "letrozole", "tamoxifen", "anastrozole", "arimidex", "exemestane", "aromasin", "goserelin", "zoladex", "leuprolide", "lupron", "bicalutamide", "casodex", "fulvestrant", "faslodex", "megestrol", "megace", "triptorelin"]
+chemotherapy = ["vincristin", "ciclofosfamid", "doxorubicin", "temozolomid", "cisplati", "etoposid", "methotrexat"]
+other = ["celebrex", "celbrex", "celecoxib", "prednisona", "metilprednisona", "azathioprin", "ciclosporin"]
+
+[[maps]]
+datasets = ["tcga_*"]
+files = ["nationwidechildrens.org_clinical_radiation_*.txt"]
+patient = "bcr_patient_barcode"
+skip = 2
+
+[[maps.treatments]]
+type = "radiotherapy"
+agent_from = "radiation_therapy_type"
+start_from = "radiation_therapy_started_days_to"
+origin = "diagnosis"
+
+# ----------------------------------------------------------------------
+# CPTAC: the GDC's records as IDC publishes them. BRCA, COAD and OV have no follow-up in them.
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["cptac_brca", "cptac_ccrcc", "cptac_coad", "cptac_gbm", "cptac_hnscc", "cptac_lscc", "cptac_luad", "cptac_ov", "cptac_pda", "cptac_ucec"]
+files = ["cptac_*_clinical.parquet"]
+patient = "dicom_patient_id"
+
+[maps.columns]
+sex = { from = ["demo__gender"], values = { female = "female", male = "male" } }
+race = { from = ["demo__race"] }
+age_at_diagnosis_years = { from = ["diag__age_at_diagnosis"], per = 365.25 }
+histology = { from = ["diag__primary_diagnosis"] }
+tumor_grade = { from = ["diag__tumor_grade"], definition = "Grade in the GDC's record. The system is not named." }
+pathological_stage = { from = ["diag__ajcc_pathologic_stage"], remove = "^Stage ", upper = true, definition = "AJCC pathologic stage group, 7th or 8th edition as the GDC records it." }
+pathological_t = { from = ["diag__ajcc_pathologic_t"] }
+pathological_n = { from = ["diag__ajcc_pathologic_n"] }
+pathological_m = { from = ["diag__ajcc_pathologic_m"] }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "demo__vital_status"
+events = { Dead = true, Alive = false }
+time_event = ["demo__days_to_death"]
+time_censored = ["diag__days_to_last_follow_up"]
+unit = "days"
+origin = "diagnosis"
+definition = "Days from diagnosis (the GDC's index date) to death from any cause, or to the last follow-up."
+
+# ----------------------------------------------------------------------
+# Kidney: KiTS23, KNIGHT and C4KC-KiTS (the same people, followed up to different dates)
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["kits23", "knight", "c4kc_kits"]
+files = ["kits23.json", "knight.json", "C4KC-KiTS_Clinical-Data_Version-1.csv"]
+patient = ["case_id", "patient_id"]
+missing = ["na", "not_applicable"]
+
+[maps.columns]
+sex = { from = ["gender"], values = { female = "female", male = "male", transgender_male_to_female = "other" } }
+age_at_surgery_years = { from = ["age_at_nephrectomy"] }
+histology = { from = ["tumor_histologic_subtype"], values = { clear_cell_rcc = "clear cell renal cell carcinoma", papillary_rcc = "papillary renal cell carcinoma", papillary = "papillary renal cell carcinoma", chromophobe_rcc = "chromophobe renal cell carcinoma", chromophobe = "chromophobe renal cell carcinoma" } }
+malignant = { from = ["malignant"], values = { True = "yes", False = "no", TRUE = "yes", FALSE = "no" } }
+tumor_grade = { from = ["tumor_isup_grade"], prefix = "G", definition = "ISUP grade of the renal tumour." }
+pathological_t = { from = ["pathology_t_stage"], values = { x = "X" }, prefix = "T" }
+pathological_n = { from = ["pathology_n_stage"], values = { x = "X" }, prefix = "N" }
+pathological_m = { from = ["pathology_m_stage"], values = { x = "X" }, prefix = "M" }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "vital_status"
+events = { dead = true, censored = false }
+time = ["vital_days_after_surgery"]
+unit = "days"
+origin = "surgery"
+definition = "Days from the kidney operation to death from any cause, or to the last follow-up."
+
+[[maps.treatments]]
+type = "surgery"
+agent_from = ["surgical_procedure", "surgery_type"]
+agent_types = { ablation = ["cryoablation"] }
+
+[[groups]]
+datasets = ["kits23", "knight", "ucsf_rmac"]
+group = "ct"
+modality = "CT"
+
+# ----------------------------------------------------------------------
+# Liver
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["waw_tace"]
+files = ["clinical_data_wawtace_v2_15_07_2024.xlsx"]
+patient = "PATPRI"
+
+[maps.columns]
+sex = { from = ["gender_woman"], values = { 0 = "male", 1 = "female" } }
+age_years = { from = ["age"] }
+bclc_stage = { from = ["bclc"], values = { 0 = "A", 1 = "B" } }
+child_pugh_class = { from = ["cps"], values = { 1 = "A", 2 = "B", 3 = "C" }, definition = "Child-Pugh class. The table's dictionary calls it a score; its codes are read as in WAW-TACE-2's dictionary." }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "death"
+events = { 1 = true, 0 = false }
+time = ["survival_time"]
+unit = "days"
+origin = "first TACE"
+definition = "Days from the first TACE to death, or to the last follow-up."
+
+[[maps.outcomes]]
+endpoint = "Progression"
+event = "progression"
+events = { 1 = true, 0 = false }
+time = ["progression_time"]
+unit = "days"
+origin = "first TACE"
+definition = "Days from the first TACE to the CT or MRI with reported progression, or to the last follow-up without it."
+
+[[maps]]
+datasets = ["waw_tace"]
+files = ["ct_hcc_metadata_v2.csv"]
+patient = "patient_id"
+
+[[maps.series]]
+modality = "CT"
+phase_from = "ct_phase"
+phases = { 0 = "code 0", 1 = "code 1", 2 = "code 2", 3 = "code 3" }  # the record does not define the codes
+
+[[maps]]
+datasets = ["waw_tace_2"]
+files = ["clinical_data_wawtace2.csv"]
+patient = "patient_id"
+
+[maps.columns]
+sex = { from = ["gender_woman"], values = { 0 = "male", 1 = "female" } }
+age_at_first_tace_years = { from = ["age"], definition = "Age at the index date, the first TACE." }
+bclc_stage = { from = ["bclc"], values = { 0 = "A", 1 = "B" } }
+child_pugh_class = { from = ["cps"], values = { 1 = "A", 2 = "B", 3 = "C" } }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "death"
+events = { 1 = true, 0 = false }
+time = ["survival_time"]
+unit = "days"
+origin = "first TACE"
+definition = "Days from the first TACE to death from any cause, or to the last documented evidence of being alive."
+
+[[maps]]
+datasets = ["waw_tace_2"]
+files = ["mri_coregistered_metadata.csv"]
+patient = "patient_id"
+
+[[maps.series]]
+modality = "MR"
+phase_from = "sequence_type"
+phases = { PRE = "non_contrast", CE01 = "dynamic 1", CE02 = "dynamic 2", CE03 = "dynamic 3", CE04 = "dynamic 4", CE05 = "dynamic 5", AFTER05MIN = "delayed", HBP = "hepatobiliary" }
+
+[[maps]]
+datasets = ["hcc_tace_seg"]
+files = ["HCC-TACE-Seg_clinical_data-V2.xlsx"]
+sheet = "data table"
+patient = "TCIA_ID"
+missing = ["No biopsy"]
+
+[maps.columns]
+sex = { from = ["Sex"], values = { 1 = "male", 2 = "female" } }
+age_at_diagnosis_years = { from = ["age"] }
+tumor_grade = { from = ["Pathology"], values = { "Well differentiated" = "G1", "Moderately differentiated" = "G2", "Poorly differentiated" = "G3" }, definition = "Differentiation of the hepatocellular carcinoma: well G1, moderate G2, poor G3. Mixed grades are unmapped." }
+tnm_stage = { from = ["TNM"], remove = "^Stage-", upper = true }
+bclc_stage = { from = ["BCLC"], remove = "^Stage-", upper = true }
+child_pugh_class = { from = ["CPS"] }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "Death_1_StillAliveorLostToFU_0"
+events = { 1 = true, 0 = false }
+time = ["OS"]
+unit = "weeks"
+origin = "not stated"
+definition = "Overall survival in weeks. The table's glossary does not say from when."
+
+[[maps.outcomes]]
+endpoint = "TTP"
+event = "Censored_0_progressed_1"
+events = { 1 = true, 0 = false }
+time = ["TTP"]
+unit = "weeks"
+origin = "not stated"
+definition = "Time to progression in weeks. Censored at the study date, at loss to follow-up, at death before progression or at a switch of treatment."
+
+[[maps]]
+datasets = ["plc_cect"]
+files = ["patient_data.csv"]
+patient = "patient_id"
+
+[maps.columns]
+sex = { from = ["gender"], values = { female = "female", male = "male" } }
+age_years = { from = ["age"] }
+histology = { from = ["cancer_type"], values = { HCC = "hepatocellular carcinoma", ICC = "intrahepatic cholangiocarcinoma", CHCC = "combined hepatocellular-cholangiocarcinoma", CN = "no liver cancer (control)" } }
+
+[[maps.series]]
+modality = "CT"
+phase_from = "phase"
+phases = { P = "non_contrast", C1 = "arterial", C2 = "venous", C3 = "delayed" }
+mask_from = "mask_path"
+mask_made = "manual"
+
+# Colorectal-Liver-Metastases has a clinical table with OS, DFS and hepatic DFS, and it is not mapped. The sex
+# in the CT headers, the same at TCIA and in IDC, agrees with the table for 103 of 197 patients, and the age
+# within 5 years for 48 of 195, which is what chance gives. Both sides hold 117 men, so the same people seem to
+# be there under other ids. Until its publisher says which patient is which, an outcome cannot be tied to a CT.
+
+# ----------------------------------------------------------------------
+# Lung
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["nsclc_radiomics"]
+files = ["NSCLC-Radiomics-Lung1.clinical-version3-Oct-2019.csv"]
+patient = "PatientID"
+
+[maps.columns]
+sex = { from = ["gender"], values = { female = "female", male = "male" } }
+age_years = { from = ["age"] }
+histology = { from = ["Histology"], values = { "squamous cell carcinoma" = "squamous cell carcinoma", "large cell" = "large cell carcinoma", adenocarcinoma = "adenocarcinoma", nos = "non-small cell lung cancer, NOS" } }
+clinical_stage = { from = ["Overall.Stage"], upper = true, definition = "Overall stage, from the clinical TNM categories." }
+# TCIA says that the meaning of T5, N4 and M3 is lost.
+clinical_t = { from = ["clinical.T.Stage"], values = { 1 = "T1", 2 = "T2", 3 = "T3", 4 = "T4" }, only_values = true }
+clinical_n = { from = ["Clinical.N.Stage"], values = { 0 = "N0", 1 = "N1", 2 = "N2", 3 = "N3" }, only_values = true }
+clinical_m = { from = ["Clinical.M.Stage"], values = { 0 = "M0", 1 = "M1" }, only_values = true }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "deadstatus.event"
+events = { 1 = true, 0 = false }
+time = ["Survival.time"]
+unit = "days"
+origin = "start of treatment"
+definition = "Days from the start of treatment to death, or to the last time known alive."
+
+# Its table gives a time only for patients who died, so it has no survival endpoint here: taking the 63 deaths
+# without the 148 others would bias every estimate.
+[[maps]]
+datasets = ["nsclc_radiogenomics"]
+files = ["NSCLCR01Radiogenomic_DATA_LABELS_2018-05-22_1500-shifted.csv"]
+patient = "Case ID"
+missing = ["Not Collected", "Not collected", "Not Recorded In Database"]
+
+[maps.columns]
+sex = { from = ["Gender"], values = { Female = "female", Male = "male" } }
+race = { from = ["Ethnicity"], definition = "The table's Ethnicity column, which mixes race and ethnicity." }
+age_at_diagnosis_years = { from = ["Age at Histological Diagnosis"] }
+vital_status = { from = ["Survival Status"], values = { Alive = "alive", Dead = "dead" } }
+histology = { from = ["Histology"], values = { Adenocarcinoma = "adenocarcinoma", "Squamous cell carcinoma" = "squamous cell carcinoma", "NSCLC NOS (not otherwise specified)" = "non-small cell lung cancer, NOS" } }
+tumor_grade = { from = ["Histopathological Grade"], values = { "G1 Well differentiated" = "G1", "G2 Moderately differentiated" = "G2", "G3 Poorly differentiated" = "G3" }, definition = "Differentiation of the lung cancer. The table's mixed types are unmapped." }
+pathological_t = { from = ["Pathological T stage"] }
+pathological_n = { from = ["Pathological N stage"] }
+pathological_m = { from = ["Pathological M stage"] }
+egfr_mutation = { from = ["EGFR mutation status"], values = { Mutant = "mutant", Wildtype = "wild type" } }
+kras_mutation = { from = ["KRAS mutation status"], values = { Mutant = "mutant", Wildtype = "wild type" } }
+alk_translocation = { from = ["ALK translocation status"], values = { Translocated = "translocated", Wildtype = "wild type" } }
+
+[[maps.treatments]]
+type = "chemotherapy"
+when = { column = "Chemotherapy", is = "Yes" }
+
+[[maps.treatments]]
+type = "radiotherapy"
+when = { column = "Radiation", is = "Yes" }
+
+# ----------------------------------------------------------------------
+# Prostate
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["picai"]
+files = ["marksheet.csv"]
+patient = "patient_id"
+
+[maps.columns]
+age_at_imaging_years = { from = ["patient_age"], take = "min" }
+isup_grade_group = { from = ["case_ISUP"], take = "max", definition = "Highest ISUP grade group over the patient's exams. 0 means no cancer found." }
+clinically_significant_cancer = { from = ["case_csPCa"], values = { YES = "yes", NO = "no" }, take = "max", definition = "ISUP grade group 2 or higher at any of the patient's exams." }
+
+[[maps.series]]
+modality = "MR"
+study_from = "study_id"
+date_from = "mri_date"
+
+[[maps]]
+datasets = ["psma_pet_ct_lesions"]
+files = ["PSMA-PET-CT-Lesions-CLINICAL_*.tsv"]
+patient = "case_identifier_number"
+
+[maps.columns]
+age_at_imaging_years = { from = ["Age_at_Imaging"], take = "min" }
+
+# ----------------------------------------------------------------------
+# Brain
+# ----------------------------------------------------------------------
+
+# Its ids end in the scan: _11 before the first operation, _21 before a later one. The survival of a _21 row
+# counts from that later operation (it is shorter by Time_since_baseline_preop), so only _11 rows are read.
+[[maps]]
+datasets = ["upenn_gbm"]
+files = ["UPENN-GBM_clinical_info_v2.1.csv"]
+patient = "ID"
+patient_pattern = '^(UPENN-GBM-\d+)_11$'
+
+[maps.columns]
+sex = { from = ["Gender"], values = { F = "female", M = "male" } }
+age_at_imaging_years = { from = ["Age_at_scan_years"] }
+idh1_mutation = { from = ["IDH1"], values = { Mutated = "mutant", Wildtype = "wild type" } }
+mgmt_methylation = { from = ["MGMT"], values = { Methylated = "methylated", Unmethylated = "unmethylated" } }
+
+[[maps.outcomes]]
+endpoint = "OS"
+event = "Survival_Status"
+events = { Deceased = true, Alive = false, "Lost to Follow-up" = false, "Deceased - uncertain date of death" = false }
+time_event = ["Survival_from_surgery_days_UPDATED"]
+time_censored = ["Survival_Censor"]
+unit = "days"
+origin = "surgery"
+definition = "Days from the first operation to death, or to the date the table censors at. Three patients whose date of death is uncertain are censored, as the table does."
+
+[[crosswalks]]
+dataset = "prostatex"
+other = "picai"
+file = "ProstateX-mapping.json"
+patient = '^(ProstateX-\d{4})_'
+other_patient = '^(\d+)_'
+
+# ----------------------------------------------------------------------
+# DICOM headers, for the patients that no clinical table describes
+# ----------------------------------------------------------------------
+
+[[maps]]
+datasets = ["*"]
+files = ["DICOM headers (IDC index)"]
+patient = "PatientID"
+
+[maps.columns]
+# O is what de-identification often writes for anybody (all radiology of the Cancer Moonshot Biobank has it),
+# and so is an age of 000Y. ACRIN-NSCLC-FDG-PET's headers give 17 of its 242 patients ages of 1 to 8.
+sex = { from = ["PatientSex"], values = { F = "female", M = "male" }, missing = ["O"], take = "agreed", definition = "PatientSex in the DICOM headers, where they agree." }
+age_at_imaging_years = { from = ["PatientAge"], remove = "^0*(?=\\d+Y$)|Y$", missing = ["000Y"], take = "min", most_apart = 15, not_for = ["acrin_nsclc_fdg_pet"], definition = "PatientAge in the DICOM header, at the first exam. Missing where a patient's headers are more than 15 years apart." }
+
+# ----------------------------------------------------------------------
+# Treatments that a whole dataset had
+# ----------------------------------------------------------------------
+
+# TCIA's public list of the RTOG 0617 series. The clinical data is under controlled access.
+[[maps]]
+datasets = ["nsclc_cetuximab"]
+files = ["NSCLC-Cetuximab_CTDC_manifest_v01_20190415.csv"]
+patient = "Participant ID"
+
+[[maps.series]]
+modality_from = "Description"
+modalities = { "CTs " = "CT", "RTStruct " = "RTSTRUCT", "RT Dose " = "RTDOSE", "RT Plan " = "RTPLAN" }
+series_from = "File Name"
+
+[[exposures]]
+dataset = "nsclc_cetuximab"
+type = "radiotherapy"
+agent = "high-dose or standard-dose radiotherapy"
+source = "TCIA collection page: RTOG 0617 assigned every patient to radiation therapy with chemotherapy"
+
+[[exposures]]
+dataset = "nsclc_cetuximab"
+type = "chemotherapy"
+agent = "carboplatin and paclitaxel"
+source = "TCIA collection page: RTOG 0617 assigned every patient to radiation therapy with chemotherapy"
+
+[[exposures]]
+dataset = "anti_pd_1_lung"
+type = "immunotherapy"
+agent = "anti-PD-1"
+source = "TCIA collection page: patients treated with anti-PD-1 immunotherapy"
+
+[[exposures]]
+dataset = "msk_mind"
+type = "immunotherapy"
+agent = "PD-(L)1 blockade"
+source = "Synapse project syn26642505: patients treated with PD-(L)1 blockade"
+
+[[exposures]]
+dataset = "waw_tace"
+type = "embolization"
+agent = "transarterial chemoembolization"
+source = "Zenodo record 12741586: patients treated with TACE"
+
+[[exposures]]
+dataset = "waw_tace_2"
+type = "embolization"
+agent = "transarterial chemoembolization"
+source = "Zenodo record 24542854: patients treated with TACE"
+
+[[exposures]]
+dataset = "hcc_tace_seg"
+type = "embolization"
+agent = "transarterial chemoembolization"
+source = "TCIA collection page: patients treated with TACE"
+
+[[exposures]]
+dataset = "colorectal_liver_metastases"
+type = "surgery"
+agent = "liver resection"
+source = "TCIA collection page: patients who underwent resection of colorectal liver metastases"

@@ -3,7 +3,11 @@
 | File | What it is | Licence |
 |---|---|---|
 | `datasets.toml` | The dataset registry: sources, groups, licences, citations, companions | BSD 2-Clause (radget) |
+| `diseases.toml` | The diseases that `radget search --disease` and the registry name, with their wider terms and synonyms | BSD 2-Clause (radget) |
+| `evidence.csv` | What `radget check` found when a maintainer last ran it on a dataset: counts, sizes and results, never a file name or an id | BSD 2-Clause (radget) |
 | `references.toml` | The publications `radget cite` cites, one record each, checked against PubMed or Crossref | BSD 2-Clause (radget) |
+| `harmonization.toml` | How the columns of published clinical tables become the common variables of `radget cohort`, versioned (see docs/harmonization.md) | BSD 2-Clause (radget) |
+| `recipes/*.toml` | The cohort recipes radget ships: which datasets, and what each patient must have | BSD 2-Clause (radget) |
 | `layout.toml` | The on-disk layout of every dataset (see docs/layout.md) | BSD 2-Clause (radget) |
 | `radiology_db.csv` | Catalog of 468 public radiology datasets, unchanged from radiology_dataset_db (Pachter Lab, commit 865cb16) | BSD 2-Clause, Copyright (c) 2026, Pachter Lab (see NOTICE) |
 | `radiology_db.lock.json` | The upstream commit, sha256, size and row count of `radiology_db.csv` (written by `radget catalog update --execute`) | BSD 2-Clause (radget) |

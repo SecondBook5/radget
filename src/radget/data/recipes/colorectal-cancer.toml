@@ -1,0 +1,14 @@
+# Colorectal cancer with CT or MR.
+schema = 1
+name = "colorectal-cancer"
+version = "1.0.0"
+title = "Colorectal cancer"
+description = "Patients with colorectal cancer or its liver metastases and a CT or MR, from TCGA-COAD, TCGA-READ, Colorectal-Liver-Metastases and StageII-Colorectal-CT."
+datasets = ["tcga_coad", "tcga_read", "colorectal_liver_metastases", "stageii_colorectal_ct"]
+notes = [
+    "Colorectal-Liver-Metastases has survival data, and it is not used: its clinical table and its CTs do not name the same patients, as the sex in both agrees no better than by chance.",
+    "StageII-Colorectal-CT publishes no clinical table.",
+]
+
+[include]
+modalities = ["CT", "MR"]

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NamedTuple
 from xml.sax.saxutils import escape
 
-RUN = "Results abridged from runs on 14 December 2026, IDC data release v25."
+RUN = "Results abridged from runs on 14 and 30 December 2026, IDC data release v25."
 
 
 class Card(NamedTuple):
@@ -30,9 +30,10 @@ GROUPS = {
     "describe": ("find and describe", "#257de0"),
     "fetch": ("fetch and check", "#f47230"),
     "source": ("sources", "#00b894"),
+    "cohort": ("build a cohort", "#8b5fd6"),
 }
 
-# Row by row; the middle cell of the middle row is radget itself.
+# Row by row; the middle cell of the second row is radget itself.
 CARDS = (
     Card(
         "search",
@@ -142,6 +143,46 @@ CARDS = (
             "}",
         ),
     ),
+    Card(
+        "discover",
+        "describe",
+        "What a whole repository holds",
+        "radget discover idc kidney",
+        'radget.discover("idc", "kidney")',
+        (
+            "9 collections, 6 of them registered:",
+            "tcga_kirc  curated       537 patients",
+            "eay131     discoverable  2,813 patients",
+            "...",
+        ),
+    ),
+    Card(
+        "cohort",
+        "cohort",
+        "Patients of several datasets, counted once",
+        "radget cohort report renal-cancer",
+        'radget.cohort_report("renal-cancer")',
+        (
+            "784 people of 4 datasets, 275 in two",
+            "OS from surgery    446 people   74 events",
+            "OS from diagnosis  298 people   87 events",
+            "682 GB of images, none downloaded yet",
+        ),
+    ),
+    Card(
+        "check",
+        "fetch",
+        "Try a dataset against its live source",
+        "radget check colorectal_liver_metastases",
+        'radget.check("colorectal_liver_metastases")',
+        (
+            "group  objects       MB  result",
+            "ct         197   9296.9  ok",
+            "ai         224    734.5  ok",
+            "seg        197   1612.5  ok",
+            "the smallest file of each was fetched",
+        ),
+    ),
 )
 
 WIDTH, HEIGHT, GAP = 390, 232, 16
@@ -205,17 +246,17 @@ def hub(x, y):
     ]
     for i, sources in enumerate(("IDC · TCIA · Synapse · Zenodo · MIDRC", "GEO · GDC · PDC")):
         out += [
-            text(middle, y + 122 + 21 * i, sources, 13.5, "#ffffff", weight=600, anchor="middle")
+            text(middle, y + 114 + 20 * i, sources, 13.5, "#ffffff", weight=600, anchor="middle")
         ]
     for i, (name, color) in enumerate(GROUPS.values()):
-        out += [rect(x + 130, y + 164 + 19 * i, 11, 11, color, radius=2)]
-        out += [text(x + 148, y + 174 + 19 * i, name, 12, "#d9d9d9")]
+        out += [rect(x + 130, y + 152 + 19 * i, 11, 11, color, radius=2)]
+        out += [text(x + 148, y + 162 + 19 * i, name, 12, "#d9d9d9")]
     return out
 
 
 def draw():
     """The whole figure as SVG."""
-    total_width, total_height = 3 * WIDTH + 4 * GAP, 3 * HEIGHT + 4 * GAP + 24
+    total_width, total_height = 3 * WIDTH + 4 * GAP, 4 * HEIGHT + 5 * GAP + 24
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_width} {total_height}" '
         f'width="{total_width}" height="{total_height}" role="img">',
@@ -225,7 +266,7 @@ def draw():
     ]
     cells = [
         (GAP + col * (WIDTH + GAP), GAP + row * (HEIGHT + GAP))
-        for row in range(3)
+        for row in range(4)
         for col in range(3)
     ]
     for c, (x, y) in zip(CARDS, cells[:4] + cells[5:], strict=True):

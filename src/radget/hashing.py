@@ -6,6 +6,7 @@ import hashlib
 import os
 import shutil
 import stat
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import IO
@@ -39,6 +40,20 @@ def md5_and_sha256(path: Path) -> tuple[str, str]:
     return md5_digest.hexdigest(), sha256_digest.hexdigest()
 
 
+def git_blob_sha1(path: Path) -> str:
+    """The id git gives a file's content, in hex: the sha1 of "blob <size>", a NUL and the content.
+
+    GitHub and Hugging Face list it for every file kept in git itself, so it shows that a copy is
+    the published one.
+    """
+    digest = hashlib.sha1(usedforsecurity=False)
+    digest.update(b"blob %d\0" % path.stat().st_size)
+    with open(path, "rb") as fh:
+        for block in blocks(fh):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def folder_stats(path: Path) -> tuple[int, int]:
     """The number of files directly in a folder, links not counted, and their total bytes."""
     files = size = 0
@@ -61,9 +76,15 @@ def make_read_only(folder: Path) -> None:
 def remove_read_only(folder: Path) -> None:
     """Give back write permission inside a placed folder, then remove it.
 
-    Links are neither followed nor changed: only the link itself is removed.
+    Links are neither followed nor changed: only the link itself is removed. A file that another
+    dataset shares (a hard link, see cohort.reuse) keeps its mode, as the mode is shared too.
+    Windows cannot remove a read-only file, so there it is changed.
     """
     for entry in [folder, *folder.rglob("*")]:
-        if not entry.is_symlink():
-            os.chmod(entry, entry.stat().st_mode | stat.S_IWUSR)
+        if entry.is_symlink():
+            continue
+        status = entry.stat()
+        shared = stat.S_ISREG(status.st_mode) and status.st_nlink > 1
+        if not shared or sys.platform == "win32":
+            os.chmod(entry, status.st_mode | stat.S_IWUSR)
     shutil.rmtree(folder)

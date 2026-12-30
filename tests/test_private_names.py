@@ -85,7 +85,7 @@ def test_every_source_says_whether_its_file_names_are_public():
         for s in IMAGE_SOURCES + COMPANION_SOURCES
         if dataset_manifests.source_module(s).PUBLIC_NAMES
     }
-    assert public == {"zenodo", "direct", "tcia_files", "manual"}
+    assert public == {"zenodo", "direct", "tcia_files", "manual", "hosted"}
 
 
 def test_an_import_that_does_not_match_names_the_objects_by_id(ds, tmp_path):

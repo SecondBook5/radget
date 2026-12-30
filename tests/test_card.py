@@ -41,14 +41,14 @@ def test_card_records_the_registry_and_dataset_digests(tmp_path):
 # and confirm (computed on v0.1, 2026-11-17; that of rider_lung_ct on 2026-12-01, before it learned not_fetched
 # and tcia_files companions): an entry that does not use them keeps its digest. NLST is not listed: its digest
 # covers the folders it lies in, which a site file now gives. nsclc_radiogenomics left the list on 2026-12-17,
-# when it gained a tcia_files companion. tcga_luad and cptac_luad (computed 2026-12-17) are there for their
-# companions: a companion that does not say which of its files are clinical keeps the digest.
+# when it gained a tcia_files companion, and cptac_luad on 2026-12-30, when it gained its clinical table.
+# tcga_luad (computed 2026-12-17) is there for its companion: a companion that does not say which of its files
+# are clinical keeps the digest.
 BEFORE = {
     "rider_lung_ct": "56fdfcfd37ae8d200dff7f0601d1737802f552811cada82fc67915cff1edbb2c",
     "coltea": "ca25a32b98fb5a4247e7dd42b555a7d154c5c63ef93cd429fcaee0b9d1bf8c43",
     "msk_mind": "810c718c36a9aebf3322ab01df2aa8f7acf680e97df1f5ec2e302f13066746fe",
     "tcga_luad": "5247e5339a0c2085073b61d4bc5df379a8d8d762ce62f0781c2729f91a4ef1d4",
-    "cptac_luad": "da881cd20986e8ba933f682ef081377d488fb40729bc6aff1228d0f51ef3c3cc",
 }
 
 

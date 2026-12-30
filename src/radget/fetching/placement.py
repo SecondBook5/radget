@@ -51,6 +51,12 @@ class TransferFailed(Exception):
         return cls(str(e), wait=e.retry_after if isinstance(e, RateLimited) else 0.0)
 
 
+def free_space(folder: Path) -> tuple[int, Path]:
+    """The free bytes of the disk that a folder is or will be on, and the part that exists."""
+    there = next(one for one in (folder, *folder.parents) if one.exists())
+    return shutil.disk_usage(there).free, there
+
+
 def stored_path(row: dict[str, str], part: Path) -> Path:
     """Where the file of a manifest row is written: part/<stored_name>.
 

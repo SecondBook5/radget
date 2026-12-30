@@ -1,0 +1,13 @@
+# Imaging paired with open molecular data, any cancer.
+schema = 1
+name = "radiogenomics"
+version = "1.0.0"
+title = "Radiogenomics"
+description = "Patients with a radiology exam and at least one sample with open molecular files at the GDC, the PDC or GEO."
+notes = ["A pair means that the patient has samples listed there, not that the sample is of the imaged lesion or of the same day."]
+
+[select]
+molecular = true
+
+[include]
+molecular = true

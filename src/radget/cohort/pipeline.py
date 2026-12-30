@@ -13,7 +13,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
-from radget.cohort import card, clinical, manifests
+from radget.cohort import card, clinical, manifests, reuse
 from radget.cohort.dataset_manifests import (
     built_images_manifest,
     by_source,
@@ -41,6 +41,7 @@ __all__ = [
     "build_images",
     "download_companions",
     "download_images",
+    "run_manifest",
     "verify",
 ]
 
@@ -116,7 +117,7 @@ def build_images(
     built_release = images_release(ds, release)
     manifest_dir = paths.manifest_dir(ds.source, built_release)
     module = source_module(ds.source)
-    build = getattr(module, "build_images", module.build_manifest)
+    build = module.build_images if hasattr(module, "build_images") else module.build_manifest
     summary: dict[str, Any] = build(
         ds,
         manifest_dir,
@@ -168,15 +169,19 @@ def build_companions(
 # ----------------------------------------------------------------------
 
 
-def _run(
+def run_manifest(
     manifest_dir: Path,
     area: Path,
     fetcher: placement.Fetcher,
     options: Options,
     shard: int | None,
     log: Log,
+    only: set[str] | None = None,
 ) -> list[Any]:
-    """Run a manifest's shards, or only one of them. After a stop, no further shard starts."""
+    """Run a manifest's shards, or only one of them. After a stop, no further shard starts.
+
+    With only, just these objects are placed, and the shards that hold none of them are passed over.
+    """
     summary = manifests.read_summary(manifest_dir)
     shards = int(summary["shards"])
     if shard is not None and shard >= shards:
@@ -184,14 +189,25 @@ def _run(
         return []
     if options.refetch_mismatched:
         listed = refetch.mismatched(manifest_dir)
-        refetch.clear_mismatched(manifest_dir, area, listed, shard=shard, log=log)
+        if not listed:
+            log(
+                f"{manifest_dir.name}: the last verification lists no damaged object, so none is "
+                "fetched again (verify --deep looks for them)"
+            )
+        refetch.clear_mismatched(
+            manifest_dir, area, listed, shard=shard, limit=options.limit, log=log
+        )
     # one event for all the shards of this run
     stop = threading.Event()
+    key = manifests.id_column(summary)
     results = []
     for number in [shard] if shard is not None else range(shards):
+        path = manifest_dir / manifests.shard_name(number)
+        if only is not None and not any(row[key] in only for row in manifests.read_csv(path)):
+            continue
         results.append(
             transfer.run_shard(
-                manifest_dir / manifests.shard_name(number),
+                path,
                 area=area,
                 fetcher=fetcher,
                 workers=options.workers,
@@ -199,6 +215,7 @@ def _run(
                 limit=options.limit,
                 log=log,
                 stop=stop,
+                only=only,
             )
         )
         if stop.is_set():
@@ -220,27 +237,42 @@ def download_images(
     release: str | None = None,
     log: Log = print,
     confirmation: tuple[str, dict[str, str]] | None = None,
+    held_by: list[reuse.Place] | None = None,
 ) -> dict[str, Any]:
     """Download the images, one shard or all of them, and refresh the card.
 
     confirmation is the user's confirmation of the dataset's terms (see confirm), recorded on the
     card. The card's retrieval time is not set here, because one finished download says nothing
     about the other shards. The first verification that passes sets it (see verify).
+
+    held_by says where other datasets would hold the same files (see reuse.places). Each file that
+    is there is checked and shared instead of downloaded again. A dataset whose own files include
+    clinical tables gets its clinical folder at the end, except from a run of one shard.
     """
     manifest_dir = find_manifest(ds, paths, source=ds.source, release=release)
     summary = manifests.read_summary(manifest_dir)
     fetcher = source_module(ds.source).fetcher(manifests.release_of(summary), opts)
+    sharing = reuse.SharingFetcher(fetcher, held_by) if held_by else None
+    fetcher = sharing or fetcher
     if confirmation is not None:
         write_card(ds, paths, confirmation=confirmation)
-    results = _run(
+    results = run_manifest(
         manifest_dir, area=paths.images, fetcher=fetcher, options=opts, shard=shard, log=log
     )
+    own: dict[str, Any] = {}
+    if sharing is not None:
+        own["reused"] = sharing.shared
+    if own.get("reused"):
+        log(f"{ds.dataset_id}: {own['reused']} object(s) shared with datasets already here")
+    if ds.clinical and shard is None:
+        own["clinical"] = clinical.after_download(ds, paths, log)
     write_card(ds, paths)
     return {
         "dataset": ds.dataset_id,
         "manifest_dir": str(manifest_dir),
         "data_root": str(paths.images),
         "shards": results,
+        **own,
     }
 
 
@@ -288,7 +320,9 @@ def _download_companion(
     if not module.FETCHED:
         options = replace(options, refetch_mismatched=False)
     area = paths.companion_root(source)
-    return _run(manifest_dir, area=area, fetcher=fetcher, options=options, shard=None, log=log)
+    return run_manifest(
+        manifest_dir, area=area, fetcher=fetcher, options=options, shard=None, log=log
+    )
 
 
 def _write_link_tables(

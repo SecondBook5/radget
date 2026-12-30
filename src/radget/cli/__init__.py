@@ -11,7 +11,9 @@
     radget import ct_lymph_nodes <file>       radget midrc selection.csv
     radget unpack ct_lymph_nodes <folder>     radget catalog update --ref latest
     radget migrate nlst                       radget find "pediatric CT thymus"
-    radget clinical tcga_luad
+    radget clinical tcga_luad                 radget discover tcia kidney
+    radget check kits23                       radget capabilities --csv
+    radget cohort create renal-cancer         radget cohort report renal-cancer
     radget catalog mine candidates.csv        radget catalog promote candidates.csv --execute
     radget terms draft terms.tsv              radget terms promote terms.tsv --reviewer NAME \
 --execute
@@ -31,7 +33,7 @@ from typing import Any
 
 from radget import __version__
 from radget.citations import software_text
-from radget.cli import curation, datasets, lookup, sources
+from radget.cli import cohort, curation, datasets, discover, lookup, sources
 from radget.errors import LicenceNotAccepted, RadgetError, long_path_hint
 from radget.output import emit
 
@@ -48,6 +50,8 @@ VERSION_NOTE = (
 COMMANDS = (
     lookup.add_search,
     lookup.add_find,
+    discover.add_discover,
+    discover.add_capabilities,
     curation.add_catalog,
     curation.add_terms,
     lookup.add_info,
@@ -56,9 +60,11 @@ COMMANDS = (
     datasets.add_download,
     datasets.add_verify,
     lookup.add_cite,
+    cohort.add_cohort,
     datasets.add_import,
     datasets.add_unpack,
     datasets.add_clinical,
+    discover.add_check,
     datasets.add_setup,
     datasets.add_migrate,
     sources.add_idc,
@@ -98,17 +104,20 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _status(result: Any) -> int:
-    """The exit status: 1 when a download or verification did not complete, else 0.
+    """The exit status: 1 when a download, check or verification did not complete, else 0.
 
     radget clinical is a report of its own, and 1 says that it left a file out. The clinical
     folder that a download builds is nested in the download's result, which never reads it.
     """
+    if isinstance(result, list):  # rows, of which only those of radget check have a result
+        return int(any(_as_dict(row).get("result") == "failed" for row in result))
     if not isinstance(result, dict):
         return 0
     incomplete = (
         _verification_failed(result)
         or _companions_not_built(result)
         or _transfer_incomplete(result)
+        or bool(result.get("incomplete"))  # a cohort with a dataset that could not be read whole
     )
     return int(incomplete)
 
@@ -135,8 +144,13 @@ def _transfer_incomplete(result: dict[str, Any]) -> bool:
 
 
 def _shard_runs(result: dict[str, Any]) -> list[Any]:
-    """Every shard run of a result: of the images, the companions and an import."""
-    return [*_image_runs(result), *_companion_runs(result), *_import_runs(result)]
+    """Every shard run of a result: of the images, the companions, a cohort and an import."""
+    return [
+        *_image_runs(result),
+        *_companion_runs(result),
+        *_cohort_runs(result),
+        *_import_runs(result),
+    ]
 
 
 def _image_runs(result: dict[str, Any]) -> list[Any]:
@@ -161,6 +175,12 @@ def _companion_runs(result: dict[str, Any]) -> list[Any]:
     """The shard runs of the companions, which are listed per manifest."""
     per_manifest = _as_dict(result.get("companions")).get("companions", {})
     return [run for runs in per_manifest.values() for run in runs]
+
+
+def _cohort_runs(result: dict[str, Any]) -> list[Any]:
+    """The shard runs of a cohort's download, which are listed per dataset and group."""
+    per_dataset = _as_dict(result.get("cohort_objects"))
+    return [run for groups in per_dataset.values() for runs in groups.values() for run in runs]
 
 
 def _import_runs(result: dict[str, Any]) -> list[Any]:
@@ -235,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
         print("interrupted", file=sys.stderr)
         return 130
     try:
-        emit(result, args.out, as_csv=csv)
+        emit(result, args.out, as_csv=csv, private=getattr(args, "private", False))
     except OSError as e:
         if not args.out:
             raise

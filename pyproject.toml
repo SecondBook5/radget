@@ -65,7 +65,7 @@ Issues = "https://github.com/SecondBook5/radget/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-radget = ["py.typed", "data/*.toml", "data/*.csv", "data/*.tsv", "data/*.json", "data/README.md"]
+radget = ["py.typed", "data/*.toml", "data/recipes/*.toml", "data/*.csv", "data/*.tsv", "data/*.json", "data/README.md"]
 
 [tool.ruff]
 line-length = 100
@@ -90,6 +90,8 @@ ignore = [
 # Long test data reads better on one line, and stand-in servers branch on every request.
 "tests/**" = ["D", "B011", "E501", "C901", "PLR0911"]
 "examples/**" = ["D"]
+# It holds the text of pages, one paragraph a line.
+"docs/tables.py" = ["E501"]
 # Arguments that many API functions share are described once, in radget.api.
 "src/radget/api/**" = ["D417"]
 
@@ -112,4 +114,3 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-markers = ["network: talks to a real public API (skipped unless RADGET_NETWORK_TESTS=1)"]

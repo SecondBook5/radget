@@ -21,7 +21,7 @@ from typing import Any, NamedTuple
 from radget import provenance
 from radget.cohort import manifests
 from radget.fetching.ledger import FAILED_SUFFIX, ledger_dir
-from radget.hashing import folder_stats, md5_and_sha256, sha256
+from radget.hashing import folder_stats, git_blob_sha1, md5_and_sha256, sha256
 from radget.output import Log
 
 SCHEMA = "radget.verification/1"
@@ -43,6 +43,7 @@ class Expect:
     md5: str = ""
     sha256: str = ""  # the manifest's pin, else what the ledger recorded
     recorded: str = ""  # what the ledger recorded at download
+    git_sha1: str = ""  # the git blob id its publisher lists (hosted)
 
 
 def _ledger_rows(manifest_dir: Path) -> Iterator[dict[str, str]]:
@@ -97,6 +98,7 @@ def expect(row: dict[str, str], idc: bool, recorded: dict[str, str]) -> Expect:
         md5=row.get("md5", ""),
         sha256=row.get("sha256") or recorded.get(row["object_id"], ""),
         recorded=recorded.get(row["object_id"], ""),
+        git_sha1=row.get("git_sha1", ""),
     )
 
 
@@ -162,13 +164,15 @@ def _content_difference(file: Path, expected: Expect, deep: bool) -> str:
 
 def _checksum_difference(file: Path, expected: Expect) -> str:
     """Hash the file and name an expected checksum it misses, or "" when all match."""
-    if not expected.md5 and not expected.sha256:
+    if not expected.md5 and not expected.sha256 and not expected.git_sha1:
         return "no checksum recorded (download ledger missing)"
     md5, digest = md5_and_sha256(file) if expected.md5 else ("", sha256(file))
     if expected.md5 and md5 != expected.md5:
         return "md5 differs"
     if expected.sha256 and digest != expected.sha256:
         return "sha256 differs"
+    if expected.git_sha1 and git_blob_sha1(file) != expected.git_sha1:
+        return "git blob id differs"
     return ""
 
 

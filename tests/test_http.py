@@ -458,7 +458,7 @@ def test_no_error_of_a_signed_url_shows_it(tmp_path):
             retries=1,
             signed=True,
         )
-    assert "host.example (a signed URL): InvalidURL" in str(e.value)
+    assert "host.example (path not shown): InvalidURL" in str(e.value)
     assert "SECRET" not in str(e.value) and "FAKE" not in str(e.value)
 
 

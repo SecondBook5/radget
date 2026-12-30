@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1234 784" width="1234" height="784" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1234 1032" width="1234" height="1032" role="img">
 <title>radget's modules, each with one command, its Python form and what it returns</title>
-<rect x="0" y="0" width="1234" height="784" rx="12" fill="#ffffff" stroke="none"/>
+<rect x="0" y="0" width="1234" height="1032" rx="12" fill="#ffffff" stroke="none"/>
 <rect x="16" y="16" width="390" height="232" rx="8" fill="#ffffff" stroke="#d9d9d9"/>
 <rect x="28" y="30" width="5" height="36" rx="2" fill="#257de0" stroke="none"/>
 <text x="42" y="46" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">radget search</text>
@@ -93,16 +93,52 @@
 <text x="846" y="682" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">  doi = {10.7937/k9/tcia.2015.u1x8a5nr},</text>
 <text x="846" y="701" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">  note = {Licence: CC BY 4.0}</text>
 <text x="846" y="720" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">}</text>
+<rect x="16" y="760" width="390" height="232" rx="8" fill="#ffffff" stroke="#d9d9d9"/>
+<rect x="28" y="774" width="5" height="36" rx="2" fill="#257de0" stroke="none"/>
+<text x="42" y="790" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">radget discover</text>
+<text x="42" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#666666" text-anchor="start" xml:space="preserve" style="white-space:pre">What a whole repository holds</text>
+<rect x="26" y="822" width="370" height="48" rx="6" fill="#f4f4f4" stroke="none"/>
+<text x="34" y="842" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">$ radget discover idc kidney</text>
+<text x="34" y="861" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">&gt;&gt;&gt; radget.discover("idc", "kidney")</text>
+<text x="34" y="892" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">9 collections, 6 of them registered:</text>
+<text x="34" y="911" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">tcga_kirc  curated       537 patients</text>
+<text x="34" y="930" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">eay131     discoverable  2,813 patients</text>
+<text x="34" y="949" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">...</text>
+<rect x="422" y="760" width="390" height="232" rx="8" fill="#ffffff" stroke="#d9d9d9"/>
+<rect x="434" y="774" width="5" height="36" rx="2" fill="#8b5fd6" stroke="none"/>
+<text x="448" y="790" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">radget cohort</text>
+<text x="448" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#666666" text-anchor="start" xml:space="preserve" style="white-space:pre">Patients of several datasets, counted once</text>
+<rect x="432" y="822" width="370" height="48" rx="6" fill="#f4f4f4" stroke="none"/>
+<text x="440" y="842" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">$ radget cohort report renal-cancer</text>
+<text x="440" y="861" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">&gt;&gt;&gt; radget.cohort_report("renal-cancer")</text>
+<text x="440" y="892" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">784 people of 4 datasets, 275 in two</text>
+<text x="440" y="911" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">OS from surgery    446 people   74 events</text>
+<text x="440" y="930" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">OS from diagnosis  298 people   87 events</text>
+<text x="440" y="949" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">682 GB of images, none downloaded yet</text>
+<rect x="828" y="760" width="390" height="232" rx="8" fill="#ffffff" stroke="#d9d9d9"/>
+<rect x="840" y="774" width="5" height="36" rx="2" fill="#f47230" stroke="none"/>
+<text x="854" y="790" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">radget check</text>
+<text x="854" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#666666" text-anchor="start" xml:space="preserve" style="white-space:pre">Try a dataset against its live source</text>
+<rect x="838" y="822" width="370" height="48" rx="6" fill="#f4f4f4" stroke="none"/>
+<text x="846" y="842" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">$ radget check colorectal_liver_metastases</text>
+<text x="846" y="861" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#191919" text-anchor="start" xml:space="preserve" style="white-space:pre">&gt;&gt;&gt; radget.check("colorectal_liver_metastases")</text>
+<text x="846" y="892" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">group  objects       MB  result</text>
+<text x="846" y="911" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">ct         197   9296.9  ok</text>
+<text x="846" y="930" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">ai         224    734.5  ok</text>
+<text x="846" y="949" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">seg        197   1612.5  ok</text>
+<text x="846" y="968" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="400" fill="#444444" text-anchor="start" xml:space="preserve" style="white-space:pre">the smallest file of each was fetched</text>
 <rect x="422" y="264" width="390" height="232" rx="8" fill="#191919" stroke="none"/>
 <text x="617" y="326" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ffffff" text-anchor="middle" xml:space="preserve" style="white-space:pre">radget</text>
 <text x="617" y="352" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#d9d9d9" text-anchor="middle" xml:space="preserve" style="white-space:pre">public medical imaging data, one line each</text>
-<text x="617" y="386" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff" text-anchor="middle" xml:space="preserve" style="white-space:pre">IDC · TCIA · Synapse · Zenodo · MIDRC</text>
-<text x="617" y="407" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff" text-anchor="middle" xml:space="preserve" style="white-space:pre">GEO · GDC · PDC</text>
-<rect x="552" y="428" width="11" height="11" rx="2" fill="#257de0" stroke="none"/>
-<text x="570" y="438" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">find and describe</text>
-<rect x="552" y="447" width="11" height="11" rx="2" fill="#f47230" stroke="none"/>
-<text x="570" y="457" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">fetch and check</text>
-<rect x="552" y="466" width="11" height="11" rx="2" fill="#00b894" stroke="none"/>
-<text x="570" y="476" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">sources</text>
-<text x="617" y="770" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="middle" xml:space="preserve" style="white-space:pre">Results abridged from runs on 14 December 2026, IDC data release v25.</text>
+<text x="617" y="378" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff" text-anchor="middle" xml:space="preserve" style="white-space:pre">IDC · TCIA · Synapse · Zenodo · MIDRC</text>
+<text x="617" y="398" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#ffffff" text-anchor="middle" xml:space="preserve" style="white-space:pre">GEO · GDC · PDC</text>
+<rect x="552" y="416" width="11" height="11" rx="2" fill="#257de0" stroke="none"/>
+<text x="570" y="426" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">find and describe</text>
+<rect x="552" y="435" width="11" height="11" rx="2" fill="#f47230" stroke="none"/>
+<text x="570" y="445" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">fetch and check</text>
+<rect x="552" y="454" width="11" height="11" rx="2" fill="#00b894" stroke="none"/>
+<text x="570" y="464" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">sources</text>
+<rect x="552" y="473" width="11" height="11" rx="2" fill="#8b5fd6" stroke="none"/>
+<text x="570" y="483" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#d9d9d9" text-anchor="start" xml:space="preserve" style="white-space:pre">build a cohort</text>
+<text x="617" y="1018" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#666666" text-anchor="middle" xml:space="preserve" style="white-space:pre">Results abridged from runs on 14 and 30 December 2026, IDC data release v25.</text>
 </svg>

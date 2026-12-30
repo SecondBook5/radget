@@ -11,9 +11,20 @@ from pathlib import Path
 from typing import Any
 
 from radget.errors import ConfigError
-from radget.registry.companion_entry import parse_companion
+from radget.registry.companion_entry import CLINICAL_NAME, parse_companion
+from radget.registry.facts import Facts
+from radget.registry.facts_entry import check_names, parse_facts
 from radget.registry.group_entry import parse_group
-from radget.registry.models import Archive, Companion, Dataset, Group, Package
+from radget.registry.models import (
+    Archive,
+    Companion,
+    Dataset,
+    Group,
+    Obtain,
+    Package,
+    Repository,
+)
+from radget.registry.repository_entry import parse_obtain, parse_repositories, parse_subjects
 from radget.registry.schema import (
     ADHOC_ONLY,
     DATASET_KEYS,
@@ -76,6 +87,8 @@ def parse_dataset(
     legacy = _read_legacy_folders(checked, layout=layout)
     companions = _read_companions(checked, source=source, layout=layout)
     archive = _read_pinned_archive(checked, source=source)
+    repositories = _read_repositories(checked, source=source, groups=groups)
+    obtain = _read_obtain(checked, source=source)
     catalog = _read_catalog_rows(checked)
     _require_body_regions(checked)
     accession = _read_accession(checked, source=source)
@@ -110,6 +123,11 @@ def parse_dataset(
         not_fetched=read_strings(
             table.get("not_fetched"), f"{where} not_fetched", SENTENCE, empty=True
         ),
+        repositories=repositories,
+        obtain=obtain,
+        clinical=_read_clinical(checked, source=source),
+        subjects=parse_subjects(table.get("subjects"), where),
+        facts=_read_facts(checked, groups),
     )
 
 
@@ -229,6 +247,10 @@ def _read_companions(entry: _Entry, *, source: str, layout: str) -> tuple[Compan
         raise ConfigError(
             f"{entry.where}: its images are IBM Aspera packages, so its companions cannot be"
         )
+    if source == "hosted" and any(companion.source == source for companion in companions):
+        raise ConfigError(
+            f"{entry.where}: it is hosted, so its other files go in a group, not in a companion"
+        )
     return companions
 
 
@@ -267,9 +289,57 @@ def _read_archive(dataset_id: str, spec: object) -> Archive:
     )
 
 
+def _read_repositories(
+    entry: _Entry, *, source: str, groups: tuple[Group, ...]
+) -> tuple[Repository, ...]:
+    """The pinned repositories of a hosted dataset: every group is in one, and each is used."""
+    if source != "hosted":
+        if "repositories" in entry.table:
+            raise ConfigError(f"{entry.where}: repositories only go with source = 'hosted'")
+        return ()
+    repositories = parse_repositories(entry.table.get("repositories"), entry.where)
+    named = {repository.key for repository in repositories}
+    used = {group.repository for group in groups}
+    if used != named:
+        raise ConfigError(
+            f"{entry.where}: groups take files from {sorted(used)}, but the repositories are "
+            f"{sorted(named)}"
+        )
+    return repositories
+
+
+def _read_obtain(entry: _Entry, *, source: str) -> Obtain | None:
+    """How the user gets an authorized dataset, whose terms they must always confirm."""
+    if source != "authorized":
+        if "obtain" in entry.table:
+            raise ConfigError(f"{entry.where}: obtain only goes with source = 'authorized'")
+        return None
+    if not str(entry.table.get("confirm", "")).strip():
+        raise ConfigError(f"{entry.where}: an authorized dataset needs confirm (its terms)")
+    return parse_obtain(entry.table.get("obtain"), entry.where)
+
+
+# The sources whose images manifest lists published files by name, so some can be clinical tables.
+_FILE_SOURCES = ("zenodo", "hosted", "authorized")
+
+
+def _read_clinical(entry: _Entry, *, source: str) -> tuple[str, ...]:
+    if "clinical" in entry.table and source not in _FILE_SOURCES:
+        raise ConfigError(f"{entry.where}: clinical only goes with a source in {_FILE_SOURCES}")
+    return read_strings(
+        entry.table.get("clinical"), f"{entry.where} clinical", CLINICAL_NAME, empty=True
+    )
+
+
 # ----------------------------------------------------------------------
 # Descriptive values
 # ----------------------------------------------------------------------
+
+
+def _read_facts(entry: _Entry, groups: tuple[Group, ...]) -> Facts | None:
+    facts = parse_facts(entry.table.get("facts"), entry.where)
+    check_names(facts, {group.name for group in groups}, entry.where)
+    return facts
 
 
 def _read_catalog_rows(entry: _Entry) -> tuple[tuple[str, int], ...]:
