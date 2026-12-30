@@ -214,7 +214,7 @@ def harmonization_page() -> str:
 
 <!-- Written by docs/tables.py from harmonization.toml and the recipes. Change those, not this page. -->
 
-What [`radget cohort`](cohort.md) works with. Harmonization version {rules.version}: every cohort records the version it was made with. No clinician has reviewed these rules yet: check the values your study depends on against the source column that each one names.
+What [`radget cohort`](cohort.md) works with. Harmonization version {rules.version}: every cohort records the version it was made with.
 
 ## Recipes
 

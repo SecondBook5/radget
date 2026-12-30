@@ -94,7 +94,7 @@ or
 python -m pip install "git+https://github.com/SecondBook5/radget@v0.3.1"
 ```
 
-`radget cohort`, `discover`, `check` and `capabilities` are newer than version 0.3.1. Until the next release, leave out `@v0.3.1` to have them. No clinician has reviewed the harmonized values of `radget cohort` yet: check those your study depends on against the source column that each one names.
+`radget cohort`, `discover`, `check` and `capabilities` are newer than version 0.3.1. Until the next release, leave out `@v0.3.1` to have them.
 
 radget needs Python 3.12 or later, and is developed and tested on Linux. From source:
 
