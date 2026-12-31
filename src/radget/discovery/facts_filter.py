@@ -101,6 +101,7 @@ def documented(ds: Dataset) -> dict[str, Any] | None:
     return {
         "checked": facts.checked,
         "diseases": diseases.names(facts.diseases),
+        "every_patient_has": diseases.names(facts.everyone_has),
         "counts": dict(facts.counts),
         "phases": list(facts.phases),
         "annotations": [{**asdict(one), "of": list(one.of)} for one in facts.annotations],

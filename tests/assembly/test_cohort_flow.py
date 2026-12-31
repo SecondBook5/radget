@@ -598,7 +598,7 @@ def test_a_lockfile_brings_its_own_datasets_whatever_fits_today(config, tmp_path
     shared = tmp_path / "root" / "cohorts" / "mine" / "cohort.lock.json"
     monkeypatch.setattr(recipes, "datasets_of", lambda *_: pytest.fail("chosen again"))
     made = create(config, "theirs", datasets=None, lock=shared, offline=True)
-    assert len(made["datasets"]) == 4 and made["people"] == 6
+    assert len(made["datasets"]) == 4 and made["people"] == 5
 
 
 @pytest.mark.parametrize("content", [b"\xff\x00" * 99, b'id,sex\n"' + b"x" * 200_000])
@@ -875,7 +875,7 @@ def test_a_name_that_is_no_folder_name_is_refused(config, name):
 @pytest.mark.parametrize(
     ("more", "why"),
     [
-        ({"datasets": "kidneys", "disease": "kidney cancer"}, "not both"),
+        ({"datasets": "kidneys", "disease": "kidney cancre"}, "did you mean kidney-cancer"),
         ({"datasets": None}, r"not one of radget's recipes \(kidney-ct\): .* --datasets"),
         ({"where": "sex"}, "variable=value"),
         ({"min_phases": 0}, "min_phases"),
@@ -894,6 +894,88 @@ def test_datasets_can_be_chosen_by_disease(config):
         "kidscans",
         "owned",
     ]
+
+
+def unmet(config, dataset):
+    rows = query(
+        config,
+        "SELECT patient_id, unmet FROM cohort_memberships "
+        f"WHERE dataset_id = '{dataset}' ORDER BY 1",
+    )
+    return dict(rows)
+
+
+def test_a_disease_is_asked_of_each_patient_and_not_only_of_the_dataset(config):
+    create(config, datasets=None, disease="renal cancer")
+    of_cases = {"case_1": "", "case_2": "", "case_3": "", "case_4": "disease renal cancer"}
+    assert unmet(config, "kidneys") == of_cases  # case 4 is benign by its own record
+    assert unmet(config, "kidtask") == dict.fromkeys(("case_1", "case_2"), "disease renal cancer")
+    assert unmet(config, "kidscans")["FAKE-kidscans-001"] == ""  # everyone in it has the disease
+    report = api.cohort_report("mine", config=config, verbose=False)
+    assert report["people_by_disease"] == {"kidney-cancer": 5}
+    (said,) = [c for c in report["cautions"] if "which of its patients have" in c]
+    assert said.startswith("kidtask: ") and "disease renal cancer" in said
+
+
+@pytest.mark.parametrize(
+    ("asked", "included"),
+    [
+        ({"disease": "kidney cancer"}, ["case_1", "case_2", "case_3"]),
+        ({"disease": "benign kidney tumor"}, ["case_4"]),
+        ({"disease": "kidney tumor"}, ["case_1", "case_2", "case_3", "case_4"]),  # the wider term
+        ({"disease": "lung cancer"}, []),
+        ({"where": "disease=benign-kidney-tumor"}, ["case_4"]),
+    ],
+)
+def test_a_disease_with_datasets_chooses_among_their_patients(config, asked, included):
+    made = create(config, datasets="kidneys", **asked)
+    assert [d["dataset_id"] for d in made["datasets"]] == ["kidneys"]
+    rows = query(config, "SELECT patient_id FROM patients ORDER BY 1")
+    assert [row[0] for row in rows] == included
+
+
+def test_the_disease_of_a_patient_says_where_it_comes_from(config):
+    create(config, datasets="kidneys,kidscans")
+    rows = query(
+        config,
+        "SELECT patient_id, value, original_value, source_column FROM provenance "
+        "WHERE concept = 'disease' AND patient_id IN ('case_4', 'FAKE-kidscans-001') ORDER BY 1",
+    )
+    assert rows == [
+        ("FAKE-kidscans-001", "kidney-cancer", "", "facts.everyone_has"),
+        ("case_4", "benign-kidney-tumor", "false", "malignant"),
+    ]
+
+
+def test_a_recipe_file_that_selects_by_disease_asks_it_of_each_patient(config, tmp_path):
+    own = tmp_path / "own.toml"
+    text = 'schema = 1\nname = "own"\nversion = "1"\ntitle = "Own"\n'
+    own.write_text(text + '[select]\ndisease = "RCC"\n')
+    create(config, datasets=None, recipe=own)
+    assert unmet(config, "kidneys")["case_4"] == "disease RCC"
+    own.write_text(text + 'datasets = ["kidneys"]\n[exclude]\ndiseases = ["RCC"]\n')
+    create(config, datasets=None, recipe=own, force=True)
+    assert [who for who, why in unmet(config, "kidneys").items() if not why] == ["case_4"]
+
+
+def test_a_disease_narrows_what_a_recipe_selects_its_datasets_by(config, tmp_path):
+    own = tmp_path / "own.toml"
+    own.write_text(
+        'schema = 1\nname = "own"\nversion = "1"\ntitle = "Own"\n[select]\nendpoint = "OS"\n'
+    )
+    made = create(config, datasets=None, recipe=own, disease="kidney cancer")
+    assert [d["dataset_id"] for d in made["datasets"]] == ["kidneys"]  # the one that documents OS
+    assert unmet(config, "kidneys")["case_4"] == "disease kidney cancer"
+
+
+def test_a_disease_that_is_asked_for_replaces_the_recipes_own(config, tmp_path):
+    own = tmp_path / "own.toml"
+    own.write_text(
+        'schema = 1\nname = "own"\nversion = "1"\ntitle = "Own"\ndatasets = ["kidneys"]\n'
+        '[include]\ndiseases = ["RCC"]\n'
+    )
+    create(config, datasets=None, recipe=own, disease="benign kidney tumor")
+    assert [who for who, why in unmet(config, "kidneys").items() if not why] == ["case_4"]
 
 
 def test_a_shipped_recipe_is_used_by_its_name_or_changed(config, tmp_path):

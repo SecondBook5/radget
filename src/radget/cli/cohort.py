@@ -98,7 +98,11 @@ def _add_create(actions: Subcommands) -> None:
     )
     parser.add_argument("--recipe", help="a recipe that radget ships, or a recipe file (.toml)")
     parser.add_argument("--datasets", help="registered dataset ids, comma-separated")
-    parser.add_argument("--disease", help="use the datasets documented to hold this disease")
+    parser.add_argument(
+        "--disease",
+        help="patients whose record shows this disease, of --datasets or of every dataset known "
+        "to hold it",
+    )
     parser.add_argument("--modality", help="patients with at least one of these: CT,MR ...")
     parser.add_argument(
         "--require-outcome", help="patients with a known event and time for each of these: OS ..."

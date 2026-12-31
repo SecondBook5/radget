@@ -48,6 +48,21 @@ def test_every_disease_the_registry_names_is_in_the_vocabulary():
     assert named <= known, named - known
 
 
+def test_what_everyone_of_a_dataset_has_is_one_of_its_diseases_or_wider():
+    for name, ds in DATASETS.items():
+        facts = facts_filter.facts_of(ds)
+        for key in facts.everyone_has:
+            assert diseases.narrower(key) & set(facts.diseases), f"{name}: {key}"
+
+
+def test_a_dataset_that_also_has_other_people_does_not_say_that_everyone_has_the_disease():
+    mixed = ("nlst", "lidc_idri", "plc_cect", "picai", "prostatex", "prostate_mri_us_biopsy")
+    for name in (*mixed, "psma_pet_ct_lesions", "spie_aapm_lung_ct_challenge", "lung_pet_ct_dx"):
+        assert facts_filter.facts_of(DATASETS[name]).everyone_has == (), name
+    for name in ("kits23", "knight", "c4kc_kits", "ucsf_rmac"):  # some of the tumours are benign
+        assert facts_filter.facts_of(DATASETS[name]).everyone_has == ("kidney-tumor",), name
+
+
 def test_a_wider_disease_finds_the_narrower_ones_and_not_the_other_way_round():
     assert "clear-cell-renal-cell-carcinoma" in diseases.narrower("kidney-cancer")
     assert "kidney-cancer" not in diseases.narrower("clear-cell-renal-cell-carcinoma")
@@ -134,7 +149,7 @@ def test_only_datasets_with_a_clinical_table_are_said_to_have_one():
     clinical = {name: facts_filter.clinical_files(ds) for name, ds in DATASETS.items()}
     assert not clinical["cptac_cm"] and not clinical["cptac_stad"]  # their GDC entry asks for none
     assert not clinical["ct_lymph_nodes"]  # its companion is a set of masks
-    assert clinical["nlst"] == ["package-nlst-780.2021-05-28.zip"]
+    assert set(clinical["nlst"]) == {"package-nlst-780.2021-05-28.zip", "nlst_prsn.parquet"}
     assert clinical["tcga_kirc"][0] == "gdc: clinical supplement"
     assert not [name for name in clinical["lidc_idri"] if name.endswith(".zip")]
     assert len(clinical["acrin_nsclc_fdg_pet"]) == 2  # its tables come in archives

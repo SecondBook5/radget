@@ -13,6 +13,11 @@ name = "non-small cell lung cancer"
 parents = ["lung-cancer"]
 synonyms = ["NSCLC", "non-small cell lung carcinoma"]
 
+[small-cell-lung-cancer]
+name = "small cell lung cancer"
+parents = ["lung-cancer"]
+synonyms = ["SCLC", "small cell lung carcinoma"]
+
 [lung-adenocarcinoma]
 name = "lung adenocarcinoma"
 parents = ["non-small-cell-lung-cancer"]

@@ -33,7 +33,7 @@
 # [[crosswalks]] a published file that says which patients of two datasets are the same
 
 schema = 1
-version = "1.0.0"
+version = "1.1.0"
 
 [concepts.sex]
 table = "patients"
@@ -81,6 +81,11 @@ table = "patients"
 kind = "category"
 values = ["alive", "dead"]
 definition = "Last known status, for a source whose follow-up times are not published. Elsewhere see the outcomes table."
+
+[concepts.disease]
+table = "diagnoses"
+kind = "text"
+definition = "The patient's disease, as a key of radget's disease vocabulary (diseases.toml). healthy: the source looked for the disease it studies and says that the patient does not have it. Where the registry states that every patient of a dataset has one disease, that one."
 
 [concepts.histology]
 table = "diagnoses"
@@ -224,6 +229,7 @@ sex = { from = ["gender"], values = { FEMALE = "female", MALE = "male" } }
 race = { from = ["race"] }
 age_at_diagnosis_years = { from = ["age_at_initial_pathologic_diagnosis", "age_at_diagnosis"], definition = "Age at the initial pathologic diagnosis." }
 histology = { from = ["histologic_diagnosis#2", "histologic_diagnosis"] }
+disease = { from = ["histologic_diagnosis#2", "histologic_diagnosis"], values = { "Hepatocholangiocarcinoma (Mixed)" = "combined-hepatocellular-cholangiocarcinoma" }, only_values = true }
 tumor_grade = { from = ["tumor_grade", "neoplasm_histologic_grade"], definition = "Grade in TCGA's pathology report. TCGA does not name the system." }
 gleason_score = { from = ["gleason_score"] }
 pathological_stage = { from = ["ajcc_pathologic_tumor_stage"], remove = "^Stage ", upper = true, values = { "I/II NOS" = "I/II NOS", "STAGE X" = "X" } }
@@ -326,6 +332,7 @@ sex = { from = ["gender"], values = { female = "female", male = "male", transgen
 age_at_surgery_years = { from = ["age_at_nephrectomy"] }
 histology = { from = ["tumor_histologic_subtype"], values = { clear_cell_rcc = "clear cell renal cell carcinoma", papillary_rcc = "papillary renal cell carcinoma", papillary = "papillary renal cell carcinoma", chromophobe_rcc = "chromophobe renal cell carcinoma", chromophobe = "chromophobe renal cell carcinoma" } }
 malignant = { from = ["malignant"], values = { True = "yes", False = "no", TRUE = "yes", FALSE = "no" } }
+disease = { from = ["tumor_histologic_subtype"], values = { clear_cell_rcc = "clear-cell-renal-cell-carcinoma", papillary_rcc = "papillary-renal-cell-carcinoma", papillary = "papillary-renal-cell-carcinoma", chromophobe_rcc = "chromophobe-renal-cell-carcinoma", chromophobe = "chromophobe-renal-cell-carcinoma" }, only_values = true }
 tumor_grade = { from = ["tumor_isup_grade"], prefix = "G", definition = "ISUP grade of the renal tumour." }
 pathological_t = { from = ["pathology_t_stage"], values = { x = "X" }, prefix = "T" }
 pathological_n = { from = ["pathology_n_stage"], values = { x = "X" }, prefix = "N" }
@@ -344,6 +351,16 @@ definition = "Days from the kidney operation to death from any cause, or to the 
 type = "surgery"
 agent_from = ["surgical_procedure", "surgery_type"]
 agent_types = { ablation = ["cryoablation"] }
+
+# The disease of a tumour whose subtype is none of the above, by its malignancy.
+[[maps]]
+datasets = ["kits23", "knight", "c4kc_kits"]
+files = ["kits23.json", "knight.json", "C4KC-KiTS_Clinical-Data_Version-1.csv"]
+patient = ["case_id", "patient_id"]
+missing = ["na", "not_applicable"]
+
+[maps.columns]
+disease = { from = ["malignant"], values = { True = "kidney-cancer", False = "benign-kidney-tumor", TRUE = "kidney-cancer", FALSE = "benign-kidney-tumor" }, only_values = true }
 
 [[groups]]
 datasets = ["kits23", "knight", "ucsf_rmac"]
@@ -465,6 +482,7 @@ patient = "patient_id"
 sex = { from = ["gender"], values = { female = "female", male = "male" } }
 age_years = { from = ["age"] }
 histology = { from = ["cancer_type"], values = { HCC = "hepatocellular carcinoma", ICC = "intrahepatic cholangiocarcinoma", CHCC = "combined hepatocellular-cholangiocarcinoma", CN = "no liver cancer (control)" } }
+disease = { from = ["cancer_type"], values = { HCC = "hepatocellular-carcinoma", ICC = "intrahepatic-cholangiocarcinoma", CHCC = "combined-hepatocellular-cholangiocarcinoma", CN = "healthy" }, only_values = true }
 
 [[maps.series]]
 modality = "CT"
@@ -481,6 +499,39 @@ mask_made = "manual"
 # ----------------------------------------------------------------------
 # Lung
 # ----------------------------------------------------------------------
+
+# The codes are those of the trial's own dictionary, which IDC gives beside the table. A cancer counts at any
+# time of the trial, so it can have been found years after the CT.
+[[maps]]
+datasets = ["nlst"]
+files = ["nlst_prsn.parquet"]
+patient = "dicom_patient_id"
+
+[maps.columns]
+sex = { from = ["gender"], values = { 1 = "male", 2 = "female" } }
+race = { from = ["race"], values = { 1 = "White", 2 = "Black or African-American", 3 = "Asian", 4 = "American Indian or Alaskan Native", 5 = "Native Hawaiian or Other Pacific Islander", 6 = "More than one race" }, only_values = true }
+age_years = { from = ["age"], definition = "Age at randomization, in whole years." }
+disease = { from = ["can_scr"], values = { 0 = "healthy", 1 = "lung-cancer", 2 = "lung-cancer", 3 = "lung-cancer", 4 = "lung-cancer" }, only_values = true, definition = "Whether a lung cancer was confirmed at any time of the trial (can_scr: 0 no cancer, 1 to 4 a cancer after a positive, negative or missed screen or after the screening years)." }
+
+# A patient can have two nodules. One that is cancer decides; one that is only suspicious does not.
+[[maps]]
+datasets = ["spie_aapm_lung_ct_challenge"]
+files = ["TestSet_NoduleData_PublicRelease_wTruth.xlsx"]
+patient = "Scan Number"
+patient_pattern = '^(LUNGx-CT\d+)$'
+
+[maps.columns]
+disease = { from = ["Final Diagnosis"], remove = " +$", values = { "Primary lung cancer" = "lung-cancer", "Benign nodule" = "healthy" }, only_values = true, take = "max", definition = "The final diagnosis of the patient's nodules: lung-cancer when one is a primary lung cancer, healthy when all are benign." }
+
+# TCIA: ids with the letter A were diagnosed with adenocarcinoma, B with small cell, E with large cell and G with
+# squamous cell carcinoma. radget's vocabulary has no large cell carcinoma, which is a non-small cell one.
+[[maps]]
+datasets = ["lung_pet_ct_dx"]
+files = ["DICOM headers (IDC index)"]
+patient = "PatientID"
+
+[maps.columns]
+disease = { from = ["PatientID"], remove = "^Lung_Dx-|\\d+$", values = { A = "lung-adenocarcinoma", B = "small-cell-lung-cancer", E = "non-small-cell-lung-cancer", G = "lung-squamous-cell-carcinoma" }, only_values = true, definition = "The diagnosis that TCIA gives for the letter in the patient's id." }
 
 [[maps]]
 datasets = ["nsclc_radiomics"]
@@ -548,12 +599,22 @@ patient = "patient_id"
 [maps.columns]
 age_at_imaging_years = { from = ["patient_age"], take = "min" }
 isup_grade_group = { from = ["case_ISUP"], take = "max", definition = "Highest ISUP grade group over the patient's exams. 0 means no cancer found." }
+disease = { from = ["case_ISUP"], values = { 0 = "healthy", 1 = "prostate-cancer", 2 = "prostate-cancer", 3 = "prostate-cancer", 4 = "prostate-cancer", 5 = "prostate-cancer" }, only_values = true, take = "max", definition = "prostate-cancer when an exam of the patient has an ISUP grade group of 1 to 5, healthy when all have 0: no cancer found." }
 clinically_significant_cancer = { from = ["case_csPCa"], values = { YES = "yes", NO = "no" }, take = "max", definition = "ISUP grade group 2 or higher at any of the patient's exams." }
 
 [[maps.series]]
 modality = "MR"
 study_from = "study_id"
 date_from = "mri_date"
+
+# One row is one biopsy core. TCIA: a blank Gleason score is a core of benign tissue only.
+[[maps]]
+datasets = ["prostate_mri_us_biopsy"]
+files = ["TCIA-Biopsy-Data_2020-07-14.xlsx"]
+patient = "Patient Number"
+
+[maps.columns]
+disease = { from = ["Primary Gleason"], values = { 3 = "prostate-cancer", 4 = "prostate-cancer", 5 = "prostate-cancer" }, only_values = true, definition = "prostate-cancer when a biopsy core has a Gleason score. Missing when every core is benign." }
 
 [[maps]]
 datasets = ["psma_pet_ct_lesions"]

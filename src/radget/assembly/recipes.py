@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from radget.assembly import vocabulary
-from radget.discovery import facts_filter
+from radget.discovery import diseases, facts_filter
 from radget.discovery.facts_filter import Needs
 from radget.errors import ConfigError, RadgetError
 from radget.registry import Dataset
@@ -38,6 +38,7 @@ class Criteria:
 
     modalities: tuple[str, ...] = ()  # at least one of these
     all_modalities: tuple[str, ...] = ()  # every one of these
+    diseases: tuple[str, ...] = ()  # at least one of these, or a narrower one, by any name
     outcomes: tuple[str, ...] = ()  # each with a known event and time
     known: tuple[str, ...] = ()  # concepts with a value
     values: Values = ()  # concept: one of these values
@@ -62,6 +63,14 @@ class Recipe:
     include: Criteria = Criteria()
     exclude: Criteria = Criteria()  # a patient who meets any of these is left out
     notes: tuple[str, ...] = ()
+
+    @property
+    def required(self) -> Criteria:
+        """What a patient must show. A disease that chose the datasets is asked of each patient."""
+        disease = dict(self.select).get("disease")
+        if disease is None or self.include.diseases:
+            return self.include
+        return replace(self.include, diseases=(disease,))
 
     def as_dict(self) -> dict[str, Any]:
         """The recipe as a TOML file or lockfile holds it, without what is empty."""
@@ -223,6 +232,8 @@ def _check_words(criteria: Criteria, where: str) -> None:
             if word not in allowed:
                 known = ", ".join(filter(None, allowed))
                 raise ConfigError(f"{where}: {word!r} is no {what} radget knows: {known}")
+    for name in criteria.diseases:
+        diseases.resolve(name)
     for name, values in criteria.values:
         allowed = concepts[name].values
         if concepts[name].kind == "number":

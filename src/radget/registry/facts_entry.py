@@ -26,6 +26,7 @@ DISEASE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 KEYS = {
     "checked",
     "diseases",
+    "everyone_has",
     "counts",
     "phases",
     "annotations",
@@ -54,6 +55,9 @@ def parse_facts(table: object, where: str) -> Facts | None:
     return Facts(
         checked=checked.isoformat(),
         diseases=read_strings(table.get("diseases"), f"{where} diseases", DISEASE, empty=True),
+        everyone_has=read_strings(
+            table.get("everyone_has"), f"{where} everyone_has", DISEASE, empty=True
+        ),
         counts=_read_counts(table.get("counts", {}), where),
         phases=read_strings(table.get("phases"), f"{where} phases", SENTENCE, empty=True),
         annotations=_each(table, "annotations", _read_annotation, where),

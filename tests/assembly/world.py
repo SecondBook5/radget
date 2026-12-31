@@ -103,7 +103,7 @@ body_regions = ["abdomen"]
 licence = "CC BY 4.0"
 citation = "Made up."
 download = ["ct"]
-facts = {{ checked = 2026-01-01, diseases = ["kidney-cancer"], annotations = [{{ of = ["kidney-cancer"], kind = "mask", group = "seg", made = "manual" }}], related = [{{ dataset = "kidneys", kind = "same centre", status = "suspected", note = "Nothing published says who is in both." }}] }}
+facts = {{ checked = 2026-01-01, diseases = ["kidney-cancer"], everyone_has = ["kidney-cancer"], annotations = [{{ of = ["kidney-cancer"], kind = "mask", group = "seg", made = "manual" }}], related = [{{ dataset = "kidneys", kind = "same centre", status = "suspected", note = "Nothing published says who is in both." }}] }}
 [datasets.kidscans.groups]
 ct = {{ modalities = ["CT"] }}
 seg = {{ modalities = ["SEG"] }}
@@ -152,6 +152,10 @@ table = "patients"
 kind = "number"
 unit = "years"
 definition = "Age."
+[concepts.disease]
+table = "diagnoses"
+kind = "text"
+definition = "Disease."
 [concepts.malignant]
 table = "diagnoses"
 kind = "category"
@@ -170,6 +174,7 @@ patient = "case_id"
 [maps.columns]
 sex = { from = ["gender"], values = { male = "male", female = "female", F = "female" } }
 malignant = { from = ["malignant"], values = { true = "yes", false = "no" } }
+disease = { from = ["malignant"], values = { true = "kidney-cancer", false = "benign-kidney-tumor" }, only_values = true }
 tumor_grade = { from = ["grade"], prefix = "G" }
 [[maps.outcomes]]
 endpoint = "OS"

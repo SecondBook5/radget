@@ -12,10 +12,18 @@ from radget.assembly.harmonize import Found, exposed
 from radget.assembly.holdings import Holdings
 from radget.assembly.recipes import Recipe
 from radget.assembly.selection import Profile
-from radget.assembly.vocabulary import DERIVED, PATHOLOGY, RADIOLOGY, Harmonization
+from radget.assembly.vocabulary import (
+    DERIVED,
+    PATHOLOGY,
+    RADIOLOGY,
+    Concept,
+    Harmonization,
+)
+from radget.discovery.facts_filter import facts_of
 from radget.registry import Dataset
 
 MASKS = ("mask", "contour")
+DISEASE = "disease"  # the concept that the criterion on the disease reads
 
 
 @dataclass
@@ -143,6 +151,7 @@ def _records(item: Gathered, harmonization: Harmonization) -> Records:
             names = [record.names[patient] for patient in record.profiles]
             rows = exposed(names, exposure.type, exposure.agent, exposure.source)
             _take_treatments(record, rows)
+    _take_disease(record, harmonization.concepts[DISEASE])
     for patient in record.profiles:
         shared = record.dataset.subjects is not None
         record.people[patient] = people.person(record.dataset, patient)
@@ -176,6 +185,35 @@ def _take_tables(record: Records, found: Found) -> None:
         _show_exam(profile, row["modality"], row["study_date"], row["contrast_phase"])
         if row["has_mask"] or DERIVED.get(row["modality"]) in MASKS:
             profile.masks.add(row["mask_made"])
+
+
+def _take_disease(record: Records, concept: Concept) -> None:
+    """Set each patient's disease: what their own record says, else what every patient has.
+
+    A dataset that is only known to hold a disease shows it for nobody: a screening trial, or a
+    challenge with healthy controls, is documented to hold the disease too.
+    """
+    everyone = facts_of(record.dataset).everyone_has
+    for patient, profile in record.profiles.items():
+        if own := profile.values.get(DISEASE):
+            profile.diseases = {own}
+            continue
+        profile.diseases = set(everyone)
+        if len(everyone) == 1:
+            profile.values[DISEASE] = everyone[0]
+            record.values.setdefault(patient, {})[DISEASE] = {
+                "concept": concept.name,
+                "table_name": concept.table,
+                "value": everyone[0],
+                "original_value": "",
+                "source_file": "radget's registry (datasets.toml)",
+                "source_column": "facts.everyone_has",
+                "transformation": "the source says it of every patient of the dataset",
+                "unit": "",
+                "definition": concept.definition,
+                "time_origin": "",
+                "missingness": "",
+            }
 
 
 def _as_text(value: str | float) -> str:

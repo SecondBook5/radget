@@ -1,11 +1,12 @@
 # Patients imaged on two days or more.
 schema = 1
 name = "longitudinal-oncology"
-version = "1.0.0"
+version = "1.0.1"
 title = "Longitudinal oncology"
-description = "Cancer patients with radiology exams on at least two different days, by the dates in the DICOM headers."
+description = "Patients of cancer datasets with radiology exams on at least two different days, by the dates in the DICOM headers."
 datasets = ["acrin_nsclc_fdg_pet", "psma_pet_ct_lesions", "nsclc_radiogenomics", "hcc_tace_seg", "qin_breast", "cmb_crc", "cmb_pca", "upenn_gbm", "anti_pd_1_lung", "4d_lung", "rider_lung_pet_ct", "prostate_mri_us_biopsy", "tcga_kirc", "tcga_lihc", "tcga_ov", "tcga_ucec", "tcga_luad", "tcga_lusc", "tcga_blca", "tcga_brca", "cptac_ucec", "cptac_pda", "cptac_ccrcc", "cptac_luad"]
 notes = [
+    "Prostate-MRI-US-Biopsy also has men whose biopsy found no cancer: --where disease=prostate-cancer keeps the others of it, or read disease in the diagnoses table.",
     "Two days close together may be one work-up. The studies table has the dates, shifted by the publisher but by the same number of days within a patient.",
     "The days may be before, during or after treatment.",
 ]

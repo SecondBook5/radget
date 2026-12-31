@@ -6,11 +6,12 @@ is said to hold. The reasons are kept, so a report can say how many patients eac
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Set
 from dataclasses import dataclass, field, replace
 
 from radget.assembly.recipes import Criteria, Recipe
 from radget.assembly.vocabulary import PATHOLOGY, RADIOLOGY
+from radget.discovery import diseases
 
 NO_IMAGING = "no radiology exam"
 
@@ -26,6 +27,7 @@ class Profile:
     values: dict[str, str] = field(default_factory=dict)  # known values, as text
     treatments: set[str] = field(default_factory=set)
     masks: set[str] = field(default_factory=set)  # how each was made
+    diseases: set[str] = field(default_factory=set)  # keys of the disease vocabulary
     molecular: bool = False
 
 
@@ -75,8 +77,12 @@ def _imaging_tests(criteria: Criteria) -> list[Test]:
 
 
 def _clinical_tests(criteria: Criteria) -> list[Test]:
-    """The criteria on outcomes, values, treatments and samples."""
-    tests: list[Test] = [
+    """The criteria on the disease, outcomes, values, treatments and samples."""
+    tests: list[Test] = []
+    if criteria.diseases:
+        meant = frozenset[str]().union(*(diseases.meant(name) for name in criteria.diseases))
+        tests.append((f"disease {' or '.join(criteria.diseases)}", _shares("diseases", meant)))
+    tests += [
         (f"outcome {outcome}", _shares("outcomes", {outcome})) for outcome in criteria.outcomes
     ]
     tests += [(f"known {concept}", _is_known(concept)) for concept in criteria.known]
@@ -100,7 +106,7 @@ def _is_among(concept: str, allowed: tuple[str, ...]) -> Callable[[Profile], boo
     return lambda profile: profile.values.get(concept) in allowed
 
 
-def _shares(what: str, wanted: set[str]) -> Callable[[Profile], bool]:
+def _shares(what: str, wanted: Set[str]) -> Callable[[Profile], bool]:
     return lambda profile: bool(getattr(profile, what) & wanted)
 
 
@@ -109,10 +115,11 @@ def unmet(profile: Profile, recipe: Recipe) -> list[str]:
 
     Every cohort needs a radiology exam. A recipe that asks for no modality asks for any.
     """
-    asked = _tests(recipe.include)
+    required = recipe.required
+    asked = _tests(required)
     if not profile.modalities & set(RADIOLOGY):  # says why no criterion on the exams can be met
         reasons = [NO_IMAGING]
-        asked = _clinical_tests(recipe.include)
+        asked = _clinical_tests(required)
     else:
         reasons = []
     reasons += [name for name, holds in asked if not holds(profile)]

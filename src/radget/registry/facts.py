@@ -73,6 +73,7 @@ class Facts:
 
     checked: str  # ISO date
     diseases: tuple[str, ...] = ()  # keys of data/diseases.toml
+    everyone_has: tuple[str, ...] = ()  # those of them, or wider terms, that every patient has
     counts: tuple[tuple[str, int], ...] = ()  # (unit, how many): patients, exams, ct_series ...
     phases: tuple[str, ...] = ()  # contrast phases
     annotations: tuple[Annotation, ...] = ()

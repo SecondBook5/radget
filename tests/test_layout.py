@@ -62,6 +62,12 @@ def test_only_nlst_uses_the_legacy_layout_and_only_where_a_site_file_says_so(sit
     assert {d.dataset_id for d in registry.load().values() if d.layout != "standard"} == {"nlst"}
 
 
+def test_nlst_has_no_companion_where_its_older_layout_has_no_folder_for_one(request):
+    assert [c.source for c in registry.get("nlst").companions] == ["hosted"]
+    request.getfixturevalue("site")
+    assert registry.get("nlst").companions == ()
+
+
 def test_object_paths_follow_the_rules():
     u = str(uuid.uuid4())
     assert layout.bucket(u) == u[:2]

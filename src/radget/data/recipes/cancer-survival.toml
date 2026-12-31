@@ -1,13 +1,16 @@
 # Overall survival with imaging, any cancer.
 schema = 1
 name = "cancer-survival"
-version = "1.0.0"
+version = "1.1.0"
 title = "Cancer survival"
 description = "Patients with a radiology exam and known overall survival: whether they died, and a time."
-notes = ["Time starts at diagnosis, surgery, the first TACE or the start of treatment, by dataset, and two datasets do not say. The report counts each apart: do not pool them as one endpoint."]
+notes = ["Time starts at diagnosis, surgery, the first TACE or the start of treatment, by dataset, and two datasets do not say. The report counts each apart: do not pool them as one endpoint.", "Tumours that pathology found benign are left out. They are in the KiTS datasets."]
 
 [select]
 endpoint = "OS"
 
 [include]
 outcomes = ["OS"]
+
+[exclude]
+values = { malignant = ["no"] }

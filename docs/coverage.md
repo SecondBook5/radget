@@ -4,11 +4,13 @@
 
 What the publisher of each registered dataset documents: this is what [`radget search`](search.md) filters by, and [`radget capabilities`](capabilities.md) gives it in full, as a table for programs. A dataset that documents exams and not patients shows the exams. "Tried" is the day a maintainer last built the manifest from the live service and downloaded the smallest file of its groups ([`radget check`](check.md)); an empty cell means nobody has recorded one, not that it fails.
 
+A star (\*) marks a dataset whose source does not say that every patient has the disease: it holds healthy controls, benign tumours, screening participants or people examined on suspicion, or it does not say. `radget cohort --disease` then asks each patient's own record.
+
 An outcome names the moment its time is counted from. Two outcomes counted from different moments are different variables, even when both are called OS.
 
 | Id | Diseases | Patients | Modalities | Annotations | Clinical tables | Outcomes | Also | Tried |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `nlst` | lung cancer | 26,410 | CT, SM, SEG, SR | mask, box | yes | none | pathology |  |
+| `nlst` | lung cancer \* | 26,410 | CT, SM, SEG, SR | mask, box | yes | none | pathology |  |
 | `tcga_luad` | lung adenocarcinoma | 560 | CT, PT, NM, SM | mask, map | yes | OS (from diagnosis) | molecular, pathology |  |
 | `tcga_lusc` | lung squamous cell carcinoma | 504 | CT, PT, NM, SM | mask, map | yes | OS (from diagnosis) | molecular, pathology |  |
 | `cptac_luad` | lung adenocarcinoma | 244 | CT, PT, MR, SM | none | yes | OS (from diagnosis) | molecular, pathology | 2026-12-30 |
@@ -59,11 +61,11 @@ An outcome names the moment its time is counted from. Two outcomes counted from 
 | `nsclc_radiomics_genomics` | non-small cell lung cancer | 89 | CT | none | yes | none | molecular |  |
 | `nsclc_radiogenomics` | non-small cell lung cancer | 211 | CT, PT, SEG | mask | yes | none | molecular | 2026-12-30 |
 | `nsclc_cetuximab` | non-small cell lung cancer | 490 | CT, RTSTRUCT, RTDOSE, RTPLAN | contour, dose | no | none | none |  |
-| `lidc_idri` | lung cancer | 1,010 | CT, CR, DX | mask | yes | none | none |  |
+| `lidc_idri` | lung cancer \* | 1,010 | CT, CR, DX | mask | yes | none | none |  |
 | `rider_lung_ct` | lung cancer | 32 | CT, SEG | mask, contour | no | none | none |  |
 | `pediatric_ct_seg` | none | 359 | CT, RTSTRUCT | contour | no | none | none |  |
-| `ct_lymph_nodes` | lymphadenopathy | 176 | CT, SEG | mask | no | none | none |  |
-| `mediastinal_lymph_node_seg` | lymphadenopathy | 513 | CT, SEG | mask | yes | none | none |  |
+| `ct_lymph_nodes` | lymphadenopathy \* | 176 | CT, SEG | mask | no | none | none |  |
+| `mediastinal_lymph_node_seg` | lymphadenopathy \* | 513 | CT, SEG | mask | yes | none | none |  |
 | `4d_lung` | non-small cell lung cancer | 20 | CT, RTSTRUCT | contour | no | none | none |  |
 | `midrc_ricord_1a` | COVID-19 | 110 | CT | mask | yes | none | none |  |
 | `midrc_ricord_1b` | none | 117 | CT | none | yes | none | none |  |
@@ -73,20 +75,20 @@ An outcome names the moment its time is counted from. Two outcomes counted from 
 | `colorectal_liver_metastases` | colorectal cancer, liver metastases | 197 | CT, SEG | mask | yes | OS (from not stated), DFS (from not stated), Hepatic DFS (from not stated) | none | 2026-12-30 |
 | `duke_breast_cancer_mri` | breast cancer | 922 | MR, SEG | mask | yes | none | none |  |
 | `hcc_tace_seg` | hepatocellular carcinoma | 105 | CT, SEG | mask | yes | OS (from not stated), TTP (from not stated) | none | 2026-12-30 |
-| `lung_pet_ct_dx` | lung cancer | 355 | CT, PT | mask, box | yes | none | none |  |
-| `prostate_mri_us_biopsy` | prostate cancer | 1,151 | US, MR | mask | yes | Biopsy Gleason score | none |  |
-| `prostatex` | prostate cancer | 346 | MR | mask, point | yes | none | none |  |
+| `lung_pet_ct_dx` | lung cancer, lung adenocarcinoma, lung squamous cell carcinoma, small cell lung cancer \* | 355 | CT, PT | mask, box | yes | none | none |  |
+| `prostate_mri_us_biopsy` | prostate cancer \* | 1,151 | US, MR | mask | yes | Biopsy Gleason score | none |  |
+| `prostatex` | prostate cancer \* | 346 | MR | mask, point | yes | none | none |  |
 | `qin_breast` | breast cancer | 68 | MR, CT, PT | mask | yes | none | none |  |
 | `qin_lung_ct` | non-small cell lung cancer | 47 | CT | mask | no | none | none |  |
 | `rider_lung_pet_ct` | lung cancer | 243 | CT, PT | mask | no | none | none |  |
-| `spie_aapm_lung_ct_challenge` | lung cancer | 70 | CT | mask | yes | none | none |  |
+| `spie_aapm_lung_ct_challenge` | lung cancer \* | 70 | CT | mask | yes | none | none |  |
 | `upenn_gbm` | glioblastoma | 630 | MR | mask | yes | OS (from surgery) | none |  |
-| `c4kc_kits` | kidney cancer, benign kidney tumor | 210 | CT, SEG | mask | yes | OS (from surgery) | none | 2026-12-30 |
-| `psma_pet_ct_lesions` | prostate cancer | 378 | CT, PT, SEG | mask | yes | none | none | 2026-12-30 |
+| `c4kc_kits` | kidney cancer, benign kidney tumor \* | 210 | CT, SEG | mask | yes | OS (from surgery) | none | 2026-12-30 |
+| `psma_pet_ct_lesions` | prostate cancer \* | 378 | CT, PT, SEG | mask | yes | none | none | 2026-12-30 |
 | `cmb_pca` | prostate cancer | 54 | CT, MR, PT, NM, DX, RF, SM | none | no | none | pathology | 2026-12-30 |
 | `cmb_crc` | colorectal cancer | 84 | CT, MR, US, PT, NM, DX, XA, SM | none | no | none | pathology | 2026-12-30 |
 | `stageii_colorectal_ct` | colorectal cancer | 230 | CT | none | no | none | none | 2026-12-30 |
-| `lung_fused_ct_pathology` | lung cancer | 6 | CT, FUSION, SEG, SM | mask | yes | none | pathology |  |
+| `lung_fused_ct_pathology` | lung cancer \* | 6 | CT, FUSION, SEG, SM | mask | yes | none | pathology |  |
 | `brain_mets_lung_mri_path_segs` | lung cancer, brain metastases | not stated | MR, SEG, SM | mask | yes | none | pathology |  |
 | `synthrad2025_train` | none | not stated | CT, MR | mask | no | none | none |  |
 | `recist_ct` | none | 22 | CT | mask | no | none | none |  |
@@ -96,14 +98,14 @@ An outcome names the moment its time is counted from. Two outcomes counted from 
 | `waw_tace_2` | hepatocellular carcinoma | 204 | MR | mask | yes | OS (from first TACE) | none | 2026-12-30 |
 | `chaos` | people without the disease studied | 40 ct cases | CT, MR | mask | no | none | none |  |
 | `bamf_aimi` | none | not stated | SEG | mask | no | none | none |  |
-| `coltea` | lung cancer | not stated | CT | none | no | none | none |  |
+| `coltea` | lung cancer \* | not stated | CT | none | no | none | none |  |
 | `msk_mind` | non-small cell lung cancer | not stated | CT, SEG | mask | no | none | none |  |
-| `kits23` | kidney cancer, clear cell renal cell carcinoma, papillary renal cell carcinoma, chromophobe renal cell carcinoma, benign kidney tumor | 489 | CT | mask | yes | OS (from surgery) | none | 2026-12-30 |
-| `knight` | kidney cancer, benign kidney tumor | 300 | CT | none | yes | OS (from surgery), AUA risk group | none | 2026-12-30 |
-| `plc_cect` | hepatocellular carcinoma, intrahepatic cholangiocarcinoma, combined hepatocellular-cholangiocarcinoma, people without the disease studied | 361 | CT | mask | yes | none | none | 2026-12-30 |
-| `picai` | prostate cancer | 1,476 | MR | mask, score | yes | clinically significant cancer | none | 2026-12-30 |
-| `ucsf_rmac` | kidney cancer, benign kidney tumor | 831 exams | CT | mask, box | no | none | none |  |
-| `ucsf_prostatemr` | prostate cancer | 973 exams | MR | mask, box | no | none | none |  |
+| `kits23` | kidney cancer, clear cell renal cell carcinoma, papillary renal cell carcinoma, chromophobe renal cell carcinoma, benign kidney tumor \* | 489 | CT | mask | yes | OS (from surgery) | none | 2026-12-30 |
+| `knight` | kidney cancer, benign kidney tumor \* | 300 | CT | none | yes | OS (from surgery), AUA risk group | none | 2026-12-30 |
+| `plc_cect` | hepatocellular carcinoma, intrahepatic cholangiocarcinoma, combined hepatocellular-cholangiocarcinoma, people without the disease studied \* | 361 | CT | mask | yes | none | none | 2026-12-30 |
+| `picai` | prostate cancer \* | 1,476 | MR | mask, score | yes | clinically significant cancer | none | 2026-12-30 |
+| `ucsf_rmac` | kidney cancer, benign kidney tumor \* | 831 exams | CT | mask, box | no | none | none |  |
+| `ucsf_prostatemr` | prostate cancer \* | 973 exams | MR | mask, box | no | none | none |  |
 | `lund_probe` | prostate cancer | 467 | MR | mask, dose | no | none | none |  |
 
 ## Datasets that share people
@@ -125,6 +127,7 @@ Never train on one and validate on the other. "Verified" means that radget's mai
 
 ## Before you analyse them
 
+- `nlst`: It is a screening trial: most participants never had lung cancer. A cancer can have been found years after the CT: candx_days and cancyr in nlst_prsn.parquet say when.
 - `cptac_luad`: The clinical table covers 111 of the 244 patients.
 - `cptac_lscc`: The clinical table covers 108 of the 212 patients.
 - `tcga_kirc`: Read the follow-up tables with the patient table: it alone gives 162 deaths, both together 177 (GDC release 46).
@@ -141,6 +144,7 @@ Never train on one and validate on the other. "Verified" means that radget's mai
 - `hcc_tace_seg`: Times are in weeks, and the glossary does not say what they are counted from. A patient has CT from before and after TACE: do not treat the two as different patients.
 - `prostate_mri_us_biopsy`: A row of the biopsy table is one core, and a patient has many: split by patient. The outcome is the biopsy result. There is no survival.
 - `prostatex`: TCIA says PI-CAI has superseded it as a benchmark. Do not use the two as separate cohorts.
+- `rider_lung_pet_ct`: TCIA archives phantom scans with those of the patients, and at least one of the 243 patient ids is a phantom: leave out series described as NEMA, ge68flood or water.
 - `c4kc_kits`: It is the KiTS19 training set in another format, so it cannot validate a model trained on KiTS19, KiTS21, KiTS23 or KNIGHT. Some tumours are benign: see malignant and tumor_histologic_subtype.
 - `psma_pet_ct_lesions`: A patient can have several studies: split by patient, never by study. 58 of the 597 studies have no lesion. The published table does not say which CT is a diagnostic one and which serves attenuation correction only; ct_contrast_agent says whether contrast was given. The dataset has no outcome data.
 - `cmb_pca`: It has no public clinical table, so no outcome can be analysed from it. Few patients have both radiology and slides: see the counts.

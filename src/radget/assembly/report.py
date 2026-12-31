@@ -9,15 +9,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from radget.assembly import store, vocabulary
+from radget.assembly import store, survival, vocabulary
 from radget.assembly.vocabulary import RADIOLOGY
 from radget.cohort.dataset_manifests import resolve
 from radget.discovery.facts_filter import facts_of
 from radget.registry import Dataset
 
 RADIOLOGY_SQL = ", ".join(f"'{modality}'" for modality in RADIOLOGY)
-
-FEWEST_FOR_TIMES = 5  # people, for a median or a longest follow-up to be reported
 
 
 def report(
@@ -36,7 +34,6 @@ def report(
     """
     with store.connect(cohort) as db:
         people = _one(db, "SELECT count(DISTINCT person_id) FROM patients")
-        outcomes = _outcomes(db)
         found = {
             "cohort": lock["cohort"],
             "title": lock["recipe"]["title"],
@@ -46,7 +43,12 @@ def report(
             "datasets": _datasets(db, lock),
             "imaging": _imaging(db),
             "clinical": _clinical(db, people),
-            "outcomes": outcomes,
+            "people_by_disease": _counts(
+                db,
+                "SELECT disease, count(DISTINCT person_id) FROM diagnoses "
+                "WHERE disease IS NOT NULL GROUP BY 1",
+            ),
+            "outcomes": survival.outcomes(db),
             "treatments": _counts(
                 db, "SELECT type, count(DISTINCT person_id) FROM treatments GROUP BY 1"
             ),
@@ -221,41 +223,6 @@ def _clinical(db: Any, people: int) -> dict[str, dict[str, Any]]:
     return found
 
 
-def _outcomes(db: Any) -> list[dict[str, Any]]:
-    """Each endpoint by the moment its time starts at. They are never added up.
-
-    Times are given for groups of at least FEWEST_FOR_TIMES: a smaller one shows a person's own.
-    """
-    rows = _rows(
-        db,
-        f"""
-        SELECT endpoint, time_origin, count(*) AS people,
-               count(*) FILTER (WHERE event) AS events,
-               CASE WHEN count(*) >= {FEWEST_FOR_TIMES}
-                    THEN round(median(time_days)) END AS median_days,
-               CASE WHEN count(*) FILTER (WHERE NOT event) >= {FEWEST_FOR_TIMES}
-                    THEN round(median(time_days) FILTER (WHERE NOT event))
-               END AS median_days_censored,
-               list_sort(list(DISTINCT dataset_id)) AS datasets
-        FROM (SELECT o.*, row_number() OVER (
-                  PARTITION BY person_id, endpoint ORDER BY d.place) AS choice
-              FROM outcomes o JOIN datasets d USING (dataset_id)
-              WHERE event IS NOT NULL AND time_days IS NOT NULL)
-        WHERE choice = 1 GROUP BY 1, 2 ORDER BY 1, 3 DESC, 2
-        """,
-    )
-    missing = {
-        (endpoint, origin): int(count)
-        for endpoint, origin, count in db.execute(
-            "SELECT endpoint, time_origin, count(*) FROM outcomes "
-            "WHERE event IS NULL OR time_days IS NULL GROUP BY 1, 2"
-        ).fetchall()
-    }
-    for row in rows:
-        row["records_incomplete"] = missing.get((row["endpoint"], row["time_origin"]), 0)
-    return rows
-
-
 def _pairing(db: Any, people: int) -> dict[str, Any]:
     molecular = "SELECT person_id FROM molecular_profiles"
     pathology = "SELECT person_id FROM pathology"
@@ -344,10 +311,27 @@ def _cautions(
             cautions.append(
                 f"{entry['dataset_id']}: {entry['status']}: {'; '.join(entry['problems'])}"
             )
+        if (unshown := _disease_unshown(entry, found)) is not None:
+            cautions.append(
+                f"{entry['dataset_id']}: nothing that radget reads says which of its patients have "
+                f"the disease ({unshown}), so none is taken. To take them all, name the dataset "
+                "with --datasets, without --disease."
+            )
         if entry["patients_included"] and entry["dataset_id"] in registry:
             facts = facts_of(registry[entry["dataset_id"]])
             cautions += [f"{entry['dataset_id']}: {caution}" for caution in facts.cautions]
     return cautions
+
+
+def _disease_unshown(entry: dict[str, Any], found: dict[str, Any]) -> str | None:
+    """The criterion on the disease when no patient of a dataset meets it, or None."""
+    considered = entry["patients_considered"]
+    if not considered or entry["patients_included"]:
+        return None
+    unmet = next(d for d in found["datasets"] if d["dataset_id"] == entry["dataset_id"])["not_met"]
+    return next(
+        (why for why, n in unmet.items() if why.startswith("disease ") and n == considered), None
+    )
 
 
 # ----------------------------------------------------------------------
@@ -392,6 +376,8 @@ def markdown(found: dict[str, Any]) -> str:
         *_md_counts("People by contrast phase", found["imaging"]["people_by_contrast_phase"]),
         f"- Exams on several days: {found['imaging']['people_with_exams_on_several_days']} people",
         "",
+        *_md_counts("People by disease", found["people_by_disease"]),
+        "",
         "## Known for how many people",
         "",
         *_md_table(
@@ -401,29 +387,7 @@ def markdown(found: dict[str, Any]) -> str:
         "",
         "## Outcomes",
         "",
-        *_md_table(
-            [
-                "Endpoint",
-                "Time starts at",
-                "People",
-                "Events",
-                "Median days",
-                "Records without event or time",
-                "Datasets",
-            ],
-            [
-                [
-                    o["endpoint"],
-                    o["time_origin"],
-                    o["people"],
-                    o["events"],
-                    "too few" if o["median_days"] is None else f"{o['median_days']:.0f}",
-                    o["records_incomplete"],
-                    ", ".join(o["datasets"]),
-                ]
-                for o in found["outcomes"]
-            ],
-        ),
+        *_md_outcomes(found["outcomes"]),
         "",
         "## Annotations and pairing",
         "",
@@ -468,6 +432,29 @@ def _md_contradicting(counts: dict[str, int]) -> list[str]:
         return []
     said = ", ".join(f"{what} of {count}" for what, count in counts.items())
     return ["", f"Their datasets contradict each other on the {said}: the first dataset speaks."]
+
+
+def _md_outcomes(outcomes: list[dict[str, Any]]) -> list[str]:
+    """Each endpoint and starting point by dataset, and the people of all when it has several."""
+
+    def days(group: dict[str, Any], name: str) -> str:
+        median = group[f"{name}_days"]
+        return str(group[f"{name}_state"] if median is None else median)
+
+    rows: list[list[Any]] = []
+    for row in outcomes:
+        what, parts = [row["endpoint"], row["time_origin"]], row["by_dataset"]
+        medians = [[days(part, "median"), days(part, "follow_up")] for part in parts]
+        rows += [
+            [*what, part["dataset_id"], part["people"], part["events"], *median, ""]
+            for part, median in zip(parts, medians, strict=True)
+        ]
+        if len(parts) > 1:
+            rows.append([*what, f"all {len(parts)}", row["people"], row["events"], "", "", ""])
+        rows[-1][-1] = row["records_incomplete"]
+    head = ["Endpoint", "Time starts at", "Dataset", "People", "Events", "Median days to the event"]
+    table = _md_table([*head, "Median days followed", "Records without event or time"], rows)
+    return [*table, "", "Medians are Kaplan-Meier estimates."] if rows else table
 
 
 def _md_table(head: list[str], rows: list[list[Any]]) -> list[str]:

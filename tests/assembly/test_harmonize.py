@@ -123,7 +123,11 @@ def test_rows_that_cannot_all_be_true_give_no_value():
 
 
 def test_the_headers_of_every_dataset_are_read_that_way():
-    (headers,) = [m for m in vocabulary.load().maps if m.files == (harmonize.HEADERS,)]
+    (headers,) = [
+        m
+        for m in vocabulary.load().maps
+        if m.files == (harmonize.HEADERS,) and m.datasets == ("*",)
+    ]
     rows = [
         {"PatientID": "a", "PatientSex": "O", "PatientAge": "000Y"},
         {"PatientID": "a", "PatientSex": "F", "PatientAge": "071Y"},

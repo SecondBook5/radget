@@ -167,8 +167,8 @@ def cohort_create(
         name: the cohort: a-z, 0-9 and -.
         recipe: the name of a recipe that radget ships, or the path of a recipe file (.toml).
         datasets: registered dataset ids. The first that has a person speaks for them.
-        disease: use the registered datasets documented to hold this disease. It chooses
-            datasets, not patients: see where.
+        disease: patients whose own record shows this disease or a narrower one. When neither
+            datasets nor the recipe names any, of every registered dataset documented to hold it.
         modality: patients with an exam of at least one of these, such as CT,MR.
         require_outcome: patients with a known event and time for each of these, such as OS.
         require_known: patients with a value for each of these variables.
@@ -200,8 +200,6 @@ def cohort_create(
     if shared and recipe:
         raise RadgetError("give a lockfile or a recipe, not both: a lockfile holds its recipe")
     chosen = words(datasets)
-    if chosen and disease:
-        raise RadgetError("give datasets or a disease to choose them by, not both")
     if shared:
         base = recipes.parse(shared["recipe"], str(lock))
     else:
@@ -209,6 +207,7 @@ def cohort_create(
     made = recipes.changed(
         replace(base, name=name),
         include={
+            "diseases": (disease,) if disease else (),
             "modalities": words(modality),
             "outcomes": words(require_outcome),
             "known": words(require_known),
@@ -222,7 +221,7 @@ def cohort_create(
         },
         exclude=_values(exclude),
         datasets=chosen,
-        select={"disease": disease} if disease else None,
+        select={**dict(base.select), "disease": disease} if disease and not base.datasets else None,
     )
     recipes.check(made, name)
     registered = registry.load(config)

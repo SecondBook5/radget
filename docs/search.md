@@ -26,7 +26,7 @@ Only rows radget can fetch from this source: idc, tcia, synapse, direct, zenodo,
 At most this many rows.
 
 `--disease`\
-A disease by any usual name (`"kidney cancer"`, `RCC`, `HCC`). A wider term finds the narrower ones.
+A disease by any usual name (`"kidney cancer"`, `RCC`, `HCC`). A wider term finds the narrower ones. This finds datasets, and a dataset can also hold people without the disease: [`radget cohort --disease`](cohort.md) asks each patient's record.
 
 `--endpoint`\
 A documented outcome: OS, DFS, progression.

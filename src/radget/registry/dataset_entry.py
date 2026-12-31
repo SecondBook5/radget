@@ -237,12 +237,12 @@ def _read_legacy(dataset_id: str, spec: object) -> dict[str, Path]:
 
 
 def _read_companions(entry: _Entry, *, source: str, layout: str) -> tuple[Companion, ...]:
+    if layout == "legacy_nlst":  # it has no folder for them, and a site file only names a layout
+        return ()
     tables = entry.table.get("companions", [])
     companions = tuple(
         parse_companion(entry.dataset_id, i, table) for i, table in enumerate(tables)
     )
-    if companions and layout == "legacy_nlst":
-        raise ConfigError(f"{entry.where}: companions need the standard or cohort_store layout")
     if source == "tcia_aspera" and any(companion.source == source for companion in companions):
         raise ConfigError(
             f"{entry.where}: its images are IBM Aspera packages, so its companions cannot be"

@@ -9,6 +9,7 @@ from radget import registry
 from radget.assembly import recipes, schema, selection, vocabulary
 from radget.assembly.recipes import Criteria, Recipe
 from radget.assembly.selection import Profile
+from radget.discovery import diseases
 from radget.discovery.facts_filter import facts_of
 from radget.errors import ConfigError, RadgetError
 
@@ -78,6 +79,14 @@ def test_every_mapped_endpoint_is_documented_with_the_same_origin_and_the_revers
             assert documented and not mapped, ds.dataset_id
         else:
             assert mapped == documented, ds.dataset_id
+
+
+def test_every_rule_for_the_disease_gives_a_key_of_the_vocabulary_or_nothing():
+    rules = [c for m in vocabulary.load().maps for c in m.columns if c.concept == "disease"]
+    assert rules
+    for rule in rules:
+        assert rule.only_values, rule  # a source's own words are never taken for a key
+        assert {value for _, value in rule.values} <= set(diseases.load()), rule
 
 
 def test_no_dataset_can_be_called_like_the_folder_of_the_cohorts():

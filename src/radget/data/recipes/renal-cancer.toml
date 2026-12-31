@@ -1,11 +1,12 @@
 # Renal cancer with CT or MR.
 schema = 1
 name = "renal-cancer"
-version = "1.0.0"
+version = "1.0.1"
 title = "Renal cancer"
 description = "Patients with a malignant kidney tumour and a CT or MR, from TCGA-KIRC, CPTAC-CCRCC, KiTS23, KNIGHT and UCSF-RMaC."
 datasets = ["tcga_kirc", "cptac_ccrcc", "kits23", "knight", "ucsf_rmac"]
 notes = [
+    "7 patients of KiTS23 stay in although the table does not say whether their tumour was malignant. radget cohort create NAME --disease 'kidney cancer' takes only patients whose record shows a cancer.",
     "KNIGHT's 300 patients are cases 00000 to 00299 of KiTS23. They are matched and counted once, and KiTS23 speaks for them.",
     "C4KC-KiTS holds 210 of the same patients as DICOM. Add it with --datasets if you need DICOM.",
     "Survival starts at diagnosis in TCGA and CPTAC and at surgery in KiTS23 and KNIGHT.",

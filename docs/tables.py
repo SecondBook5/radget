@@ -11,7 +11,7 @@ from pathlib import Path
 
 from radget import registry
 from radget.assembly import recipes, schema, vocabulary
-from radget.discovery import capabilities, facts_filter
+from radget.discovery import capabilities, diseases, facts_filter
 from radget.registry import Dataset
 
 DOCS = Path(__file__).resolve().parent
@@ -67,6 +67,14 @@ def _size(ds: Dataset) -> str:
     return "not stated" if count is None else f"{count:,} {unit.replace('_', ' ')}"
 
 
+def _diseases(ds: Dataset) -> str:
+    """What the dataset is about, with a star when its source does not say that everyone has it."""
+    facts = facts_filter.facts_of(ds)
+    named = _joined(diseases.names(facts.diseases))
+    everyone = set(facts.everyone_has) >= set(facts.diseases)
+    return named if everyone or not facts.diseases else f"{named} \\*"
+
+
 def coverage_page(datasets: list[Dataset]) -> str:
     """docs/coverage.md: what each dataset is documented to hold, and how its people overlap."""
     facts = {ds.dataset_id: facts_filter.facts_of(ds) for ds in datasets}
@@ -77,7 +85,7 @@ def coverage_page(datasets: list[Dataset]) -> str:
         rows.append(
             (
                 f"`{ds.dataset_id}`",
-                _joined(row["diseases"]),
+                _diseases(ds),
                 _size(ds),
                 _joined(ds.modalities),
                 _joined(facts_filter.annotation_kinds(ds)),
@@ -111,6 +119,8 @@ def coverage_page(datasets: list[Dataset]) -> str:
 {SOURCE}
 
 What the publisher of each registered dataset documents: this is what [`radget search`](search.md) filters by, and [`radget capabilities`](capabilities.md) gives it in full, as a table for programs. A dataset that documents exams and not patients shows the exams. "Tried" is the day a maintainer last built the manifest from the live service and downloaded the smallest file of its groups ([`radget check`](check.md)); an empty cell means nobody has recorded one, not that it fails.
+
+A star (\\*) marks a dataset whose source does not say that every patient has the disease: it holds healthy controls, benign tumours, screening participants or people examined on suspicion, or it does not say. `radget cohort --disease` then asks each patient's own record.
 
 An outcome names the moment its time is counted from. Two outcomes counted from different moments are different variables, even when both are called OS.
 
