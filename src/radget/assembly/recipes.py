@@ -48,6 +48,9 @@ class Criteria:
     pathology: bool = False
     min_timepoints: int = 0  # days with a radiology exam
     min_phases: int = 0  # contrast phases of CT or MR
+    exam_before: str = ""  # an exam before this event: diagnosis or treatment
+    exam_after: str = ""  # an exam after this event
+    within_days: int = 0  # how far from the event such an exam is at most
 
 
 @dataclass(frozen=True)
@@ -187,7 +190,7 @@ def _criteria(raw: Any, where: str) -> Criteria:
             given[name] = value
         else:
             raise ConfigError(f"{where}: {name} must be {NAMED[type(known[name])]}")
-        if name.startswith("min_") and value < 0:
+        if (name.startswith("min_") or name == "within_days") and value < 0:
             raise ConfigError(f"{where}: {name} cannot be below 0")
     return Criteria(**given)
 
@@ -226,12 +229,15 @@ def _check_words(criteria: Criteria, where: str) -> None:
         "concept": ((*criteria.known, *(name for name, _ in criteria.values)), tuple(concepts)),
         "treatment": (criteria.treatments, vocabulary.TREATMENT_TYPES),
         "segmentation": ((criteria.segmentation,), SEGMENTATION),
+        "event": ((criteria.exam_before, criteria.exam_after), ("", *vocabulary.EVENTS)),
     }
     for what, (words, allowed) in asked.items():
         for word in words:
             if word not in allowed:
                 known = ", ".join(filter(None, allowed))
                 raise ConfigError(f"{where}: {word!r} is no {what} radget knows: {known}")
+    if criteria.within_days and not (criteria.exam_before or criteria.exam_after):
+        raise ConfigError(f"{where}: within_days needs exam_before or exam_after: days from what?")
     for name in criteria.diseases:
         diseases.resolve(name)
     for name, values in criteria.values:

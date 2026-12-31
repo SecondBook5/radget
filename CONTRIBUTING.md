@@ -16,8 +16,9 @@ src/radget/            the package: one module per concern (about 500 lines at m
                        clinical_unpack (the clinical folder), migration
   assembly/            radget cohort: vocabulary, harmonize (published tables to common variables),
                        published and spreadsheet (read them), clinical_tables, holdings (what each
-                       dataset has), people (who is the same person), recipes, selection, build,
-                       schema, store, create, report and materialize
+                       dataset has), timing (when exams were made), records (what each patient has),
+                       people (who is the same person), recipes, selection, build, schema, store,
+                       create, survival, report and materialize
   fetching/            fetch and check each object: transfer, placement, ledger, refetch,
                        locking, verification, http, partial_file, aspera
   discovery/           radget search (catalog, search_options, facts_filter, diseases), radget

@@ -18,19 +18,27 @@ ROUNDING = 1e-9  # what a product of fractions may be off by
 def outcomes(db: Any) -> list[dict[str, Any]]:
     """Each endpoint by the moment its time starts at. Two moments are never added up.
 
-    Medians are given by dataset only: one over several would describe no population. A person
-    counts once in each endpoint, by the first dataset that knows both the event and the time. No
-    person's id or time leaves this function.
+    A dataset's numbers are of all its patients in the cohort, also those whom another dataset holds
+    too, so they can be held against what the dataset publishes. In the people and events of the
+    whole row each person counts once, by the first dataset that knows both the event and the time.
+    Medians are given by dataset only: one over several would describe no population. No person's id
+    or time leaves this function.
     """
     groups: dict[tuple[str, str], dict[str, list[tuple[float, bool]]]] = defaultdict(dict)
-    for endpoint, origin, dataset, event, days in db.execute(
-        "SELECT endpoint, time_origin, dataset_id, event, time_days FROM ("
-        "SELECT o.*, d.place, row_number() OVER ("
-        "PARTITION BY person_id, endpoint, time_origin ORDER BY d.place) AS choice "
-        "FROM outcomes o JOIN datasets d USING (dataset_id) "
-        "WHERE event IS NOT NULL AND time_days IS NOT NULL) WHERE choice = 1 ORDER BY place"
+    once: dict[tuple[str, str], list[bool]] = defaultdict(list)  # each person's event
+    for endpoint, origin, dataset, event, days, of_dataset, of_all in db.execute(
+        "SELECT endpoint, time_origin, dataset_id, event, time_days, "
+        "row_number() OVER (PARTITION BY person_id, endpoint, time_origin, dataset_id "
+        "ORDER BY patient_id), "
+        "row_number() OVER (PARTITION BY person_id, endpoint, time_origin "
+        "ORDER BY place, patient_id) "
+        "FROM outcomes JOIN datasets USING (dataset_id) "
+        "WHERE event IS NOT NULL AND time_days IS NOT NULL ORDER BY place"
     ).fetchall():
-        groups[endpoint, origin].setdefault(dataset, []).append((days, event))
+        if of_dataset == 1:
+            groups[endpoint, origin].setdefault(dataset, []).append((days, event))
+        if of_all == 1:
+            once[endpoint, origin].append(event)
     missing = {
         (endpoint, origin): int(count)
         for endpoint, origin, count in db.execute(
@@ -40,14 +48,14 @@ def outcomes(db: Any) -> list[dict[str, Any]]:
     }
     found = [
         {
-            "endpoint": endpoint,
-            "time_origin": origin,
-            "people": sum(len(part) for part in parts.values()),
-            "events": sum(event for part in parts.values() for _, event in part),
-            "records_incomplete": missing.get((endpoint, origin), 0),
+            "endpoint": key[0],
+            "time_origin": key[1],
+            "people": len(once[key]),
+            "events": sum(once[key]),
+            "records_incomplete": missing.get(key, 0),
             "by_dataset": [{"dataset_id": name, **summary(part)} for name, part in parts.items()],
         }
-        for (endpoint, origin), parts in groups.items()
+        for key, parts in groups.items()
     ]
     return sorted(found, key=lambda row: (row["endpoint"], -row["people"], row["time_origin"]))
 

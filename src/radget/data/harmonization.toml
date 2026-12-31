@@ -31,9 +31,14 @@
 # [[exposures]]  a treatment that every patient of a dataset had, and who says so
 # [[groups]]     a group of files, one per patient and exam, that holds images of a modality
 # [[crosswalks]] a published file that says which patients of two datasets are the same
+# [[exam_days]]   collections whose exams TCIA publishes with their days from an event (diagnosis or treatment)
+# [[exam_rounds]] a trial's table with the day of an event and of each screening round
+# [[exam_order]]  what a source says of every patient's exams. exams = "every": all were made before the
+#               treatment. "first and last": the first day was before it and the last after it. at_most_days is
+#               how long before at most. except_sha256 names patients it is not true of by the sha256 of their id.
 
 schema = 1
-version = "1.1.0"
+version = "1.2.0"
 
 [concepts.sex]
 table = "patients"
@@ -736,3 +741,111 @@ dataset = "colorectal_liver_metastases"
 type = "surgery"
 agent = "liver resection"
 source = "TCIA collection page: patients who underwent resection of colorectal liver metastases"
+
+# ----------------------------------------------------------------------
+# When exams were made. Each source was read on 2026-12-30, and TCIA's days were compared with the exam dates
+# in IDC: they agree for all but a few patients.
+# Left out on purpose:
+#   hcc_tace_seg from the diagnosis: its workbook counts from the CT to the diagnosis, and TCIA publishes the
+#     same numbers as if they counted from the diagnosis to the CT. One of the two has the sign wrong.
+#   cptac_stad: its page does not say what its days count from.
+#   acrin_nsclc_fdg_pet, cmb_crc, cmb_pca: their days count from the entry into the trial or the registration.
+#   duke_breast_cancer_mri: the MRI was before surgery, but nothing says that it was before neoadjuvant therapy.
+#   brain_mets_lung_mri_path_segs: 8 patients had a second operation, after which their second MRI was made.
+# ----------------------------------------------------------------------
+
+[[exam_days]]
+event = "diagnosis"
+published_as = "DIAGNOSIS"
+source = "TCIA: days from the first pathological diagnosis to the scan"
+
+[exam_days.collections]
+cptac_aml = "CPTAC-AML"
+cptac_ccrcc = "CPTAC-CCRCC"
+cptac_cm = "CPTAC-CM"
+cptac_lscc = "CPTAC-LSCC"
+cptac_luad = "CPTAC-LUAD"
+cptac_pda = "CPTAC-PDA"
+cptac_sar = "CPTAC-SAR"
+cptac_ucec = "CPTAC-UCEC"
+
+[[exam_days]]
+event = "diagnosis"
+published_as = "DIAGNOSIS"
+source = "TCIA: days from the diagnosis to the scan"
+collections = { anti_pd_1_lung = "Anti-PD-1_Lung" }
+
+[[exam_days]]
+event = "treatment"
+published_as = "SURGERY"
+source = "TCIA: days from the nephrectomy to the scan"
+collections = { c4kc_kits = "C4KC-KiTS" }
+
+# The headers in IDC date the exams of the three rounds 1999, 2000 and 2001. That a year is a round was checked
+# against every CT series: the series description starts with the number of the round (0, 1 or 2) and always
+# fits. All days in the table count from the randomization.
+[[exam_rounds]]
+dataset = "nlst"
+file = "nlst_prsn.parquet"
+patient = "dicom_patient_id"
+event = "diagnosis"
+event_day = "candx_days"
+exam_days = { 1999 = "scr_days0", 2000 = "scr_days1", 2001 = "scr_days2" }
+source = "NLST participant table: day of the screening round, less the day of the lung cancer diagnosis"
+
+[[exam_order]]
+datasets = ["kits23", "knight"]
+exams = "every"
+source = "kits-challenge.org: contrast-enhanced preoperative scan"
+
+[[exam_order]]
+datasets = ["colorectal_liver_metastases"]
+exams = "every"
+at_most_days = 42
+source = "TCIA: preoperative CT within 6 weeks of hepatic resection"
+
+[[exam_order]]
+datasets = ["stageii_colorectal_ct"]
+exams = "every"
+at_most_days = 10
+source = "TCIA: CT within 10 days before surgery, no preoperative treatment"
+
+[[exam_order]]
+datasets = ["qin_lung_ct"]
+exams = "every"
+source = "TCIA: pre-surgery diagnostic CT"
+
+[[exam_order]]
+datasets = ["nsclc_radiomics_genomics"]
+exams = "every"
+source = "TCIA: pretreatment CT of patients treated with surgery"
+
+# TCIA says of one patient that the CT was made after an operation. The sha256 is of that patient's id.
+[[exam_order]]
+datasets = ["nsclc_radiomics"]
+exams = "every"
+source = "TCIA: pretreatment CT"
+except_sha256 = ["37c24430e8522559a2e9aaa647495d80874de0cef55b845bcac467e4be55a398"]
+
+[[exam_order]]
+datasets = ["waw_tace"]
+exams = "every"
+source = "Zenodo record 12741586: pre-TACE CT of treatment-naive patients"
+
+[[exam_order]]
+datasets = ["waw_tace_2"]
+exams = "every"
+source = "Zenodo record 24542854: pretreatment MRI"
+
+[[exam_order]]
+datasets = ["anti_pd_1_lung"]
+exams = "first and last"
+source = "TCIA: a pre-treatment scan and, for most, one follow-up"
+
+# For one patient the workbook has the follow-up CT before the baseline CT. The sha256 is of that patient's id.
+[[exam_order]]
+datasets = ["hcc_tace_seg"]
+exams = "first and last"
+at_most_days = 84
+source = "TCIA: baseline CT 1 to 12 weeks before the first TACE, and a follow-up CT"
+except_sha256 = ["e4adaa06655012dc75a15d5565d33a792f0a6f0ad0d7f6bd06b086eac91b3bf4"]

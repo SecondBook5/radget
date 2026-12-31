@@ -9,7 +9,8 @@ SEX = Concept("sex", "patients", "category", "Sex.", values=("female", "male"))
 AGE = Concept("age_years", "patients", "number", "Age.", unit="years")
 STAGE = Concept("stage", "diagnoses", "category", "Stage.", values=("I", "II"))
 WORDS = Concept("histology", "diagnoses", "text", "Histology.")
-CONCEPTS = {concept.name: concept for concept in (SEX, AGE, STAGE, WORDS)}
+DISEASE = Concept("disease", "diagnoses", "text", "Disease.")
+CONCEPTS = {concept.name: concept for concept in (SEX, AGE, STAGE, WORDS, DISEASE)}
 OS = Outcome(
     endpoint="OS",
     event="status",
@@ -354,3 +355,29 @@ def test_a_wrong_rule_is_refused(tmp_path, old, new, why):
     path.write_text(text if old == "take_ = 0" else text.replace(old, new, 1))
     with pytest.raises(vocabulary.ConfigError, match=why):
         vocabulary.load.__wrapped__(path)
+
+
+# ---- diseases ----
+
+EXAM_RESULT = Column(
+    "disease",
+    ("result",),
+    (("0", "healthy"), ("1", "prostate-cancer"), ("2", "bladder-cancer")),
+    only_values=True,
+    take="max",
+)
+
+
+@pytest.mark.parametrize(
+    ("results", "named"),
+    [
+        (["0", "0"], ["healthy"]),
+        (["0", "1"], ["prostate-cancer"]),  # one exam without a finding does not make them healthy
+        (["1", "2", "1"], ["bladder-cancer", "prostate-cancer"]),
+        (["9"], []),
+    ],
+)
+def test_every_disease_that_a_patients_rows_name_counts(results, named):
+    found = read([{"id": "p", "result": result} for result in results], [EXAM_RESULT]).diseases
+    assert sorted(row["disease"] for row in found) == named
+    assert all(row["source_column"] == "result" for row in found)

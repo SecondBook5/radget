@@ -2,23 +2,23 @@
 
 <!-- Written by docs/tables.py from harmonization.toml and the recipes. Change those, not this page. -->
 
-What [`radget cohort`](cohort.md) works with. Harmonization version 1.1.0: every cohort records the version it was made with.
+What [`radget cohort`](cohort.md) works with. Harmonization version 1.2.0: every cohort records the version it was made with.
 
 ## Recipes
 
 | Recipe | Version | What it is | Datasets, in order | What each patient must have |
 | --- | --- | --- | --- | --- |
-| `cancer-survival` | 1.1.0 | Patients with a radiology exam and known overall survival: whether they died, and a time. | every registered dataset with endpoint OS | outcomes: OS; not malignant = no |
-| `colorectal-cancer` | 1.0.0 | Patients with colorectal cancer or its liver metastases and a CT or MR, from TCGA-COAD, TCGA-READ, Colorectal-Liver-Metastases and StageII-Colorectal-CT. | `tcga_coad`, `tcga_read`, `colorectal_liver_metastases`, `stageii_colorectal_ct` | modalities: CT or MR |
-| `hcc` | 1.0.0 | Patients with hepatocellular carcinoma and a CT or MR, from WAW-TACE, WAW-TACE-2, HCC-TACE-Seg, TCGA-LIHC and PLC-CECT. | `waw_tace`, `waw_tace_2`, `hcc_tace_seg`, `tcga_lihc`, `plc_cect` | modalities: CT or MR; not histology = no liver cancer (control) or intrahepatic cholangiocarcinoma or combined hepatocellular-cholangiocarcinoma or Hepatocholangiocarcinoma (Mixed) |
+| `cancer-survival` | 2.0.0 | Patients with a radiology exam and known overall survival: whether they died, and a time. | every registered dataset with endpoint OS | diseases: cancer; outcomes: OS |
+| `colorectal-cancer` | 1.1.0 | Patients with colorectal cancer or its liver metastases and a CT or MR, from TCGA-COAD, TCGA-READ, Colorectal-Liver-Metastases and StageII-Colorectal-CT. | `tcga_coad`, `tcga_read`, `colorectal_liver_metastases`, `stageii_colorectal_ct` | modalities: CT or MR; diseases: colorectal cancer |
+| `hcc` | 2.0.0 | Patients with hepatocellular carcinoma and a CT or MR, from WAW-TACE, WAW-TACE-2, HCC-TACE-Seg, TCGA-LIHC and PLC-CECT. | `waw_tace`, `waw_tace_2`, `hcc_tace_seg`, `tcga_lihc`, `plc_cect` | modalities: CT or MR; diseases: hepatocellular carcinoma |
 | `immunotherapy` | 1.0.0 | Patients with a radiology exam and documented immunotherapy: whole datasets of patients treated with PD-(L)1 blockade, and TCGA patients whose drug table names one. | `anti_pd_1_lung`, `msk_mind`, `tcga_blca`, `tcga_brca`, `tcga_cesc`, `tcga_coad`, `tcga_esca`, `tcga_kich`, `tcga_kirc`, `tcga_kirp`, `tcga_lihc`, `tcga_luad`, `tcga_lusc`, `tcga_ov`, `tcga_prad`, `tcga_read`, `tcga_sarc`, `tcga_stad`, `tcga_thca`, `tcga_ucec` | treatments: immunotherapy |
 | `longitudinal-oncology` | 1.0.1 | Patients of cancer datasets with radiology exams on at least two different days, by the dates in the DICOM headers. | `acrin_nsclc_fdg_pet`, `psma_pet_ct_lesions`, `nsclc_radiogenomics`, `hcc_tace_seg`, `qin_breast`, `cmb_crc`, `cmb_pca`, `upenn_gbm`, `anti_pd_1_lung`, `4d_lung`, `rider_lung_pet_ct`, `prostate_mri_us_biopsy`, `tcga_kirc`, `tcga_lihc`, `tcga_ov`, `tcga_ucec`, `tcga_luad`, `tcga_lusc`, `tcga_blca`, `tcga_brca`, `cptac_ucec`, `cptac_pda`, `cptac_ccrcc`, `cptac_luad` | min timepoints: 2 |
 | `multiphasic-abdominal-ct` | 1.0.0 | Patients with CT of the abdomen in at least two contrast phases, as the series descriptions or the dataset's own table name them. | `plc_cect`, `waw_tace`, `hcc_tace_seg`, `c4kc_kits`, `tcga_kirc`, `tcga_kirp`, `tcga_kich`, `tcga_lihc`, `tcga_blca`, `tcga_ov`, `tcga_ucec`, `cptac_ccrcc`, `cptac_pda`, `cptac_ucec` | all modalities: CT; min phases: 2 |
-| `nsclc` | 1.0.0 | Patients with non-small cell lung cancer and a CT, from the TCGA and CPTAC lung collections, LUNG1, NSCLC-Radiogenomics and RTOG 0617. | `tcga_luad`, `tcga_lusc`, `cptac_luad`, `cptac_lscc`, `nsclc_radiomics`, `nsclc_radiogenomics`, `nsclc_cetuximab` | modalities: CT |
-| `prostate-cancer` | 1.0.0 | Men examined for or treated for prostate cancer, with MR or PET, from PI-CAI, PROSTATEx, UCSF-ProstateMR, Prostate-MRI-US-Biopsy and PSMA-PET-CT-Lesions. | `picai`, `prostatex`, `ucsf_prostatemr`, `prostate_mri_us_biopsy`, `psma_pet_ct_lesions` | modalities: MR or PT |
+| `nsclc` | 1.1.0 | Patients with non-small cell lung cancer and a CT, from the TCGA and CPTAC lung collections, LUNG1, NSCLC-Radiogenomics and RTOG 0617. | `tcga_luad`, `tcga_lusc`, `cptac_luad`, `cptac_lscc`, `nsclc_radiomics`, `nsclc_radiogenomics`, `nsclc_cetuximab` | modalities: CT; diseases: non-small cell lung cancer |
+| `prostate-cancer` | 2.0.0 | Men with an MR and a prostate cancer on biopsy or surgery, by their own records, from PI-CAI and Prostate-MRI-US-Biopsy. | `picai`, `prostate_mri_us_biopsy` | modalities: MR; diseases: prostate cancer |
 | `radiogenomics` | 1.0.0 | Patients with a radiology exam and at least one sample with open molecular files at the GDC, the PDC or GEO. | every registered dataset with molecular | molecular |
 | `radiotherapy` | 1.0.0 | Patients treated with radiotherapy whose CT comes with RTSTRUCT, RTDOSE or RTPLAN objects. | `nsclc_radiomics`, `4d_lung`, `nsclc_cetuximab` | modalities: RTSTRUCT or RTDOSE or RTPLAN; all modalities: CT |
-| `renal-cancer` | 1.0.1 | Patients with a malignant kidney tumour and a CT or MR, from TCGA-KIRC, CPTAC-CCRCC, KiTS23, KNIGHT and UCSF-RMaC. | `tcga_kirc`, `cptac_ccrcc`, `kits23`, `knight`, `ucsf_rmac` | modalities: CT or MR; not malignant = no |
+| `renal-cancer` | 2.0.0 | Patients with a malignant kidney tumour and a CT or MR, by their own records, from TCGA-KIRC, CPTAC-CCRCC, KiTS23 and KNIGHT. | `tcga_kirc`, `cptac_ccrcc`, `kits23`, `knight` | modalities: CT or MR; diseases: kidney cancer |
 
 `radget cohort show <recipe>` prints one with its notes. Your own recipe is the same file with other datasets or criteria.
 
@@ -77,6 +77,27 @@ Times are in days. An outcome that starts at another moment is another outcome.
 | OS | start of treatment | `nsclc_radiomics` | Days from the start of treatment to death, or to the last time known alive. |
 | OS | surgery | `upenn_gbm` | Days from the first operation to death, or to the date the table censors at. Three patients whose date of death is uncertain are censored, as the table does. |
 
+## When exams were made
+
+For `--exam-before` and `--exam-after`. Treatment is the one that the dataset is about. A dataset that is not here publishes nothing that places its exams, or nothing that is clear: `hcc_tace_seg` is not counted from the diagnosis, as its workbook and TCIA give the same days with opposite meanings.
+
+| Datasets | Event | What is known | Who says so |
+| --- | --- | --- | --- |
+| `cptac_aml`, `cptac_ccrcc`, `cptac_cm`, `cptac_lscc`, `cptac_luad`, `cptac_pda`, `cptac_sar`, `cptac_ucec` | diagnosis | days | TCIA: days from the first pathological diagnosis to the scan |
+| `anti_pd_1_lung` | diagnosis | days | TCIA: days from the diagnosis to the scan |
+| `c4kc_kits` | treatment | days | TCIA: days from the nephrectomy to the scan |
+| `nlst` | diagnosis | days | NLST participant table: day of the screening round, less the day of the lung cancer diagnosis |
+| `kits23`, `knight` | treatment | all before | kits-challenge.org: contrast-enhanced preoperative scan |
+| `colorectal_liver_metastases` | treatment | all before, at most 42 days | TCIA: preoperative CT within 6 weeks of hepatic resection |
+| `stageii_colorectal_ct` | treatment | all before, at most 10 days | TCIA: CT within 10 days before surgery, no preoperative treatment |
+| `qin_lung_ct` | treatment | all before | TCIA: pre-surgery diagnostic CT |
+| `nsclc_radiomics_genomics` | treatment | all before | TCIA: pretreatment CT of patients treated with surgery |
+| `nsclc_radiomics` | treatment | all before; not 1 patient | TCIA: pretreatment CT |
+| `waw_tace` | treatment | all before | Zenodo record 12741586: pre-TACE CT of treatment-naive patients |
+| `waw_tace_2` | treatment | all before | Zenodo record 24542854: pretreatment MRI |
+| `anti_pd_1_lung` | treatment | the first before, the last after | TCIA: a pre-treatment scan and, for most, one follow-up |
+| `hcc_tace_seg` | treatment | the first before, the last after, at most 84 days; not 1 patient | TCIA: baseline CT 1 to 12 weeks before the first TACE, and a follow-up CT |
+
 ## Tables
 
 `dataset_id` and `patient_id` name a record as its dataset does, and `person_id` is the same for every record of one person.
@@ -86,10 +107,11 @@ Times are in days. An outcome that starts at another moment is another outcome.
 | `datasets` | Each dataset of the recipe: whether it could be read, its release, access and licence | `dataset_id`, `place`, `title`, `status`, `problems`, `source`, `accession`, `release`, `access`, `licence`, `dois` |
 | `patients` | The included patients, with a column for each patient variable | `dataset_id`, `patient_id`, `person_id`, `speaks_for_person`, `sex`, `race`, `age_at_diagnosis_years`, `age_at_surgery_years`, `age_at_imaging_years`, `age_at_first_tace_years`, `age_years`, `vital_status` |
 | `cohort_memberships` | Every patient that was considered, and what each one lacked | `cohort`, `dataset_id`, `patient_id`, `person_id`, `included`, `speaks_for_person`, `unmet` |
-| `studies` | Radiology exams | `dataset_id`, `patient_id`, `person_id`, `study_id`, `study_date`, `modalities`, `series` |
-| `series` | Series, or image files for a dataset without DICOM | `dataset_id`, `patient_id`, `person_id`, `study_id`, `series_id`, `object_id`, `modality`, `contrast_phase`, `description`, `manufacturer`, `scanner`, `listed_in` |
+| `studies` | Radiology exams | `dataset_id`, `patient_id`, `person_id`, `study_id`, `study_date`, `modalities`, `series`, `days_from_diagnosis`, `side_of_diagnosis`, `days_from_treatment`, `side_of_treatment`, `timing_source` |
+| `series` | Series, or image files for a dataset without DICOM | `dataset_id`, `patient_id`, `person_id`, `study_id`, `series_id`, `object_id`, `modality`, `contrast_phase`, `description`, `manufacturer`, `scanner`, `listed_in`, `days_from_diagnosis`, `side_of_diagnosis`, `days_from_treatment`, `side_of_treatment`, `timing_source` |
 | `files` | Objects to download: a series of an exam, a mask, a slide or a table | `dataset_id`, `patient_id`, `person_id`, `object_id`, `source`, `group_name`, `kind`, `series_id`, `relpath`, `files`, `bytes`, `checksum`, `licence` |
-| `diagnoses` | A column for each variable of the disease | `dataset_id`, `patient_id`, `person_id`, `disease`, `histology`, `malignant`, `tumor_grade`, `gleason_score`, `isup_grade_group`, `clinically_significant_cancer`, `pathological_stage`, `clinical_stage`, `tnm_stage`, `pathological_t`, `pathological_n`, `pathological_m`, `clinical_t`, `clinical_n`, `clinical_m`, `bclc_stage`, `child_pugh_class`, `egfr_mutation`, `kras_mutation`, `alk_translocation`, `idh1_mutation`, `mgmt_methylation` |
+| `diagnoses` | A column for each variable of the disease. Several diseases are separated by ; | `dataset_id`, `patient_id`, `person_id`, `disease`, `histology`, `malignant`, `tumor_grade`, `gleason_score`, `isup_grade_group`, `clinically_significant_cancer`, `pathological_stage`, `clinical_stage`, `tnm_stage`, `pathological_t`, `pathological_n`, `pathological_m`, `clinical_t`, `clinical_n`, `clinical_m`, `bclc_stage`, `child_pugh_class`, `egfr_mutation`, `kras_mutation`, `alk_translocation`, `idh1_mutation`, `mgmt_methylation` |
+| `diseases` | Each disease of a patient, and whether their own record or the source of the dataset says so | `dataset_id`, `patient_id`, `person_id`, `disease`, `name`, `evidence`, `original_value`, `source_file`, `source_column`, `transformation` |
 | `treatments` | Treatments, with their start when the source gives it | `dataset_id`, `patient_id`, `person_id`, `type`, `agent`, `start_days`, `time_origin`, `original_type`, `source_file`, `transformation` |
 | `outcomes` | Endpoints with their event, time in days, and the moment that time starts at | `dataset_id`, `patient_id`, `person_id`, `endpoint`, `event`, `time_days`, `time_origin`, `definition`, `original_event`, `original_time`, `original_unit`, `event_column`, `time_column`, `source_file`, `transformation`, `missingness` |
 | `annotations` | Masks and contours, how they were made, and the series they were drawn on | `dataset_id`, `patient_id`, `person_id`, `kind`, `made`, `group_name`, `analysis_result`, `series_id`, `annotates_series_id`, `object_id` |

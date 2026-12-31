@@ -8,7 +8,7 @@ import pytest
 from radget import registry
 from radget.assembly import recipes, schema, selection, vocabulary
 from radget.assembly.recipes import Criteria, Recipe
-from radget.assembly.selection import Profile
+from radget.assembly.selection import Exam, Moment, Profile
 from radget.discovery import diseases
 from radget.discovery.facts_filter import facts_of
 from radget.errors import ConfigError, RadgetError
@@ -187,24 +187,39 @@ CT = {"modalities": {"CT"}}
         (CT, {"treatments": ("surgery", "other")}, ["treatment surgery or other"]),
         (CT, {"pathology": True}, ["pathology slide"]),
         (CT, {"molecular": True}, ["molecular data"]),
-        ({**CT, "masks": {"automatic"}}, {"segmentation": "any"}, []),
-        ({**CT, "masks": {"automatic"}}, {"segmentation": "expert"}, ["segmentation (expert)"]),
-        ({**CT, "masks": {"unstated"}}, {"segmentation": "expert"}, ["segmentation (expert)"]),
-        ({**CT, "masks": {"semiautomatic"}}, {"segmentation": "expert"}, []),
-        ({**CT, "days": {"a"}}, {"min_timepoints": 2}, ["2 days with an exam"]),
-        ({**CT, "phases": {("CT", "a"), ("MR", "b")}}, {"min_phases": 2}, []),
+        ({**CT, "masks": {("e", "automatic")}}, {"segmentation": "any"}, []),
         (
-            {**CT, "phases": {("CT", "a"), ("MR", "b")}},
+            {**CT, "masks": {("e", "automatic")}},
+            {"segmentation": "expert"},
+            ["segmentation (expert)"],
+        ),
+        (
+            {**CT, "masks": {("e", "unstated")}},
+            {"segmentation": "expert"},
+            ["segmentation (expert)"],
+        ),
+        ({**CT, "masks": {("e", "semiautomatic")}}, {"segmentation": "expert"}, []),
+        (
+            {**CT, "exams": {"e": Exam({"CT"}, date="a")}},
+            {"min_timepoints": 2},
+            ["2 days with an exam"],
+        ),
+        ({**CT, "exams": {"e": Exam({"CT"}, {("CT", "a"), ("MR", "b")})}}, {"min_phases": 2}, []),
+        (
+            {**CT, "exams": {"e": Exam({"CT"}, {("CT", "a"), ("MR", "b")})}},
             {"min_phases": 2, "modalities": ("CT",)},
             ["2 contrast phases of CT"],
         ),
         (
-            {**CT, "phases": {("CT", "arterial"), ("CT", "post_contrast")}},  # perhaps one series
+            {
+                **CT,
+                "exams": {"e": Exam({"CT"}, {("CT", "arterial"), ("CT", "post_contrast")})},
+            },  # perhaps one series
             {"min_phases": 2},
             ["2 contrast phases"],
         ),
         (
-            {**CT, "phases": {("CT", "non_contrast"), ("CT", "post_contrast")}},
+            {**CT, "exams": {"e": Exam({"CT"}, {("CT", "non_contrast"), ("CT", "post_contrast")})}},
             {"min_phases": 2},
             [],
         ),
@@ -254,11 +269,10 @@ def test_a_criterion_of_another_kind_is_refused_and_never_read_as_letters(tmp_pa
 
 
 def test_an_exclusion_is_added_to_those_of_the_recipe_and_never_replaces_them():
-    recipe = recipes.find("hcc")
-    asked = (("histology", ("Fibrolamellar Carcinoma",)), ("sex", ("male",)))
-    made = dict(recipes.changed(recipe, include={}, exclude=asked).exclude.values)
-    before = dict(recipe.exclude.values)["histology"]
-    assert made == {"histology": (*before, "Fibrolamellar Carcinoma"), "sex": ("male",)}
+    own = Criteria(values=(("histology", ("a", "b")),))
+    asked = (("histology", ("c",)), ("sex", ("male",)))
+    made = recipes.changed(Recipe("r", "1", "R", exclude=own), include={}, exclude=asked)
+    assert dict(made.exclude.values) == {"histology": ("a", "b", "c"), "sex": ("male",)}
 
 
 @pytest.mark.parametrize(
@@ -283,3 +297,96 @@ def test_every_character_of_a_title_survives_being_written(tmp_path):
     file = tmp_path / "r.toml"
     file.write_text(recipes.to_toml(made), encoding="utf-8")
     assert recipes.load(file) == made
+
+
+# ---- when an exam was made ----
+
+
+def patient(**exams):
+    """A patient with a CT for each name, at these days from the diagnosis."""
+    made = {
+        name: Exam({"CT"}, when={"diagnosis": when} if when else {}) for name, when in exams.items()
+    }
+    return Profile(modalities={"CT", "SEG"}, exams=made)
+
+
+BEFORE_30, AFTER_9 = Moment("before", -30), Moment("after", 9)
+
+
+@pytest.mark.parametrize(
+    ("when", "asked", "met"),
+    [
+        (BEFORE_30, {"exam_before": "diagnosis"}, True),
+        (BEFORE_30, {"exam_before": "diagnosis", "within_days": 30}, True),
+        (BEFORE_30, {"exam_before": "diagnosis", "within_days": 29}, False),
+        (BEFORE_30, {"exam_after": "diagnosis"}, False),
+        (BEFORE_30, {"exam_before": "treatment"}, False),  # nothing says when that was
+        (AFTER_9, {"exam_after": "diagnosis", "within_days": 9}, True),
+        (Moment("same day", 0), {"exam_before": "diagnosis"}, False),
+        (Moment("same day", 0), {"exam_after": "diagnosis"}, False),
+        (Moment("before"), {"exam_before": "diagnosis"}, True),
+        (Moment("before"), {"exam_before": "diagnosis", "within_days": 999}, False),
+        (Moment("before", at_most=10), {"exam_before": "diagnosis", "within_days": 10}, True),
+        (Moment("before", at_most=10), {"exam_before": "diagnosis", "within_days": 9}, False),
+        (None, {"exam_before": "diagnosis"}, False),
+    ],
+)
+def test_an_exam_counts_only_where_it_is_known_to_be_in_time(when, asked, met):
+    assert bool(unmet(patient(one=when), asked)) is not met
+
+
+def test_a_mask_counts_only_with_an_exam_in_time():
+    both = patient(early=BEFORE_30, late=AFTER_9)
+    ask = {"exam_before": "diagnosis", "segmentation": "any"}
+    both.masks = {("late", "manual")}
+    assert unmet(both, ask) == ["segmentation (any)"]
+    both.masks = {("early", "manual")}
+    assert unmet(both, ask) == []
+    both.masks = {("an exam that is not known", "manual")}
+    assert unmet(both, ask) == []
+
+
+def test_what_an_exam_in_time_must_show_is_asked_of_that_exam():
+    both = patient(early=BEFORE_30, late=AFTER_9)
+    both.modalities.add("MR")
+    both.exams["late"].modalities = {"MR"}
+    both.exams["late"].phases = {("MR", "arterial"), ("MR", "delayed")}
+    ask = {"exam_before": "diagnosis", "within_days": 90}
+    assert unmet(both, {**ask, "modalities": ("CT",)}) == []
+    assert unmet(both, {**ask, "modalities": ("MR",)}) == ["MR within 90 days before diagnosis"]
+    assert unmet(both, {**ask, "all_modalities": ("CT", "MR")}) == [
+        "CT and MR within 90 days before diagnosis"
+    ]
+    assert unmet(both, {"exam_before": "diagnosis", "min_phases": 2}) == ["2 contrast phases"]
+    assert unmet(both, {"exam_before": "diagnosis", "exam_after": "diagnosis"}) == []
+    assert unmet(patient(early=BEFORE_30), {"exam_after": "diagnosis"}) == ["exam after diagnosis"]
+    assert unmet(both, exclude={"exam_after": "diagnosis"}) == ["excluded: exam after diagnosis"]
+
+
+@pytest.mark.parametrize(
+    ("line", "why"),
+    [
+        ("within_days = 30", "within_days needs exam_before or exam_after"),
+        ('exam_before = "surgery"', "no event radget knows: diagnosis, treatment"),
+        ('exam_before = "treatment"\nwithin_days = -1', "within_days cannot be below 0"),
+    ],
+)
+def test_a_criterion_on_time_that_cannot_be_judged_is_refused(tmp_path, line, why):
+    file = tmp_path / "r.toml"
+    head = 'schema = 1\nname = "r"\nversion = "1"\ntitle = "R"\ndatasets = ["nlst"]\n[include]\n'
+    file.write_text(head + line)
+    with pytest.raises(RadgetError, match=re.escape(why)):
+        recipes.load(file)
+
+
+def test_a_recipe_about_a_disease_asks_it_of_each_patient():
+    about = {
+        "renal-cancer": "kidney cancer",
+        "hcc": "hepatocellular carcinoma",
+        "nsclc": "non-small cell lung cancer",
+        "colorectal-cancer": "colorectal cancer",
+        "prostate-cancer": "prostate cancer",
+        "cancer-survival": "cancer",
+    }
+    asked = {recipe.name: recipe.required.diseases for recipe in recipes.bundled()}
+    assert {name: asked[name] for name in about} == {name: (d,) for name, d in about.items()}

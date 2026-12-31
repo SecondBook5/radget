@@ -145,7 +145,8 @@ MEANS = {
     "studies": "Radiology exams",
     "series": "Series, or image files for a dataset without DICOM",
     "files": "Objects to download: a series of an exam, a mask, a slide or a table",
-    "diagnoses": "A column for each variable of the disease",
+    "diagnoses": "A column for each variable of the disease. Several diseases are separated by ;",
+    "diseases": "Each disease of a patient, and whether their own record or the source of the dataset says so",
     "treatments": "Treatments, with their start when the source gives it",
     "outcomes": "Endpoints with their event, time in days, and the moment that time starts at",
     "annotations": "Masks and contours, how they were made, and the series they were drawn on",
@@ -196,6 +197,22 @@ def _with_outcome(table: vocabulary.TableMap, outcome: vocabulary.Outcome) -> st
     )
 
 
+def _exam_times(rules: vocabulary.Harmonization) -> list[tuple[str, str, str, str]]:
+    """Where it is known when exams were made: the datasets, the event, what is known, who says so."""
+    rows = [
+        (_joined(f"`{name}`" for name, _ in rule.collections), rule.event, "days", rule.source)
+        for rule in rules.exam_days
+    ]
+    rows += [(f"`{rule.dataset}`", rule.event, "days", rule.source) for rule in rules.exam_rounds]
+    for rule in rules.exam_order:
+        known = "all before" if rule.exams == "every" else "the first before, the last after"
+        near = f", at most {rule.at_most_days} days" if rule.at_most_days else ""
+        kept_out = f"; not {len(rule.except_sha256)} patient" if rule.except_sha256 else ""
+        names = _joined(f"`{name}`" for name in rule.datasets)
+        rows.append((names, rule.event, f"{known}{near}{kept_out}", rule.source))
+    return rows
+
+
 def harmonization_page() -> str:
     """docs/harmonization.md: the recipes, variables and tables of a cohort."""
     rules = vocabulary.load()
@@ -243,6 +260,12 @@ A variable has one meaning in every dataset. When a source defines it differentl
 Times are in days. An outcome that starts at another moment is another outcome.
 
 {_table(("Endpoint", "Time starts at", "Datasets", "Definition"), endpoints)}
+
+## When exams were made
+
+For `--exam-before` and `--exam-after`. Treatment is the one that the dataset is about. A dataset that is not here publishes nothing that places its exams, or nothing that is clear: `hcc_tace_seg` is not counted from the diagnosis, as its workbook and TCIA give the same days with opposite meanings.
+
+{_table(("Datasets", "Event", "What is known", "Who says so"), _exam_times(rules))}
 
 ## Tables
 

@@ -37,6 +37,9 @@ DERIVED = {
     "FUSION": "other",
 }
 MODALITIES = (*RADIOLOGY, PATHOLOGY, *DERIVED)
+DISEASE = "disease"  # the concept that the criterion on the disease reads
+EVENTS = ("diagnosis", "treatment")  # what an exam can be placed before or after
+EXAMS = ("every", "first and last")  # which of a patient's exams a source speaks of
 TREATMENT_TYPES = (
     "surgery",
     "chemotherapy",
@@ -188,6 +191,41 @@ class Crosswalk:
 
 
 @dataclass(frozen=True)
+class ExamDays:
+    """Collections whose exams TCIA publishes with their days from an event."""
+
+    event: str
+    published_as: str  # TCIA's name of the event
+    collections: tuple[tuple[str, str], ...]  # (dataset, TCIA's name of its collection)
+    source: str
+
+
+@dataclass(frozen=True)
+class ExamRounds:
+    """A trial's table with the day of an event and of each screening round, all from one start."""
+
+    dataset: str
+    file: str
+    patient: str
+    event: str
+    event_day: str
+    exam_days: tuple[tuple[str, str], ...]  # (year in the DICOM headers, column of the round's day)
+    source: str
+
+
+@dataclass(frozen=True)
+class ExamOrder:
+    """What a source says of every patient: that their exams were made before the treatment."""
+
+    datasets: tuple[str, ...]
+    exams: str  # one of EXAMS
+    source: str
+    event: str = "treatment"
+    at_most_days: int = 0  # how long before the event at most, where the source says so
+    except_sha256: tuple[str, ...] = ()  # of the ids of patients it is not true of
+
+
+@dataclass(frozen=True)
 class Harmonization:
     """The whole of harmonization.toml."""
 
@@ -198,6 +236,9 @@ class Harmonization:
     exposures: tuple[Exposure, ...] = ()
     groups: tuple[Group, ...] = ()
     crosswalks: tuple[Crosswalk, ...] = ()
+    exam_days: tuple[ExamDays, ...] = ()
+    exam_rounds: tuple[ExamRounds, ...] = ()
+    exam_order: tuple[ExamOrder, ...] = ()
 
     def maps_for(self, dataset_id: str) -> list[TableMap]:
         """The maps of a dataset, in the order of the file: an earlier one wins."""
@@ -239,6 +280,9 @@ def load(path: Path = FILE) -> Harmonization:
         exposures=tuple(_exposure(entry) for entry in raw.get("exposures", [])),
         groups=tuple(_made(Group, entry) for entry in raw.get("groups", [])),
         crosswalks=tuple(_made(Crosswalk, entry) for entry in raw.get("crosswalks", [])),
+        exam_days=tuple(_timed(ExamDays, entry) for entry in raw.get("exam_days", [])),
+        exam_rounds=tuple(_timed(ExamRounds, entry) for entry in raw.get("exam_rounds", [])),
+        exam_order=tuple(_timed(ExamOrder, entry) for entry in raw.get("exam_order", [])),
     )
 
 
@@ -350,3 +394,12 @@ def _exposure(entry: dict[str, Any]) -> Exposure:
     exposure = _made(Exposure, entry)
     _one_of("a treatment type", exposure.type, TREATMENT_TYPES)
     return exposure
+
+
+def _timed[T: (ExamDays, ExamRounds, ExamOrder)](kind: type[T], entry: dict[str, Any]) -> T:
+    """A rule on when exams were made."""
+    rule = _made(kind, entry)
+    _one_of("the event of an exam", rule.event, EVENTS)
+    if isinstance(rule, ExamOrder):
+        _one_of("the exams of a rule", rule.exams, EXAMS)
+    return rule

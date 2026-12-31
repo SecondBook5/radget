@@ -15,6 +15,7 @@ from typing import Any
 
 from radget.assembly.vocabulary import (
     DAYS,
+    DISEASE,
     MODALITIES,
     Column,
     Concept,
@@ -43,6 +44,7 @@ NO_VALUE = {
     "unknown",
 }
 PLACEBO = "placebo"
+NOT_ILL = "healthy"  # what a patient is not once any row names a disease
 BETWEEN_AGENTS = re.compile(r"[/+,;&]|\band\b")
 # What is left of "10 mg/kg" and of "Avastin," once split
 NO_AGENT = re.compile(r"[\s\d.]*(mg|mcg|ug|g|kg|m2|ml|iu|units?|day|week|wk)?[\s\d.]*")
@@ -64,6 +66,7 @@ class Found:
     """What the maps of one dataset gave, as rows of the cohort's tables."""
 
     values: list[dict[str, Any]] = field(default_factory=list)
+    diseases: list[dict[str, Any]] = field(default_factory=list)  # every one that a row names
     outcomes: list[dict[str, Any]] = field(default_factory=list)
     treatments: list[dict[str, Any]] = field(default_factory=list)
     exams: list[dict[str, Any]] = field(default_factory=list)
@@ -94,7 +97,7 @@ def apply(
     no_value = NO_VALUE | {word.lower() for word in table.missing}
     for patient, rows_of in by_patient.items():
         said = _said_by(table, rows_of, concepts, no_value)
-        for name in ("values", "outcomes", "treatments", "exams"):
+        for name in ("values", "diseases", "outcomes", "treatments", "exams"):
             whole = getattr(found, name)
             whole += [{"patient_id": patient, **item} for item in getattr(said, name)]
         found.unread += said.unread
@@ -105,11 +108,18 @@ def _said_by(
     table: TableMap, rows: list[tuple[str, Row]], concepts: dict[str, Concept], no_value: set[str]
 ) -> Found:
     """What the rows of one patient give, by every rule of the map."""
-    values = (_value(rule, concepts[rule.concept], rows, no_value) for rule in table.columns)
+    values = [_value(rule, concepts[rule.concept], rows, no_value) for rule in table.columns]
+    known_diseases = [
+        disease
+        for rule, value in zip(table.columns, values, strict=True)
+        if rule.concept == DISEASE and value is not None and value["value"] is not None
+        for disease in _diseases(rule, concepts[DISEASE], rows, no_value)
+    ]
     exams = [_exam(rule, name, row, no_value) for name, row in rows for rule in table.series]
     known = [exam for exam in exams if exam["modality"] in MODALITIES]
     return Found(
         values=[value for value in values if value is not None],
+        diseases=known_diseases,
         outcomes=[_outcome(rule, rows, no_value) for rule in table.outcomes],
         treatments=[
             treatment
@@ -193,6 +203,31 @@ def _value(
         "time_origin": "",
         "missingness": chosen.missing,
     }
+
+
+def _diseases(
+    column: Column, concept: Concept, rows: list[tuple[str, Row]], no_value: set[str]
+) -> list[dict[str, Any]]:
+    """Every disease that the patient's rows name, with the first row that names it."""
+    named: dict[str, _Reading] = {}
+    for name, row in rows:
+        reading = _read(column, concept, name, row, no_value)
+        if reading is not None and reading.value is not None:
+            named.setdefault(str(reading.value), reading)
+    if len(named) > 1:
+        named.pop(NOT_ILL, None)
+    return [
+        {
+            "disease": disease,
+            "evidence": "the patient's own record",
+            "original_value": reading.original,
+            "source_file": reading.file,
+            "source_column": reading.column,
+            "transformation": reading.change,
+            "definition": column.definition,
+        }
+        for disease, reading in named.items()
+    ]
 
 
 def _contradicts(column: Column, known: list[_Reading]) -> bool:

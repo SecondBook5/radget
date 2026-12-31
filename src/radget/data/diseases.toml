@@ -4,8 +4,13 @@
 # finds the narrower ones) and synonyms are other names a user may type. Only words in common use are here: a
 # synonym must mean the same disease, never a related one.
 
+[cancer]
+name = "cancer"
+synonyms = ["malignancy", "malignant tumor", "malignant neoplasm"]
+
 [lung-cancer]
 name = "lung cancer"
+parents = ["cancer"]
 synonyms = ["lung carcinoma", "bronchogenic carcinoma"]
 
 [non-small-cell-lung-cancer]
@@ -30,9 +35,11 @@ synonyms = ["LUSC", "LSCC", "squamous cell lung cancer"]
 
 [mesothelioma]
 name = "mesothelioma"
+parents = ["cancer"]
 
 [thymoma]
 name = "thymoma"
+parents = ["cancer"]
 
 [kidney-tumor]
 name = "kidney tumor"
@@ -40,7 +47,7 @@ synonyms = ["renal mass", "renal tumor"]
 
 [kidney-cancer]
 name = "kidney cancer"
-parents = ["kidney-tumor"]
+parents = ["cancer", "kidney-tumor"]
 synonyms = ["renal cancer", "renal cell carcinoma", "RCC"]
 
 [clear-cell-renal-cell-carcinoma]
@@ -64,6 +71,7 @@ parents = ["kidney-tumor"]
 
 [liver-cancer]
 name = "primary liver cancer"
+parents = ["cancer"]
 synonyms = ["liver cancer", "hepatic cancer"]
 
 [hepatocellular-carcinoma]
@@ -73,6 +81,7 @@ synonyms = ["HCC", "LIHC", "hepatoma"]
 
 [cholangiocarcinoma]
 name = "cholangiocarcinoma"
+parents = ["cancer"]
 synonyms = ["bile duct cancer", "CHOL"]
 
 [intrahepatic-cholangiocarcinoma]
@@ -87,6 +96,7 @@ synonyms = ["cHCC-CCA", "mixed hepatocellular-cholangiocarcinoma"]
 
 [metastatic-disease]
 name = "metastatic disease"
+parents = ["cancer"]
 synonyms = ["metastases", "metastasis"]
 
 [liver-metastases]
@@ -100,6 +110,7 @@ parents = ["metastatic-disease"]
 
 [colorectal-cancer]
 name = "colorectal cancer"
+parents = ["cancer"]
 synonyms = ["CRC", "bowel cancer"]
 
 [colon-cancer]
@@ -114,30 +125,37 @@ synonyms = ["rectal adenocarcinoma", "rectum adenocarcinoma", "READ"]
 
 [prostate-cancer]
 name = "prostate cancer"
+parents = ["cancer"]
 synonyms = ["prostate carcinoma", "prostate adenocarcinoma", "PCa", "PRAD"]
 
 [bladder-cancer]
 name = "bladder cancer"
+parents = ["cancer"]
 synonyms = ["BLCA", "urothelial bladder carcinoma"]
 
 [testicular-cancer]
 name = "testicular germ cell tumor"
+parents = ["cancer"]
 synonyms = ["testicular cancer", "TGCT"]
 
 [breast-cancer]
 name = "breast cancer"
+parents = ["cancer"]
 synonyms = ["breast carcinoma", "BRCA"]
 
 [ovarian-cancer]
 name = "ovarian cancer"
+parents = ["cancer"]
 synonyms = ["ovarian carcinoma"]
 
 [cervical-cancer]
 name = "cervical cancer"
+parents = ["cancer"]
 synonyms = ["CESC", "cancer of the cervix"]
 
 [uterine-cancer]
 name = "uterine cancer"
+parents = ["cancer"]
 
 [endometrial-cancer]
 name = "endometrial cancer"
@@ -151,34 +169,42 @@ synonyms = ["UCS"]
 
 [pancreatic-cancer]
 name = "pancreatic cancer"
+parents = ["cancer"]
 synonyms = ["pancreatic ductal adenocarcinoma", "PDAC", "PAAD", "PDA"]
 
 [gastric-cancer]
 name = "gastric cancer"
+parents = ["cancer"]
 synonyms = ["stomach cancer", "stomach adenocarcinoma", "STAD"]
 
 [esophageal-cancer]
 name = "esophageal cancer"
+parents = ["cancer"]
 synonyms = ["oesophageal cancer", "esophageal carcinoma", "ESCA"]
 
 [head-and-neck-cancer]
 name = "head and neck cancer"
+parents = ["cancer"]
 synonyms = ["head and neck squamous cell carcinoma", "HNSCC", "HNSC"]
 
 [thyroid-cancer]
 name = "thyroid cancer"
+parents = ["cancer"]
 synonyms = ["THCA", "thyroid carcinoma"]
 
 [adrenocortical-carcinoma]
 name = "adrenocortical carcinoma"
+parents = ["cancer"]
 synonyms = ["ACC", "adrenal cancer"]
 
 [pheochromocytoma-paraganglioma]
 name = "pheochromocytoma and paraganglioma"
+parents = ["cancer"]
 synonyms = ["PCPG", "pheochromocytoma", "paraganglioma"]
 
 [glioma]
 name = "glioma"
+parents = ["cancer"]
 
 [glioblastoma]
 name = "glioblastoma"
@@ -192,6 +218,7 @@ synonyms = ["LGG", "lower grade glioma"]
 
 [melanoma]
 name = "melanoma"
+parents = ["cancer"]
 
 [cutaneous-melanoma]
 name = "cutaneous melanoma"
@@ -205,10 +232,12 @@ synonyms = ["UVM"]
 
 [sarcoma]
 name = "sarcoma"
+parents = ["cancer"]
 synonyms = ["SARC", "soft tissue sarcoma"]
 
 [lymphoma]
 name = "lymphoma"
+parents = ["cancer"]
 
 [diffuse-large-b-cell-lymphoma]
 name = "diffuse large B-cell lymphoma"
@@ -217,6 +246,7 @@ synonyms = ["DLBC", "DLBCL"]
 
 [acute-myeloid-leukemia]
 name = "acute myeloid leukemia"
+parents = ["cancer"]
 synonyms = ["AML", "acute myeloid leukaemia"]
 
 [lymphadenopathy]

@@ -1001,7 +1001,7 @@ def test_an_export_has_every_table_and_the_lockfile(config, tmp_path, form):
     api.cohort_export("mine", to=to, format=form, config=config, verbose=False)
     names = {path.name for path in to.iterdir()}
     assert {"cohort.toml", "cohort.lock.json"} < names
-    assert len(names) == (3 if form == "duckdb" else 18)
+    assert len(names) == (3 if form == "duckdb" else 19)
     assert stat.S_IMODE(to.stat().st_mode) == 0o700
     if form == "duckdb":
         with fake_index.duckdb.connect(str(to / "mine.duckdb")) as db:

@@ -1,21 +1,19 @@
 # Renal cancer with CT or MR.
 schema = 1
 name = "renal-cancer"
-version = "1.0.1"
+version = "2.0.0"
 title = "Renal cancer"
-description = "Patients with a malignant kidney tumour and a CT or MR, from TCGA-KIRC, CPTAC-CCRCC, KiTS23, KNIGHT and UCSF-RMaC."
-datasets = ["tcga_kirc", "cptac_ccrcc", "kits23", "knight", "ucsf_rmac"]
+description = "Patients with a malignant kidney tumour and a CT or MR, by their own records, from TCGA-KIRC, CPTAC-CCRCC, KiTS23 and KNIGHT."
+datasets = ["tcga_kirc", "cptac_ccrcc", "kits23", "knight"]
 notes = [
-    "7 patients of KiTS23 stay in although the table does not say whether their tumour was malignant. radget cohort create NAME --disease 'kidney cancer' takes only patients whose record shows a cancer.",
+    "Benign tumours of KiTS23 and KNIGHT stay out, and so do 7 patients whose table does not say whether theirs was malignant.",
     "KNIGHT's 300 patients are cases 00000 to 00299 of KiTS23. They are matched and counted once, and KiTS23 speaks for them.",
     "C4KC-KiTS holds 210 of the same patients as DICOM. Add it with --datasets if you need DICOM.",
     "Survival starts at diagnosis in TCGA and CPTAC and at surgery in KiTS23 and KNIGHT.",
     "Grade is ISUP in KiTS23 and KNIGHT. TCGA and CPTAC do not name their system.",
-    "UCSF-RMaC counts once you import your copy. Its pathology is inside its HDF5 files, which radget does not read, so its benign masses stay in: leave them out yourself.",
+    "UCSF-RMaC is not in it: its pathology is inside its HDF5 files, which radget does not read, so nothing tells its cancers from its benign masses.",
 ]
 
 [include]
+diseases = ["kidney cancer"]
 modalities = ["CT", "MR"]
-
-[exclude]
-values = { malignant = ["no"] }

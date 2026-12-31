@@ -16,7 +16,7 @@ Every dataset, from every source, lands in the same structure under one root. Co
 │   ├── ledger/shard_NNN.tsv   every completed object: id, release, files, bytes, UTC time, Slurm job[, sha256]
 │   ├── incomplete.csv         the last verification's missing or mismatched objects (ids and statuses)
 │   └── verification_<UTC>.json
-├── links/<source>_<accession>.csv   imaging PatientID ↔ molecular case and samples (private, mode 600 in a mode 700 folder)
+├── links/<source>_<accession>.csv   imaging PatientID ↔ molecular case and samples, or the days of the exams that TCIA publishes (`tcia_<collection>.csv`); private, mode 600 in a mode 700 folder
 ├── clinical/                        the clinical tables under their published names, derived from companions/ (below)
 └── logs/                            Slurm job logs
 ```

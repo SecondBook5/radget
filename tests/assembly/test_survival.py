@@ -57,6 +57,8 @@ def db():
         "('p3', 'OS', 'surgery', 'b', true, NULL)"
         ") t(person_id, endpoint, time_origin, dataset_id, event, time_days)"
     )
+    made.execute("ALTER TABLE outcomes ADD COLUMN patient_id VARCHAR")
+    made.execute("UPDATE outcomes SET patient_id = person_id")
     return made
 
 
@@ -65,7 +67,7 @@ def test_a_person_counts_once_for_each_clock_by_the_first_dataset_that_knows(db)
     assert (surgery["time_origin"], surgery["people"], surgery["events"]) == ("surgery", 2, 1)
     assert [(p["dataset_id"], p["people"], p["events"]) for p in surgery["by_dataset"]] == [
         ("a", 1, 1),
-        ("b", 1, 0),
+        ("b", 2, 0),  # all of its own patients, also the one that a holds too
     ]
     assert surgery["records_incomplete"] == 2
     assert not any("median" in key for key in surgery)  # none over two datasets together

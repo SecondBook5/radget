@@ -1,7 +1,7 @@
 """The Cancer Imaging Archive: series manifests and downloads through the NBIA REST API (v1).
 
-- Endpoints (TCIA's "NBIA Search REST API Guide"): getSeries, getImage (one series as a ZIP) and
-  getSeriesMetaData. Public data needs no login.
+- Endpoints (TCIA's "NBIA Search REST API Guide"): getSeries, getImage (one series as a ZIP),
+  getSeriesMetaData and getPatientStudy. Public data needs no login.
 - A series folder is named uuid5(NAMESPACE_OID, SeriesInstanceUID), so no identifier appears in
   a path.
 - A series is done when the ZIP's DICOM files match TCIA's image count and byte total exactly.
@@ -46,6 +46,32 @@ def series(collection: str, base: str = BASE) -> list[dict[str, Any]]:
     if not isinstance(found, list):
         raise SourceError(f"TCIA getSeries returned {type(found).__name__}, expected a list")
     return found
+
+
+def exam_days(collection: str, base: str = BASE) -> list[dict[str, str]]:
+    """The exams of a collection with their days from an event, where TCIA publishes them.
+
+    It is the DICOM Longitudinal Temporal Offset from Event: below 0 when the exam came first.
+    The records hold identifiers: keep them private.
+
+    Raises:
+        SourceError: TCIA answers with no exam that has its days.
+    """
+    found = http.get_json(f"{base}/getPatientStudy", {"Collection": collection})
+    if not isinstance(found, list):
+        raise SourceError(f"TCIA getPatientStudy returned {type(found).__name__}, expected a list")
+    rows = [
+        {
+            "study_id": str(exam["StudyInstanceUID"]),
+            "event": str(exam.get("LongitudinalTemporalEventType") or ""),
+            "days": str(exam["LongitudinalTemporalOffsetFromEvent"]),
+        }
+        for exam in found
+        if exam.get("LongitudinalTemporalOffsetFromEvent") not in (None, "")
+    ]
+    if not rows:
+        raise SourceError(f"TCIA publishes no days for the exams of {collection}")
+    return sorted(rows, key=lambda row: row["study_id"])
 
 
 def no_series(collection: str) -> str:

@@ -9,6 +9,7 @@ from typing import Any
 from radget import api
 from radget.api.datasets import CHECK_WORKERS
 from radget.assembly.materialize import FORMATS
+from radget.assembly.vocabulary import EVENTS
 from radget.cli.options import Subcommands, add_accept_licence, add_output, whole_number
 from radget.cohort.pipeline import Options
 from radget.output import private_file
@@ -136,6 +137,17 @@ def _add_create(actions: Subcommands) -> None:
     parser.add_argument(
         "--min-phases", type=whole_number(1), help="patients with this many contrast phases"
     )
+    parser.add_argument(
+        "--exam-before",
+        choices=EVENTS,
+        help="patients with an exam known to be before this, and only such exams",
+    )
+    parser.add_argument(
+        "--exam-after", choices=EVENTS, help="the same, after this (with both: one of each)"
+    )
+    parser.add_argument(
+        "--within-days", type=whole_number(1), help="how far from it such an exam is at most"
+    )
     parser.add_argument("--lock", help="rebuild the cohort of this lockfile, and compare")
     parser.add_argument(
         "--offline", action="store_true", help="use only the tables that are here already"
@@ -164,6 +176,9 @@ def _create(args: argparse.Namespace) -> Any:
         pathology=args.pathology,
         min_timepoints=args.min_timepoints,
         min_phases=args.min_phases,
+        exam_before=args.exam_before,
+        exam_after=args.exam_after,
+        within_days=args.within_days,
         lock=args.lock,
         accept_licence=args.accept_licence,
         offline=args.offline,

@@ -146,6 +146,9 @@ def cohort_create(
     pathology: bool = False,
     min_timepoints: int | None = None,
     min_phases: int | None = None,
+    exam_before: str | None = None,
+    exam_after: str | None = None,
+    within_days: int | None = None,
     lock: PathLike = None,
     accept_licence: bool = False,
     offline: bool = False,
@@ -181,6 +184,12 @@ def cohort_create(
         pathology: patients with a slide.
         min_timepoints: patients with exams on at least this many days.
         min_phases: patients with at least this many named contrast phases.
+        exam_before: patients with an exam before their diagnosis or treatment, as a source
+            published it. The cohort then takes only such exams. An exam of the same day counts as
+            neither before nor after.
+        exam_after: the same, after it. With exam_before too, a patient needs both, and the cohort
+            takes both.
+        within_days: how many days from the event such an exam is at most.
         lock: rebuild the cohort of this lockfile, and say what differs from it.
         accept_licence: confirm the terms of the clinical tables to download.
         offline: use only what is here already.
@@ -195,7 +204,9 @@ def cohort_create(
         RadgetError: the recipe is not valid, the cohort exists, or no dataset could be read.
     """
     configure(verbose)
-    pipeline.at_least(1, min_timepoints=min_timepoints, min_phases=min_phases)
+    pipeline.at_least(
+        1, min_timepoints=min_timepoints, min_phases=min_phases, within_days=within_days
+    )
     shared = store.read_lock(Path(lock).expanduser()) if lock else None
     if shared and recipe:
         raise RadgetError("give a lockfile or a recipe, not both: a lockfile holds its recipe")
@@ -218,6 +229,9 @@ def cohort_create(
             "pathology": pathology,
             "min_timepoints": min_timepoints,
             "min_phases": min_phases,
+            "exam_before": exam_before,
+            "exam_after": exam_after,
+            "within_days": within_days,
         },
         exclude=_values(exclude),
         datasets=chosen,

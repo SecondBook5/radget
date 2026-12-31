@@ -1,16 +1,16 @@
-# Prostate cancer imaging: MR, and PSMA PET/CT.
+# Prostate cancer with MR.
 schema = 1
 name = "prostate-cancer"
-version = "1.0.0"
+version = "2.0.0"
 title = "Prostate cancer"
-description = "Men examined for or treated for prostate cancer, with MR or PET, from PI-CAI, PROSTATEx, UCSF-ProstateMR, Prostate-MRI-US-Biopsy and PSMA-PET-CT-Lesions."
-datasets = ["picai", "prostatex", "ucsf_prostatemr", "prostate_mri_us_biopsy", "psma_pet_ct_lesions"]
+description = "Men with an MR and a prostate cancer on biopsy or surgery, by their own records, from PI-CAI and Prostate-MRI-US-Biopsy."
+datasets = ["picai", "prostate_mri_us_biopsy"]
 notes = [
-    "PI-CAI reuses exams of PROSTATEx. The crosswalk that PI-CAI publishes matches the patients, and PI-CAI speaks for them.",
-    "Many patients had no cancer found: filter on isup_grade_group or clinically_significant_cancer.",
-    "None of these datasets has survival.",
-    "UCSF-ProstateMR counts once you import your copy.",
+    "Men in whom no cancer was found stay out. For all who were examined, name the datasets without --disease: radget cohort create NAME --datasets picai,prostatex,prostate_mri_us_biopsy",
+    "PROSTATEx, UCSF-ProstateMR and PSMA-PET-CT-Lesions are not in it: no table that radget reads says which of their patients have cancer. PI-CAI reuses exams of PROSTATEx.",
+    "Neither dataset has survival.",
 ]
 
 [include]
-modalities = ["MR", "PT"]
+diseases = ["prostate cancer"]
+modalities = ["MR"]

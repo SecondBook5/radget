@@ -1,7 +1,7 @@
 # Hepatocellular carcinoma with CT or MR.
 schema = 1
 name = "hcc"
-version = "1.0.0"
+version = "2.0.0"
 title = "Hepatocellular carcinoma"
 description = "Patients with hepatocellular carcinoma and a CT or MR, from WAW-TACE, WAW-TACE-2, HCC-TACE-Seg, TCGA-LIHC and PLC-CECT."
 datasets = ["waw_tace", "waw_tace_2", "hcc_tace_seg", "tcga_lihc", "plc_cect"]
@@ -12,7 +12,5 @@ notes = [
 ]
 
 [include]
+diseases = ["hepatocellular carcinoma"]
 modalities = ["CT", "MR"]
-
-[exclude]
-values = { histology = ["no liver cancer (control)", "intrahepatic cholangiocarcinoma", "combined hepatocellular-cholangiocarcinoma", "Hepatocholangiocarcinoma (Mixed)"] }

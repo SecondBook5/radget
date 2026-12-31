@@ -101,6 +101,7 @@ radget cohort verify liver-survival --deep
 - Settle terms first (step 5): `create` and `download` refuse with every set of terms at once, and take `--accept-licence` only after the user agrees.
 - Read the report to the user before a download: unique people, observed events per outcome, unresolved overlaps, datasets that are `not obtained` or `failed`, the size and the cautions.
 - Outcomes with different time origins (diagnosis, surgery, first TACE) are different endpoints. Never pool them, and say so when the user asks for "survival".
+- For "CT before treatment" or "within 90 days before diagnosis": `--exam-before treatment`, or `--exam-before diagnosis --within-days 90`. Only datasets whose source says when their exams were made can meet it (docs/harmonization.md lists them; TCGA cannot). Tell the user which datasets dropped out for that reason.
 - Split training and test data by `person_id`, never by `patient_id`: one person can be in two datasets.
 - In a `query`, join `patients USING (dataset_id, patient_id, person_id)` and add `AND speaks_for_person`, or a person in two datasets counts twice.
 - `create` exits 1 when a dataset could not be read or only in part: the others are used, and `incomplete` and `problems` say what is missing. `verify` exits 1 when an image of a chosen group is not here or damaged.

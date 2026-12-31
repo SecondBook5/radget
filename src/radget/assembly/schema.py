@@ -6,6 +6,15 @@ from radget.assembly import vocabulary
 
 TEXT, WHOLE, NUMBER, FLAG = "VARCHAR", "BIGINT", "DOUBLE", "BOOLEAN"
 WHO = {"dataset_id": TEXT, "patient_id": TEXT, "person_id": TEXT}
+# When an exam was made. Days are below 0 before the event. A side is before, after or same day.
+_WHEN = {
+    **{
+        column: kind
+        for event in vocabulary.EVENTS
+        for column, kind in ((f"days_from_{event}", WHOLE), (f"side_of_{event}", TEXT))
+    },
+    "timing_source": TEXT,
+}
 
 _FIXED: dict[str, dict[str, str]] = {
     "datasets": {
@@ -29,7 +38,14 @@ _FIXED: dict[str, dict[str, str]] = {
         "speaks_for_person": FLAG,
         "unmet": TEXT,
     },
-    "studies": {**WHO, "study_id": TEXT, "study_date": TEXT, "modalities": TEXT, "series": WHOLE},
+    "studies": {
+        **WHO,
+        "study_id": TEXT,
+        "study_date": TEXT,
+        "modalities": TEXT,
+        "series": WHOLE,
+        **_WHEN,
+    },
     "series": {
         **WHO,
         "study_id": TEXT,
@@ -41,6 +57,7 @@ _FIXED: dict[str, dict[str, str]] = {
         "manufacturer": TEXT,
         "scanner": TEXT,
         "listed_in": TEXT,
+        **_WHEN,
     },
     "files": {
         **WHO,
@@ -56,6 +73,16 @@ _FIXED: dict[str, dict[str, str]] = {
         "licence": TEXT,
     },
     "diagnoses": {**WHO},
+    "diseases": {
+        **WHO,
+        "disease": TEXT,
+        "name": TEXT,
+        "evidence": TEXT,  # the patient's own record, or stated of every patient
+        "original_value": TEXT,
+        "source_file": TEXT,
+        "source_column": TEXT,
+        "transformation": TEXT,
+    },
     "treatments": {
         **WHO,
         "type": TEXT,

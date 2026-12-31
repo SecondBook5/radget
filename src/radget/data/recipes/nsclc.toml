@@ -1,7 +1,7 @@
 # Non-small cell lung cancer with chest CT.
 schema = 1
 name = "nsclc"
-version = "1.0.0"
+version = "1.1.0"
 title = "Non-small cell lung cancer"
 description = "Patients with non-small cell lung cancer and a CT, from the TCGA and CPTAC lung collections, LUNG1, NSCLC-Radiogenomics and RTOG 0617."
 datasets = ["tcga_luad", "tcga_lusc", "cptac_luad", "cptac_lscc", "nsclc_radiomics", "nsclc_radiogenomics", "nsclc_cetuximab"]
@@ -12,4 +12,5 @@ notes = [
 ]
 
 [include]
+diseases = ["non-small cell lung cancer"]
 modalities = ["CT"]

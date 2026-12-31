@@ -23,8 +23,9 @@ radget stops there. Segmentation, radiomics, image conversion and model training
 
 - **A person counts once.** When radget can show that two datasets hold the same person, by a shared id or by a table that a publisher gives, both records get one `person_id`, and the first dataset of the recipe speaks for that person. When an overlap is documented and cannot be resolved, the report says so and nobody is merged. Split your data by `person_id`, never by `patient_id`, or a person can be in both training and test.
 - **The disease is each patient's, not the dataset's.** `--disease` takes a patient when their own record shows it: the pathology of a kidney tumour, the biopsy of a prostate, a confirmed cancer in NLST. Where the source says that every patient of a dataset has the disease, that counts for each of them. A dataset that is only known to hold it lets nobody in on that, so the healthy controls of PLC-CECT and the NLST participants without cancer stay out. The report names a dataset that says of none of its patients whether they have it, such as LIDC-IDRI.
+- **An exam has a time only where a source publishes one.** `--exam-before treatment` takes exams that are known to be before it, and leaves out those of which nothing is said ([more](#when-an-exam-was-made)).
 - **Survival is not pooled.** Each outcome keeps its endpoint and the moment its time starts at. OS from surgery and OS from diagnosis are two rows of the report.
-- **A median is a Kaplan-Meier estimate.** The report gives the median time to the event and the median follow-up (reverse Kaplan-Meier), for each outcome of each dataset. It gives none over several datasets together, which would describe no population. `not reached` means that fewer than half are estimated to have had the event.
+- **A median is a Kaplan-Meier estimate.** The report gives the median time to the event and the median follow-up (reverse Kaplan-Meier), for each outcome of each dataset, over all its patients in the cohort. It gives none over several datasets together, which would describe no population. In the row that sums several datasets each person counts once, so it can be less than the sum. `not reached` means that fewer than half are estimated to have had the event.
 - **Every value can be traced.** The `provenance` table gives a value's file, column, original text, change, unit and definition. A value radget has no rule for is missing with the reason `unmapped`, never guessed.
 - **A record stands on its own.** A patient is let in on what their record in that dataset shows, never on what the dataset is said to hold, nor on what another dataset knows of the same person.
 - **A table must be of the people in the images.** radget compares the sex in the image headers with the one in the clinical table. Where they disagree for more than one patient in ten, the ids do not match, and neither the table nor the molecular cases are used. It can tell only when at least 20 patients have a sex in both and the dataset has men and women: the report says for each dataset what was found, or that nothing could be compared. This is so in Colorectal-Liver-Metastases, whose survival data therefore count for nobody ([its cautions](coverage.md)).
@@ -108,6 +109,15 @@ Exams on at least this many days.
 `--min-phases`\
 At least this many different contrast phases, as the series or the dataset's table name them, over all exams of the patient. With `--modality`, only phases of those modalities count. A series called only "post-contrast" is no phase of its own when another one after contrast is named. Many series name none, so this undercounts.
 
+`--exam-before`\
+An exam before the `diagnosis` or the `treatment`, as a source published it. The cohort takes only such exams, and the masks made from them. An exam of the same day is neither before nor after. See [when an exam was made](#when-an-exam-was-made).
+
+`--exam-after`\
+The same, after it. With `--exam-before` too, each patient has both and the cohort takes both: a baseline and a follow-up.
+
+`--within-days`\
+How many days from the event such an exam is at most. With `--modality`, `--min-phases` or `--min-timepoints`, the exams in time must meet those as well.
+
 **Flags**\
 `--molecular`\
 Open molecular data for the patient.
@@ -184,8 +194,16 @@ radget cohort create screened --datasets nlst --disease "lung cancer"
 # Your own choice of datasets, and a segmentation that a person made or corrected
 radget cohort create my-kidneys --datasets tcga_kirc,cptac_ccrcc,kits23 --segmentation expert --accept-licence
 
-# High-grade tumours, without the benign ones, with stage known
-radget cohort create high-grade --recipe renal-cancer --where 'tumor_grade=G3|G4' --exclude malignant=no \
+# CT in the year before the lung cancer was found
+radget cohort create nlst-year --datasets nlst --disease "lung cancer" --modality CT \
+    --exam-before diagnosis --within-days 365
+
+# A scan before the treatment and one after it
+radget cohort create response --datasets hcc_tace_seg,anti_pd_1_lung --modality CT \
+    --exam-before treatment --exam-after treatment
+
+# High-grade tumours with a known stage, without stage IV
+radget cohort create high-grade --recipe renal-cancer --where 'tumor_grade=G3|G4' --exclude pathological_stage=IV \
     --require-known pathological_stage --accept-licence
 
 # Imaging with molecular data and slides, and immunotherapy or targeted therapy on record
@@ -248,13 +266,24 @@ sbatch -p cpu --time=2-00:00:00 --cpus-per-task=16 --mem=32G --wrap \
   "$(printf '%q ' "${RADGET[@]}") cohort download renal-cancer --groups ct,seg --accept-licence"
 ```
 
+## When an exam was made
+
+`studies` and `series` say for each exam how many days it was from the diagnosis and from the treatment (`days_from_diagnosis`, below 0 when the exam came first), on which side (`side_of_diagnosis`), and who says so (`timing_source`). Three kinds of evidence count:
+
+- the days that TCIA publishes with each exam. `create` asks TCIA once and keeps the answer in the dataset's `links/` folder: delete `links/tcia_*.csv` there to ask again
+- the days of NLST's screening rounds and of its diagnoses, from the trial's participant table
+- what a source says of all its patients, such as "preoperative CT". Then only the side is known, and the greatest distance where the source gives one
+
+[The harmonization page](harmonization.md#when-exams-were-made) lists them. An exam that none of them places meets no criterion on time: TCGA publishes nothing of the kind.
+
 ## Analyse with care
 
 - A cohort of several datasets is not a random sample. Scanners, years, countries and the reasons for imaging differ, and a model can learn the dataset instead of the disease. Keep `dataset_id` in the analysis.
 - The report repeats each dataset's own cautions, for example that KiTS23 measures survival from surgery.
 - Two datasets can have the same person and not both be right: a death in one before the day the other last saw them alive, or another sex. The report says for how many (`with_contradicting_records`). A death in only the dataset that followed them longer is no contradiction (`with_an_event_in_the_longer_follow_up_only`). In both cases the first dataset of the recipe speaks, so put the one with the longer follow-up first.
 - The report gives a median only when at least five people had the event (for the follow-up: were censored). With fewer it could be one person's own time, and the report says `too few`.
-- NLST counts a lung cancer found at any time of the trial, which can be years after the CT.
+- NLST counts a lung cancer found at any time of the trial, which can be years after the CT. `--exam-before diagnosis --within-days 365` keeps the CTs of the year before it.
+- "Before treatment" is before the treatment that the dataset is about. Some patients had another one earlier, and few sources say who.
 - An exam that two datasets both publish counts in each. People count once.
 - `patients_considered` of a dataset are all it has a record of, also those with slides or molecular data only.
 - Count events, not patients, when you judge whether a survival analysis is feasible.

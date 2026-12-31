@@ -3,73 +3,14 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from radget.assembly import people, schema, selection
-from radget.assembly.harmonize import Found, exposed
-from radget.assembly.holdings import Holdings
-from radget.assembly.recipes import Recipe
-from radget.assembly.selection import Profile
-from radget.assembly.vocabulary import (
-    DERIVED,
-    PATHOLOGY,
-    RADIOLOGY,
-    Concept,
-    Harmonization,
-)
-from radget.discovery.facts_filter import facts_of
-from radget.registry import Dataset
-
-MASKS = ("mask", "contour")
-DISEASE = "disease"  # the concept that the criterion on the disease reads
-
-
-@dataclass
-class Gathered:
-    """One dataset as it was found: its objects, what its tables say, and what went wrong."""
-
-    dataset: Dataset
-    holdings: Holdings | None = None
-    found: list[Found] = field(default_factory=list)
-    cases: list[dict[str, str]] = field(default_factory=list)
-    crosswalks: dict[str, dict[str, str]] = field(default_factory=dict)  # by file name
-    pins: list[dict[str, Any]] = field(default_factory=list)
-    problems: list[str] = field(default_factory=list)
-    compared: str = ""  # whether its tables and images name the same people, as far as is seen
-    status: str = "read"  # read, partly read, not obtained or failed
-
-
-@dataclass
-class Records:
-    """What is known of each patient of one dataset, by the patient's key."""
-
-    gathered: Gathered
-    names: dict[str, str] = field(default_factory=dict)  # the id as the dataset writes it
-    people: dict[str, str] = field(default_factory=dict)
-    rules: dict[str, str] = field(default_factory=dict)  # how each person was told
-    profiles: dict[str, Profile] = field(default_factory=dict)
-    values: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
-    outcomes: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
-    treatments: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
-    exams: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
-    unmet: dict[str, list[str]] = field(default_factory=dict)
-
-    @property
-    def dataset(self) -> Dataset:
-        """The dataset the records are of."""
-        return self.gathered.dataset
-
-    def profile(self, text: str) -> tuple[str, Profile]:
-        """The key and profile of the patient an id stands for, made on first use."""
-        patient = people.key(self.dataset, text)
-        self.names.setdefault(patient, text)
-        return patient, self.profiles.setdefault(patient, Profile())
-
-    def included(self) -> list[str]:
-        """The keys of the cohort's patients."""
-        return [patient for patient, reasons in self.unmet.items() if not reasons]
+from radget.assembly import people, schema, selection, timing
+from radget.assembly.recipes import Criteria, Recipe
+from radget.assembly.records import Gathered, Records, as_text, read
+from radget.assembly.vocabulary import DERIVED, PATHOLOGY, Harmonization
+from radget.discovery import diseases
 
 
 @dataclass
@@ -93,7 +34,7 @@ def build(recipe: Recipe, gathered: list[Gathered], harmonization: Harmonization
         The cohort. Every patient considered is in cohort_memberships, with the criteria they do
         not meet. The other tables hold the cohort's patients only.
     """
-    records = [_records(item, harmonization) for item in gathered]
+    records = [read(item, harmonization) for item in gathered]
     crosswalked = _match_people(records, harmonization)
     for record in records:
         record.unmet = {
@@ -107,7 +48,7 @@ def build(recipe: Recipe, gathered: list[Gathered], harmonization: Harmonization
         tables["datasets"].append(_dataset_row(place, record))
         _add_people(tables, recipe, record, speakers)
         _add_clinical(tables, record, harmonization.version)
-        objects[record.dataset.dataset_id] = _add_objects(tables, record)
+        objects[record.dataset.dataset_id] = _add_objects(tables, record, recipe.required)
         _add_samples(tables, record)
     tables["dataset_overlaps"] = people.overlaps((r.dataset for r in records), crosswalked)
     return Cohort(tables, objects, _unseen(recipe, records))
@@ -128,127 +69,6 @@ def _unseen(recipe: Recipe, records: list[Records]) -> list[str]:
         for value in values
         if (concept, value) not in seen
     ]
-
-
-# ----------------------------------------------------------------------
-# What each patient's records show
-# ----------------------------------------------------------------------
-
-
-def _records(item: Gathered, harmonization: Harmonization) -> Records:
-    record = Records(item)
-    for found in item.found:  # before the objects: a table's way of writing an id is the clearest
-        _take_tables(record, found)
-    for thing in item.holdings.objects if item.holdings else []:
-        if thing["patient_id"]:
-            _take_object(record, thing)
-    for case in item.cases:
-        if case["sample_ids"]:
-            _, profile = record.profile(case["patient_id"])
-            profile.molecular = True
-    for exposure in harmonization.exposures:
-        if exposure.dataset == record.dataset.dataset_id:
-            names = [record.names[patient] for patient in record.profiles]
-            rows = exposed(names, exposure.type, exposure.agent, exposure.source)
-            _take_treatments(record, rows)
-    _take_disease(record, harmonization.concepts[DISEASE])
-    for patient in record.profiles:
-        shared = record.dataset.subjects is not None
-        record.people[patient] = people.person(record.dataset, patient)
-        record.rules[patient] = "registry patient key" if shared else "own id"
-    return record
-
-
-def _take_tables(record: Records, found: Found) -> None:
-    """Add what one map gave. A known value of an earlier map stands."""
-    for text in found.patients:
-        record.profile(text)
-    for row in found.values:
-        patient, profile = record.profile(row["patient_id"])
-        kept = record.values.setdefault(patient, {})
-        before = kept.get(row["concept"])
-        if before is None or (before["value"] is None and row["value"] is not None):
-            kept[row["concept"]] = row
-            if row["value"] is not None:
-                profile.values[row["concept"]] = _as_text(row["value"])
-    for row in found.outcomes:
-        patient, profile = record.profile(row["patient_id"])
-        kept = record.outcomes.setdefault(patient, {})
-        if row["endpoint"] not in kept or not _is_complete(kept[row["endpoint"]]):
-            kept[row["endpoint"]] = row
-        if _is_complete(row):
-            profile.outcomes.add(row["endpoint"])
-    _take_treatments(record, found.treatments)
-    for row in found.exams:
-        patient, profile = record.profile(row["patient_id"])
-        record.exams.append((patient, row))
-        _show_exam(profile, row["modality"], row["study_date"], row["contrast_phase"])
-        if row["has_mask"] or DERIVED.get(row["modality"]) in MASKS:
-            profile.masks.add(row["mask_made"])
-
-
-def _take_disease(record: Records, concept: Concept) -> None:
-    """Set each patient's disease: what their own record says, else what every patient has.
-
-    A dataset that is only known to hold a disease shows it for nobody: a screening trial, or a
-    challenge with healthy controls, is documented to hold the disease too.
-    """
-    everyone = facts_of(record.dataset).everyone_has
-    for patient, profile in record.profiles.items():
-        if own := profile.values.get(DISEASE):
-            profile.diseases = {own}
-            continue
-        profile.diseases = set(everyone)
-        if len(everyone) == 1:
-            profile.values[DISEASE] = everyone[0]
-            record.values.setdefault(patient, {})[DISEASE] = {
-                "concept": concept.name,
-                "table_name": concept.table,
-                "value": everyone[0],
-                "original_value": "",
-                "source_file": "radget's registry (datasets.toml)",
-                "source_column": "facts.everyone_has",
-                "transformation": "the source says it of every patient of the dataset",
-                "unit": "",
-                "definition": concept.definition,
-                "time_origin": "",
-                "missingness": "",
-            }
-
-
-def _as_text(value: str | float) -> str:
-    """A value as a recipe writes it: a whole number without its decimals."""
-    return f"{value:g}" if isinstance(value, float) else value
-
-
-def _is_complete(outcome: dict[str, Any]) -> bool:
-    return outcome["event"] is not None and outcome["time_days"] is not None
-
-
-def _take_treatments(record: Records, rows: Iterable[dict[str, Any]]) -> None:
-    for row in rows:
-        patient, profile = record.profile(row["patient_id"])
-        record.treatments.append((patient, row))
-        profile.treatments.add(row["type"])
-
-
-def _show_exam(profile: Profile, modality: str, date: str, phase: str) -> None:
-    profile.modalities.add(modality)
-    if date and modality in RADIOLOGY:
-        profile.days.add(date)
-    if phase:
-        profile.phases.add((modality, phase))
-
-
-def _take_object(record: Records, thing: dict[str, Any]) -> None:
-    """Add what one object shows about its patient."""
-    _, profile = record.profile(thing["patient_id"])
-    if thing["modality"]:
-        date = thing["study_date"] if thing["kind"] == "image" else ""
-        _show_exam(profile, thing["modality"], date, thing["contrast_phase"])
-    if thing["kind"] in MASKS:
-        unstated = thing["made"] == "unstated" and thing["group_name"] == "expert"
-        profile.masks.add("expert" if unstated else thing["made"])
 
 
 # ----------------------------------------------------------------------
@@ -361,10 +181,13 @@ def _add_clinical(tables: dict[str, list[dict[str, Any]]], record: Records, vers
     for patient in record.included():
         who = _who(record, patient)
         for row in record.values.get(patient, {}).values():
-            value = None if row["value"] is None else _as_text(row["value"])
+            value = None if row["value"] is None else as_text(row["value"])
             tables["provenance"].append(
                 {**row, **who, "value": value, "harmonization_version": version}
             )
+        for row in record.diseases[patient]:
+            name = diseases.names([row["disease"]])[0]
+            tables["diseases"].append({**row, **who, "name": name})
         for row in record.outcomes.get(patient, {}).values():
             tables["outcomes"].append({**row, **who})
             tables["provenance"] += [
@@ -387,7 +210,7 @@ def _outcome_parts(row: dict[str, Any]) -> list[dict[str, Any]]:
         "missingness": row["missingness"],
     }
     event = None if row["event"] is None else str(int(row["event"]))
-    days = None if row["time_days"] is None else _as_text(row["time_days"])
+    days = None if row["time_days"] is None else as_text(row["time_days"])
     return [
         {
             **shared,
@@ -411,10 +234,13 @@ def _outcome_parts(row: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _add_objects(tables: dict[str, list[dict[str, Any]]], record: Records) -> dict[str, list[str]]:
+def _add_objects(
+    tables: dict[str, list[dict[str, Any]]], record: Records, criteria: Criteria
+) -> dict[str, list[str]]:
     """Add the objects of the cohort's patients. Returns their ids, by group.
 
-    An object of no single patient, such as an archive, is taken whole once a patient is.
+    An object of no single patient, such as an archive, is taken whole once a patient is. With a
+    criterion on time, only the exams that meet it are taken.
     """
     cohort = set(record.included())
     holdings = record.gathered.holdings
@@ -424,19 +250,27 @@ def _add_objects(tables: dict[str, list[dict[str, Any]]], record: Records) -> di
         patient = people.key(record.dataset, thing["patient_id"]) if thing["patient_id"] else ""
         if patient and patient not in cohort:
             continue
+        if patient and not selection.takes(record.profiles[patient], thing, criteria):
+            continue
         nobody = {"dataset_id": record.dataset.dataset_id, "patient_id": None}
-        row = {**thing, **(_who(record, patient) if patient else nobody)}
+        row = {**thing, **(_placed(record, patient, thing) if patient else nobody)}
         taken[thing["group_name"]].append(thing["object_id"])
         tables["files"].append({**row, "kind": thing["kind"] or "other"})
         if patient:
             _add_object(tables, row, exams)
     for patient, exam in record.exams:
-        if patient in cohort:
-            _add_listed(tables, {**exam, **_who(record, patient)}, exams)
+        if patient in cohort and selection.takes(record.profiles[patient], exam, criteria):
+            _add_listed(tables, {**exam, **_placed(record, patient, exam)}, exams)
     tables["studies"] += [
         {**exam, "modalities": ", ".join(sorted(exam["modalities"]))} for exam in exams.values()
     ]
     return dict(taken)
+
+
+def _placed(record: Records, patient: str, row: dict[str, Any]) -> dict[str, Any]:
+    """Whose an image is, and when its exam was made."""
+    exam = record.profiles[patient].exams.get(selection.exam_key(row))
+    return _who(record, patient) | timing.columns(exam)
 
 
 def _add_object(
@@ -478,7 +312,7 @@ def _add_series(
     exam = exams.setdefault(
         (row["person_id"], row["study_id"]),
         {
-            **{name: row[name] for name in (*schema.WHO, "study_id", "study_date")},
+            **{name: row[name] for name in schema.tables()["studies"] if name in row},
             "modalities": set(),
             "series": 0,
         },

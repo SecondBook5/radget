@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from radget.assembly import store, survival, vocabulary
-from radget.assembly.vocabulary import RADIOLOGY
+from radget.assembly.selection import AFTER, BEFORE
+from radget.assembly.vocabulary import EVENTS, RADIOLOGY
 from radget.cohort.dataset_manifests import resolve
 from radget.discovery.facts_filter import facts_of
 from radget.registry import Dataset
@@ -42,11 +43,11 @@ def report(
             "people": _people(db, people),
             "datasets": _datasets(db, lock),
             "imaging": _imaging(db),
+            "timing": _timing(db),
             "clinical": _clinical(db, people),
             "people_by_disease": _counts(
                 db,
-                "SELECT disease, count(DISTINCT person_id) FROM diagnoses "
-                "WHERE disease IS NOT NULL GROUP BY 1",
+                "SELECT disease, count(DISTINCT person_id) FROM diseases GROUP BY 1",
             ),
             "outcomes": survival.outcomes(db),
             "treatments": _counts(
@@ -198,6 +199,22 @@ def _imaging(db: Any) -> dict[str, Any]:
             "WHERE manufacturer <> '' GROUP BY 1",
         ),
     }
+
+
+def _timing(db: Any) -> list[dict[str, Any]]:
+    """For how many patients of each dataset an exam is known to be before or after an event."""
+    counts = ", ".join(
+        f"count(DISTINCT patient_id) FILTER (side_of_{event} = '{side}') AS {side}_{event}"
+        for event in EVENTS
+        for side in (BEFORE, AFTER)
+    )
+    rows = _rows(
+        db,
+        f"SELECT dataset_id, {counts} FROM series JOIN datasets USING (dataset_id) "
+        f"WHERE modality IN ({RADIOLOGY_SQL}) AND timing_source <> '' "
+        "GROUP BY dataset_id, place ORDER BY place",
+    )
+    return [row for row in rows if any(isinstance(value, int) and value for value in row.values())]
 
 
 def _clinical(db: Any, people: int) -> dict[str, dict[str, Any]]:
@@ -376,6 +393,7 @@ def markdown(found: dict[str, Any]) -> str:
         *_md_counts("People by contrast phase", found["imaging"]["people_by_contrast_phase"]),
         f"- Exams on several days: {found['imaging']['people_with_exams_on_several_days']} people",
         "",
+        *_md_timing(found["timing"]),
         *_md_counts("People by disease", found["people_by_disease"]),
         "",
         "## Known for how many people",
@@ -434,6 +452,19 @@ def _md_contradicting(counts: dict[str, int]) -> list[str]:
     return ["", f"Their datasets contradict each other on the {said}: the first dataset speaks."]
 
 
+def _md_timing(timing: list[dict[str, Any]]) -> list[str]:
+    """Patients with an exam before and after each event, by dataset."""
+    if not timing:
+        return []
+    sides = [(side, event) for event in EVENTS for side in (BEFORE, AFTER)]
+    head = ["Dataset", *(f"{side.capitalize()} {event}" for side, event in sides)]
+    rows = [
+        [row["dataset_id"], *(row[f"{side}_{event}"] for side, event in sides)] for row in timing
+    ]
+    said = "Patients with an exam that is known to be before or after:"
+    return [said, "", *_md_table(head, rows), ""]
+
+
 def _md_outcomes(outcomes: list[dict[str, Any]]) -> list[str]:
     """Each endpoint and starting point by dataset, and the people of all when it has several."""
 
@@ -450,7 +481,8 @@ def _md_outcomes(outcomes: list[dict[str, Any]]) -> list[str]:
             for part, median in zip(parts, medians, strict=True)
         ]
         if len(parts) > 1:
-            rows.append([*what, f"all {len(parts)}", row["people"], row["events"], "", "", ""])
+            whole = f"all {len(parts)}, each person once"
+            rows.append([*what, whole, row["people"], row["events"], "", "", ""])
         rows[-1][-1] = row["records_incomplete"]
     head = ["Endpoint", "Time starts at", "Dataset", "People", "Events", "Median days to the event"]
     table = _md_table([*head, "Median days followed", "Records without event or time"], rows)

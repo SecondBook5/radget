@@ -10,9 +10,10 @@ from typing import Any
 
 from radget import provenance
 from radget.assembly import build as builder
-from radget.assembly import clinical_tables, holdings, recipes, store, vocabulary
-from radget.assembly.build import Cohort, Gathered
+from radget.assembly import clinical_tables, holdings, recipes, store, timing, vocabulary
+from radget.assembly.build import Cohort
 from radget.assembly.recipes import Recipe
+from radget.assembly.records import Gathered
 from radget.assembly.vocabulary import Harmonization
 from radget.cohort import licences
 from radget.cohort.dataset_manifests import (
@@ -130,7 +131,8 @@ def _fetch_all(
         try:
             if reads_manifest(ds):  # IDC's index is here already
                 holdings.listed(ds, paths, log)
-            return clinical_tables.fetch(ds, paths, harmonization, log)
+            unplaced = timing.fetch(ds, paths, harmonization, log)
+            return [*clinical_tables.fetch(ds, paths, harmonization, log), *unplaced]
         except RadgetError as e:
             return [str(e)]
 
@@ -187,7 +189,9 @@ def _gather(
             for crosswalk in harmonization.crosswalks
             if crosswalk.other == ds.dataset_id
         }
-        item.pins = tables.pins
+        item.moments = timing.here(ds, paths, harmonization, tables.files)
+        item.pins = [*tables.pins, *item.moments.pins]
+        tables.problems += item.moments.problems
         try:
             item.cases = clinical_tables.cases(ds, paths)
         except RadgetError as e:  # the clinical tables can be used without them
