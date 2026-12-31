@@ -15,7 +15,7 @@ help(radget.api) describes the arguments that many functions share.
 
 from __future__ import annotations
 
-__version__ = "0.3.1"
+__version__ = "0.4.0"
 
 from radget.api import (
     capabilities,

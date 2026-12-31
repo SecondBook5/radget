@@ -4,7 +4,7 @@
 [![Live sources](https://github.com/SecondBook5/radget/actions/workflows/live.yml/badge.svg)](https://github.com/SecondBook5/radget/actions/workflows/live.yml)
 [![License: BSD-2-Clause](https://img.shields.io/badge/license-BSD--2--Clause-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
-[![Version 0.3.1](https://img.shields.io/badge/version-0.3.1-informational.svg)](CHANGELOG.md)
+[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-informational.svg)](CHANGELOG.md)
 [![IDC data release v25](https://img.shields.io/badge/IDC-v25-lightgrey.svg)](src/radget/data/datasets.toml)
 
 `radget` is a free, open-source command-line tool and Python package that enables efficient retrieval of public medical imaging datasets. `radget` consists of separate but interoperable modules, each designed to find, download, verify or cite one dataset source in a single line of code.
@@ -16,7 +16,7 @@ radget's design follows [gget](https://github.com/scverse/gget), by Laura Luebbe
 If you use `radget` in a publication, please cite it, and the datasets you download (`radget cite <dataset>`):
 
 ```
-Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.1). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
+Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.4.0). Memorial Sloan Kettering Cancer Center, Advanced Computing and Oncology Lab. 2026. https://github.com/SecondBook5/radget
 ```
 
 ## Why radget
@@ -85,16 +85,14 @@ What radget leaves out, such as controlled-access data and image conversion: [sc
 ## Installation
 
 ```bash
-uv pip install "git+https://github.com/SecondBook5/radget@v0.3.1"
+uv pip install "git+https://github.com/SecondBook5/radget@v0.4.0"
 ```
 
 or
 
 ```bash
-python -m pip install "git+https://github.com/SecondBook5/radget@v0.3.1"
+python -m pip install "git+https://github.com/SecondBook5/radget@v0.4.0"
 ```
-
-`radget cohort`, `discover`, `check` and `capabilities` are newer than version 0.3.1. Until the next release, leave out `@v0.3.1` to have them.
 
 radget needs Python 3.12 or later, and is developed and tested on Linux. From source:
 

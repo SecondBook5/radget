@@ -74,6 +74,6 @@ radget.unpack(
 
 If you use `radget unpack` in a publication, please cite:
 
-- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.3.1). https://github.com/SecondBook5/radget
+- Book AJ. radget: efficient retrieval of public medical imaging datasets (version 0.4.0). https://github.com/SecondBook5/radget
 
 and the datasets you used (`radget cite <dataset>`).

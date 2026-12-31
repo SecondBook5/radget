@@ -4,6 +4,8 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
 ### Added
 
 - `radget cohort`: patients from several datasets, chosen by their own records. `create` reads the clinical tables (never images), applies a recipe and writes relational Parquet tables, a lockfile without patient ids and the manifests of the chosen patients' images; `report` gives the counts and the download size; `download`, `verify`, `export` (Parquet, CSV, DuckDB) and `query` work on the result. A person who is in two datasets counts once where a shared id or a published table shows it, every harmonized value keeps its source column and original text, and survival from different starting points is never pooled. `--disease` asks each patient's own record, so healthy controls, benign tumours and screening participants stay out, and the report gives Kaplan-Meier medians for each outcome of each dataset. `--exam-before` and `--exam-after` (`diagnosis` or `treatment`), with `--within-days`, choose exams by when they were made, where a source publishes it: 8 CPTAC cohorts, NLST, C4KC-KiTS and eleven datasets whose source says it of its patients. A patient can have several diseases, each with its evidence (table `diseases`). Clinical tables whose patients do not match the images by sex are not used, as in Colorectal-Liver-Metastases. Eleven recipes ship with it ([docs/cohort.md](docs/cohort.md), [docs/harmonization.md](docs/harmonization.md)).
@@ -243,7 +245,8 @@ Every download follows a versioned manifest, is checked file by file, and lands 
 - `slurm/submit.sh` refuses a manifest whose `summary.json` gives no shard count; before, bash evaluated the value.
 - `slurm/setup_env.sh` installs `requirements.lock`, so that pip checks the hash of every package, and the checkout itself.
 
-[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/SecondBook5/radget/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/SecondBook5/radget/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/SecondBook5/radget/compare/a6801a7...v0.3.1
 [0.3.0]: https://github.com/SecondBook5/radget/compare/v0.2.0...a6801a7
 [0.2.0]: https://github.com/SecondBook5/radget/compare/v0.1.0...v0.2.0
