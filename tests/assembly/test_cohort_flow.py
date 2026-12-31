@@ -4,7 +4,6 @@ import dataclasses
 import json
 import os
 import shutil
-import stat
 import sys
 import zlib
 from pathlib import Path
@@ -26,7 +25,7 @@ from radget.assembly import report as reporting
 from radget.cohort import manifests
 from radget.errors import LicenceNotAccepted, RadgetError
 from radget.sources import idc
-from tests import fake_index
+from tests import fake_index, stand_in
 from tests.assembly import world
 from tests.http_fakes import FakeHTTP
 
@@ -233,8 +232,8 @@ def test_no_patient_is_named_outside_the_tables_and_manifests(config, caplog, ca
 def test_a_cohorts_folder_is_private(config, tmp_path):
     create(config)
     folder = tmp_path / "root" / "cohorts" / "mine"
-    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
-    assert stat.S_IMODE((folder / "tables" / "patients.parquet").stat().st_mode) == 0o600
+    assert stand_in.has_mode(folder, 0o700)
+    assert stand_in.has_mode((folder / "tables" / "patients.parquet"), 0o600)
 
 
 def test_a_query_cannot_reach_other_files(config, tmp_path):
@@ -252,12 +251,13 @@ def test_rows_written_to_a_file_are_private_whatever_it_was(config, tmp_path):
     out = tmp_path / "rows.csv"
     asked = ["cohort", "query", "mine", "SELECT * FROM patients", "--csv", "-q", "--config"]
     assert cli.main([*asked, str(config), "-o", str(out)]) == 0
-    assert stat.S_IMODE(out.stat().st_mode) == 0o600
+    assert stand_in.has_mode(out, 0o600)
     out.chmod(0o644)
     api.cohort_query("mine", "SELECT 1", config=config, out=out, verbose=False)
-    assert stat.S_IMODE(out.stat().st_mode) == 0o600
+    assert stand_in.has_mode(out, 0o600)
     api.cohort_report("mine", config=config, out=tmp_path / "counts.json", verbose=False)
-    assert stat.S_IMODE((tmp_path / "counts.json").stat().st_mode) != 0o600  # counts only
+    if sys.platform != "win32":  # counts only, so others may read it
+        assert not stand_in.has_mode(tmp_path / "counts.json", 0o600)
 
 
 @pytest.mark.parametrize(
@@ -1002,7 +1002,7 @@ def test_an_export_has_every_table_and_the_lockfile(config, tmp_path, form):
     names = {path.name for path in to.iterdir()}
     assert {"cohort.toml", "cohort.lock.json"} < names
     assert len(names) == (3 if form == "duckdb" else 19)
-    assert stat.S_IMODE(to.stat().st_mode) == 0o700
+    assert stand_in.has_mode(to, 0o700)
     if form == "duckdb":
         with fake_index.duckdb.connect(str(to / "mine.duckdb")) as db:
             assert db.sql("SELECT count(*) FROM patients").fetchall() == [(8,)]

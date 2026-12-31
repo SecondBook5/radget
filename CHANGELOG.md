@@ -45,6 +45,8 @@ All notable changes to radget are recorded here. The format follows [Keep a Chan
 
 ### Fixed
 
+- On Windows, a file that another dataset holds and that cannot be shared is downloaded, as elsewhere. The attempt to share it left a read-only link that Windows did not remove, and the download failed.
+- On Windows and macOS, `radget unpack` and the clinical folder check for two members whose names differ only in case before anything is written. They were refused while writing, as "File exists".
 - `-o /dev/stdout` with the output redirected to a file (`>> log.txt`) replaced the whole file. It now adds to it.
 - The version that manifests and cards record is the one of the running code. In a checkout it could be that of an older installation.
 - On Windows with Python 3.12 or 3.13, Ctrl-C during a download or a verification was not noticed until an object had finished.

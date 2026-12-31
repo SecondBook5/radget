@@ -21,7 +21,7 @@ from radget.cohort import manifests
 from radget.cohort.dataset_manifests import resolve
 from radget.cohort.layout import object_relpath
 from radget.fetching.placement import Fetcher, Placed, stored_path
-from radget.hashing import md5_and_sha256, sha256
+from radget.hashing import md5_and_sha256, remove_link, sha256
 from radget.registry import Dataset, Repository
 
 type Place = tuple[Path, str]  # another dataset's images folder, and one of its groups
@@ -107,7 +107,7 @@ def _drop_links(part: Path) -> None:
     """
     for leftover in part.iterdir():
         if leftover.is_file() and leftover.stat().st_nlink > 1:
-            leftover.unlink()
+            remove_link(leftover)
 
 
 def _share(row: dict[str, str], source: Path, part: Path) -> Placed | None:
@@ -117,7 +117,7 @@ def _share(row: dict[str, str], source: Path, part: Path) -> Placed | None:
     """
     target = stored_path(row, part)
     for leftover in part.iterdir():  # of an interrupted download, which is not needed now
-        leftover.unlink()
+        remove_link(leftover, source)
     try:
         try:
             os.link(source, target)
@@ -127,7 +127,7 @@ def _share(row: dict[str, str], source: Path, part: Path) -> Placed | None:
     except OSError:
         digest = None
     if digest is None:
-        target.unlink(missing_ok=True)
+        remove_link(target, source)
         return None
     return Placed(1, int(row["bytes"]), digest)
 

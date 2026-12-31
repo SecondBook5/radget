@@ -24,7 +24,9 @@ LIDC_NAME, LIDC_PMID = DATASETS["lidc_idri"].catalog[0]
 ROWS = catalog.lock()["rows"]
 # Upstream's LICENSE as NOTICE reproduces it (the text below its line of dashes).
 LICENCE = re.split(
-    r"^-{20,}$", (Path(__file__).resolve().parent.parent / "NOTICE").read_text(), flags=re.M
+    r"^-{20,}$",
+    (Path(__file__).resolve().parent.parent / "NOTICE").read_text(encoding="utf-8"),
+    flags=re.M,
 )[-1]
 
 
@@ -132,7 +134,7 @@ def test_update_applies_the_file_and_its_lock_on_request(bundle, monkeypatch):
         in r["next"]
     )
     assert catalog.CATALOG.read_bytes() == new
-    lock = json.loads(catalog.LOCK.read_text())
+    lock = json.loads(catalog.LOCK.read_text(encoding="utf-8"))
     assert (
         lock["commit"] == COMMIT
         and lock["committed"] == "2026-12-01T09:00:00Z"
@@ -145,12 +147,12 @@ def test_update_applies_the_file_and_its_lock_on_request(bundle, monkeypatch):
 
 def test_the_same_file_at_the_same_commit_is_left_alone(bundle, monkeypatch):
     upstream(monkeypatch, catalog.CATALOG.read_bytes())
-    lock = json.loads(catalog.LOCK.read_text())
+    lock = json.loads(catalog.LOCK.read_text(encoding="utf-8"))
     lock["commit"] = COMMIT
     catalog.LOCK.write_text(json.dumps(lock))
     r = catalog_updates.update(DATASETS, execute=True)
     assert r["unchanged"] is True and r["applied"] is False and r["changes"]["changed"] == []
-    assert json.loads(catalog.LOCK.read_text()) == lock
+    assert json.loads(catalog.LOCK.read_text(encoding="utf-8")) == lock
 
 
 @pytest.mark.parametrize(

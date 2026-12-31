@@ -377,7 +377,7 @@ def test_the_folder_of_another_companion_is_refused(cohorts, monkeypatch):
 
 
 def card(root, dataset_id):
-    return json.loads((root / dataset_id / "DATASET.json").read_text())
+    return json.loads((root / dataset_id / "DATASET.json").read_text(encoding="utf-8"))
 
 
 @needs_duckdb

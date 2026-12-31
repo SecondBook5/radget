@@ -29,7 +29,7 @@ from tests import fake_index
 from tests.http_fakes import FakeHTTP
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "zenodo"
-RECORDS = {p.stem: json.loads(p.read_text()) for p in FIXTURES.glob("*.json")}
+RECORDS = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in FIXTURES.glob("*.json")}
 # Verified against the record pages and the API on 2026-11-17, WAW-TACE and CHAOS on 2026-12-01, BAMF-AIMI on
 # 2026-12-08 (sizes in bytes, Zenodo's MD5s).
 VERIFIED = {
@@ -556,7 +556,9 @@ def test_source_module_lists_and_downloads_a_record_on_the_fly(monkeypatch, tmp_
         verbose=False,
     )
     assert out["verify"]["passed"] and out["download"]["shards"][0]["ok"] == 1
-    written = json.loads((tmp_path / "c" / "zenodo_900001" / "DATASET.json").read_text())
+    written = json.loads(
+        (tmp_path / "c" / "zenodo_900001" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert written["citation"].startswith(
         "Doe, Jane; Roe, Richard. A made-up record (version 2.0) [Data set]"
     )

@@ -42,7 +42,7 @@ def known(module):
 
 
 def test_frontmatter_is_portable_and_says_when_to_use_it():
-    meta = frontmatter((SKILL / "SKILL.md").read_text())
+    meta = frontmatter((SKILL / "SKILL.md").read_text(encoding="utf-8"))
     assert set(meta) <= PORTABLE_KEYS, set(meta) - PORTABLE_KEYS
     assert meta["name"] == "radget"
     assert meta["description"].startswith("Use when") and len(meta["description"]) <= 1024
@@ -52,7 +52,7 @@ def test_every_command_in_the_skill_exists():
     top = {s for a in cli.build_parser()._actions for s in a.option_strings}
     seen = set()
     for page in PAGES:
-        for module, opts in commands(page.read_text()):
+        for module, opts in commands(page.read_text(encoding="utf-8")):
             if module.startswith("-"):
                 assert module in top, f"{page.name}: radget {module}"
                 continue
@@ -65,29 +65,31 @@ def test_every_command_in_the_skill_exists():
 
 def test_every_option_the_skill_names_alone_exists():
     everything = {s for m in SUBPARSERS for s in known(m)}
-    text = (SKILL / "SKILL.md").read_text()
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     alone = set(re.findall(r"`(--[a-z][\w-]*)", text))
     assert alone and alone <= everything, alone - everything
 
 
 def test_the_slurm_page_names_real_wrappers_and_settings():
-    text = (SKILL / "references" / "slurm.md").read_text()
+    text = (SKILL / "references" / "slurm.md").read_text(encoding="utf-8")
     for script in set(re.findall(r"slurm/([\w.]+\.(?:sh|sbatch))", text)):
         assert (REPO / "slurm" / script).is_file(), script
-    wrappers = "\n".join(p.read_text() for p in [REPO / "config.sh", *(REPO / "slurm").iterdir()])
+    wrappers = "\n".join(
+        p.read_text(encoding="utf-8") for p in [REPO / "config.sh", *(REPO / "slurm").iterdir()]
+    )
     for var in set(re.findall(r"\bIDC_[A-Z0-9_]+", text)):
         assert var in wrappers, f"{var} is not read by config.sh or slurm/"
 
 
 def test_the_skill_names_only_pages_it_ships():
-    text = (SKILL / "SKILL.md").read_text()
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     for name in set(re.findall(r"references/[\w.-]+\.md", text)):
         assert (SKILL / name).is_file(), name
 
 
 def test_plugin_and_marketplace_agree_with_the_package():
-    market = json.loads(MARKETPLACE.read_text())
-    plugin = json.loads(PLUGIN.read_text())
+    market = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
+    plugin = json.loads(PLUGIN.read_text(encoding="utf-8"))
     entry = next(p for p in market["plugins"] if p["name"] == "radget")
     assert (REPO / entry["source"]).resolve() == SKILL
     assert plugin["name"] == "radget" and plugin["version"] == radget.__version__

@@ -1,7 +1,6 @@
 """When exams were made: what TCIA publishes, a trial's rounds, and what a source says of everyone."""
 
 import hashlib
-import stat
 from pathlib import Path
 
 import pytest
@@ -12,7 +11,7 @@ from radget.assembly.selection import Exam, Moment, Profile
 from radget.assembly.vocabulary import ExamOrder, ExamRounds, Harmonization
 from radget.errors import RadgetError
 from radget.sources import tcia
-from tests import fake_index
+from tests import fake_index, stand_in
 from tests.assembly import world
 from tests.http_fakes import FakeHTTP
 
@@ -128,7 +127,7 @@ def test_the_days_are_kept_for_the_owner_only_pinned_and_not_asked_again(config,
     create(config, datasets="kidscans")
     root = Path(registry.settings(config)[0])
     file = root / "kidscans" / "links" / "tcia_KID-Scans.csv"
-    assert stat.S_IMODE(file.stat().st_mode) == 0o600
+    assert stand_in.has_mode(file, 0o600)
     assert "FAKE-kidscans" not in file.read_text()
     lock = (root / "cohorts" / "mine" / "cohort.lock.json").read_text()
     assert '"tcia_KID-Scans.csv"' in lock and study(1, 1) not in lock

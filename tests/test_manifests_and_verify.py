@@ -210,7 +210,7 @@ def test_changed_or_extra_shards_are_refused(built):
     with pytest.raises(IntegrityError, match="differ"):
         manifests.check_shards(mdir, summary)
     (mdir / "shard_002.csv").unlink()
-    with open(mdir / "shard_001.csv", "a") as fh:
+    with open(mdir / "shard_001.csv", "a", encoding="utf-8") as fh:
         fh.write("x\n")
     with pytest.raises(IntegrityError, match="changed"):
         manifests.check_shards(mdir, summary)

@@ -352,7 +352,7 @@ def test_a_pinned_companion_is_listed_downloaded_and_verified(tmp_path, site):
         / f"{oid}.xlsx"
     )
     assert file.read_bytes() == site.fake.files[url]  # no stored path holds TCIA's file name
-    card = json.loads((root / "DATASET.json").read_text())
+    card = json.loads((root / "DATASET.json").read_text(encoding="utf-8"))
     assert [m["source"] for m in card["manifests"]] == ["tcia_files"]
 
 
@@ -459,7 +459,9 @@ def test_terms_stop_the_build_without_confirm_and_the_download_without_acceptanc
         download(config, accept_licence=True)["companions"]["companions"]["tcia_files"][0]["ok"]
         == 1
     )
-    card = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    card = json.loads(
+        (tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert card["licence_confirmations"][SUBJECT]["terms"] == "non-commercial use only"
 
 
@@ -638,7 +640,7 @@ def test_ad_hoc_terms_need_acceptance(tmp_path, site):
         tmp_path.iterdir()
     )
     assert fetch(RADIOGENOMICS, "*", tmp_path, accept_licence=True)["verify"]["passed"]
-    card = json.loads((tmp_path / ADHOC / "DATASET.json").read_text())
+    card = json.loads((tmp_path / ADHOC / "DATASET.json").read_text(encoding="utf-8"))
     confirmed = card["licence_confirmations"][f"{ADHOC} tcia_files:{RADIOGENOMICS}"]
     assert confirmed["terms"] == "TCIA states licence CC BY-NC 4.0"
 
@@ -678,7 +680,9 @@ def test_a_companion_source_without_a_manifest_is_named_and_the_run_does_not_pas
     assert (
         report["source"] == "geo" and report["passed"]
     )  # what was fetched is whole; the rest is missing
-    card = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    card = json.loads(
+        (tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert card["last_verification"]["passed"] is False and card["last_verification"][
         "not_built"
     ] == ["tcia_files"]
@@ -717,7 +721,9 @@ def test_every_set_of_terms_is_named_before_anything_is_fetched(tmp_path, site):
         )
     assert not site.downloaded()
     download(config, accept_licence=True)
-    card = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    card = json.loads(
+        (tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert {k: v["terms"] for k, v in card["licence_confirmations"].items()} == {
         SUBJECT: "non-commercial use only",
         f"lungfake tcia_files:{AML}": "no commercial use, no redistribution",

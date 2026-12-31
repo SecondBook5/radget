@@ -20,7 +20,7 @@ pytestmark = pytest.mark.skipif(
 def rows(mdir):
     out = []
     for shard in sorted(mdir.glob("shard_*.csv")):
-        with open(shard, newline="") as fh:
+        with open(shard, encoding="utf-8", newline="") as fh:
             out.extend(csv.DictReader(fh))
     return out
 
@@ -54,7 +54,7 @@ def test_default_download_is_every_modality_except_slides(lung):
     assert all(r["PatientID"].startswith("FAKE-lungfake-") for r in got)
     pt = next(r for r in got if r["Modality"] == "PT")
     assert pt["series_aws_url"].startswith("s3://idc-open-data-two/")
-    card = json.loads((lung.root / "lungfake" / "DATASET.json").read_text())
+    card = json.loads((lung.root / "lungfake" / "DATASET.json").read_text(encoding="utf-8"))
     assert card["groups"]["ct"]["objects"] == 6 and card["release"] == "v25"
 
 
@@ -98,7 +98,7 @@ def test_sizes_are_exact_bytes_and_decimal_terabytes(lung):
     assert (s["bytes"], s["by_group"]["ct"]["bytes"]) == (exact, ct)
     assert s["size_TB"] == round(exact / 10**12, 3) == 1.001  # MB taken as 1024^2 bytes gave 0.954
     assert s["by_group"]["ct"]["size_TB"] == round(ct / 10**12, 3)
-    card = json.loads((lung.root / "lungfake" / "DATASET.json").read_text())
+    card = json.loads((lung.root / "lungfake" / "DATASET.json").read_text(encoding="utf-8"))
     assert card["groups"]["ct"]["bytes"] == ct
 
 

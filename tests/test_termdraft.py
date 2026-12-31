@@ -698,7 +698,7 @@ def test_a_pattern_accepted_once_accepts_the_rows_it_drafted(
         ("rtstruct", "1 - LIVER - 1 - SEED POINT"): {"accept": "no"},  # but not this one
     }
     review = review_of(tmp_path, files, edits)
-    before = term_drafting.PATTERNS.read_text().splitlines()
+    before = term_drafting.PATTERNS.read_text(encoding="utf-8").splitlines()
 
     result = promote(client, review, reviewer="AJB", execute=True)
 
@@ -727,7 +727,7 @@ def test_a_pattern_accepted_once_accepts_the_rows_it_drafted(
     assert got["rtstruct", "1 - LIVER - 1 - SEED POINT"] == vocabulary.Term(*seed)
     assert words.read(["liver tumour"]).clauses[0].terms == {("rtstruct", "1 - LIVER - 1")}
     # the patterns file: only the accepted patterns' accepted_by and accepted_on lines changed, comments kept
-    after = term_drafting.PATTERNS.read_text().splitlines()
+    after = term_drafting.PATTERNS.read_text(encoding="utf-8").splitlines()
     changed = [(old, new) for old, new in zip(before, after, strict=True) if old != new]
     assert (
         changed
@@ -737,7 +737,7 @@ def test_a_pattern_accepted_once_accepts_the_rows_it_drafted(
         ]
         * 2
     )
-    raw = tomllib.loads(term_drafting.PATTERNS.read_text())
+    raw = tomllib.loads(term_drafting.PATTERNS.read_text(encoding="utf-8"))
     assert (
         raw["site_numbered"]["accepted_by"] == "AJB" and raw["seed_point"]["accepted_on"] == today
     )

@@ -306,6 +306,32 @@ def test_a_member_cannot_take_the_listings_place(tmp_path, monkeypatch, platform
         extract.extract(archive, tmp_path / "dest", {})
 
 
+@pytest.mark.parametrize("platform", ["win32", "darwin"])
+@pytest.mark.parametrize(
+    ("names", "why"),
+    [
+        (["FAKE-001/a.nii", "FAKE-001/A.NII"], "a duplicate name"),
+        (["FAKE-001/a.nii", "fake-001/a.nii"], "a duplicate name"),
+        (["FAKE-001/a", "FAKE-001/A/b.nii"], "a name that is both a file and a folder"),
+    ],
+)
+def test_names_that_are_one_file_there_are_refused_before_writing(
+    tmp_path, monkeypatch, platform, names, why
+):
+    monkeypatch.setattr(sys, "platform", platform)
+    archive = make_zip(tmp_path / "x.zip", dict.fromkeys(names, b"mask"))
+    with pytest.raises(IntegrityError, match=f"nothing was extracted: 2 members, .*{why}") as e:
+        extract.extract(archive, tmp_path / "dest", {})
+    assert "FAKE-001" not in str(e.value) and not (tmp_path / "dest").exists()
+
+
+@pytest.mark.parametrize("platform", ["win32", "darwin"])
+def test_a_folder_spelled_in_two_ways_is_one_folder_there(tmp_path, monkeypatch, platform):
+    monkeypatch.setattr(sys, "platform", platform)
+    archive = make_zip(tmp_path / "x.zip", {"D/": b"", "d/": b"", "D/a.nii": b"1", "d/b.nii": b"2"})
+    assert extract.extract(archive, tmp_path / "dest", {})["files"] == 2
+
+
 @pytest.mark.skipif(sys.platform != "linux", reason="Windows and macOS take the two names as one")
 def test_where_case_counts_a_member_named_like_the_listing_is_kept(tmp_path):
     archive = make_zip(tmp_path / "x.zip", {extract.LISTING.lower(): b"mask"})

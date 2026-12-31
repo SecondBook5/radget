@@ -173,7 +173,7 @@ def test_cite_without_datasets_cites_radget_and_gget():
 def test_radgets_citation_matches_citation_cff():
     cite = importlib.import_module("radget.citations")
 
-    cff = (REPO / "CITATION.cff").read_text()
+    cff = (REPO / "CITATION.cff").read_text(encoding="utf-8")
 
     def field(name):
         line = next(line for line in cff.splitlines() if line.strip().startswith(name))
@@ -187,13 +187,13 @@ def test_radgets_citation_matches_citation_cff():
     assert field("repository-code:") == cite.URL
     assert f"year = {{{cite.YEAR}}}" in cite.software("bibtex")
     for page in ("README.md", "docs/index.md"):
-        assert f"\n{cite.software_text()}\n" in (REPO / page).read_text(), page
+        assert f"\n{cite.software_text()}\n" in (REPO / page).read_text(encoding="utf-8"), page
 
 
 def test_the_changelog_opens_with_the_release_citation_cff_dates():
-    text = (REPO / "CHANGELOG.md").read_text()
+    text = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
     released = re.search(
-        r"^date-released: (\S+)$", (REPO / "CITATION.cff").read_text(), re.M
+        r"^date-released: (\S+)$", (REPO / "CITATION.cff").read_text(encoding="utf-8"), re.M
     ).group(1)
     assert re.findall(r"^## (.*)$", text, re.M)[:2] == [
         "[Unreleased]",
@@ -204,7 +204,7 @@ def test_the_changelog_opens_with_the_release_citation_cff_dates():
 
 
 def test_the_version_is_pyprojects():
-    project = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]
+    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["name"] == "radget" and project["version"] == radget.__version__
 
 
@@ -350,7 +350,7 @@ def test_out_may_be_a_windows_device():
 def test_out_may_be_a_pipe(tmp_path):
     r = run("cite", "nlst", "-q", "-o", "/dev/stdout")
     assert r.returncode == 0 and "NLST" in r.stdout
-    with open(tmp_path / "r.txt", "w") as fh:
+    with open(tmp_path / "r.txt", "w", encoding="utf-8") as fh:
         subprocess.run(
             [sys.executable, "-m", "radget", "cite", "nlst", "-q", "-o", "/dev/stdout"], stdout=fh
         )
@@ -425,7 +425,7 @@ def test_setup_runs_no_pip_py_planted_in_the_current_folder(tmp_path, monkeypatc
 
 def test_setup_pins_match_requirements():
     req = {}
-    for line in (REPO / "requirements.txt").read_text().splitlines():
+    for line in (REPO / "requirements.txt").read_text(encoding="utf-8").splitlines():
         if "==" in line and not line.startswith("#"):
             name, version = line.split("==")
             req[name.strip()] = version.strip()
@@ -1035,7 +1035,7 @@ def test_writing_to_an_open_stream_adds_to_what_the_shell_redirected(tmp_path, s
     kept.write_text("earlier\n")
     kept.chmod(0o640)
     code = f"from radget import output; output.save('result\\n', '{stream}', private=True)"
-    with open(kept, "a") as fh:
+    with open(kept, "a", encoding="utf-8") as fh:
         print("before", file=fh, flush=True)
         subprocess.run([sys.executable, "-c", code], stdout=fh, check=True)
         print("after", file=fh)

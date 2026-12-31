@@ -123,7 +123,7 @@ class Shell:
 
     def registry_with_lungfake(self):
         """The real registry's header and NLST entry, plus a lung dataset; its runs set the cohort root (self.root)."""
-        parts = CONFIG.read_text().split("# ----")
+        parts = CONFIG.read_text(encoding="utf-8").split("# ----")
         text = parts[0] + "# ----" + parts[1]
         text += (
             '\n[datasets.lungfake]\ntitle = "t"\nsummary = "s"\nsource = "idc"\naccession = "lungfake"\n'
@@ -211,7 +211,9 @@ def test_the_manifest_folder_comes_from_radget_for_every_layout(sh):
     assert (
         sh.settings(COLLECTION="tcga_luad", IDC_MANIFEST_ROOT="/m")["COLL_MANIFEST"] == "/m/idc/v25"
     )
-    assert "idc_$" not in (REPO / "config.sh").read_text()  # no layout rules in bash
+    assert "idc_$" not in (REPO / "config.sh").read_text(
+        encoding="utf-8"
+    )  # no layout rules in bash
 
 
 def test_unknown_dataset_fails(sh):
@@ -299,7 +301,7 @@ def test_a_shard_count_that_is_not_one_is_refused_and_never_evaluated(sh, shards
     summary.write_text(json.dumps({"shards": shards}))
     r = sh.bash(f'bash "{REPO}/slurm/submit.sh" nlst download', check=False, NLST_WORKSPACE=ws)
     assert r.returncode == 1 and "gives no shard count" in r.stderr and "SBATCH" not in r.stdout
-    page = (REPO / "skills" / "radget" / "references" / "slurm.md").read_text()
+    page = (REPO / "skills" / "radget" / "references" / "slurm.md").read_text(encoding="utf-8")
     (lines,) = re.findall(r"^N=.*\n\[\[.*\n", page, re.M)
     mine = f'MDIR="{summary.parent}"; python() {{ "{sys.executable}" "$@"; }}; {lines}echo "0-$((N-1))"'
     assert sh.bash(mine).stdout.strip() == "0--1"  # an array sbatch refuses
@@ -624,7 +626,7 @@ def test_a_job_times_itself_only_where_time_takes_v(tmp_path, name, status, time
     time = tmp_path / "time"
     time.write_text(f"#!/bin/sh\nexit {status}\n")
     time.chmod(0o755)
-    wrapper = (REPO / "slurm" / f"{name}.sbatch").read_text()
+    wrapper = (REPO / "slurm" / f"{name}.sbatch").read_text(encoding="utf-8")
     line = next(line for line in wrapper.splitlines() if line.startswith('TIMER=""'))
     script = line.replace("/usr/bin/time", str(time)) + '\necho "[$TIMER]"'
     done = subprocess.run(["bash", "-ec", script], capture_output=True, text=True, check=True)

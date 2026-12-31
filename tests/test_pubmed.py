@@ -96,7 +96,7 @@ def test_the_matcher_follows_the_query_fields():
 
 
 def test_a_query_the_matcher_cannot_read_records_no_matches():
-    record = pubmed.records((FIXTURES / "efetch.xml").read_text())[0]
+    record = pubmed.records((FIXTURES / "efetch.xml").read_text(encoding="utf-8"))[0]
     row = pubmed.catalog_row(record, None, "lung[tiab] AND dataset[ti]")
     assert (
         row["pubmed_matches"]
@@ -126,7 +126,9 @@ def test_search_asks_esearch_as_radget_with_no_email(monkeypatch):
     fake = FakeHTTP().install(monkeypatch)
     monkeypatch.setattr("time.sleep", lambda _: None)
     monkeypatch.delenv(pubmed.KEY_VAR, raising=False)
-    fake.get = lambda url, params, headers: json.loads((FIXTURES / "esearch.json").read_text())
+    fake.get = lambda url, params, headers: json.loads(
+        (FIXTURES / "esearch.json").read_text(encoding="utf-8")
+    )
     count, ids = pubmed.search(mindate="2020")
     _, url, params, _ = fake.calls[0]
     assert url == f"{pubmed.EUTILS}/esearch.fcgi" and count == 5 and len(ids) == 5
@@ -199,7 +201,9 @@ def test_icite_errors_stop_the_run(monkeypatch):
     fake.get = lambda url, params, headers: {"error": "x"}
     with pytest.raises(SourceError, match="without a data list"):
         pubmed.citations(["1"])
-    fake.get = lambda url, params, headers: json.loads((FIXTURES / "icite.json").read_text())
+    fake.get = lambda url, params, headers: json.loads(
+        (FIXTURES / "icite.json").read_text(encoding="utf-8")
+    )
     found = pubmed.citations([str(i) for i in range(150)])
     assert len(fake.calls) == 4 and fake.calls[-1][2]["fl"] == "pmid,year,citation_count"
     assert len(fake.calls[-2][2]["pmids"].split(",")) == 100

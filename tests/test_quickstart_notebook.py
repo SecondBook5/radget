@@ -45,5 +45,5 @@ def test_it_is_committed_without_outputs():
 def test_the_readme_links_it():
     assert (
         "colab.research.google.com/github/SecondBook5/radget/blob/main/examples/quickstart.ipynb"
-        in (REPO / "README.md").read_text()
+        in (REPO / "README.md").read_text(encoding="utf-8")
     )

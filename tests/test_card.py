@@ -22,7 +22,9 @@ def test_card_records_the_registry_and_dataset_digests(tmp_path):
     )
     ds = registry.get("lungfake", config)
     written = card.write(ds, paths_for(ds))
-    on_disk = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    on_disk = json.loads(
+        (tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert on_disk == written and on_disk["schema"] == "radget.dataset/1"
     assert SHA.match(on_disk["registry_sha256"]) and SHA.match(on_disk["dataset_entry_sha256"])
 
@@ -129,7 +131,9 @@ def test_release_and_groups_are_those_of_the_manifest_downloads_use(tmp_path):
     v26.write_text(v25.read_text().replace('idc = "v25"', 'idc = "v26"'))
 
     def shown():
-        written = json.loads((tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text())
+        written = json.loads(
+            (tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text(encoding="utf-8")
+        )
         assert len(written["manifests"]) == len(
             list((tmp_path / "cohorts").glob("tinyfake/manifests/idc/*"))
         )
@@ -159,7 +163,9 @@ def test_the_card_names_a_manifest_folder_with_forward_slashes(tmp_path):
         tmp_path / "d.toml", tmp_path / "cohorts", registry_helpers.TINYFAKE
     )
     fake_index.build("tinyfake", fake_index.FakeClient(fx), config=config, shards=1)
-    written = json.loads((tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text())
+    written = json.loads(
+        (tmp_path / "cohorts" / "tinyfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert [m["path"] for m in written["manifests"]] == ["manifests/idc/v25"]
 
 

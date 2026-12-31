@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 import shutil
@@ -71,6 +72,23 @@ def make_read_only(folder: Path) -> None:
         for entry in entries:
             os.chmod(entry.path, entry.stat(follow_symlinks=False).st_mode & NO_WRITE)
     os.chmod(folder, os.stat(folder).st_mode & NO_WRITE)
+
+
+def remove_link(file: Path, source: Path | None = None) -> None:
+    """Remove a file, if it is there, that may be a hard link to source.
+
+    Windows removes no read-only file, and links share their mode. So there the file is made
+    writable first, and source then gets back the mode it had.
+    """
+    if sys.platform != "win32":
+        file.unlink(missing_ok=True)
+        return
+    mode = source.stat().st_mode if source is not None else None
+    with contextlib.suppress(FileNotFoundError):
+        os.chmod(file, stat.S_IWRITE)
+        file.unlink()
+    if source is not None and mode is not None:
+        os.chmod(source, mode)
 
 
 def remove_read_only(folder: Path) -> None:

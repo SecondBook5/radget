@@ -397,7 +397,7 @@ def test_a_datasets_images_can_be_packages(tmp_path, site, ascli):
     files = sorted((root / "images" / "pathology").rglob("*.svs"))
     assert sorted(f.read_text() for f in files) == ["first slide", "the second slide"]
     assert all(f.stem == f.parent.name and f.parent.parent.name == f.stem[:2] for f in files)
-    card = json.loads((root / "DATASET.json").read_text())
+    card = json.loads((root / "DATASET.json").read_text(encoding="utf-8"))
     assert (
         card["groups"] == {"pathology": {"objects": 2, "files": 2, "bytes": 27}}
         and card["retrieved_utc"]

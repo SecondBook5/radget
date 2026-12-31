@@ -116,7 +116,7 @@ class Env:
     def bucket(self):
         bucket = self.tmp / "s3"
         for shard in sorted(self.mdir.glob("shard_*.csv")):
-            with open(shard, newline="") as fh:
+            with open(shard, encoding="utf-8", newline="") as fh:
                 for row in csv.DictReader(fh):
                     b, u = row["series_aws_url"][len("s3://") :].split("/")[:2]
                     folder = bucket / b / u
@@ -210,7 +210,9 @@ def test_download_ledger_layout_and_verification(env):
     normalised = json.dumps(got, indent=2) + "\n"
     (env.mdir / "verification_normalised.json").write_text(normalised, newline="\n")
     compare_golden(env.mdir, "tinyfake_verify", ["verification_normalised.json", "incomplete.csv"])
-    card = json.loads((env.tmp / "cohorts" / "tinyfake" / "DATASET.json").read_text())
+    card = json.loads(
+        (env.tmp / "cohorts" / "tinyfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert card["last_verification"]["passed"] is True
     assert card["groups"]["ct"]["objects"] == 3
 
@@ -218,7 +220,7 @@ def test_download_ledger_layout_and_verification(env):
 def test_failed_series_are_listed_and_retried(env):
     env.build()
     env.bucket()
-    with open(env.mdir / "shard_000.csv", newline="") as fh:
+    with open(env.mdir / "shard_000.csv", encoding="utf-8", newline="") as fh:
         first = next(csv.DictReader(fh))["crdc_series_uuid"]
     result = env.download(0, FAKE_S5CMD_FAIL=first)
     assert result["images"]["shards"][0]["failed"] == 1
@@ -233,7 +235,7 @@ def test_failed_series_are_listed_and_retried(env):
 def test_edited_shard_is_refused(env):
     env.build()
     env.bucket()
-    with open(env.mdir / "shard_000.csv", "a") as fh:
+    with open(env.mdir / "shard_000.csv", "a", encoding="utf-8") as fh:
         fh.write("\n")
     with pytest.raises(IntegrityError, match="sha256"):
         env.download(0)

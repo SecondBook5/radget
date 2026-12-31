@@ -26,5 +26,5 @@ logs = "{NLST}/logs"
 
 def write(path: Path, text: str = SITE) -> Path:
     """Write the site file; returns its path."""
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     return path

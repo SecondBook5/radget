@@ -46,13 +46,13 @@ def pubmed_fake(monkeypatch):
 
     def get(url, params, headers):
         if url == f"{pubmed.EUTILS}/esearch.fcgi":
-            return json.loads((FIXTURES / "esearch.json").read_text())
+            return json.loads((FIXTURES / "esearch.json").read_text(encoding="utf-8"))
         assert url == pubmed.ICITE
-        return json.loads((FIXTURES / "icite.json").read_text())
+        return json.loads((FIXTURES / "icite.json").read_text(encoding="utf-8"))
 
     def text(url, params):
         assert url == f"{pubmed.EUTILS}/efetch.fcgi" and params["retmode"] == "xml"
-        root = ET.fromstring((FIXTURES / "efetch.xml").read_text())
+        root = ET.fromstring((FIXTURES / "efetch.xml").read_text(encoding="utf-8"))
         for article in root.findall(
             "PubmedArticle"
         ):  # PubMed answers with the papers asked for only
@@ -165,7 +165,7 @@ def test_reviewed_candidates_reach_search_through_promote(bundle, monkeypatch):
         "modalities": "",
         "dataset_is_available": "TRUE",
     }
-    with open(review, "w", newline="") as fh:
+    with open(review, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
@@ -201,7 +201,7 @@ def test_a_cell_a_spreadsheet_would_run_as_a_formula_is_written_as_text(bundle, 
         "dataset_is_available": "TRUE",
     }  # a person's own cell
     rows[2] |= {"verified": "0"}
-    with open(review, "w", newline="") as fh:
+    with open(review, "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)

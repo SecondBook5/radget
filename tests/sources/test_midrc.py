@@ -280,7 +280,7 @@ def test_download_lands_in_the_standard_layout_checked_and_recorded(tmp_path, co
     assert "FAKE-CASE-1" in shard and oid(1) in shard  # the private mapping lives in the shard only
     assert "FAKE-CASE" not in written(tmp_path / "c") and "1.2.3.4" not in written(tmp_path / "c")
     assert "FAKE-CASE" not in json.dumps(out) and "1.2.3.4" not in json.dumps(out)
-    card = json.loads((tmp_path / "c" / did / "DATASET.json").read_text())
+    card = json.loads((tmp_path / "c" / did / "DATASET.json").read_text(encoding="utf-8"))
     assert card["source"] == "midrc" and card["licence"] == midrc.LICENCE
     assert card["licence_confirmations"][did]["terms"] == midrc.TERMS
     assert card["citation"].startswith(

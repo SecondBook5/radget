@@ -533,7 +533,9 @@ def test_an_uppercase_zip_is_opened(tmp_path):
 )
 def test_a_nested_name_clash_is_refused(tmp_path, members):
     out = tmp_path / "out"
-    with pytest.raises(IntegrityError, match="two members of the package would land under one"):
+    # X.zip and x.zip are one file on Windows and macOS, and the first archive is refused already
+    why = "two members of the package would land under one|1 with a duplicate name"
+    with pytest.raises(IntegrityError, match=why):
         clinical_unpack.unpack_nested(top_archive(tmp_path, members), out, {}, "the package")
     assert not out.exists()
 
@@ -821,7 +823,7 @@ def test_a_plain_file_is_copied_read_only_and_recorded(tmp_path, site):  # noqa:
         "md5": "",
     }
     assert record["left_out"] == [] and record["files"] == sorted([clinical.README, AML_FILE])
-    readme = (folder / clinical.README).read_text()
+    readme = (folder / clinical.README).read_text(encoding="utf-8")
     assert AML_FILE in readme and "CC BY 4.0" in readme and source.sha256 in readme
     assert "__MACOSX" in readme and str(tmp_path) not in readme
     assert all(name in readme.casefold() for name in clinical_unpack.LEFTOVER_FILES)
@@ -837,7 +839,7 @@ def test_an_archive_is_extracted_and_its_members_stay_private(tmp_path):
     assert (folder / "Fake_Annotations" / "case_b" / "labels.nii.gz").read_bytes() == b"mask b"
     assert not (folder / "Fake_Annotations" / "__MACOSX").exists()
     assert not os.access(folder / "Fake_Annotations" / "stations.csv", os.W_OK)
-    readme = (folder / clinical.README).read_text()
+    readme = (folder / clinical.README).read_text(encoding="utf-8")
     for text in (readme, json.dumps(got), "\n".join(lines)):
         assert "case_a" not in text and "stations" not in text
     record = record_of(folder)
@@ -881,7 +883,7 @@ def test_force_rebuilds_and_a_changed_download_rebuilds(tmp_path, site):  # noqa
     assert lines[1:] == [
         f"lungfake: left out {AML_FILE}: not downloaded yet: radget download lungfake --companions --no-images"
     ]
-    assert AML_FILE in (paths.clinical / clinical.README).read_text()
+    assert AML_FILE in (paths.clinical / clinical.README).read_text(encoding="utf-8")
     assert build(ds, paths)[0]["state"] == "current"  # the same file still missing
 
 
@@ -1050,7 +1052,7 @@ def test_a_failure_of_one_file_is_reported_without_a_path_or_member(
     got, lines = build(ds, paths)
     (left,) = got["left_out"]
     assert reason in left["reason"]
-    readme = (paths.clinical / clinical.README).read_text()
+    readme = (paths.clinical / clinical.README).read_text(encoding="utf-8")
     for text in (json.dumps(got), readme, "\n".join(lines)):
         assert "/site/" not in text and "case_a" not in text
     assert not (paths.clinical / "Fake_Annotations").exists()
@@ -1147,7 +1149,7 @@ def test_an_archive_that_will_not_open_is_tried_again_only_when_it_changes(tmp_p
         "oid-package",
         bad.sha256,
     )
-    readme = (paths.clinical / clinical.README).read_text()
+    readme = (paths.clinical / clinical.README).read_text(encoding="utf-8")
     assert bad.sha256 not in readme and "content" not in readme
 
     before = mtimes(paths.clinical)
@@ -1296,7 +1298,7 @@ def test_a_companion_download_ends_with_the_clinical_folder(tmp_path, site):  # 
     )
     folder = cohort_dir(tmp_path) / "clinical"
     assert ended["folder"] == str(folder) and (folder / AML_FILE).is_file()
-    card = json.loads((cohort_dir(tmp_path) / "DATASET.json").read_text())
+    card = json.loads((cohort_dir(tmp_path) / "DATASET.json").read_text(encoding="utf-8"))
     record = folder / clinical.RECORD
     assert card["clinical"] == {
         "path": "clinical",
@@ -1444,7 +1446,7 @@ def test_a_download_of_a_dataset_that_is_not_registered_builds_its_folder_too(
     # radget clinical knows only registered datasets: the advice is the download that made it
     again = "run the radget command that downloaded tcia_files_cptac_aml"
     assert again in left["reason"] and "radget clinical" not in left["reason"]
-    readme = (folder / clinical.README).read_text()
+    readme = (folder / clinical.README).read_text(encoding="utf-8")
     assert "the radget command that downloaded tcia_files_cptac_aml" in readme
     assert "radget clinical" not in readme
 
@@ -1467,7 +1469,7 @@ def test_radget_clinical_builds_then_says_current(tmp_path, site):  # noqa: F811
     assert not folder.exists()
 
     def card_sha256():
-        card = json.loads((cohort_dir(tmp_path) / "DATASET.json").read_text())
+        card = json.loads((cohort_dir(tmp_path) / "DATASET.json").read_text(encoding="utf-8"))
         return card["clinical"]["clinical_json_sha256"]
 
     got = api.clinical("lungfake", config=config, verbose=False)

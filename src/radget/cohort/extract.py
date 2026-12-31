@@ -2,9 +2,9 @@
 
 Downloads stay as delivered: this runs only on request (`radget unpack`). The rules:
   * Every member is checked before anything is written. An absolute path, "..", a backslash, a
-    symbolic link, a duplicate name (once "./" and "//" are normalised), a name that is both a file
-    and a folder, encryption or an unreadable compression method refuses the whole archive. So does
-    a lack of space.
+    symbolic link, a duplicate name (once "./" and "//" are normalised, and on Windows and macOS
+    whatever the case), a name that is both a file and a folder, encryption or an unreadable
+    compression method refuses the whole archive. So does a lack of space.
   * Members go into <dest>.unpacking. It is renamed to <dest> only when every member has been read
     back with its CRC checked, and removed if one fails. Nothing is made executable or run.
   * Inner names can carry identifiers, so messages only count members. Their names go only to
@@ -143,8 +143,11 @@ def _count_problems(members: list[zipfile.ZipInfo]) -> dict[str, int]:
     folders: set[str] = set()
     for info in members:
         key = _key(info)
-        why = _why_refused(info, key=key, seen=seen, readable=readable)
-        seen.add(key)
+        # a folder spelled in two ways is one folder there, and no clash
+        name = key if info.is_dir() else _as_the_system_sees(key)
+        why = _why_refused(info, key=name, seen=seen, readable=readable)
+        seen.add(name)
+        key = _as_the_system_sees(key)
         (folders if info.is_dir() else files).add(key)
         parts = key.split("/")
         folders.update("/".join(parts[:k]) for k in range(1, len(parts)))
@@ -156,14 +159,12 @@ def _count_problems(members: list[zipfile.ZipInfo]) -> dict[str, int]:
     return problems
 
 
-def _is_the_listing(key: str) -> bool:
-    """Whether a member would be the same file as the listing that radget writes.
+def _as_the_system_sees(key: str) -> str:
+    """A member's normalised name as this system tells files apart.
 
     Windows and macOS take names that differ by case only as one file.
     """
-    if sys.platform in ("win32", "darwin"):
-        return key.casefold() == LISTING.casefold()
-    return key == LISTING
+    return key.casefold() if sys.platform in ("win32", "darwin") else key
 
 
 def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: set[int]) -> str:
@@ -180,7 +181,7 @@ def _why_refused(info: zipfile.ZipInfo, *, key: str, seen: set[str], readable: s
         why = f"a compression method Python cannot read ({info.compress_type})"
     if not why and key in seen:
         why = "a duplicate name"
-    if not why and _is_the_listing(key):
+    if not why and _as_the_system_sees(key) == _as_the_system_sees(LISTING):
         why = f"the name {LISTING}, which radget writes"
     return why
 

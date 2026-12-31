@@ -204,7 +204,9 @@ def test_companions_end_to_end_with_link_tables(tmp_path, geo_http, monkeypatch)
         (tmp_path / "cohorts" / "lungfake" / "companions" / "geo" / "GSE1234").glob("*/*/*/*")
     )
     assert sorted(p.suffix for p in stored) == [".gz", ".tar"]
-    card = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    card = json.loads(
+        (tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert [m["source"] for m in card["manifests"]] == ["geo", "idc"]
 
 
@@ -259,7 +261,7 @@ def test_companions_nobody_asked_for_do_not_fail_a_verification(tmp_path):
     for companions in (True, False):
         result = api.verify("lungfake", companions=companions, config=config, verbose=False)
         assert result["passed"] is True and "not_built" not in result
-    last = json.loads((images / "DATASET.json").read_text())["last_verification"]
+    last = json.loads((images / "DATASET.json").read_text(encoding="utf-8"))["last_verification"]
     assert last["passed"] is True and "not_built" not in last
 
 

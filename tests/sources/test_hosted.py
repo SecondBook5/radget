@@ -6,6 +6,7 @@ Every case, file and checksum is made up.
 import hashlib
 import json
 import os
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -447,6 +448,9 @@ def test_a_file_held_elsewhere_that_cannot_be_read_is_downloaded(
     assert twin_file(config).read_bytes() == b"image 1"
     held = api.verify("kidfake", deep=True, config=config)
     assert held["passed"]  # nothing was written into the other dataset's files
+    (row,) = [row for row in rows_of(config) if row["file_name"] == "case_1.nii.gz"]
+    theirs = paths_for(registry.get("kidfake", config)).images / row["relpath"] / row["stored_name"]
+    assert not theirs.stat().st_mode & 0o222  # nor was it made writable
 
 
 def test_a_check_replaces_no_manifest_that_is_there(config, repositories):
@@ -475,6 +479,7 @@ def test_a_link_left_by_a_killed_run_is_never_written_through(tmp_path):
     held, part = tmp_path / "held", tmp_path / "part"
     part.mkdir()
     held.write_bytes(b"theirs")
+    held.chmod(0o444)  # as a placed file is; Windows removes no link to it as it stands
     os.link(held, part / "o.bin")
 
     class Inner:
@@ -509,7 +514,9 @@ def test_removing_one_of_two_shared_files_leaves_the_other_read_only(config, rep
     (row,) = [row for row in rows_of(config) if row["file_name"] == "case_1.nii.gz"]
     remove_read_only(paths_for(registry.get("kidfake", config)).images / row["relpath"])
     left = twin_file(config)
-    assert left.read_bytes() == b"image 1" and not left.stat().st_mode & 0o222
+    assert left.read_bytes() == b"image 1"
+    if sys.platform != "win32":  # it removes no read-only file, and the two share their mode
+        assert not left.stat().st_mode & 0o222
 
 
 # ---- the registry entry ----

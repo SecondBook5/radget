@@ -105,7 +105,7 @@ def test_import_copies_pins_records_and_verifies(tmp_path, local_zip):
     assert "downloads" not in json.dumps(summary)  # no local paths in the record
     ledger = (mdir / "ledger" / "shard_000.tsv").read_text().splitlines()
     assert ledger[1].split("\t")[0] == oid and ledger[1].endswith(sha)
-    card = json.loads((ds_dir / "DATASET.json").read_text())
+    card = json.loads((ds_dir / "DATASET.json").read_text(encoding="utf-8"))
     assert card["companions"][0]["origin"] == "a made-up share, downloaded by the owner"
     assert card["manifests"][0]["source"] == "manual"
 
@@ -195,7 +195,9 @@ def test_terms_to_confirm_are_asked_for_before_the_import(tmp_path, local_zip):
         api.import_("lungfake", local_zip, config=config, verbose=False)
     assert not (tmp_path / "cohorts" / "lungfake").exists()
     api.import_("lungfake", local_zip, accept_licence=True, config=config, verbose=False)
-    card = json.loads((tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text())
+    card = json.loads(
+        (tmp_path / "cohorts" / "lungfake" / "DATASET.json").read_text(encoding="utf-8")
+    )
     assert (
         card["licence_confirmations"]["lungfake manual:Fake_Annotations"]["terms"]
         == "no licence stated"

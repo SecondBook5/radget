@@ -37,25 +37,27 @@ def test_catalog_is_the_upstream_file_its_lock_names():
 def test_the_files_that_name_the_bundled_commit_and_row_count_agree_with_the_lock():
     lock = catalog.lock()
     commit, date, rows = lock["commit"][:7], lock["committed"][:10], str(lock["rows"])
-    notice = (REPO / "NOTICE").read_text()
+    notice = (REPO / "NOTICE").read_text(encoding="utf-8")
     csv_paragraph = (
         r"radiology_db\.csv is data/radiology_db\.csv of\s+\S+ \(commit (\w+), ([\d-]+)\)"
     )
     assert re.search(csv_paragraph, notice).groups() == (commit, date)
-    data_readme = (catalog.DATA / "README.md").read_text()
+    data_readme = (catalog.DATA / "README.md").read_text(encoding="utf-8")
     row = r"\| `radiology_db\.csv` \| Catalog of (\d+) public radiology datasets, unchanged .*?, commit (\w+)\)"
     assert re.search(row, data_readme).groups() == (rows, commit)
     assert set(catalog_updates.NAMES_COMMIT) == {"NOTICE", "src/radget/data/README.md"}
     for path in catalog_updates.NAMES_ROWS:
-        assert set(re.findall(r"(\d+) public radiology datasets", (REPO / path).read_text())) == {
-            rows
-        }, path
+        assert set(
+            re.findall(
+                r"(\d+) public radiology datasets", (REPO / path).read_text(encoding="utf-8")
+            )
+        ) == {rows}, path
 
 
 def test_notice_and_pubmed_reproduce_upstreams_licence_alike():
-    notice = catalog_updates.licence_texts((REPO / "NOTICE").read_text())
+    notice = catalog_updates.licence_texts((REPO / "NOTICE").read_text(encoding="utf-8"))
     ported = catalog_updates.licence_texts(
-        (REPO / "src" / "radget" / "curation" / "pubmed.py").read_text()
+        (REPO / "src" / "radget" / "curation" / "pubmed.py").read_text(encoding="utf-8")
     )
     assert len(notice) == len(ported) == 1 and notice == ported
     assert "Copyright (c) 2026, Pachter Lab" in next(iter(notice))
